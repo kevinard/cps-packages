@@ -1,7 +1,7 @@
 schema-version 1 kind="build-recipe"
 // CPS from the commit in cps.pin. The toolchain takes SQLite and libseccomp
 // from canopa, so this recipe builds after them and pins both catalogs.
-build architecture="x86_64" epoch=1794358998 {
+build architecture="x86_64" epoch=1794363487 {
     toolchain solver="sat-v2" {
         publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         publisher "canopa" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
@@ -9,10 +9,10 @@ build architecture="x86_64" epoch=1794358998 {
         package "library/sqlite"
         package "library/libseccomp"
     }
-    version "0.1.0-4" upstream="0.1.0+git.1de46cab18"
+    version "0.1.0-5" upstream="0.1.0+git.f6c2f05a02"
     manifest "cps.kdl" sha256="e5f7572f6e0aa8df258399dd0b01da34c9e633630fe6fd0bee608f1066e1ebfd"
-    source "cps.tar.gz" size=921914 sha256="fe3a0743d47d3645e0d9d6be4bf647911ab4199884ed59f73a352d8d765dac01"
-    source "cps-vendor.tar.gz" size=55667892 sha256="ea04c091811caef75948fd8e369489fc9e769ad25b0d732b2f721ad392937052"
+    source "cps.tar.gz" size=927660 sha256="4657013c6967fb695650f2af3fdda0fa160eee9222d20f445193948042f26b4c"
+    source "cps-vendor.tar.gz" size=55672735 sha256="edf8d9b5b0e3e6f6e0705cd5fbdbe47a90566274e9ef5cac2333183e0c37691d"
     script """
     tar -xzf "$CPS_SOURCES/cps.tar.gz"
     tar -xzf "$CPS_SOURCES/cps-vendor.tar.gz"

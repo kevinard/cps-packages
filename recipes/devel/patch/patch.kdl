@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "devel/patch" publisher="canopa" summary="GNU patch utility" license="GPL-3.0-or-later" homepage="https://www.gnu.org/software/patch/" {
+    require "system/elf-runtime"
+    collect "usr/bin/patch"
+    collect "usr/share/**"
+}

@@ -1,0 +1,22 @@
+schema-version 1 kind="build-recipe"
+// Based on canopa-linux's LFS 13.1-systemd section 8.62 build.
+build architecture="x86_64" epoch=1744167227 {
+    toolchain solver="sat-v2" {
+        publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/seed-kernel"
+    }
+    version "3.12.0-1" upstream="3.12"
+    manifest "diffutils.kdl" sha256="de478f84e8e7517934add93800e6d068a12583790b29f9acb2f4d0c2d5268364"
+    source "diffutils-3.12.tar.xz" size=1938800 sha256="7c8b7f9fc8609141fdea9cece85249d308624391ff61dedaf528fcb337727dfd" url="https://ftp.gnu.org/gnu/diffutils/diffutils-3.12.tar.xz"
+    script """
+    tar -xJf "$CPS_SOURCES/diffutils-3.12.tar.xz"
+    cd diffutils-3.12
+    CFLAGS="-O2 -fstack-protector-strong -D_FORTIFY_SOURCE=3" LDFLAGS="-Wl,-z,relro,-z,now" \\
+        ./configure --prefix=/usr --disable-nls
+    make
+    make check
+    make DESTDIR="$DESTDIR" install
+    rm -f "$DESTDIR/usr/share/info/dir"
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/diffutils/COPYING"
+    """
+}

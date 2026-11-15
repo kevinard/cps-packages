@@ -44,3 +44,10 @@ note. `host.txt` records the host's package versions.
 `tools/build.sh --reseed` rebuilds it, which gives the seed a new catalog
 digest and therefore discards the local canopa repository too: every
 package was built from the old seed.
+
+The seed records the digest of `seed.sh`. After the script changes, a
+normal build refuses to reuse the old seed and requests `--reseed`; this
+keeps new toolchain inputs from being silently absent in a cached seed.
+The base layer includes the identity, locale, and process utilities used
+by upstream test suites. The kernel layer copies the host's actual
+libcrypto SONAME together with its matching OpenSSL headers.

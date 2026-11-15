@@ -1,0 +1,36 @@
+schema-version 1 kind="build-recipe"
+// Based on canopa-linux's LFS 13.1-systemd section 8.14 build.
+build architecture="x86_64" epoch=1770408856 {
+    toolchain solver="sat-v2" {
+        publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        // The kernel layer supplies Perl for the upstream test suite.
+        package "build/seed-kernel"
+    }
+    version "1.4.21-1" upstream="1.4.21"
+    manifest "m4.kdl" sha256="b51b7e63582f1a2e71fe6a8635def941cbaeb419cd7ca3297edeb37d9981de52"
+    source "m4-1.4.21.tar.xz" size=2080016 sha256="f25c6ab51548a73a75558742fb031e0625d6485fe5f9155949d6486a2408ab66" url="https://ftp.gnu.org/gnu/m4/m4-1.4.21.tar.xz"
+    script """
+    tar -xJf "$CPS_SOURCES/m4-1.4.21.tar.xz"
+    cd m4-1.4.21
+    # Glibc exposes addchdir through a header alias to addchdir_np. Gnulib's
+    # symbol-only probe misses it and creates a recursive replacement.
+    cat > cps-spawn-check.c <<'PROBE'
+    #define _GNU_SOURCE 1
+    #include <spawn.h>
+    int main(void) {
+        posix_spawn_file_actions_t actions;
+        return posix_spawn_file_actions_addchdir(&actions, ".");
+    }
+    PROBE
+    if cc -Werror=implicit-function-declaration cps-spawn-check.c -o cps-spawn-check; then
+        export ac_cv_func_posix_spawn_file_actions_addchdir=yes
+    fi
+    CFLAGS="-O2 -fstack-protector-strong -D_FORTIFY_SOURCE=3" LDFLAGS="-Wl,-z,relro,-z,now" \\
+        ./configure --prefix=/usr --disable-nls
+    make
+    make check VERBOSE=yes
+    make DESTDIR="$DESTDIR" install
+    rm -f "$DESTDIR/usr/share/info/dir"
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/m4/COPYING"
+    """
+}

@@ -54,6 +54,11 @@ replaces.
 Goal: no published package depends on `seed` at run time, and the
 toolchain itself is built by CPS from pinned sources.
 
+The [LFS recipe migration](lfs-migration.md) has started with zlib, M4,
+sed, diffutils, and patch. These recipes still build with the stage-0 seed;
+the compiler, its prerequisites, and the `build/base` bundle below remain
+the next toolchain work.
+
 1. **`system/bubblewrap`** (with `library/libcap`) first. CPS needs
    `/usr/bin/bwrap` for every build and every trigger, so a Canopa image
    cannot build or run triggers without it. Then `system/cps` requires it.

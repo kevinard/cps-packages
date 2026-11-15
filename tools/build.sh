@@ -112,18 +112,34 @@ approve() {
 
 built=() published=() up_to_date=() failed=() skipped=()
 build_one() {
-    local recipe=$1 rel=$2 dir=${2%/*} bundle log staging sha manifest name version
+    local recipe=$1 rel=$2 dir=${2%/*} bundle log staging sha input_sha manifest name version
     bundle=$cache/bundles/${dir//\//-}
     log=$cache/logs/${dir//\//-}.log
+    if ! "$cps" recipe repin --check --manifests --local-sources "$recipe" > /dev/null; then
+        return 1
+    fi
+    # A published version keeps its exact catalog pins. Advancing canopa
+    # with an unrelated package (or this recipe's own output) must not
+    # rebuild the same version with a different signed attestation. Bump
+    # the recipe revision when it needs a new Canopa toolchain input.
+    input_sha=$(printf '%s\n%s\n' "$(sha "$recipe")" "$seed_catalog" | sha256sum | cut -d' ' -f1)
+    if [[ -d $bundle && -f $bundle.published && -f $bundle.inputs \
+        && $(cat "$bundle.inputs") == "$input_sha" ]]; then
+        up_to_date+=("$dir")
+        return 0
+    fi
     # Toolchain pins name this machine's catalogs, so they are set here, in
     # the staged copy, and never in recipes/.
     local pins=(--toolchain-catalog "seed=$seed_catalog" --trust-root "$keys/seed.trust.json")
     if [[ -f $repo/current ]]; then
         pins+=(--toolchain-catalog "canopa=$(cat "$repo/current")" --trust-root "$keys/canopa.trust.json")
     fi
-    "$cps" recipe repin "${pins[@]}" "$recipe" >/dev/null
+    if ! "$cps" recipe repin "${pins[@]}" "$recipe" >/dev/null; then
+        return 1
+    fi
     sha=$(sha "$recipe")
     if [[ -f $bundle.published && $(cat "$bundle.published") == "$sha" ]]; then
+        printf '%s\n' "$input_sha" > "$bundle.inputs"
         up_to_date+=("$dir")
         return 0
     fi
@@ -155,7 +171,7 @@ build_one() {
         return 1
     fi
     rm -rf -- "$staging"
-    rm -rf -- "$bundle" "$bundle.published"
+    rm -rf -- "$bundle" "$bundle.published" "$bundle.inputs"
     if ! "$cps" build --toolchain-config "$(toolchain_config "$recipe")" --source-cache "$cache/sources" \
         --output "$bundle" --check-reproducible --key "$keys/builder.der" \
         "$recipe" >> "$log" 2>&1; then
@@ -184,6 +200,7 @@ build_one() {
         return 1
     fi
     printf '%s\n' "$sha" > "$bundle.published"
+    printf '%s\n' "$input_sha" > "$bundle.inputs"
     published+=("$dir")
 }
 

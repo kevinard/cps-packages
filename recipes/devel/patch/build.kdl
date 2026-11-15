@@ -1,0 +1,21 @@
+schema-version 1 kind="build-recipe"
+// Based on canopa-linux's LFS 13.1-systemd section 8.71 build.
+build architecture="x86_64" epoch=1743267130 {
+    toolchain solver="sat-v2" {
+        publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/seed-kernel"
+    }
+    version "2.8.0-1" upstream="2.8"
+    manifest "patch.kdl" sha256="e582d01d90380dd1fdc4a3d01f29f6fc6e8acdf6e6aa721707bf9e5d5d349d6b"
+    source "patch-2.8.tar.xz" size=907208 sha256="f87cee69eec2b4fcbf60a396b030ad6aa3415f192aa5f7ee84cad5e11f7f5ae3" url="https://ftp.gnu.org/gnu/patch/patch-2.8.tar.xz"
+    script """
+    tar -xJf "$CPS_SOURCES/patch-2.8.tar.xz"
+    cd patch-2.8
+    CFLAGS="-O2 -fstack-protector-strong -D_FORTIFY_SOURCE=3" LDFLAGS="-Wl,-z,relro,-z,now" \\
+        ./configure --prefix=/usr --disable-nls
+    make
+    make check
+    make DESTDIR="$DESTDIR" install
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/patch/COPYING"
+    """
+}

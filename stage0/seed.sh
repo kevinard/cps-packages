@@ -38,7 +38,10 @@ command -v pacman >/dev/null || die 'stage0 copies the toolchain of an Arch Linu
 [[ $arch == x86_64 ]] || die 'stage0 is written for x86_64 hosts'
 cps=$(cps_binary)
 stage0=$cache/stage0
+seed_script_sha=$(sha "$top/stage0/seed.sh")
 if [[ -f $stage0/repo/current && $force == false ]]; then
+    [[ -f $stage0/seed-script.sha256 && $(cat "$stage0/seed-script.sha256") == "$seed_script_sha" ]] \
+        || die 'the cached seed predates this seed.sh; run tools/build.sh --reseed'
     note "seed already published: $(cat "$stage0/repo/current") (use --force to rebuild)"
     exit 0
 fi
@@ -147,9 +150,9 @@ base=$work/seed-c
 copy_elf "$base" /usr/bin/bash bin/sh
 ln -s sh "$base/bin/bash"
 copy_tools "$base" ar as awk basename bzip2 cat chmod cmp cp cut date dd diff dirname echo env \
-    expr find gcc grep gzip head install ld ln ls make mkdir mktemp mv nm objcopy objdump od \
-    patch pkg-config printf ranlib readelf readlink realpath rm rmdir sed sleep sort stat strip \
-    tail tar touch tr true uname uniq wc whoami xargs xz yes
+    expr find gcc getconf grep gzip head id install ld ln locale ls make mkdir mkfifo mktemp mv nm objcopy objdump od \
+    patch pkg-config printf pwd ranlib readelf readlink realpath rm rmdir sed sleep sort stat strip \
+    seq tail tar tee timeout touch tr true uname uniq wc whoami xargs xz yes
 ln -s gcc "$base/usr/bin/cc"
 for tool in cc1 collect2 lto-wrapper; do
     binary=$(gcc -print-prog-name="$tool")
@@ -267,12 +270,14 @@ for path in usr/include/{gelf,libelf}.h usr/lib/{libelf.so.1,pkgconfig/libelf.pc
     copy_file "$work/full-seed-kernel" "/$path" "$path"
 done
 ln -s libelf.so.1 "$work/full-seed-kernel/usr/lib/libelf.so"
-# certs/extract-cert and module signing build against libcrypto, whose
-# library build/seed-c already ships.
+# certs/extract-cert and module signing need matching OpenSSL headers and
+# libcrypto. The host's current SONAME need not be the one seed-c loads.
 while IFS= read -r path; do
     copy_file "$work/full-seed-kernel" "$path" "${path#/}"
 done < <(pacman -Qlq openssl | awk '/^\/usr\/include\/openssl\/.*[^\/]$/ || /^\/usr\/lib\/pkgconfig\/libcrypto\.pc$/')
-ln -s libcrypto.so.3 "$work/full-seed-kernel/usr/lib/libcrypto.so"
+crypto_library=$(realpath -e -- /usr/lib/libcrypto.so)
+copy_file "$work/full-seed-kernel" "$crypto_library" "${crypto_library#/}"
+ln -s "${crypto_library##*/}" "$work/full-seed-kernel/usr/lib/libcrypto.so"
 mkdir -p -- "$work/full-seed-kernel/usr/share"
 cp -RL -- /usr/share/bison "$work/full-seed-kernel/usr/share/"
 # perl needs its own library tree.
@@ -313,4 +318,5 @@ publish build/seed-kernel "$work/seed-kernel" build/seed-c
     pacman -Q glibc gcc binutils linux-api-headers make bash python meson ninja perl 2>/dev/null
     printf 'rustc %s\n' "$(rustc -V)"
 } > "$stage0/host.txt"
+printf '%s\n' "$seed_script_sha" > "$stage0/seed-script.sha256"
 note "published seed catalog $(cat "$stage0/repo/current")"

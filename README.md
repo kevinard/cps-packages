@@ -17,7 +17,7 @@ Packages never ship files under `/var`.
 | `recipes/CATEGORY/NAME/` | One recipe: `build.kdl`, its manifest templates, and checked-in sources such as patches and config fragments. The directory is the name of the package it produces. |
 | `stage0/` | The bootstrap seed: a script that copies this host's toolchain into a local repository. **Untrusted**; see [stage0/README.md](stage0/README.md). |
 | `tools/` | The build, pin, and check scripts. |
-| `docs/` | [Bootstrap roadmap](docs/bootstrap.md), [static user and group IDs](docs/uids.md), and [CPS on other distributions](docs/foreign-distros.md). |
+| `docs/` | [Bootstrap roadmap](docs/bootstrap.md), [LFS recipe migration](docs/lfs-migration.md), [static user and group IDs](docs/uids.md), and [CPS on other distributions](docs/foreign-distros.md). |
 | `cps.pin` | The exact CPS commit this tree is written for. |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Recipe conventions and policy. |
 | `.cache/` | Everything a build produces. Git-ignored. |
@@ -59,8 +59,12 @@ tools/check.sh                     # what CI checks: pins, build order, lint
    `cps build --check-reproducible` with a signed attestation, approves the
    recipe digest in the local publish policy, and runs `cps publish bundle`.
 
-Rerunning it skips recipes whose staged digest was already published. Name
-recipes to build only those, as in `tools/build.sh library/sqlite`.
+Rerunning it skips published recipes whose source pins, templates, recipe,
+and seed catalog are unchanged. Their exact Canopa toolchain catalog pins
+stay frozen with that build, so adding an unrelated package does not change
+an existing version's attestation. Bump a recipe's revision to rebuild it
+against an updated Canopa dependency. Name recipes to build only those, as
+in `tools/build.sh library/sqlite`.
 
 Committed recipes pin the seed by the all-zero digest: the seed is built on
 each machine and signed with that machine's key, so its catalog digest is

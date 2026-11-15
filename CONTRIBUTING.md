@@ -33,6 +33,10 @@ and [concepts](https://github.com/kevinard/cps/blob/main/docs/concepts.md).
 - `epoch` is the upstream release time (`SOURCE_DATE_EPOCH`), not the time
   you wrote the recipe.
 
+An unchanged published recipe keeps the toolchain catalog pins used for
+that build. To rebuild it against an updated Canopa dependency, bump its
+revision; adding an unrelated recipe does not replace its attestation.
+
 ## Pins
 
 A recipe pins everything it reads: the toolchain catalog and trust root of
