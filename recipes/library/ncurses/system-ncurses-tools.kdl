@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "system/ncurses-tools" publisher="canopa" summary="ncurses tools tools" license="MIT" homepage="https://invisible-island.net/ncurses/" {
+    require "system/busybox"
+    require "system/glibc"
+    require "library/ncurses"
+    collect "usr/bin/**"
+}

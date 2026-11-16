@@ -1,0 +1,71 @@
+schema-version 1 kind="build-recipe"
+// Converted from Canopa LFS 13.1-systemd; redirected archives use the
+// byte-verified LFS source mirror. Security updates are recorded in the migration guide.
+build architecture="x86_64" epoch=1786536204 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "system/filesystem"
+        package "build/seed-kernel"
+        package "cps://canopa/system/systemd"
+        package "cps://canopa/library/ncurses"
+        package "cps://canopa/devel/dejagnu"
+    }
+    version "4.0.7-1" upstream="4.0.7"
+    manifest "library-procps.kdl" sha256="d15747579c7faafad360507ef77ddb1e97aae6f736f50b06bd49109ab57b34fc"
+    manifest "package.kdl" sha256="5bb984ad396b2945a4ab3b64dfe57ed33ed49084f8106dd16b7be1c81c697ca4"
+    source "procps-ng-4.0.7.tar.xz" size=1588352 sha256="9d2021f47a4501c667862c9942a92d1953694b21d11bcd1702e83eb594e3d67d" url="https://ftp.osuosl.org/pub/lfs/lfs-packages/13.1/procps-ng-4.0.7.tar.xz"
+    source "0001-existing-path-traversal-fixture.patch" size=955 sha256="9f770772aaaddb0d63d61259668f2c58c95c9b23e55dcfbbcb2c66832372d944"
+    script """
+    set -o pipefail
+    export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"
+    export CXXFLAGS="$CFLAGS"
+    export LDFLAGS="-Wl,--build-id -Wl,-z,relro,-z,now"
+    mkdir -p "$DESTDIR"/usr/{bin,lib/pkgconfig,include,share/{doc,info,man}} "$DESTDIR/etc"
+    tar -xf "$CPS_SOURCES/procps-ng-4.0.7.tar.xz"
+    cd "procps-ng-4.0.7"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0001-existing-path-traversal-fixture.patch"
+    ./configure --prefix=/usr --disable-kill                           \\
+                --docdir=/usr/share/doc/procps-ng-4.0.7 \\
+                --disable-static                        \\
+                --disable-kill                          \\
+                --enable-watch8bit                      \\
+                --with-systemd
+    
+    make
+    
+    make check VERBOSE=yes 2>&1 | tee /build/procps-check.log
+    grep -Eq '^# of expected passes[[:space:]]+[1-9][0-9]*$' /build/procps-check.log
+    if grep -Eq '^(FAIL|ERROR|UNRESOLVED|XPASS):|^# of unexpected' /build/procps-check.log; then
+        exit 1
+    fi
+    
+    make DESTDIR="$DESTDIR" install
+    
+    # LFS removes libtool archives and the generated shared Info index.
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+    find "$DESTDIR" -name perllocal.pod -delete
+    # uptime is supplied by system/coreutils.
+    rm -f "$DESTDIR/usr/bin/uptime" "$DESTDIR/usr/share/man/man1/uptime.1"
+    
+    # Canopa has a merged /usr, and state under /var is never packaged.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+    
+    install -d "$DESTDIR/usr/share/licenses/procps-ng"
+    find /build/procps-ng-4.0.7 -maxdepth 1 -type f \\( -iname "COPYING*" -o -iname "LICENSE*" -o -iname "COPYRIGHT*" \\) -exec install -m644 {} "$DESTDIR/usr/share/licenses/procps-ng/" \\;
+    """
+}

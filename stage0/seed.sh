@@ -38,7 +38,7 @@ command -v pacman >/dev/null || die 'stage0 copies the toolchain of an Arch Linu
 [[ $arch == x86_64 ]] || die 'stage0 is written for x86_64 hosts'
 cps=$(cps_binary)
 stage0=$cache/stage0
-seed_script_sha=$(sha "$top/stage0/seed.sh")
+seed_script_sha=$(printf '%s\n%s\n' "$(sha "$top/stage0/seed.sh")" "$(sha "$top/stage0/split.py")" | sha256sum | cut -d' ' -f1)
 if [[ -f $stage0/repo/current && $force == false ]]; then
     [[ -f $stage0/seed-script.sha256 && $(cat "$stage0/seed-script.sha256") == "$seed_script_sha" ]] \
         || die 'the cached seed predates this seed.sh; run tools/build.sh --reseed'
@@ -150,11 +150,12 @@ base=$work/seed-c
 copy_elf "$base" /usr/bin/bash bin/sh
 ln -s sh "$base/bin/bash"
 copy_tools "$base" ar as awk basename bzip2 cat chmod cmp cp cut date dd diff dirname echo env \
-    expr find gcc getconf grep gzip head id install ld ln locale ls make mkdir mkfifo mktemp mv nm objcopy objdump od \
+    expr find gcc g++ getconf grep gzip head id install ld ln locale ls make mkdir mkfifo mktemp mv nm objcopy objdump od \
     patch pkg-config printf pwd ranlib readelf readlink realpath rm rmdir sed sleep sort stat strip \
     seq tail tar tee timeout touch tr true uname uniq wc whoami xargs xz yes
 ln -s gcc "$base/usr/bin/cc"
-for tool in cc1 collect2 lto-wrapper; do
+ln -s g++ "$base/usr/bin/c++"
+for tool in cc1 cc1plus collect2 lto-wrapper; do
     binary=$(gcc -print-prog-name="$tool")
     copy_elf "$base" "$binary" "${binary#/}"
 done
@@ -165,7 +166,7 @@ for file in crt1.o Scrt1.o crti.o crtn.o crtbegin.o crtbeginS.o crtbeginT.o crte
     copy_file "$base" "$path" "${path#/}"
 done
 for file in libgcc_s_asneeded.so libatomic_asneeded.a libatomic_asneeded.so \
-    libatomic.a libatomic.so libatomic.so.1; do
+    libatomic.a libatomic.so libatomic.so.1 libstdc++.so libstdc++.so.6 libstdc++.a libsupc++.a; do
     path=$(gcc -print-file-name="$file")
     if [[ $path == /* ]]; then
         path=$(realpath -ms -- "$path")
@@ -179,6 +180,9 @@ cp -RL -- "$gcc_include/." "$base/${gcc_include#/}/"
 while IFS= read -r file; do
     copy_file "$base" "$file" "${file#/}"
 done < <(pacman -Qlq glibc linux-api-headers | awk '/^\/usr\/include\/.*[^\/]$/ || /^\/usr\/lib\/[^/]+\.a$/')
+while IFS= read -r file; do
+    copy_file "$base" "$file" "${file#/}"
+done < <(pacman -Qlq gcc | awk '/^\/usr\/include\/c\+\+\/.*[^\/]$/')
 
 (cd -- "$base" && find . -type f -printf '%P\n') > "$work/seed-c.files"
 complete_libraries "$base" "$work/seed-c.files"
@@ -307,11 +311,8 @@ publish() {
     "$cps" publish manifests --repo "$stage0/repo" --proto "$proto" --key "$cache/keys/seed.der" \
         "$work/manifest.kdl" >&2
 }
-publish system/elf-runtime "$runtime"
-publish build/seed-c "$base" system/elf-runtime
-publish build/seed-rust "$work/seed-rust" build/seed-c
-publish build/seed-meson "$work/seed-meson" build/seed-c
-publish build/seed-kernel "$work/seed-kernel" build/seed-c
+python3 "$top/stage0/split.py" --cps "$cps" --work "$work" --repo "$stage0/repo" \
+    --key "$cache/keys/seed.der" --manifests "$stage0" >&2
 {
     printf '# Host the stage0 seed was taken from. Untrusted: see stage0/README.md.\n'
     printf 'host-kernel %s\n' "$(uname -r)"

@@ -1,0 +1,84 @@
+schema-version 1 kind="build-recipe"
+// Converted from Canopa LFS 13.1-systemd; redirected archives use the
+// byte-verified LFS source mirror. Security updates are recorded in the migration guide.
+build architecture="x86_64" epoch=1784117078 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "system/filesystem"
+        package "build/seed-kernel"
+        package "cps://canopa/system/coreutils"
+        package "cps://canopa/library/zlib"
+        package "cps://canopa/library/bzip2"
+        package "cps://canopa/library/gdbm"
+        package "cps://canopa/library/libxcrypt"
+    }
+    version "5.44.0-1" upstream="5.44.0"
+    manifest "package.kdl" sha256="d4b876224fd1cb7734b1b5499dda778ad8b033dbd7b9d312dbea8ab02942fad2"
+    source "perl-5.44.0.tar.xz" size=14919940 sha256="505cf43912e9480495c344c70260452e32aa2a73c546a026b3f100053b23ce91" url="https://www.cpan.org/src/5.0/perl-5.44.0.tar.xz"
+    source "0001-env-null-tests.patch" size=956 sha256="047bb892043c1ee2be4f47809ae5ab8ecbc65f48bae62830d99154871bc3ff6f"
+    source "0002-reproducible-timestamps.patch" size=1201 sha256="66783e117cef0e92f440ad10375ca4dfa53c9f33cd0d485262874742a0de9eef"
+    script """
+    export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"
+    export CXXFLAGS="$CFLAGS"
+    export LDFLAGS="-Wl,--build-id -Wl,-z,relro,-z,now"
+    mkdir -p "$DESTDIR"/usr/{bin,lib/pkgconfig,include,share/{doc,info,man}} "$DESTDIR/etc"
+    tar -xf "$CPS_SOURCES/perl-5.44.0.tar.xz"
+    cd "perl-5.44.0"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0001-env-null-tests.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0002-reproducible-timestamps.patch"
+    export BUILD_ZLIB=False
+    export BUILD_BZIP2=0
+    
+    sh Configure -des -Dcf_by=canopa -Dmyhostname=build -Dmydomain=.canopa -Dcf_time="$(date -u -d "@$SOURCE_DATE_EPOCH")"                                          \\
+                 -D prefix=/usr                                \\
+                 -D vendorprefix=/usr                          \\
+                 -D privlib=/usr/lib/perl5/5.44/core_perl      \\
+                 -D archlib=/usr/lib/perl5/5.44/core_perl      \\
+                 -D sitelib=/usr/lib/perl5/5.44/site_perl      \\
+                 -D sitearch=/usr/lib/perl5/5.44/site_perl     \\
+                 -D vendorlib=/usr/lib/perl5/5.44/vendor_perl  \\
+                 -D vendorarch=/usr/lib/perl5/5.44/vendor_perl \\
+                 -D man1dir=/usr/share/man/man1                \\
+                 -D man3dir=/usr/share/man/man3                \\
+                 -D pager="/usr/bin/less -isR"                 \\
+                 -D useshrplib                                 \\
+                 -D usethreads
+    
+    cf_time_expected=$(date -u -d "@$SOURCE_DATE_EPOCH")
+    grep -Fx "cf_time='$cf_time_expected'" config.sh
+    make
+    
+    TEST_JOBS=$(nproc) make minitest_notty
+    
+    make DESTDIR="$DESTDIR" install
+    # Perl installs its shared runtime and XS modules read-only. CPS strips
+    # their debug data before sealing the output payload.
+    find "$DESTDIR/usr/lib/perl5" -type f -name '*.so*' -exec chmod u+w {} \\;
+    unset BUILD_ZLIB BUILD_BZIP2
+    
+    # LFS removes libtool archives and the generated shared Info index.
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+    find "$DESTDIR" -name perllocal.pod -delete
+    
+    # Canopa has a merged /usr, and state under /var is never packaged.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+    
+    install -d "$DESTDIR/usr/share/licenses/perl"
+    find /build/perl-5.44.0 -maxdepth 1 -type f \\( -iname "COPYING*" -o -iname "LICENSE*" -o -iname "COPYRIGHT*" \\) -exec install -m644 {} "$DESTDIR/usr/share/licenses/perl/" \\;
+    """
+}

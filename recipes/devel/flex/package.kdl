@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "devel/flex" publisher="canopa" summary="flex tools" license="BSD-2-Clause" homepage="https://github.com/westes/flex" {
+    require "devel/m4"
+    require "system/glibc"
+    require "library/libfl"
+    collect "usr/bin/**"
+}

@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/libfl" publisher="canopa" summary="libfl shared library" license="BSD-2-Clause" homepage="https://github.com/westes/flex" {
+    collect "usr/lib/**"
+    collect "usr/include/**"
+    collect "usr/share/**"
+}

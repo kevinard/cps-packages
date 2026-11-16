@@ -1,0 +1,70 @@
+schema-version 1 kind="build-recipe"
+// Converted from Canopa LFS 13.1-systemd; redirected archives use the
+// byte-verified LFS source mirror. Security updates are recorded in the migration guide.
+build architecture="x86_64" epoch=1517752543 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "system/filesystem"
+        package "build/seed-kernel"
+        package "cps://canopa/system/coreutils"
+        package "cps://canopa/devel/tcl"
+    }
+    version "5.45.4-4" upstream="5.45.4"
+    manifest "library-expect.kdl" sha256="067da35506fadb1d77255422da777fca0927ad4bbd65d46361df59d07277694c"
+    manifest "package.kdl" sha256="88d1a7e651fe2631b379948cc60e5b31531272283a85c005ccd2c9971682bc96"
+    source "expect5.45.4.tar.gz" size=632363 sha256="49a7da83b0bdd9f46d04a04deec19c7767bb9a323e40c4781f89caf760b92c34" url="https://ftp.osuosl.org/pub/lfs/lfs-packages/13.1/expect5.45.4.tar.gz"
+    source "0001-expect-5-45-4-gcc15-1.patch" size=12343 sha256="7bd33d08e1b87aeb1f2f76a86d680d4a120bf8619f1bdee0af19ccab8ee320e8"
+    script """
+    set -o pipefail
+    export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"
+    export CXXFLAGS="$CFLAGS"
+    export LDFLAGS="-Wl,--build-id -Wl,-z,relro,-z,now"
+    mkdir -p "$DESTDIR"/usr/{bin,lib/pkgconfig,include,share/{doc,info,man}} "$DESTDIR/etc"
+    tar -xf "$CPS_SOURCES/expect5.45.4.tar.gz"
+    cd "expect5.45.4"
+    
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0001-expect-5-45-4-gcc15-1.patch"
+    
+    ./configure --prefix=/usr           \\
+                --with-tcl=/usr/lib     \\
+                --enable-shared         \\
+                --disable-rpath         \\
+                --mandir=/usr/share/man \\
+                --with-tclinclude=/usr/include
+    
+    sed -i '/^SHLIB_LD[[:space:]]*=/s/$/ -Wl,-soname,libexpect5.45.4.so/' Makefile
+    make
+    
+    make test 2>&1 | tee /build/expect-tests.log
+    if grep -E 'Failed[[:space:]]+[1-9]|^Test file error|==== .* FAILED' /build/expect-tests.log; then exit 1; fi
+    
+    make DESTDIR="$DESTDIR" install
+    mv "$DESTDIR/usr/lib/expect5.45.4/libexpect5.45.4.so" "$DESTDIR/usr/lib/libexpect5.45.4.so"
+    ln -s ../libexpect5.45.4.so "$DESTDIR/usr/lib/expect5.45.4/libexpect5.45.4.so"
+    
+    # LFS removes libtool archives and the generated shared Info index.
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+    find "$DESTDIR" -name perllocal.pod -delete
+    
+    # Canopa has a merged /usr, and state under /var is never packaged.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+    
+    install -d "$DESTDIR/usr/share/licenses/expect"
+    find /build/expect5.45.4 -maxdepth 1 -type f \\( -iname "COPYING*" -o -iname "LICENSE*" -o -iname "COPYRIGHT*" \\) -exec install -m644 {} "$DESTDIR/usr/share/licenses/expect/" \\;
+    """
+}

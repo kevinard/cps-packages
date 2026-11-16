@@ -78,9 +78,9 @@ Follow CPS's rule of one mechanism per problem (`docs/concepts.md` in CPS):
   such as libtool `.la` files.
 - Libraries ship in `/usr/lib` with a `DT_SONAME`, so CPS generates their
   `cap/elf/...` dependencies; never write those by hand. Declare
-  `require "system/elf-runtime"` in a package with dynamically linked
-  executables, because the program interpreter is not a library
-  dependency. Add a versioned `require` only for a real minimum version.
+  `require "system/glibc"` in a package with dynamically linked
+  executables: Glibc owns the program interpreter, which is not a library
+  dependency. `system/elf-runtime` is a compatibility bundle for older images. Add a versioned `require` only for a real minimum version.
 - Competing implementations of one command, such as `/usr/bin/sh`, use a
   mediated link (`mediate "usr/bin/sh" group="sh" priority=N`).
 - Owners are numeric. `uid=0 gid=0` unless the file needs a static ID from

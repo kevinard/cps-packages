@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/mpdecimal" publisher="canopa" summary="mpdecimal shared library" license="BSD-2-Clause" homepage="https://www.bytereef.org/mpdecimal/" {
+    collect "usr/**"
+}

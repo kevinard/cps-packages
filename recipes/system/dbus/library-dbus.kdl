@@ -1,0 +1,9 @@
+schema-version 1 kind="package-manifest"
+package "library/dbus" publisher="canopa" summary="D-Bus client library" license="AFL-2.1 OR GPL-2.0-or-later" homepage="https://www.freedesktop.org/wiki/Software/dbus/" {
+    collect "usr/lib/libdbus*"
+    collect "usr/lib/dbus-1.0/include/**" facet="devel"
+    collect "usr/lib/pkgconfig/**"
+    collect "usr/lib/cmake/**"
+    collect "usr/include/**"
+    collect "usr/share/licenses/**"
+}

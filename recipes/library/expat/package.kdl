@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/expat" publisher="canopa" summary="expat shared library" license="MIT" homepage="https://libexpat.github.io/" {
+    collect "usr/lib/**"
+    collect "usr/include/**"
+    collect "usr/share/**"
+}

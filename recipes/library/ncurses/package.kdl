@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/ncurses" publisher="canopa" summary="ncurses shared library" license="MIT" homepage="https://invisible-island.net/ncurses/" {
+    collect "usr/lib/**"
+    collect "usr/include/**"
+    collect "usr/share/**"
+}

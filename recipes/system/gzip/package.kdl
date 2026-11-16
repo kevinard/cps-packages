@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "system/gzip" publisher="canopa" summary="gzip tools" license="GPL-3.0-or-later" homepage="https://www.gnu.org/software/gzip/" {
+    require "system/bash"
+    require "system/grep"
+    require "system/glibc"
+    collect "usr/**"
+}

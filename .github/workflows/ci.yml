@@ -1,8 +1,4 @@
 # Pin and policy checks only; nothing is built or published here.
-#
-# This workflow has never run on GitHub. It needs the commit in cps.pin to
-# be fetchable from CPS_URL, which is not true while that commit only
-# exists on an unpushed CPS branch.
 name: checks
 on:
   push:

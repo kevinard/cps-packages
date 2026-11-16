@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "system/psmisc" publisher="canopa" summary="psmisc tools" license="GPL-2.0-or-later" homepage="https://gitlab.com/psmisc/psmisc" {
+    require "system/glibc"
+    require "system/bash"
+    collect "usr/**"
+}

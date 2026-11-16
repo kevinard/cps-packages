@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "devel/bc" publisher="canopa" summary="bc tools" license="BSD-2-Clause" homepage="https://git.gavinhoward.com/gavin/bc" {
+    require "system/glibc"
+    collect "usr/**"
+}

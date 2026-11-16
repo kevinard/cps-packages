@@ -25,13 +25,15 @@ the output reproduces itself, and from then on no recipe pins `seed`. See
 
 ## What it publishes
 
-Five packages, version `1.0.0-0`, each with the summary "Stage 0 seed:
-untrusted host toolchain":
-
-- `system/elf-runtime`: the loader and C/GCC runtime libraries
-- `build/seed-c`: the C toolchain and base utilities
-- `build/seed-rust`, `build/seed-meson`, `build/seed-kernel`: layers on top
-  of `build/seed-c` that ship only their own additional paths
+Component packages and four dependency bundles, version `1.0.0-0`,
+carry the summary "Stage 0 seed: untrusted host toolchain".
+`split.py` gives components the identities used by source recipes:
+`system/glibc`, `system/gcc-libs`, `devel/gcc`, `devel/binutils`, library
+packages, and build utilities. The `build/seed-c`, `build/seed-rust`,
+`build/seed-meson`, and `build/seed-kernel` bundles depend on these
+components without owning duplicate files. `system/elf-runtime` is a
+compatibility bundle. Source-built Canopa components can replace seed
+components in a mixed toolchain; recipes prefer the Canopa publisher.
 
 Each layer copies every shared library its programs and extension modules
 load. An extension module whose library the host does not have (Python's
@@ -45,7 +47,7 @@ note. `host.txt` records the host's package versions.
 digest and therefore discards the local canopa repository too: every
 package was built from the old seed.
 
-The seed records the digest of `seed.sh`. After the script changes, a
+The seed records a combined digest of `seed.sh` and `split.py`. After the script changes, a
 normal build refuses to reuse the old seed and requests `--reseed`; this
 keeps new toolchain inputs from being silently absent in a cached seed.
 The base layer includes the identity, locale, and process utilities used

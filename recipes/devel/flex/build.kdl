@@ -1,0 +1,60 @@
+schema-version 1 kind="build-recipe"
+// Converted from Canopa LFS 13.1-systemd; redirected archives use the
+// byte-verified LFS source mirror. Security updates are recorded in the migration guide.
+build architecture="x86_64" epoch=1494103103 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "system/filesystem"
+        package "build/seed-kernel"
+        package "cps://canopa/devel/m4"
+    }
+    version "2.6.4-2" upstream="2.6.4"
+    manifest "library-libfl.kdl" sha256="1fb1987c3a4e461cb641e7cc968f2d2ae9f054744b9d38ead629f93f2a1389d0"
+    manifest "package.kdl" sha256="0a1dbf9df7028d6b38ffd4dbe8fceac336a741d9f11fa4a46cca55e162540432"
+    source "flex-2.6.4.tar.gz" size=1419096 sha256="e87aae032bf07c26f85ac0ed3250998c37621d95f8bd748b31f15b33c45ee995" url="https://ftp.osuosl.org/pub/lfs/lfs-packages/13.1/flex-2.6.4.tar.gz"
+    script """
+    export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"
+    export CXXFLAGS="$CFLAGS"
+    export LDFLAGS="-Wl,--build-id -Wl,-z,relro,-z,now"
+    mkdir -p "$DESTDIR"/usr/{bin,lib/pkgconfig,include,share/{doc,info,man}} "$DESTDIR/etc"
+    tar -xf "$CPS_SOURCES/flex-2.6.4.tar.gz"
+    cd "flex-2.6.4"
+    ./configure --prefix=/usr    \\
+                --disable-static \\
+                --docdir=/usr/share/doc/flex-2.6.4
+    
+    make
+    
+    make check VERBOSE=yes
+    
+    make DESTDIR="$DESTDIR" install
+    
+    ln -sv flex   $DESTDIR/usr/bin/lex
+    ln -sv flex.1 $DESTDIR/usr/share/man/man1/lex.1
+    
+    # LFS removes libtool archives and the generated shared Info index.
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+    find "$DESTDIR" -name perllocal.pod -delete
+    
+    # Canopa has a merged /usr, and state under /var is never packaged.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+    
+    install -d "$DESTDIR/usr/share/licenses/flex"
+    find /build/flex-2.6.4 -maxdepth 1 -type f \\( -iname "COPYING*" -o -iname "LICENSE*" -o -iname "COPYRIGHT*" \\) -exec install -m644 {} "$DESTDIR/usr/share/licenses/flex/" \\;
+    """
+}

@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "devel/automake" publisher="canopa" summary="automake tools" license="GPL-3.0-or-later" homepage="https://www.gnu.org/software/automake/" {
+    require "devel/perl"
+    require "devel/autoconf"
+    require "system/bash"
+    require "system/glibc"
+    collect "usr/**"
+}

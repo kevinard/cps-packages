@@ -1,0 +1,99 @@
+schema-version 1 kind="build-recipe"
+// Converted from Canopa LFS 13.1-systemd; redirected archives use the
+// byte-verified LFS source mirror. Security updates are recorded in the migration guide.
+build architecture="x86_64" epoch=1785020400 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "system/filesystem"
+        package "build/seed-kernel"
+        package "cps://canopa/system/gawk"
+        package "cps://canopa/library/zlib"
+        package "cps://canopa/library/zstd"
+        package "cps://canopa/devel/dejagnu"
+    }
+    version "2.47-3" upstream="2.47"
+    option FULL_TESTS "0"
+    manifest "library-binutils.kdl" sha256="44419d4e63889036ab3b3915e5c38d62e687a670d1d6a02b52561b8590ed2b38"
+    manifest "package.kdl" sha256="78461fa80770db8cd4e361da1d14f12eeb913b4ae6900f1354077d0b69eea841"
+    source "binutils-2.47.tar.xz" size=29034716 sha256="154ab23b60070e8f27013c22977f1129425d67d1e8acd6e13010e617811e4cff" url="https://sourceware.org/pub/binutils/releases/binutils-2.47.tar.xz"
+    script """
+    export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"
+    export CXXFLAGS="$CFLAGS"
+    export LDFLAGS="-Wl,--build-id -Wl,-z,relro,-z,now"
+    mkdir -p "$DESTDIR"/usr/{bin,lib/pkgconfig,include,share/{doc,info,man}} "$DESTDIR/etc"
+    tar -xf "$CPS_SOURCES/binutils-2.47.tar.xz"
+    cd "binutils-2.47"
+    mkdir -v build
+    cd       build
+    
+    ../configure --prefix=/usr       \\
+                 --sysconfdir=/etc   \\
+                 --enable-ld=default \\
+                 --enable-plugins    \\
+                 --enable-shared     \\
+                 --disable-werror    \\
+                 --enable-64-bit-bfd \\
+                 --enable-new-dtags  \\
+                 --with-system-zlib  \\
+                 --with-lib-path=/usr/lib \\
+                 --enable-default-hash-style=gnu
+    
+    make tooldir=/usr
+    
+    # The seed compiler lacks lto1. Source GCC and build/base run LTO
+    # integration checks; FULL_TESTS=1 also runs the upstream LTO groups.
+    test_flags=
+    if [ "$CPS_BUILD_FULL_TESTS" != 1 ]; then
+        test_flags="--ignore 'lto.exp lto-binutils.exp'"
+    fi
+    test_status=0
+    # Archive tests deliberately check current, non-deterministic mtimes.
+    env -u SOURCE_DATE_EPOCH make -k check VERBOSE=yes RUNTESTFLAGS="$test_flags" > /build/binutils-tests.log 2>&1 || test_status=$?
+    cat /build/binutils-tests.log
+    # DejaGNU 1.6 treats --ignore=...exp as a test filename because its
+    # suffix matcher precedes option parsing. Use a separate argument and
+    # require every DejaGNU tool to have actually executed tests.
+    for suite in binutils gas ld gprofng libctf libsframe; do
+        summary=$(find "$suite" -type f -name "$suite.sum")
+        test -n "$summary"
+        grep -Eq '^# of expected passes[[:space:]]+[1-9][0-9]*' "$summary"
+    done
+    # LFS 13.1 records this one gprofng failure (no calltree). Reject every
+    # other unexpected DejaGNU result and unexplained make failure.
+    awk '/^(FAIL|ERROR|UNRESOLVED|XPASS):/ && $0 != "FAIL: tmpdir/gp-gmon" { bad = 1 } END { exit bad }' /build/binutils-tests.log
+    if [ "$test_status" != 0 ]; then
+        test "$test_status" = 2
+        grep -qx 'FAIL: tmpdir/gp-gmon' /build/binutils-tests.log
+    fi
+
+    make DESTDIR="$DESTDIR" tooldir=/usr install
+    
+    rm -rfv $DESTDIR/usr/lib/lib{bfd,ctf,ctf-nobfd,gprofng,opcodes,sframe}.a \\
+            $DESTDIR/usr/share/doc/gprofng/
+    
+    # LFS removes libtool archives and the generated shared Info index.
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+    find "$DESTDIR" -name perllocal.pod -delete
+    
+    # Canopa has a merged /usr, and state under /var is never packaged.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+    
+    install -d "$DESTDIR/usr/share/licenses/binutils"
+    find /build/binutils-2.47 -maxdepth 1 -type f \\( -iname "COPYING*" -o -iname "LICENSE*" -o -iname "COPYRIGHT*" \\) -exec install -m644 {} "$DESTDIR/usr/share/licenses/binutils/" \\;
+    """
+}

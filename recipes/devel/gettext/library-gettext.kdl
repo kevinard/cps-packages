@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/gettext" publisher="canopa" summary="gettext shared library" license="GPL-3.0-or-later AND LGPL-2.1-or-later" homepage="https://www.gnu.org/software/gettext/" {
+    collect "usr/lib/**"
+    collect "usr/include/**"
+    collect "usr/share/**"
+}

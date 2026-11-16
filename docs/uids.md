@@ -39,6 +39,7 @@ Each row is `| name | uid | gid | owner of packaged files | notes |`. Use
 | --- | --- | --- | --- | --- |
 | root | 0 | 0 | every package | |
 | tty | - | 5 | `system/util-linux` (`wall`, `write` are setgid `tty`) | systemd's `basic.conf` uses the same fixed GID |
+| messagebus | 18 | 18 | `system/dbus` launch helper | D-Bus system bus account |
 | users | - | 100 | none | Primary group of regular users |
 | nobody | 65534 | 65534 | none | Overflow ID; never owns files |
 

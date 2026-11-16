@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "system/attr-tools" publisher="canopa" summary="attr tools tools" license="LGPL-2.1-or-later AND GPL-2.0-or-later" homepage="https://savannah.nongnu.org/projects/attr/" {
+    require "system/glibc"
+    require "library/attr"
+    collect "usr/bin/**"
+}

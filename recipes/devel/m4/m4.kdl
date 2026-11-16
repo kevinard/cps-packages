@@ -1,7 +1,7 @@
 schema-version 1 kind="package-manifest"
 package "devel/m4" publisher="canopa" summary="GNU macro processor" license="GPL-3.0-or-later" homepage="https://www.gnu.org/software/m4/" {
-    require "system/elf-runtime"
-    require "system/busybox"
+    require "system/glibc"
+    require "system/bash"
     collect "usr/bin/m4"
     collect "usr/share/**"
 }

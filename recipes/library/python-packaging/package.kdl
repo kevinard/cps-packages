@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "library/python-packaging" publisher="canopa" summary="python packaging shared library" license="Apache-2.0 OR BSD-2-Clause" homepage="https://packaging.pypa.io/" {
+    require "devel/python"
+    collect "usr/**"
+}

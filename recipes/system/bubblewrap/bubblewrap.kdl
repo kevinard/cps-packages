@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "system/bubblewrap" publisher="canopa" summary="Unprivileged namespace sandbox used by CPS" license="LGPL-2.0-or-later" homepage="https://github.com/containers/bubblewrap" {
+    require "system/glibc"
+    collect "usr/bin/bwrap"
+    collect "usr/share/**"
+}

@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/gdbm" publisher="canopa" summary="gdbm shared library" license="GPL-3.0-or-later" homepage="https://www.gnu.org/software/gdbm/" {
+    collect "usr/lib/**"
+    collect "usr/include/**"
+    collect "usr/share/**"
+}

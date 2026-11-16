@@ -1,0 +1,11 @@
+schema-version 1 kind="package-manifest"
+package "devel/libtool" publisher="canopa" summary="libtool tools" license="GPL-2.0-or-later AND LGPL-2.1-or-later" homepage="https://www.gnu.org/software/libtool/" {
+    require "devel/autoconf"
+    require "system/bash"
+    require "system/coreutils"
+    require "system/grep"
+    require "system/sed"
+    require "system/glibc"
+    require "library/libltdl"
+    collect "usr/bin/**"
+}

@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/python" publisher="canopa" summary="Python standard library and shared runtime" license="PSF-2.0" homepage="https://www.python.org/" {
+    collect "usr/lib/**"
+    collect "usr/include/**"
+    collect "usr/share/**"
+}

@@ -1,0 +1,65 @@
+schema-version 1 kind="build-recipe"
+// Converted from Canopa LFS 13.1-systemd; redirected archives use the
+// byte-verified LFS source mirror. Security updates are recorded in the migration guide.
+build architecture="x86_64" epoch=1785631185 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "system/filesystem"
+        package "build/seed-kernel"
+        package "cps://canopa/devel/meson"
+        package "cps://canopa/devel/ninja"
+    }
+    version "3.0.5-1" upstream="3.0.5"
+    manifest "package.kdl" sha256="f93cfcbcee47b62e22149a85d07904f15a21b7cfe168d2c9b706462092af293c"
+    manifest "library-pkgconf.kdl" sha256="b756f57e6439aee386675e1022a8bee24c5ca5ecc5cb93c2f8ce8809ebe60d56"
+    source "pkgconf-3.0.5.tar.xz" size=426972 sha256="3acd3a8a3cce65a8d620321855d92fb602e026cbe8e13ee36bdec58483b59ace" url="https://distfiles.ariadne.space/pkgconf/pkgconf-3.0.5.tar.xz"
+    script """
+    export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"
+    export CXXFLAGS="$CFLAGS"
+    export LDFLAGS="-Wl,--build-id -Wl,-z,relro,-z,now"
+    mkdir -p "$DESTDIR"/usr/{bin,lib/pkgconfig,include,share/{doc,info,man}} "$DESTDIR/etc"
+    tar -xf "$CPS_SOURCES/pkgconf-3.0.5.tar.xz"
+    cd "pkgconf-3.0.5"
+    
+    mkdir build
+    cd    build
+    
+    meson setup --prefix=/usr --libdir=lib --buildtype=release ..
+    
+    ninja
+    
+    ninja test
+    
+    DESTDIR="$DESTDIR" ninja install
+    mv $DESTDIR/usr/share/doc/pkgconf{,-3.0.5}
+    
+    ln -sv pkgconf   $DESTDIR/usr/bin/pkg-config
+    ln -sv pkgconf.1 $DESTDIR/usr/share/man/man1/pkg-config.1
+    
+    # LFS removes libtool archives and the generated shared Info index.
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+    find "$DESTDIR" -name perllocal.pod -delete
+    
+    # Canopa has a merged /usr, and state under /var is never packaged.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+    
+    install -d "$DESTDIR/usr/share/licenses/pkgconf"
+    install -Dm644 /build/pkgconf-3.0.5/COPYING "$DESTDIR/usr/share/licenses/libpkgconf/COPYING"
+    find /build/pkgconf-3.0.5 -maxdepth 1 -type f \\( -iname "COPYING*" -o -iname "LICENSE*" -o -iname "COPYRIGHT*" \\) -exec install -m644 {} "$DESTDIR/usr/share/licenses/pkgconf/" \\;
+    """
+}

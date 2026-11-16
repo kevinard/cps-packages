@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "system/gawk" publisher="canopa" summary="gawk tools" license="GPL-3.0-or-later" homepage="https://www.gnu.org/software/gawk/" {
+    require "system/bash"
+    require "system/glibc"
+    collect "usr/**"
+}

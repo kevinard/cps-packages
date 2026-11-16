@@ -1,0 +1,12 @@
+schema-version 1 kind="package-manifest"
+package "system/man-db" publisher="canopa" summary="man db tools" license="GPL-2.0-or-later" homepage="https://www.nongnu.org/man-db/" {
+    require "devel/groff"
+    require "apps/less"
+    require "system/gzip"
+    require "system/xz"
+    require "system/glibc"
+    file "usr/lib/tmpfiles.d/man-db-state.conf" mode="0644" uid=0 gid=0
+    tmpfiles "man-db-state.conf"
+    collect "etc/**" preserve=#true
+    collect "usr/**"
+}

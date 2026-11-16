@@ -1,0 +1,61 @@
+schema-version 1 kind="build-recipe"
+// Converted from Canopa LFS 13.1-systemd; redirected archives use the
+// byte-verified LFS source mirror. Security updates are recorded in the migration guide.
+build architecture="x86_64" epoch=1783760774 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "system/filesystem"
+        package "build/seed-kernel"
+    }
+    version "4.11.0-1" upstream="4.11.0"
+    manifest "package.kdl" sha256="23f923994e1e1f8171935e7ddf2a964d09a0a30e590f30242b42cbca46ddff04"
+    source "findutils-4.11.0.tar.xz" size=2451424 sha256="bfd19cb06cc71f3352d567e90284d8cdac02ac89774bbeadf0b533b0c11432fd" url="https://ftp.osuosl.org/pub/lfs/lfs-packages/13.1/findutils-4.11.0.tar.xz"
+    source "0001-locate-state-at-boot.patch" size=838 sha256="baef12199505fe4e5598ddf62dcbaf0151a48aefb3c7c252fbc2843c395bfe17"
+    script """
+    export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"
+    export CXXFLAGS="$CFLAGS"
+    export LDFLAGS="-Wl,--build-id -Wl,-z,relro,-z,now"
+    mkdir -p "$DESTDIR"/usr/{bin,lib/pkgconfig,include,share/{doc,info,man}} "$DESTDIR/etc"
+    tar -xf "$CPS_SOURCES/findutils-4.11.0.tar.xz"
+    cd "findutils-4.11.0"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0001-locate-state-at-boot.patch"
+    ./configure --prefix=/usr --localstatedir=/var/lib/locate
+    
+    make
+    
+    make check VERBOSE=yes -k
+    
+    make DESTDIR="$DESTDIR" install
+    
+    # LFS removes libtool archives and the generated shared Info index.
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+    find "$DESTDIR" -name perllocal.pod -delete
+    # CPS keeps shared /var state outside package payloads.
+    install -d -m 0755 "$DESTDIR/usr/lib/tmpfiles.d"
+    cat > "$DESTDIR/usr/lib/tmpfiles.d/canopa-lfs-findutils.conf" <<'CPS_TMPFILES'
+    # State created at boot; CPS packages keep /var outside the image.
+    d /var/lib/locate 0755 root root -
+    CPS_TMPFILES
+    
+    # Canopa has a merged /usr, and state under /var is never packaged.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+    
+    install -d "$DESTDIR/usr/share/licenses/findutils"
+    find /build/findutils-4.11.0 -maxdepth 1 -type f \\( -iname "COPYING*" -o -iname "LICENSE*" -o -iname "COPYRIGHT*" \\) -exec install -m644 {} "$DESTDIR/usr/share/licenses/findutils/" \\;
+    """
+}

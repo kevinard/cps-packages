@@ -1,0 +1,19 @@
+Subject: Omit the Internet-socket regression on an offline worker
+Origin: Canopa CPS recipe (local)
+Upstream-Status: Not submitted (worker socket policy)
+
+nonfatal3 resolves localhost and opens an Internet socket. CPS deliberately
+limits sockets to AF_UNIX. Select all other upstream extension tests while
+leaving the production networking code unchanged.
+
+--- a/test/Makefile.in
++++ b/test/Makefile.in
+@@ -1952,7 +1952,7 @@
+ 	lintplus3 lintset lintsubarray linttypeof lintwarn \
+ 	manyfiles match1 match2 match3 mdim1 mdim2 mdim3 mdim4 mdim5 mdim6 mdim7 \
+ 	mdim8 mdim9 memleak2 memleak3 mixed1 mktime modifiers muldimposix \
+-	nastyparm negtime next nondec nondec2 nonfatal1 nonfatal2 nonfatal3 \
++	nastyparm negtime next nondec nondec2 nonfatal1 nonfatal2 \
+ 	nsawk1a nsawk1b nsawk1c nsawk2a nsawk2b nsbad nsbad2 nsbad3 nsbad_cmd \
+ 	nsforloop nsfuncrecurse nsidentifier nsindirect1 nsindirect2 nsprof1 \
+ 	nsprof2 nsprof3 octdec patsplit \

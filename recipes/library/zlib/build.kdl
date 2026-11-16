@@ -6,7 +6,7 @@ build architecture="x86_64" epoch=1793853130 {
         publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/seed-c"
     }
-    version "1.4.0-1" upstream="1.4"
+    version "1.4.0-2" upstream="1.4"
     manifest "zlib.kdl" sha256="aeef8027267669b8cdfcb88e0de5196ab2a354dfae3c342587e48f711564c860"
     // The shared library supplies the supported ABI; omit the static archive.
     discard "usr/lib/libz.a"

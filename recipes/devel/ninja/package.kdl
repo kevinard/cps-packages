@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "devel/ninja" publisher="canopa" summary="Ninja is a small build system with a focus on speed." license="Apache-2.0" homepage="https://ninja-build.org/" {
+    require "system/glibc"
+    collect "usr/**"
+}

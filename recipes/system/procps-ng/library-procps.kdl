@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/procps" publisher="canopa" summary="procps shared library" license="GPL-2.0-or-later AND LGPL-2.1-or-later" homepage="https://gitlab.com/procps-ng/procps" {
+    collect "usr/lib/**"
+    collect "usr/include/**"
+    collect "usr/share/**"
+}

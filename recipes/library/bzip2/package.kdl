@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/bzip2" publisher="canopa" summary="bzip2 shared library" license="bzip2-1.0.6" homepage="https://sourceware.org/bzip2/" {
+    collect "usr/lib/**"
+    collect "usr/include/**"
+    collect "usr/share/**"
+}

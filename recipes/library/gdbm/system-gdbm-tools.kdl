@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "system/gdbm-tools" publisher="canopa" summary="gdbm tools tools" license="GPL-3.0-or-later" homepage="https://www.gnu.org/software/gdbm/" {
+    require "system/glibc"
+    require "library/gdbm"
+    collect "usr/bin/**"
+}

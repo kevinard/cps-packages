@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/python-jinja2" publisher="canopa" summary="Jinja2 is a Python module that implements a simple pythonic template language." license="BSD-3-Clause" homepage="https://jinja.palletsprojects.com/" {
+    require "devel/python"
+    require "library/python-markupsafe"
+    collect "usr/**"
+}

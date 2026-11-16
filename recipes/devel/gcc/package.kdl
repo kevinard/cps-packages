@@ -1,0 +1,15 @@
+schema-version 1 kind="package-manifest"
+package "devel/gcc" publisher="canopa" summary="GNU C and C++ compilers" license="GPL-3.0-or-later" homepage="https://gcc.gnu.org/" {
+    require "system/glibc"
+    require "system/gcc-libs" version="={version}"
+    require "devel/binutils"
+    require "devel/linux-headers"
+    collect "usr/lib/gcc/**/*.a" facet="devel"
+    collect "usr/bin/**"
+    collect "usr/lib/gcc/**"
+    collect "usr/libexec/gcc/**"
+    collect "usr/lib/cpp"
+    collect "usr/lib/bfd-plugins/**"
+    collect "usr/include/**"
+    collect "usr/share/**"
+}

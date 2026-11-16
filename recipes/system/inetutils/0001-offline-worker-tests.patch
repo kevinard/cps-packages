@@ -1,0 +1,43 @@
+Subject: [PATCH] tests: skip Internet-socket cases in the CPS worker
+
+Origin: Canopa CPS packaging (not submitted upstream; sandbox policy).
+CPS denies AF_INET and AF_INET6 sockets, including interface enumeration.
+The parser and other offline tests still run. FULL_TESTS=1 retains these
+network cases for workers that permit Internet-family sockets.
+
+--- a/tests/ifconfig.sh
++++ b/tests/ifconfig.sh
+@@ -1,4 +1,9 @@
+ #!/bin/sh
++if test "${CPS_BUILD_FULL_TESTS:-0}" != 1; then
++  echo "CPS worker denies Internet-family sockets; network test skipped"
++  exit 77
++fi
++
+ 
+ # Copyright (C) 2011-2026 Free Software Foundation, Inc.
+ #
+--- a/tests/ping-localhost.sh
++++ b/tests/ping-localhost.sh
+@@ -1,4 +1,9 @@
+ #!/bin/sh
++if test "${CPS_BUILD_FULL_TESTS:-0}" != 1; then
++  echo "CPS worker denies Internet-family sockets; network test skipped"
++  exit 77
++fi
++
+ 
+ # Copyright (C) 2009-2026 Free Software Foundation, Inc.
+ #
+--- a/tests/traceroute-localhost.sh
++++ b/tests/traceroute-localhost.sh
+@@ -1,4 +1,9 @@
+ #!/bin/sh
++if test "${CPS_BUILD_FULL_TESTS:-0}" != 1; then
++  echo "CPS worker denies Internet-family sockets; network test skipped"
++  exit 77
++fi
++
+ 
+ # Copyright (C) 2009-2026 Free Software Foundation, Inc.
+ #

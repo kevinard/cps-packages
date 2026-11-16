@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "library/tcl" publisher="canopa" summary="tcl shared library" license="TCL" homepage="https://www.tcl-lang.org/" {
+    collect "usr/lib/**/*.a" facet="devel"
+    collect "usr/lib/**/*Config.sh" facet="devel"
+    collect "usr/lib/**"
+    collect "usr/include/**"
+    collect "usr/share/**"
+}

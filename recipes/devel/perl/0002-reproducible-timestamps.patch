@@ -1,0 +1,33 @@
+Subject: Make Perl configuration and perlbug timestamps reproducible
+Origin: Canopa CPS recipe (local)
+Upstream-Status: Not submitted (reproducible-build timestamp support)
+
+Configure overwrites an explicit cf_time override with the current clock.
+Preserve that override, and honor SOURCE_DATE_EPOCH for the patchlevel.h
+mtime embedded in the generated perlbug utility. Ordinary upstream builds
+without these overrides retain their existing behavior.
+
+--- a/Configure
++++ b/Configure
+@@ -3921,7 +3921,9 @@
+ . ./posthint.sh
+ 
+ : who configured the system
+-cf_time=`LC_ALL=C; LANGUAGE=C; export LC_ALL; export LANGUAGE; $date 2>&1`
++case "$cf_time" in
++"") cf_time=`LC_ALL=C; LANGUAGE=C; export LC_ALL; export LANGUAGE; $date 2>&1` ;;
++esac
+ case "$cf_by" in
+ "")
+ 	cf_by=`(logname) 2>/dev/null`
+--- a/utils/perlbug.PL
++++ b/utils/perlbug.PL
+@@ -30,7 +30,7 @@
+ -e catfile(updir, "patchlevel.h")
+     or die "Can't find patchlevel.h: $!";
+ 
+-my $patchlevel_date = (stat _)[9];
++my $patchlevel_date = $ENV{SOURCE_DATE_EPOCH} // (stat _)[9];
+ 
+ # TO DO (perhaps): store/embed $Config::config_sh into perlbug. When perlbug is
+ # used, compare $Config::config_sh with the stored version. If they differ then

@@ -1,0 +1,78 @@
+schema-version 1 kind="build-recipe"
+// Converted from Canopa LFS 13.1-systemd; redirected archives use the
+// byte-verified LFS source mirror. Security updates are recorded in the migration guide.
+build architecture="x86_64" epoch=1786191647 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "system/filesystem"
+        package "build/seed-kernel"
+        package "cps://canopa/library/libxcrypt"
+    }
+    version "4.20.2-1" upstream="4.20.2"
+    manifest "package.kdl" sha256="d95c9ce839870b5e7a18498c026f7df5d8753f0e7a77523a8359dbe9de21b8b8"
+    source "shadow-4.20.2.tar.xz" size=2291052 sha256="b89f432b75ae55a2d852b446d0365484795fdf533ab97d550e325fa15594a224" url="https://ftp.osuosl.org/pub/lfs/lfs-packages/13.1/shadow-4.20.2.tar.xz"
+    script """
+    export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"
+    export CXXFLAGS="$CFLAGS"
+    export LDFLAGS="-Wl,--build-id -Wl,-z,relro,-z,now"
+    mkdir -p "$DESTDIR"/usr/{bin,lib/pkgconfig,include,share/{doc,info,man}} "$DESTDIR/etc"
+    tar -xf "$CPS_SOURCES/shadow-4.20.2.tar.xz"
+    cd "shadow-4.20.2"
+    find man -name Makefile.in -exec sed -i 's/getspnam\\.3 / /' {} \\;
+    find man -name Makefile.in -exec sed -i 's/passwd\\.5 / /'   {} \\;
+    
+    sed -e 's:#ENCRYPT_METHOD SHA512:ENCRYPT_METHOD YESCRYPT:' \\
+        -e 's:/var/spool/mail:/var/mail:'                      \\
+        -e '/PATH=/{s@/sbin:@@;s@/bin:@@}'                     \\
+        -i etc/login.defs
+    
+    ./configure --prefix=/usr --sysconfdir=/etc   \\
+                --disable-static    \\
+                --with-{b,yes}crypt \\
+                --without-libbsd    \\
+                --disable-logind    \\
+                --with-group-name-max-length=32
+    
+    make
+    
+    make DESTDIR="$DESTDIR" exec_prefix=/usr install
+    make DESTDIR="$DESTDIR" -C man install-man
+    
+    mkdir -p "$DESTDIR/etc/default"
+    cat > "$DESTDIR/etc/default/useradd" <<'EOF'
+    GROUP=100
+    HOME=/home
+    INACTIVE=-1
+    EXPIRE=
+    SHELL=/bin/bash
+    SKEL=/etc/skel
+    CREATE_MAIL_SPOOL=no
+    EOF
+    touch "$DESTDIR/etc/subuid" "$DESTDIR/etc/subgid"
+    
+    # LFS removes libtool archives and the generated shared Info index.
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+    find "$DESTDIR" -name perllocal.pod -delete
+    
+    # Canopa has a merged /usr, and state under /var is never packaged.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+    
+    install -d "$DESTDIR/usr/share/licenses/shadow"
+    find /build/shadow-4.20.2 -maxdepth 1 -type f \\( -iname "COPYING*" -o -iname "LICENSE*" -o -iname "COPYRIGHT*" \\) -exec install -m644 {} "$DESTDIR/usr/share/licenses/shadow/" \\;
+    """
+}

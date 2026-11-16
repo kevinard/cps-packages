@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "system/iana-etc" publisher="canopa" summary="iana etc tools" license="LicenseRef-IANA-Public-Domain" homepage="https://github.com/Mic92/iana-etc" {
+    collect "etc/**" preserve=#true
+}

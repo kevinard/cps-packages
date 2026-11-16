@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "system/expat-tools" publisher="canopa" summary="expat tools tools" license="MIT" homepage="https://libexpat.github.io/" {
+    require "system/glibc"
+    require "library/expat"
+    collect "usr/bin/**"
+}

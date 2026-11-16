@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "system/openssl" publisher="canopa" summary="openssl tools" license="Apache-2.0" homepage="https://www.openssl.org/" {
+    require "devel/perl"
+    require "system/glibc"
+    require "library/openssl"
+    collect "usr/bin/**"
+}

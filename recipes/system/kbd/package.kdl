@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "system/kbd" publisher="canopa" summary="kbd tools" license="GPL-2.0-or-later" homepage="https://kbd-project.org/" {
+    require "system/bash"
+    require "system/glibc"
+    collect "usr/**"
+}

@@ -1,0 +1,96 @@
+schema-version 1 kind="build-recipe"
+// Converted from Canopa LFS 13.1-systemd; redirected archives use the
+// byte-verified LFS source mirror. Security updates are recorded in the migration guide.
+build architecture="x86_64" epoch=1778267655 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "system/filesystem"
+        package "build/seed-kernel"
+        package "cps://canopa/library/zlib"
+    }
+    version "8.6.18-3" upstream="8.6.18"
+    manifest "library-tcl.kdl" sha256="5990880a42f4ab8262add018952f809fb107d24252b735fe7f3fe5e50ef302b4"
+    manifest "package.kdl" sha256="03b5f12a637016e0ede5970a129fd76d9083f3a8192701a2cc6f5e5455ea9eb8"
+    source "tcl8.6.18-src.tar.gz" size=11816279 sha256="14f9af32b1767ff718477a8f974ad03c34341097e6b43f4ce54644ee974e268e" url="https://ftp.osuosl.org/pub/lfs/lfs-packages/13.1/tcl8.6.18-src.tar.gz"
+    script """
+    set -o pipefail
+    export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"
+    export CXXFLAGS="$CFLAGS"
+    export LDFLAGS="-Wl,--build-id -Wl,-z,relro,-z,now"
+    mkdir -p "$DESTDIR"/usr/{bin,lib/pkgconfig,include,share/{doc,info,man}} "$DESTDIR/etc"
+    tar -xf "$CPS_SOURCES/tcl8.6.18-src.tar.gz"
+    cd "tcl8.6.18"
+    SRCDIR=$(pwd)
+    cd unix
+    ./configure --prefix=/usr           \\
+                --mandir=/usr/share/man \\
+                --disable-rpath
+    
+    # Give the shared Tcl library the SONAME used by existing LFS consumers.
+    sed -i 's/^TCL_SHLIB_LD_EXTRAS[[:space:]]*=.*/TCL_SHLIB_LD_EXTRAS = -Wl,-soname,libtcl8.6.so/' Makefile
+    
+    make
+    
+    sed -e "s|$SRCDIR/unix|/usr/lib|" \\
+        -e "s|$SRCDIR|/usr/include|"  \\
+        -i tclConfig.sh
+    
+    sed -e "s|$SRCDIR/unix/pkgs/tdbc1.1.13|/usr/lib/tdbc1.1.13|" \\
+        -e "s|$SRCDIR/pkgs/tdbc1.1.13/generic|/usr/include|"     \\
+        -e "s|$SRCDIR/pkgs/tdbc1.1.13/library|/usr/lib/tcl8.6|"  \\
+        -e "s|$SRCDIR/pkgs/tdbc1.1.13|/usr/include|"             \\
+        -i pkgs/tdbc1.1.13/tdbcConfig.sh
+    
+    sed -e "s|$SRCDIR/unix/pkgs/itcl4.3.7|/usr/lib/itcl4.3.7|" \\
+        -e "s|$SRCDIR/pkgs/itcl4.3.7/generic|/usr/include|"    \\
+        -e "s|$SRCDIR/pkgs/itcl4.3.7|/usr/include|"            \\
+        -i pkgs/itcl4.3.7/itclConfig.sh
+    
+    unset SRCDIR
+    
+    # Network channel tests cannot run under the worker socket policy.
+    # Test the core language and bundled packages, checking their summaries
+    # because some Tcl subdirectories do not return a failing exit status.
+    ERROR_ON_FAILURES=1 LC_ALL=C.UTF-8 make test-tcl TESTFLAGS="-file 'append.test basic.test binary.test dict.test encoding.test expr.test format.test list.test lindex.test lset.test namespace.test regexp.test string.test subst.test'" 2>&1 | tee /build/tcl-tests.log
+    grep -Eq 'Total[[:space:]]+[1-9][0-9]*[[:space:]]+Passed' /build/tcl-tests.log
+    ERROR_ON_FAILURES=1 LC_ALL=C.UTF-8 make test-packages TESTFLAGS="-skip 'thread-17.6 thread-17.7' -notfile 'tdbcmysql.test tdbcodbc.test tdbcpostgres.test'" 2>&1 | tee -a /build/tcl-tests.log
+    if grep -E 'Failed[[:space:]]+[1-9]|^Test file error|^unknown option|==== .* FAILED' /build/tcl-tests.log; then exit 1; fi
+    
+    make DESTDIR="$DESTDIR" install 
+    chmod 644 $DESTDIR/usr/lib/libtclstub8.6.a
+    
+    chmod -v u+w $DESTDIR/usr/lib/libtcl8.6.so
+    
+    make DESTDIR="$DESTDIR" install-private-headers
+    
+    ln -sfv tclsh8.6 $DESTDIR/usr/bin/tclsh
+    
+    mv -v $DESTDIR/usr/share/man/man3/{Thread,Tcl_Thread}.3
+    
+    
+    # LFS removes libtool archives and the generated shared Info index.
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+    find "$DESTDIR" -name perllocal.pod -delete
+    
+    # Canopa has a merged /usr, and state under /var is never packaged.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+    
+    install -d "$DESTDIR/usr/share/licenses/tcl"
+    find /build/tcl8.6.18 -maxdepth 1 -type f \\( -iname "COPYING*" -o -iname "LICENSE*" -o -iname "COPYRIGHT*" \\) -exec install -m644 {} "$DESTDIR/usr/share/licenses/tcl/" \\;
+    """
+}

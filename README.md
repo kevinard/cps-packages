@@ -10,6 +10,12 @@ evidence, and publishes signed packages.
 Canopa OS is a Btrfs-root, UEFI, systemd-boot system with a merged `/usr`.
 Packages never ship files under `/var`.
 
+Source recipes cover all 82 final-system entries from the Canopa LFS build.
+The [migration guide](docs/lfs-migration.md) records the package splits,
+source updates, and test scope. `build/base` provides a Canopa-only C/C++
+toolchain; the [bootstrap roadmap](docs/bootstrap.md) tracks the remaining
+self-hosting work.
+
 ## Layout
 
 | Path | What it holds |
@@ -63,7 +69,10 @@ Rerunning it skips published recipes whose source pins, templates, recipe,
 and seed catalog are unchanged. Their exact Canopa toolchain catalog pins
 stay frozen with that build, so adding an unrelated package does not change
 an existing version's attestation. Bump a recipe's revision to rebuild it
-against an updated Canopa dependency. Name recipes to build only those, as
+against an updated Canopa dependency. The bootstrap worker configuration
+in `tools/bootstrap-worker.kdl` allows long compiler/libc builds and their
+diagnostic logs; set `CPS_WORKER_CONFIG` to use different worker limits.
+Name recipes to build only those, as
 in `tools/build.sh library/sqlite`.
 
 Committed recipes pin the seed by the all-zero digest: the seed is built on

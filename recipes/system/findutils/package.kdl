@@ -1,0 +1,11 @@
+schema-version 1 kind="package-manifest"
+package "system/findutils" publisher="canopa" summary="findutils tools" license="GPL-3.0-or-later" homepage="https://www.gnu.org/software/findutils/" {
+    require "system/bash"
+    require "system/coreutils"
+    require "system/gawk"
+    require "system/sed"
+    file "usr/lib/tmpfiles.d/canopa-lfs-findutils.conf" mode="0644" uid=0 gid=0
+    require "system/glibc"
+    tmpfiles "canopa-lfs-findutils.conf"
+    collect "usr/**"
+}

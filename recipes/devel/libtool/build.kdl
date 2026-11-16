@@ -1,0 +1,63 @@
+schema-version 1 kind="build-recipe"
+// Converted from Canopa LFS 13.1-systemd; redirected archives use the
+// byte-verified LFS source mirror. Security updates are recorded in the migration guide.
+build architecture="x86_64" epoch=1784218031 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "system/filesystem"
+        package "build/seed-kernel"
+        package "cps://canopa/devel/autoconf"
+        package "cps://canopa/devel/automake"
+    }
+    version "2.6.2-1" upstream="2.6.2"
+    manifest "library-libltdl.kdl" sha256="d456f50c67eb75f8be7ff0d0d9e091d8b94ab0a8f17b08981f244a9b52f9a9e2"
+    manifest "package.kdl" sha256="79fd7fb888dc8ec85f70b12cc5994c670eecf093d0204358236e42c3fa25b2b0"
+    source "libtool-2.6.2.tar.xz" size=1093564 sha256="2ef1067c16c97db930fd740cc9bc3d3ba9a583804ae5ac42cc3e8719e49e191e" url="https://ftp.osuosl.org/pub/lfs/lfs-packages/13.1/libtool-2.6.2.tar.xz"
+    script """
+    export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"
+    export CXXFLAGS="$CFLAGS"
+    export LDFLAGS="-Wl,--build-id -Wl,-z,relro,-z,now"
+    mkdir -p "$DESTDIR"/usr/{bin,lib/pkgconfig,include,share/{doc,info,man}} "$DESTDIR/etc"
+    tar -xf "$CPS_SOURCES/libtool-2.6.2.tar.xz"
+    cd "libtool-2.6.2"
+    ./configure --prefix=/usr
+    
+    make
+    
+    # The suite installs its own fixtures under tests/testsuite.dir.
+    # CPS's package staging root must not redirect those test installations.
+    if ! env -u DESTDIR make check VERBOSE=yes TESTSUITEFLAGS="-j$CPS_BUILD_JOBS"; then
+        cat tests/testsuite.log
+        exit 1
+    fi
+    
+    make DESTDIR="$DESTDIR" install
+    
+    rm -fv $DESTDIR/usr/lib/libltdl.a
+    
+    # LFS removes libtool archives and the generated shared Info index.
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+    find "$DESTDIR" -name perllocal.pod -delete
+    
+    # Canopa has a merged /usr, and state under /var is never packaged.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+    
+    install -d "$DESTDIR/usr/share/licenses/libtool"
+    find /build/libtool-2.6.2 -maxdepth 1 -type f \\( -iname "COPYING*" -o -iname "LICENSE*" -o -iname "COPYRIGHT*" \\) -exec install -m644 {} "$DESTDIR/usr/share/licenses/libtool/" \\;
+    """
+}

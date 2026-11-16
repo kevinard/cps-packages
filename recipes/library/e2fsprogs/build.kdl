@@ -1,0 +1,79 @@
+schema-version 1 kind="build-recipe"
+// Converted from Canopa LFS 13.1-systemd; redirected archives use the
+// byte-verified LFS source mirror. Security updates are recorded in the migration guide.
+build architecture="x86_64" epoch=1772817456 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "system/filesystem"
+        package "build/seed-kernel"
+        package "cps://canopa/devel/texinfo"
+        package "cps://canopa/system/util-linux"
+    }
+    version "1.47.4-1" upstream="1.47.4"
+    manifest "package.kdl" sha256="44dd354630e1b7b4c52899a6d6b915885e716c049d818ae36e59d7e1183830e8"
+    manifest "system-e2fsprogs.kdl" sha256="8183a2c7c76022980273f6465a2929b277dec28cc30473048ed733999f821784"
+    source "e2fsprogs-1.47.4.tar.gz" size=10106395 sha256="2cec05f39c20ee621f14926195664e66e6017190ac8e4bbdb16d86082e43c5da" url="https://ftp.osuosl.org/pub/lfs/lfs-packages/13.1/e2fsprogs-1.47.4.tar.gz"
+    script """
+    export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"
+    export CXXFLAGS="$CFLAGS"
+    export LDFLAGS="-Wl,--build-id -Wl,-z,relro,-z,now"
+    mkdir -p "$DESTDIR"/usr/{bin,lib/pkgconfig,include,share/{doc,info,man}} "$DESTDIR/etc"
+    tar -xf "$CPS_SOURCES/e2fsprogs-1.47.4.tar.gz"
+    cd "e2fsprogs-1.47.4"
+    mkdir -v build
+    cd       build
+    
+    ../configure --prefix=/usr       \\
+                 --sysconfdir=/etc   \\
+                 --enable-elf-shlibs \\
+                 --disable-libblkid  \\
+                 --disable-libuuid   \\
+                 --disable-uuidd     \\
+                 --disable-fsck
+    
+    make
+    
+    if ! make check VERBOSE=yes; then
+        for failure in tests/*.failed; do
+            if test -f "$failure"; then cat "$failure"; fi
+        done
+        exit 1
+    fi
+    
+    make DESTDIR="$DESTDIR" install
+    
+    rm -fv $DESTDIR/usr/lib/{libcom_err,libe2p,libext2fs,libss}.a
+    
+    gunzip -v $DESTDIR/usr/share/info/libext2fs.info.gz
+    
+    makeinfo -o      doc/com_err.info ../lib/et/com_err.texinfo
+    install -v -m644 doc/com_err.info $DESTDIR/usr/share/info
+    
+    sed 's/metadata_csum_seed,//' -i $DESTDIR/etc/mke2fs.conf
+    
+    # LFS removes libtool archives and the generated shared Info index.
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+    find "$DESTDIR" -name perllocal.pod -delete
+    
+    # Canopa has a merged /usr, and state under /var is never packaged.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+    
+    install -d "$DESTDIR/usr/share/licenses/e2fsprogs"
+    find /build/e2fsprogs-1.47.4 -maxdepth 1 -type f \\( -iname "COPYING*" -o -iname "LICENSE*" -o -iname "COPYRIGHT*" \\) -exec install -m644 {} "$DESTDIR/usr/share/licenses/e2fsprogs/" \\;
+    """
+}

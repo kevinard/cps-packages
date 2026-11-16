@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/openssl" publisher="canopa" summary="openssl shared library" license="Apache-2.0" homepage="https://www.openssl.org/" {
+    collect "usr/lib/**"
+    collect "usr/include/**"
+    collect "usr/share/**"
+    collect "etc/**" preserve=#true
+}

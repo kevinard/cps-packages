@@ -1,0 +1,66 @@
+schema-version 1 kind="build-recipe"
+// Converted from Canopa LFS 13.1-systemd; redirected archives use the
+// byte-verified LFS source mirror. Security updates are recorded in the migration guide.
+build architecture="x86_64" epoch=1790596962 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "system/filesystem"
+        package "build/seed-kernel"
+        package "cps://canopa/library/zlib"
+        package "cps://canopa/library/bzip2"
+        package "cps://canopa/library/readline"
+    }
+    version "10.49-2" upstream="10.49"
+    manifest "package.kdl" sha256="0e2f0c450d50795e018595add6f55504b4526a44ba59a252c31635334b169ed8"
+    manifest "devel-pcre2-tools.kdl" sha256="0fc8076a600ed7663e78df2bf2772826a91a6d4e8398e7d5c72c94a6c7f71181"
+    source "pcre2-10.49.tar.gz" size=2880625 sha256="929f0b20e62879252a15886b06c89f1edef61a363cbd5826fb041080a5e557ae" url="https://deb.debian.org/debian/pool/main/p/pcre2/pcre2_10.49.orig.tar.gz"
+    script """
+    export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"
+    export CXXFLAGS="$CFLAGS"
+    export LDFLAGS="-Wl,--build-id -Wl,-z,relro,-z,now"
+    mkdir -p "$DESTDIR"/usr/{bin,lib/pkgconfig,include,share/{doc,info,man}} "$DESTDIR/etc"
+    tar -xf "$CPS_SOURCES/pcre2-10.49.tar.gz"
+    cd "pcre2-10.49"
+    ./configure --prefix=/usr                       \\
+                --docdir=/usr/share/doc/pcre2-10.49 \\
+                --enable-unicode                    \\
+                --enable-jit                        \\
+                --enable-pcre2-16                   \\
+                --enable-pcre2-32                   \\
+                --enable-pcre2grep-libz             \\
+                --enable-pcre2grep-libbz2           \\
+                --enable-pcre2test-libreadline      \\
+                --disable-static
+    
+    make
+    
+    make check VERBOSE=yes
+    
+    make DESTDIR="$DESTDIR" install
+    
+    # LFS removes libtool archives and the generated shared Info index.
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+    find "$DESTDIR" -name perllocal.pod -delete
+    
+    # Canopa has a merged /usr, and state under /var is never packaged.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+    
+    install -d "$DESTDIR/usr/share/licenses/pcre2"
+    find /build/pcre2-10.49 -maxdepth 1 -type f \\( -iname "COPYING*" -o -iname "LICENSE*" -o -iname "COPYRIGHT*" \\) -exec install -m644 {} "$DESTDIR/usr/share/licenses/pcre2/" \\;
+    """
+}

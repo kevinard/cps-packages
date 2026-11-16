@@ -1,0 +1,65 @@
+schema-version 1 kind="build-recipe"
+// Converted from Canopa LFS 13.1-systemd; redirected archives use the
+// byte-verified LFS source mirror. Security updates are recorded in the migration guide.
+build architecture="x86_64" epoch=1776292205 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "system/filesystem"
+        package "build/seed-kernel"
+        package "cps://canopa/library/zlib"
+        package "cps://canopa/library/bzip2"
+        package "cps://canopa/library/xz"
+        package "cps://canopa/library/zstd"
+    }
+    version "0.195-1" upstream="0.195"
+    option FULL_TESTS "0"
+    manifest "package.kdl" sha256="be70b75e1072ececffe6ab4bfd2bb2e430db98266d4f7694c7c63295ac048811"
+    source "elfutils-0.195.tar.bz2" size=12032640 sha256="37629fdf7f1f3dc2818e138fca2b8094177d6c2d0f701d3bb650a561218dc026" url="https://sourceware.org/ftp/elfutils/0.195/elfutils-0.195.tar.bz2"
+    source "0001-skip-live-ptrace-tests.patch" size=2013 sha256="ca39ed63e45c870ff1d617e578b171b03e65a2bbef043c4867c870f44b477067"
+    script """
+    export CFLAGS="-O2 -g -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"
+    export CXXFLAGS="$CFLAGS"
+    export LDFLAGS="-Wl,--build-id -Wl,-z,relro,-z,now"
+    mkdir -p "$DESTDIR"/usr/{bin,lib/pkgconfig,include,share/{doc,info,man}} "$DESTDIR/etc"
+    tar -xf "$CPS_SOURCES/elfutils-0.195.tar.bz2"
+    cd "elfutils-0.195"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0001-skip-live-ptrace-tests.patch"
+    ./configure --prefix=/usr        \\
+                --disable-debuginfod \\
+                --enable-libdebuginfod=dummy
+    
+    make -C lib
+    make -C libelf
+    
+    make check VERBOSE=yes
+    
+    make DESTDIR="$DESTDIR" -C libelf install
+    install -vm644 config/libelf.pc $DESTDIR/usr/lib/pkgconfig
+    rm $DESTDIR/usr/lib/libelf.a
+    
+    # LFS removes libtool archives and the generated shared Info index.
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+    find "$DESTDIR" -name perllocal.pod -delete
+    
+    # Canopa has a merged /usr, and state under /var is never packaged.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+    
+    install -d "$DESTDIR/usr/share/licenses/libelf"
+    find /build/elfutils-0.195 -maxdepth 1 -type f \\( -iname "COPYING*" -o -iname "LICENSE*" -o -iname "COPYRIGHT*" \\) -exec install -m644 {} "$DESTDIR/usr/share/licenses/libelf/" \\;
+    """
+}

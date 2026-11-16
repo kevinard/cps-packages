@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "system/procps-ng" publisher="canopa" summary="procps ng tools" license="GPL-2.0-or-later AND LGPL-2.1-or-later" homepage="https://gitlab.com/procps-ng/procps" {
+    require "system/glibc"
+    require "library/procps"
+    collect "usr/bin/**"
+}

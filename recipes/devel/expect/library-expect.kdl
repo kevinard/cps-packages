@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/expect" publisher="canopa" summary="expect shared library" license="TCL" homepage="https://core.tcl-lang.org/expect/" {
+    collect "usr/lib/**"
+    collect "usr/include/**"
+    collect "usr/share/**"
+}

@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "devel/python" publisher="canopa" summary="Python interpreter and development tools" license="PSF-2.0" homepage="https://www.python.org/" {
+    require "system/glibc"
+    require "library/python"
+    collect "usr/bin/**"
+    collect "etc/**" preserve=#true
+}

@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/python-wheel" publisher="canopa" summary="Wheel is a Python library that is the reference implementation of the Python wheel packaging standard." license="MIT" homepage="https://wheel.readthedocs.io/" {
+    require "devel/python"
+    require "library/python-packaging"
+    collect "usr/**"
+}

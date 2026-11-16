@@ -1,82 +1,158 @@
 # Bringing the LFS packages into this tree
 
 The completed LFS 13.1-systemd build in
-[canopa-linux](https://github.com/kevinard/canopa-linux) supplies the build
-commands, reviewed file inventories, source hashes, and upstream test
-results for the first base system. The initial conversion uses commit
-`d86dcc6` of that repository. Recipes here are independent of that checkout:
-they fetch their own pinned upstream sources and build with CPS.
+[canopa-linux](https://github.com/kevinard/canopa-linux) supplies build
+commands, reviewed file inventories, source hashes, advisory reviews, and
+upstream test results. The conversion starts from commit `d86dcc6`.
+Recipes here are independent of that checkout: they fetch pinned sources,
+build offline with CPS, and install into `$DESTDIR`.
 
-## First batch
+[The inventory](lfs-packages.tsv) maps every final-system LFS entry to its
+recipe, outputs, and version here. The temporary `/tools` packages in LFS
+chapters 5–7 are bootstrap inputs; CPS represents that phase with the
+untrusted stage-0 seed, rather than installing temporary compilers as
+ordinary distribution packages. Linux UAPI headers have their own
+`devel/linux-headers` recipe and match the maintained kernel series.
 
-| LFS package | Recipe here | Upstream version |
-| --- | --- | --- |
-| `system/zlib` (section 8.6) | `library/zlib` | 1.4 |
-| `system/m4` (section 8.14) | `devel/m4` | 1.4.21 |
-| `system/sed` (section 8.34) | `system/sed` | 4.10 |
-| `system/diffutils` (section 8.62) | `system/diffutils` | 3.12 |
-| `system/patch` (section 8.71) | `devel/patch` | 2.8 |
+## Packaging changes
 
-The four GNU source archives retain the SHA-256 digests recorded by LFS.
-Zlib moves from the book's 1.3.2 to 1.4, which includes the fixes listed in
-the recorded advisory `sa-13.1-104`. Each recipe declares the upstream
-archive URL, size, and digest; its epoch is the upstream archive's release
-timestamp.
+Libraries and the tools shipped with them are separate outputs of one
+recipe. Headers, development links, manuals, translations, and debug
+information use facets. For example, Python produces `library/python` and
+`devel/python`; GCC produces `devel/gcc` and `system/gcc-libs`. SQLite's
+shell is `apps/sqlite`. The inventory lists every split output.
 
-The scripts unpack the read-only sources into the writable build directory
-and install into `$DESTDIR`. They need neither the LFS VM staging helpers
-nor a mutable installed toolchain. The GNU packages use the existing
-`build/seed-kernel` layer for Perl in their tests. Tests run as CPS's
-unprivileged builder, so the LFS `chown` and `su tester` commands are gone.
-Generated Info indexes are omitted; the prebuilt upstream Info and manual
-pages use CPS's documentation facets. GNU translations stay disabled, as
-in the existing core utilities, until the gettext build tools are packaged.
+Installation paths use merged `/usr`. LFS's `su tester`, ownership changes,
+and writes into an installed compiler do not run in a CPS build. Static
+service identities are in [uids.md](uids.md), including D-Bus's
+`messagebus` account. Privileged executables have explicit manifest modes.
+State under `/var` is created by tmpfiles, never shipped in a package.
+Glibc's NSS database Makefile is a factory default under `/usr/share`.
 
-M4 also uses a header-aware link probe for
-`posix_spawn_file_actions_addchdir`: Glibc exposes that name as an alias to
-the `_np` symbol. Gnulib's symbol-only configure check otherwise selects a
-recursive replacement, which the upstream spawn tests expose. The probe
-lets configure choose its correctly renamed replacement; the tests remain
-enabled.
+The split seed gives each host component the identity of its source-built
+replacement. Mixed toolchains prefer `canopa` before `seed`, so a source
+library replaces the corresponding seed component without two packages
+owning the same library path. The source math chain (GMP with C++, MPFR,
+and MPC) exercises this transition. Seed-only selectors break bootstrap
+cycles, including Python for Glibc and M4 for GMP.
 
-Build and check the batch after the existing base packages are published:
+## Sources and security updates
 
-```sh
-tools/build.sh devel/m4 devel/patch library/zlib system/diffutils system/sed
-tools/check.sh --distfiles
-tools/image.sh
-```
+The recorded LFS advisory audit informed the source versions and patches.
+The conversion keeps the maintained kernel 6.12.115 series and already
+updated coreutils, SQLite, util-linux, and systemd. It also updates zlib to
+1.4, XZ to 5.8.4, PCRE2 to 10.49, Expat to 2.10.0, OpenSSL to 4.1.0,
+Python to 3.15.2, Vim to 9.2.1201, and MarkupSafe to 3.0.4. Glibc 2.44
+applies version 4 of LFS's upstream-fixes series; security patches are
+named by CVE and retain their upstream origins.
 
-Every recipe runs its upstream `make check` before installation. The build
-driver also repeats each build with `--check-reproducible`, signs its
-attestation, archives the inputs, and publishes the resulting bundle to
-the local development repository. Build logs and bundles live under
-`.cache/logs/` and `.cache/bundles/`.
-Upstream skips for unavailable locales and platform features remain in
-those logs; unexpected test failures stop the build.
+CPS refuses redirected source URLs. Where upstream redirects, recipes use
+byte-identical LFS, Debian, or Gentoo mirror archives, GitHub's direct codeload endpoint,
+or PyPI's immutable hashed source URLs. Sources retained from the LFS book
+were checked against the recorded hashes. Manifests, local patches, and
+archives are pinned independently.
 
-The refreshed stage-0 seed includes the external utilities used by these
-suites, including `pwd`, `mkfifo`, `seq`, and `tee`. A seed created before
-the current `stage0/seed.sh` must be rebuilt with `tools/build.sh --reseed`.
+## Validation
 
-## Next batches
+`tools/check.sh --distfiles` checks pins, build order, naming, numeric IDs,
+and the no-`/var` policy. All 91 concrete recipes passed CPS's second build
+with a different job count (`--check-reproducible`). Published builds are
+signed and archive their inputs in the local repository. `.cache/logs/`
+records build and test results; `.cache/bundles/` holds the signed outputs.
+The separate Canopa trust-root template waits for the signing-key ceremony.
 
-Continue the [bootstrap roadmap](bootstrap.md): package libcap and
-Bubblewrap, then the compiler and its prerequisites, and finally replace
-the seed with `build/base`.
+Most ordinary packages run the upstream check or test target. Large and
+interactive suites use these explicit bootstrap checks:
 
-GMP, MPFR, and MPC need a toolchain transition before their recipes can be
-composed together. The current `build/seed-c` already owns the host's
-`libgmp`, `libmpfr`, and `libmpc` paths. A toolchain that requests both that
-seed and their new Canopa packages would have conflicting file owners.
-The same restriction applies to the seed's compression libraries,
-including zlib. Publishing a library built with the seed is useful now;
-using that library as an input to another build needs the seed's overlapping
-runtime files factored out or a source-built toolchain. The seed also needs
-a C++ compiler before the LFS GMP configuration can be reproduced in full.
+- Bash runs 76 upstream test drivers plus noninteractive coprocess, array,
+  and Unicode checks. Its `FULL_TESTS=1` mode also runs drivers that need
+  unrestricted rlimits, a controlling terminal, account fixtures, extra
+  locales, and additional test utilities. Diff output is treated as failure.
+- Glibc runs a staged-loader execution check; `FULL_TESTS=1` enables the
+  upstream suite on a suitably configured worker.
+- Binutils runs upstream checks with the epoch variable unset for archive
+  timestamp tests. Bootstrap mode excludes LTO groups because the seed
+  lacks `lto1`; `FULL_TESTS=1` enables them. Only the exact `gp-gmon`
+  failure recorded in the original LFS audit is accepted. Source GCC and
+  `build/base` verify native LTO linking. All six DejaGNU tools must report
+  passing cases, so an empty test selection cannot count as a successful run.
+- GCC compiles and runs C and C++ programs with LTO using the installed compiler;
+  `FULL_TESTS=1` enables its DejaGNU suite.
+- Perl runs its upstream minimal harness. Its environment regression test
+  reads NUL-delimited GNU `env` output so quoting does not alter the bytes
+  under test. Python runs 12 offline standard-library suites covering
+  JSON, decimal arithmetic, struct, strings, Unicode, zlib, bzip2, LZMA,
+  ctypes, hashing, SQLite, and UUIDs, plus an SSL context check. Installed
+  bytecode is regenerated serially with fixed paths, a fixed hash seed,
+  and checked source hashes instead of installation-time timestamps.
+- OpenSSL runs upstream cryptographic and certificate test groups that
+  do not need Internet-family sockets. The sandbox allows Unix sockets.
+- Vim checks batch editing, regular expressions, Unicode, and file
+  output. Its full suite needs a terminal and network access.
+- Tcl checks selected offline language suites and its bundled packages;
+  the socket policy excludes network channel cases, and database integration
+  files needing external MySQL, ODBC, or PostgreSQL clients are omitted.
+  Native SQLite and the other bundled package tests remain enabled.
+  Expect checks its test
+  summaries explicitly and uses the source coreutils terminal utility.
+- ACL checks upstream cases that work with the worker's mapped identity,
+  plus ACL backup/restore and default inheritance with that UID. Tests
+  requiring `root`, `bin`, `daemon`, or `su` need a different worker.
+- Gawk runs the upstream suite except the Internet-socket `nonfatal3`
+  case. Build-only grep aliases support older test scripts.
+- Ninja runs its complete upstream suite with a pinned GoogleTest source.
+- Autoconf, Automake, and Libtool run their upstream suites. Autoconf and
+  Libtool pass the worker's job count to Autotest. Libtool's test installs
+  run with `DESTDIR` unset so their fixtures stay in the test tree; package
+  installation still uses the CPS staging root.
+- Libelf runs the elfutils suite with debug information enabled for the
+  self-inspection cases. Four live-process tests need `ptrace`, which the
+  worker denies; they report explicit skips in bootstrap mode, while
+  `FULL_TESTS=1` retains them. Offline DWARF and core-file tests remain enabled.
+- Inetutils runs its offline suite. Its interface, ping, and traceroute
+  cases report explicit skips because the worker denies Internet-family
+  sockets; `FULL_TESTS=1` retains those cases for a suitable worker.
+- Psmisc runs all 77 upstream DejaGNU tests and requires a positive test
+  summary. Fuser discovers the socket filesystem's device number with a
+  Unix socket, so local process lookup also works when Internet-family
+  sockets are unavailable.
+- Ncurses checks the staged library and terminfo database without a
+  terminal. Python build modules run functional import checks against
+  their staged installation without creating bytecode; pyelftools also
+  runs its upstream unit tests.
+- E2fsprogs runs its upstream suite. Its sparse-filesystem tests need an
+  8 TiB logical per-file limit, while the worker retains an 8 GiB limit
+  on allocated scratch storage. This allows the 4 TiB sparse-image case
+  without omitting it.
+- Bubblewrap runs upstream utility tests inside the worker; namespace
+  isolation is checked outside it because nested user namespaces are
+  denied during builds. Kmod inspects a compiled ELF module fixture, and
+  GRUB creates and validates an x86_64 EFI image without installing a
+  bootloader on the host.
+- Systemd is built with its upstream tests disabled. Installed file,
+  dependency, hwdb, and account checks do not replace boot acceptance.
+- D-Bus runs its six core test groups with a test-only passwd fixture for
+  the worker's UID. Fatal-warning checks remain enabled. Its server test
+  retains Unix listeners while bypassing six TCP-first address cases in
+  bootstrap mode; `FULL_TESTS=1` retains those inputs. GLib-based test groups
+  need GLib, which is outside this LFS package set.
+- Procps runs its upstream DejaGNU suite. Its sysctl traversal test uses
+  the existing `/usr/bin/true` instead of the worker's absent `/etc/passwd`,
+  preserving the assertion that paths outside `/proc/sys` are rejected.
 
-Keep boot policy, image profiles, and acceptance tests in `canopa-linux`.
-Its ext4/GRUB LFS boot is evidence for those package builds; Canopa's
-Btrfs/systemd-boot images still follow this repository's own integration
-and boot requirements. Review the recorded LFS advisory audit when bringing
-over each remaining package rather than freezing the book's versions.
+Upstream's own skips for unavailable platform features remain visible in
+logs. Unexpected failures stop publication. These bootstrap checks are not
+claims that the complete GCC, Glibc, Python, OpenSSL, or Vim suites passed.
+
+After building, `tools/image.sh` installs the published outputs using only
+the Canopa publisher and checks their files, ELF runtime, dependency
+closure, and unmanaged content. Build-only bundles are excluded. The
+complete image of 118 runtime and development packages passed these checks,
+plus native C/C++17 and LTO, Python modules, cryptography, D-Bus session,
+system-tool, and installed Autoconf/Automake/Libtool project checks. Its
+installed CPS and Bubblewrap also built a reproducible native package
+using the Canopa-only `build/base` toolchain.
+
+Boot policy and acceptance tests stay in
+`canopa-linux`; its ext4/GRUB boot is evidence for LFS, while Canopa's
+Btrfs/systemd-boot images need their own boot acceptance tests.

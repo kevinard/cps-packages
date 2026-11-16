@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "devel/pkgconf" publisher="canopa" summary="pkgconf tools" license="ISC" homepage="https://github.com/pkgconf/pkgconf" {
+    require "system/glibc"
+    require "library/pkgconf"
+    collect "usr/bin/**"
+    collect "usr/share/**"
+}

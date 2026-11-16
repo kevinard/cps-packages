@@ -1,0 +1,85 @@
+schema-version 1 kind="build-recipe"
+// Converted from Canopa LFS 13.1-systemd; redirected archives use the
+// byte-verified LFS source mirror. Security updates are recorded in the migration guide.
+build architecture="x86_64" epoch=1767137046 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "system/filesystem"
+        package "build/seed-kernel"
+        // Preserve the seed ABI until this source replacement is published.
+        package "cps://seed/library/ncurses"
+    }
+    version "6.6-3" upstream="6.6"
+    manifest "package.kdl" sha256="0208fe481cab8e3eb3ad71afbd400da5871b96c47860076aa2b4789301b29844"
+    manifest "system-ncurses-tools.kdl" sha256="4a342f7e846cdf94ab9b9a461137708399dbad67050e2e4e8cb08307b4186a24"
+    source "ncurses-6.6.tar.gz" size=3791150 sha256="355b4cbbed880b0381a04c46617b7656e362585d52e9cf84a67e2009b749ff11" url="https://invisible-mirror.net/archives/ncurses/ncurses-6.6.tar.gz"
+    script """
+    export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"
+    export CXXFLAGS="$CFLAGS"
+    export LDFLAGS="-Wl,--build-id -Wl,-z,relro,-z,now"
+    mkdir -p "$DESTDIR"/usr/{bin,lib/pkgconfig,include,share/{doc,info,man}} "$DESTDIR/etc"
+    tar -xf "$CPS_SOURCES/ncurses-6.6.tar.gz"
+    cd "ncurses-6.6"
+    ./configure --prefix=/usr           \\
+                --mandir=/usr/share/man \\
+                --with-versioned-syms --enable-widec \\
+                --with-shared           \\
+                --without-debug         \\
+                --without-normal        \\
+                --with-cxx-shared       \\
+                --enable-pc-files       \\
+                --with-pkg-config-libdir=/usr/lib/pkgconfig
+    
+    make
+    
+    make DESTDIR="$DESTDIR" install
+    cat > /build/curses-smoke.c <<'C'
+    #include <curses.h>
+    #include <term.h>
+    int main(void) {
+        int status = 0;
+        if (setupterm("xterm", 1, &status) == ERR || status != 1) return 1;
+        char *cursor = tigetstr("cup");
+        return cursor == 0 || cursor == (char *) -1;
+    }
+    C
+    cc -I"$DESTDIR/usr/include" /build/curses-smoke.c -L"$DESTDIR/usr/lib" -lncursesw -o /build/curses-smoke
+    TERMINFO="$DESTDIR/usr/share/terminfo" LD_LIBRARY_PATH="$DESTDIR/usr/lib" /build/curses-smoke
+
+    sed -e 's/^#if.*XOPEN.*$/#if 1/' -i "$DESTDIR/usr/include/curses.h"
+    
+    for lib in ncurses form panel menu ; do
+        ln -sfv lib${lib}w.so $DESTDIR/usr/lib/lib${lib}.so
+        ln -sfv ${lib}w.pc    $DESTDIR/usr/lib/pkgconfig/${lib}.pc
+    done
+    
+    ln -sfv libncursesw.so $DESTDIR/usr/lib/libcurses.so
+    
+    cp -v -R doc -T $DESTDIR/usr/share/doc/ncurses-6.6
+    
+    # LFS removes libtool archives and the generated shared Info index.
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+    find "$DESTDIR" -name perllocal.pod -delete
+    
+    # Canopa has a merged /usr, and state under /var is never packaged.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+    
+    install -d "$DESTDIR/usr/share/licenses/ncurses"
+    find /build/ncurses-6.6 -maxdepth 1 -type f \\( -iname "COPYING*" -o -iname "LICENSE*" -o -iname "COPYRIGHT*" \\) -exec install -m644 {} "$DESTDIR/usr/share/licenses/ncurses/" \\;
+    """
+}

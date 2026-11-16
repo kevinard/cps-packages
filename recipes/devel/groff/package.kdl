@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "devel/groff" publisher="canopa" summary="groff tools" license="GPL-3.0-or-later" homepage="https://www.gnu.org/software/groff/" {
+    require "devel/perl"
+    require "system/bash"
+    require "system/glibc"
+    collect "usr/**"
+}

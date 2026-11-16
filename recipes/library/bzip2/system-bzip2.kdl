@@ -1,0 +1,9 @@
+schema-version 1 kind="package-manifest"
+package "system/bzip2" publisher="canopa" summary="bzip2 tools" license="bzip2-1.0.6" homepage="https://sourceware.org/bzip2/" {
+    require "system/bash"
+    require "system/coreutils"
+    require "system/diffutils"
+    require "system/glibc"
+    require "library/bzip2"
+    collect "usr/bin/**"
+}

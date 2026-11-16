@@ -1,0 +1,83 @@
+schema-version 1 kind="build-recipe"
+// Converted from Canopa LFS 13.1-systemd; redirected archives use the
+// byte-verified LFS source mirror. Security updates are recorded in the migration guide.
+build architecture="x86_64" epoch=1751292331 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "system/filesystem"
+        package "build/seed-kernel"
+        package "cps://canopa/system/glibc"
+        package "cps://canopa/system/coreutils"
+        package "cps://canopa/library/readline"
+        package "cps://canopa/library/ncurses"
+    }
+    version "5.3-2" upstream="5.3"
+    option FULL_TESTS "0"
+    manifest "package.kdl" sha256="a6781678b5782c7f9236872e981aee1ddec08b89bc11e1e0ce4a1fbf7f18d6c9"
+    source "bash-5.3.tar.gz" size=11355854 sha256="0d5cd86965f869a26cf64f4b71be7b96f90a3ba8b3d74e27e8e9d9d5550f31ba" url="https://ftp.osuosl.org/pub/lfs/lfs-packages/13.1/bash-5.3.tar.gz"
+    source "0001-select-test-drivers.patch" size=636 sha256="7f0910d92b3551a4fb1e7f1be614d42dcd926bdb0c2b43af59bd4b3b685d552a"
+    script """
+    set -o pipefail
+    export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"
+    export CXXFLAGS="$CFLAGS"
+    export LDFLAGS="-Wl,--build-id -Wl,-z,relro,-z,now"
+    mkdir -p "$DESTDIR"/usr/{bin,lib/pkgconfig,include,share/{doc,info,man}} "$DESTDIR/etc"
+    tar -xf "$CPS_SOURCES/bash-5.3.tar.gz"
+    cd "bash-5.3"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0001-select-test-drivers.patch"
+    ./configure --prefix=/usr             \\
+                --without-bash-malloc     \\
+                --with-installed-readline \\
+                --docdir=/usr/share/doc/bash-5.3
+    
+    make
+    
+    
+    if [ "$CPS_BUILD_FULL_TESTS" != 1 ]; then
+        export CPS_BASH_TESTS="run-alias run-appendop run-arith run-arith-for run-array run-array2 run-assoc run-attr run-braces run-case run-casemod run-complete run-comsub run-comsub-eof run-comsub-posix run-comsub2 run-cond run-cprint run-dbg-support run-dbg-support2 run-dirstack run-dollars run-dynvar run-errors run-exp-tests run-exportfunc run-extglob run-extglob2 run-extglob3 run-func run-getopts run-glob-bracket run-globstar run-heredoc run-herestr run-histexpand run-ifs run-ifs-posix run-input-test run-invert run-invocation run-iquote run-jobs run-lastpipe run-mapfile run-more-exp run-nameref run-new-exp run-nquote run-nquote1 run-nquote2 run-nquote3 run-nquote4 run-nquote5 run-parser run-posix2 run-posixexp run-posixexp2 run-posixpat run-posixpipe run-precedence run-procsub run-quote run-quotearray run-rhs-exp run-rsh run-set-e run-set-x run-shopt run-strip run-test run-tilde run-tilde2 run-trap run-type run-varenv"
+    fi
+    LC_ALL=C.UTF-8 make tests 2>&1 | tee /build/bash-tests.log
+    if grep -E '^[0-9]+(,[0-9]+)?[acd][0-9]+(,[0-9]+)?$|^FAIL:|^ERROR:' /build/bash-tests.log; then exit 1; fi
+    
+    LC_ALL=C.UTF-8 ./bash --noprofile --norc -euc '
+        text="λé"; test "${#text}" = 2
+        declare -A values=([name]=Canopa); test "${values[name]}" = Canopa
+        coproc cps_test { printf "Canopa\\n"; read -r ack; test "$ack" = done; }
+        child=$cps_test_PID
+        read -r answer <&"${cps_test[0]}"; test "$answer" = Canopa
+        printf "done\\n" >&"${cps_test[1]}"
+        wait "$child"
+    '
+
+    make DESTDIR="$DESTDIR" install
+    
+    ln -sv bash "$DESTDIR/usr/bin/sh"
+    
+    # LFS removes libtool archives and the generated shared Info index.
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+    find "$DESTDIR" -name perllocal.pod -delete
+    
+    # Canopa has a merged /usr, and state under /var is never packaged.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+    
+    ln -sf bash "$DESTDIR/usr/bin/sh"
+    
+    install -d "$DESTDIR/usr/share/licenses/bash"
+    find /build/bash-5.3 -maxdepth 1 -type f \\( -iname "COPYING*" -o -iname "LICENSE*" -o -iname "COPYRIGHT*" \\) -exec install -m644 {} "$DESTDIR/usr/share/licenses/bash/" \\;
+    """
+}

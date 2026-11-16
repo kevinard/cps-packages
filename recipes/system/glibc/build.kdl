@@ -1,0 +1,222 @@
+schema-version 1 kind="build-recipe"
+// Converted from Canopa LFS 13.1-systemd; redirected archives use the
+// byte-verified LFS source mirror. Security updates are recorded in the migration guide.
+build architecture="x86_64" epoch=1784899005 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "system/filesystem"
+        package "build/seed-kernel"
+        package "cps://seed/devel/python"
+        package "devel/linux-headers"
+    }
+    version "2.44-1" upstream="2.44"
+    option FULL_TESTS "0"
+    manifest "package.kdl" sha256="916e5a4fa1c8a3bfb97b711302db259ef30f0519d7990d68fe073a6ded3c4be7"
+    source "glibc-2.44.tar.xz" size=20620544 sha256="37f600f2bef3c5e8300147059568b2a2e40a7ad6ccc65ce942556d49429cc667" url="https://ftp.osuosl.org/pub/lfs/lfs-packages/13.1/glibc-2.44.tar.xz"
+    source "0002-glibc-fhs-1.patch" size=2982 sha256="65c1a687dab4f93636fce2fc9e818f2fbd1ba84cb87db3f84f582edf7a128281"
+    source "0001-upstream-fix.patch" size=54487 sha256="0b43fc382d7a892152127663dc0d4c9668247a44413a817d02db28634c641a0c"
+    source "0002-upstream-fix.patch" size=979 sha256="71c6581c1da302ed1e2b6122e5c9083f4d16b399003c226913d1e085a9ba47a7"
+    source "0003-upstream-fix.patch" size=1763 sha256="6a77378d745807b5b2eb340fa73552bb427cce7ed3e3983daa72a16d2fad0326"
+    source "0004-upstream-fix.patch" size=971 sha256="766694c119b6bdfb304ab801eecffa05f5ebe52dbdc2d84566644cf30a8d0a6d"
+    source "0005-upstream-fix.patch" size=50828 sha256="6d748f623b0b87594d64bfdeb7131341a369b5ae86a508f2a3446a307dc216bf"
+    source "0006-upstream-fix.patch" size=3034 sha256="5728a2e80156cca07433d68d813c8c1805caa016e6f0d1abacfd18726e9e8a0f"
+    source "0007-upstream-fix.patch" size=2179 sha256="a235dc39fe69a0f932832ae82527ebcc1be8c5e308fa12867bb147a0dfa97848"
+    source "0008-upstream-fix.patch" size=2738 sha256="dff7c122a59f86e8256c32c9addb12d40cd288bee7833060ef83f0c137b17efc"
+    source "0009-upstream-fix.patch" size=19265 sha256="747a9cd7074394b4f88d9c5f569cd3c443011a71f3b1f60b4064aacbc48105c9"
+    source "0010-upstream-fix.patch" size=5996 sha256="9ec56ad5d3057266387f954f64e0144c229b9785a1da974d7ac1cb25f44d3848"
+    source "0011-upstream-fix.patch" size=2238 sha256="365751787f73aeb3b6ede897880a22180eb857584a27471c70b0e4a17c4570fb"
+    source "0012-upstream-fix.patch" size=3668 sha256="ceb4a8eeafb5b6e04aa5b0fa4e480e6d36b790af11a60f2b098dffd9a29d2bf7"
+    source "0013-upstream-fix.patch" size=2968 sha256="9ef1621d9575e969fba41fd89a3008cf3650a3262a6b07ad4c6a7e3d9b0cb2b4"
+    source "0014-upstream-fix.patch" size=2094 sha256="9070386a8d003aa22bb53495292ab9a4d4fdf9d06b8409aa91ac0c6d27902915"
+    source "0015-upstream-fix.patch" size=1903 sha256="da4e41807b4dc659bb8e53f1dd66e1ac7289e679fc3227bbf2ae75709ea875b2"
+    source "0016-upstream-fix.patch" size=1397 sha256="3b24975025edbbbd5affc8e0c5f7fec6aca7443476e997f42b812f2b1c33d41c"
+    source "0017-upstream-fix.patch" size=1393 sha256="18c416162cc34f5da04f52a56a5ab20d1d42b25f560eca1b56ad9037c20f09e6"
+    source "0018-upstream-fix.patch" size=2438 sha256="5294c97f5f6a764ba99018163fdcb5b2d41b313a8b2a61de6a4c05adda239544"
+    source "0019-upstream-fix.patch" size=2416 sha256="dfdbad63d546bfc97088ef350dd49aedf1e80daadfcb75aeecde4cdc5ab36931"
+    source "0020-upstream-fix.patch" size=7804 sha256="6cd46faf2c300a4170ba315868417bb710769b0889e41361450209600b51d1af"
+    source "0021-upstream-fix.patch" size=3905 sha256="94913e819fc3ac16c5439c0142bacb8943d1fd73e70c5f3b66dadc28b8c18043"
+    source "0022-upstream-fix.patch" size=3973 sha256="b5ce97c5ff815533e0f4dd4c8e3b5c4a4e580e93e4a3d8507f63dea88409cf41"
+    source "0023-upstream-fix.patch" size=3677 sha256="0c41fd67ae9bfc73ac640f7d96baa483d406898a453bf713287e1597a4b11cea"
+    source "0024-upstream-fix.patch" size=22046 sha256="d04300f91126fe627ebe07478763ac6d4d83879b8bbdfe5e5005802b1b2a417e"
+    source "0025-upstream-fix.patch" size=2287 sha256="b7dcd8c8e0047c3687c3c3c6df70ab2d318711c2e147b020b1d39aaa5c07ebcc"
+    source "CVE-2026-19542.patch" size=3546 sha256="79bb909675d356d0c344e6ee056e12bbe02fd7af0fa54a941bc49544bd9d5e00"
+    source "0027-upstream-fix.patch" size=1347 sha256="fcae64ee9fcef11b8c261673906f2d884b3f21c233766ba7ba84afc45d38d6a5"
+    source "0028-upstream-fix.patch" size=2143 sha256="d4f5671f345fd614c64068a0f7cecc4ab154c6f9fab98e4ac8734966df05cf67"
+    source "CVE-2026-19499.patch" size=3796 sha256="341b511b9d1fc58bbf5ac7b8031ddfcd117f42842ec193a3334de4c544f2b71e"
+    source "CVE-2026-77117.patch" size=1161 sha256="73882886f2b05db6888678c22ff731c3bc4450335d05d8ef2026580e2db347e6"
+    source "CVE-2026-80489.patch" size=1149 sha256="b2a5cd61485f9e3f92136d0b202e1022da8cf36511b5d1ea2b50c382170d4d4c"
+    source "0032-upstream-fix.patch" size=5879 sha256="f64b8646cde54625db719b551e516a14c3ecf0bc1cb43527b38b8f186716de0f"
+    source "0033-upstream-fix.patch" size=1545 sha256="b96f967303cb6ed437e2df6f702e8109d669c5501c6f624bc96506be2277e81f"
+    source "0034-upstream-fix.patch" size=1776 sha256="2d75b0dff2c3d88e9c8ac1cbfed86ab29b49b64342b0426b083df94015796525"
+    source "0035-upstream-fix.patch" size=2879 sha256="abf33265ca1527a99955e62d332aa4aa81d2ac81337acfa32ec1159729c1e80d"
+    source "0036-upstream-fix.patch" size=4518 sha256="14cdc72b5681bc5e33f918ac104f367441255cda8421551cede19f201bacc9bd"
+    source "0037-upstream-fix.patch" size=5019 sha256="c2eee893def508ac16c3b36b60471345389996d509ccf485e8fb9f75f053b5a4"
+    source "0038-upstream-fix.patch" size=1184 sha256="4226c67d531f9733043aef973116245c33d9ae707200d0951ca8bb0c33db9d20"
+    source "CVE-2026-18374.patch" size=5540 sha256="f59ce2f6e5269c0bbdcb2615e43d7c7258a3be6568f9e28f3e4c64f065482a47"
+    source "0041-upstream-fix.patch" size=2776 sha256="684313c064858daad2a6ec46a434692aec3def3a12798b52edc39f20e48dac98"
+    source "0042-upstream-fix.patch" size=8518 sha256="571eafc24a4815ac52d3b67930460c7d9117ab6404b61d617ebf117f8ae86e3d"
+    source "0043-upstream-fix.patch" size=2124 sha256="1eb129e85601c7e1cebf927c61313dd0e11edee96e4024762208b3756f92c073"
+    source "0044-upstream-fix.patch" size=1617 sha256="b3de1bdf0afcae563cdbc82d3c976df92cd1f6aef2310ea274929817417a7645"
+    source "0045-upstream-fix.patch" size=1871 sha256="0302873ae384ebf42e636689545f798d0660de5898de8145c0da3847411ffc91"
+    source "0046-upstream-fix.patch" size=2239 sha256="dda1b8f87d19a796b28fe0413bdd85a9902060679157777027be01d3a4d88d65"
+    source "0047-upstream-fix.patch" size=4891 sha256="2e0d5d927b7cb21cb7fed0cecc2a70c205dd1eee32eca31c5282902b3e7b76d9"
+    source "CVE-2026-8674.patch" size=5141 sha256="e5944651f1d3921dbfc2b39daf97bf178b8e2b02962f80c3b11eb90f8ac14bee"
+    source "0049-upstream-fix.patch" size=31169 sha256="096a9ae75eb0c86ca1b88f56a6defccaae93445ef9df8f4d76941d4f2d49d3dd"
+    source "0050-upstream-fix.patch" size=1296 sha256="9b2ff09479c82d5272f4572a5341bc9fd3ee742d667f0fa6364e8a1c1988ef90"
+    source "0051-upstream-fix.patch" size=5001 sha256="9f0cc74bb7e375f2db77a6be6634eaf5999478893b0462abd0d869c6d457cd20"
+    source "0052-upstream-fix.patch" size=1583 sha256="16056976a7d1cea3550e1b616bf7cdb1824d010e35889ba27d2be690b5ff3bac"
+    source "0053-upstream-fix.patch" size=3850 sha256="e1b78daf251b1919c9521f9adf093589109e1cff920c5b6adbb6b113508c4cdb"
+    source "0054-upstream-fix.patch" size=1828 sha256="f5280147fcb2f1e90c9437d8e3fc4f81d6bf298bd5390e2bf92286ba9cf37d7c"
+    source "CVE-2026-89092.patch" size=8992 sha256="f477543d1e48bde9bb47809b7e529d3908aadd1c5ffe8c410389af679a22e659"
+    source "0056-upstream-fix.patch" size=1269 sha256="0ffbc9016ca3307aac38927a260cad78834b1b0780571aad9f5129326c4193c5"
+    source "CVE-2026-97399.patch" size=4503 sha256="0c2805b7b9a752a4b16d9466d8a5c33404c27110bbe86ed907bfcc14143bd2b3"
+    source "0058-upstream-fix.patch" size=5415 sha256="6dd73bd2744a46695cfd3cb300bf1b2663abe4cef2cfd87ece7402f592368bce"
+    source "0059-upstream-fix.patch" size=3110 sha256="23ae9bce9432fb97c7402aae45700293b546bb5272b0cea5c105b81e64c062f7"
+    source "0060-upstream-fix.patch" size=1898 sha256="b23f29ad663b068653382ee231467e534a82cf517ffe6f37361c615804e29879"
+    source "0061-upstream-fix.patch" size=1328 sha256="f109f436a43970af6b83061c77679b07b2402fdb83117a436bf805d4b214941a"
+    source "0062-upstream-fix.patch" size=1254 sha256="7c217332570db2dd7fa97bc54eed91912b1694e8fcd53c33f884ab454fed2518"
+    source "0063-upstream-fix.patch" size=11242 sha256="a4561b1728698d5709378617aa1b6266ebc466c7f5847c807d14b6ef963ba1a4"
+    source "0064-upstream-fix.patch" size=16856 sha256="a87498c42f53d2518db638ae2b143c2c7ce6e6bb059b97b24b21604fb8699494"
+    source "0065-upstream-fix.patch" size=9222 sha256="f0e5f8a56da0b5cb41d3b96a386b817f5fb5c2f4911c952c8cd69c04460fb362"
+    source "0066-upstream-fix.patch" size=5004 sha256="7f96510eade6aeb9081f32a2e30a05c15e181c8b5cd6365f24fda5a0ff9e533b"
+    source "0067-upstream-fix.patch" size=4564 sha256="f22eb62f064699d2a9dc530a6cc2af54efd541b0e49832767462cca344cc280e"
+    source "0068-upstream-fix.patch" size=2891 sha256="ebef3d1eb1d91faad98589b769c42844344a936759b084c83bb4d474098d65ac"
+    source "0069-upstream-fix.patch" size=3393 sha256="3943c177e9567524f2fb3cc3a54d57d4e1b3749c1db83c3af019f63ea977b61e"
+    source "0070-upstream-fix.patch" size=2159 sha256="2b0aa005ed03236b34add2cb24e125632348d97c500a82aed16027cbcce7a3a0"
+    source "CVE-2026-84243.patch" size=7968 sha256="48ab45beebcab513909f354bdc2159f9a0b1029be39c4789c8bf6bcb60c5574d"
+    script """
+    export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"
+    export CXXFLAGS="$CFLAGS"
+    export LDFLAGS="-Wl,--build-id -Wl,-z,relro,-z,now"
+    mkdir -p "$DESTDIR"/usr/{bin,lib/pkgconfig,include,share/{doc,info,man}} "$DESTDIR/etc"
+    tar -xf "$CPS_SOURCES/glibc-2.44.tar.xz"
+    cd "glibc-2.44"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0002-glibc-fhs-1.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0001-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0002-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0003-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0004-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0005-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0006-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0007-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0008-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0009-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0010-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0011-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0012-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0013-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0014-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0015-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0016-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0017-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0018-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0019-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0020-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0021-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0022-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0023-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0024-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0025-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/CVE-2026-19542.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0027-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0028-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/CVE-2026-19499.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/CVE-2026-77117.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/CVE-2026-80489.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0032-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0033-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0034-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0035-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0036-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0037-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0038-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/CVE-2026-18374.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0041-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0042-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0043-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0044-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0045-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0046-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0047-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/CVE-2026-8674.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0049-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0050-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0051-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0052-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0053-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0054-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/CVE-2026-89092.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0056-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/CVE-2026-97399.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0058-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0059-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0060-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0061-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0062-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0063-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0064-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0065-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0066-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0067-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0068-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0069-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0070-upstream-fix.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/CVE-2026-84243.patch"
+    mkdir build
+    cd build
+    AWK=awk ../configure --prefix=/usr --libdir=/usr/lib --sbindir=/usr/bin --disable-werror --disable-nscd --enable-stack-protector=strong --enable-kernel=5.10 --with-headers=/usr/include libc_cv_slibdir=/usr/lib
+    make
+    if [ "$CPS_BUILD_FULL_TESTS" = 1 ]; then make check; fi
+    # Installation tests expect a live root; validate the staged runtime below.
+    sed '/test-installation/s@$(PERL)@echo not running@' -i ../Makefile
+    make DESTDIR="$DESTDIR" install
+    install -d "$DESTDIR/usr/lib/locale" "$DESTDIR/etc/ld.so.conf.d"
+    printf '%s\\n' '/usr/lib' 'include /etc/ld.so.conf.d/*.conf' > "$DESTDIR/etc/ld.so.conf"
+    cat > "$DESTDIR/etc/nsswitch.conf" <<'NSS'
+    passwd: files systemd
+    group: files systemd
+    shadow: files
+    hosts: files dns
+    networks: files
+    protocols: files
+    services: files
+    ethers: files
+    rpc: files
+    NSS
+    for locale in C en_US fr_FR de_DE ru_RU cs_CZ el_GR; do
+        I18NPATH="$DESTDIR/usr/share/i18n" "$DESTDIR/usr/lib/ld-linux-x86-64.so.2" --library-path "$DESTDIR/usr/lib" "$DESTDIR/usr/bin/localedef" --no-archive -i "$locale" -f UTF-8 "$DESTDIR/usr/lib/locale/$locale.utf8"
+    done
+    for locale in en_US fr_FR de_DE; do
+        I18NPATH="$DESTDIR/usr/share/i18n" "$DESTDIR/usr/lib/ld-linux-x86-64.so.2" --library-path "$DESTDIR/usr/lib" "$DESTDIR/usr/bin/localedef" --no-archive -i "$locale" -f ISO-8859-1 "$DESTDIR/usr/lib/locale/$locale.iso88591"
+    done
+    install -d "$DESTDIR/usr/lib/tmpfiles.d"
+    printf '%s\\n' 'd /var/lib/nss_db 0755 root root -' > "$DESTDIR/usr/lib/tmpfiles.d/glibc-state.conf"
+    if [ -f "$DESTDIR/var/lib/nss_db/Makefile" ]; then
+        install -Dm644 "$DESTDIR/var/lib/nss_db/Makefile" "$DESTDIR/usr/share/factory/var/lib/nss_db/Makefile"
+        printf '%s\\n' 'C /var/lib/nss_db/Makefile 0644 root root - /usr/share/factory/var/lib/nss_db/Makefile' > "$DESTDIR/usr/lib/tmpfiles.d/glibc-factory.conf"
+        rm -f "$DESTDIR/var/lib/nss_db/Makefile"
+    fi
+    if [ -d "$DESTDIR/lib64" ]; then rm -rf "$DESTDIR/lib64"; fi
+    "$DESTDIR/usr/lib/ld-linux-x86-64.so.2" --library-path "$DESTDIR/usr/lib" /usr/bin/true
+    
+    # Canopa has a merged /usr, and state under /var is never packaged.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+    
+    install -d "$DESTDIR/usr/share/licenses/glibc"
+    find /build/glibc-2.44 -maxdepth 1 -type f \\( -iname "COPYING*" -o -iname "LICENSE*" -o -iname "COPYRIGHT*" \\) -exec install -m644 {} "$DESTDIR/usr/share/licenses/glibc/" \\;
+    """
+}

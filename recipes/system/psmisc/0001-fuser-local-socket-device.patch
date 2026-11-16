@@ -1,0 +1,20 @@
+Subject: [PATCH] fuser: discover the socket device using a local socket
+
+Origin: Canopa CPS bootstrap testing (not submitted upstream).
+find_net_dev only needs the Linux sockfs st_dev, shared by Internet and
+Unix sockets. AF_UNIX works when a sandbox permits local IPC but denies
+Internet-family sockets. An AF_INET socket made every fuser invocation
+print a spurious diagnostic and prevented Unix-socket process lookup.
+The upstream fuser tests exercise the repaired local lookup behavior.
+
+--- a/src/fuser.c
++++ b/src/fuser.c
+@@ -1961,7 +1961,7 @@
+     int skt;
+     struct stat st;
+ 
+-    if ((skt = socket(PF_INET, SOCK_DGRAM, 0)) < 0)
++    if ((skt = socket(PF_UNIX, SOCK_DGRAM, 0)) < 0)
+     {
+         fprintf(stderr, _("Cannot open a network socket.\n"));
+         return -1;

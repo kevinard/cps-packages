@@ -1,0 +1,23 @@
+CPS worker: retain Unix listeners while omitting TCP-only test inputs.
+
+The offline worker denies Internet-family sockets and has no localhost DNS.
+Only the test helper's TCP-first address cases are bypassed when the recipe
+sets DBUS_TEST_SKIP_TCP; production code and unrestricted tests are unchanged.
+Upstream status: downstream test-only adaptation for the CPS sandbox.
+
+--- a/test/internals/misc-internals.c
++++ b/test/internals/misc-internals.c
+@@ -681,6 +681,13 @@
+   char *id;
+   va_list ap;
+ 
++  if (_dbus_getenv ("DBUS_TEST_SKIP_TCP") != NULL &&
++      strncmp (fmt, "tcp:", 4) == 0)
++    {
++      _dbus_test_diag ("SKIP: TCP listener case requires Internet-family sockets: %s", fmt);
++      return;
++    }
++
+   if (!_dbus_string_init (&listen_address))
+     _dbus_test_fatal ("Out of memory");
+ 

@@ -1,0 +1,9 @@
+schema-version 1 kind="package-manifest"
+package "system/bash" publisher="canopa" summary="bash tools" license="GPL-3.0-or-later" homepage="https://www.gnu.org/software/bash/" {
+    require "system/glibc"
+    require "library/readline"
+    require "library/ncurses"
+    symlink "usr/bin/sh" target="bash" uid=0 gid=0
+    mediate "usr/bin/sh" group="sh" priority=50
+    collect "usr/**"
+}

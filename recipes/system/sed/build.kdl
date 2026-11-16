@@ -6,8 +6,8 @@ build architecture="x86_64" epoch=1776822365 {
         publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/seed-kernel"
     }
-    version "4.10.0-1" upstream="4.10"
-    manifest "sed.kdl" sha256="38117dfe32144436e001b017ec69449c2f2daf8e640d402b44b24bd4b47af49a"
+    version "4.10.0-2" upstream="4.10"
+    manifest "sed.kdl" sha256="cac4282def9ae9d4da81e6fc23571ed0e5159de81cc135a2cacbb694f6cb202b"
     source "sed-4.10.tar.xz" size=1732800 sha256="b8e72182b2ec96a3574e2998c47b7aaa64cc20ce000d8e9ac313cc07cecf28c7" url="https://ftp.gnu.org/gnu/sed/sed-4.10.tar.xz"
     script """
     tar -xJf "$CPS_SOURCES/sed-4.10.tar.xz"

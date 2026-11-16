@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "library/python-markupsafe" publisher="canopa" summary="MarkupSafe is a Python module that implements an XML/HTML/XHTML Markup safe string." license="BSD-3-Clause" homepage="https://markupsafe.palletsprojects.com/" {
+    require "devel/python"
+    collect "usr/**"
+}

@@ -1,0 +1,13 @@
+schema-version 1 kind="package-manifest"
+package "system/grub" publisher="canopa" summary="grub tools" license="GPL-3.0-or-later" homepage="https://www.gnu.org/software/grub/" {
+    require "system/bash"
+    require "system/coreutils"
+    require "system/grep"
+    require "system/sed"
+    require "system/gawk"
+    require "system/findutils"
+    require "devel/gettext"
+    require "system/glibc"
+    collect "etc/**" preserve=#true
+    collect "usr/**"
+}

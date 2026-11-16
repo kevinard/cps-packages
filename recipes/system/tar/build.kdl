@@ -1,0 +1,59 @@
+schema-version 1 kind="build-recipe"
+// Converted from Canopa LFS 13.1-systemd; redirected archives use the
+// byte-verified LFS source mirror. Security updates are recorded in the migration guide.
+build architecture="x86_64" epoch=1689663323 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "system/filesystem"
+        package "build/seed-kernel"
+        package "cps://canopa/library/acl"
+        package "cps://canopa/library/attr"
+    }
+    version "1.35-1" upstream="1.35"
+    manifest "package.kdl" sha256="6f69ea93c7ae489b2f0b5b70f82a2cee9fb02ca34e7cb65029ba70ce9ef92af1"
+    source "tar-1.35.tar.xz" size=2317208 sha256="4d62ff37342ec7aed748535323930c7cf94acf71c3591882b26a7ea50f3edc16" url="https://ftp.osuosl.org/pub/lfs/lfs-packages/13.1/tar-1.35.tar.xz"
+    source "0001-tar-1-35-acl-fix-1.patch" size=4518 sha256="e7c9d5dd2bf876aa0bf9dc5f45a1af6aed0e4bab9b2f29ba24b011c3adbbb040"
+    script """
+    export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"
+    export CXXFLAGS="$CFLAGS"
+    export LDFLAGS="-Wl,--build-id -Wl,-z,relro,-z,now"
+    mkdir -p "$DESTDIR"/usr/{bin,lib/pkgconfig,include,share/{doc,info,man}} "$DESTDIR/etc"
+    tar -xf "$CPS_SOURCES/tar-1.35.tar.xz"
+    cd "tar-1.35"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0001-tar-1-35-acl-fix-1.patch"
+    
+    FORCE_UNSAFE_CONFIGURE=1  \\
+    ./configure --prefix=/usr
+    
+    make
+    
+    make check VERBOSE=yes
+    
+    make DESTDIR="$DESTDIR" install
+    
+    # LFS removes libtool archives and the generated shared Info index.
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+    find "$DESTDIR" -name perllocal.pod -delete
+    
+    # Canopa has a merged /usr, and state under /var is never packaged.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+    
+    install -d "$DESTDIR/usr/share/licenses/tar"
+    find /build/tar-1.35 -maxdepth 1 -type f \\( -iname "COPYING*" -o -iname "LICENSE*" -o -iname "COPYRIGHT*" \\) -exec install -m644 {} "$DESTDIR/usr/share/licenses/tar/" \\;
+    """
+}

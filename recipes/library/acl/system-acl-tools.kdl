@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "system/acl-tools" publisher="canopa" summary="acl tools tools" license="LGPL-2.1-or-later AND GPL-2.0-or-later" homepage="https://savannah.nongnu.org/projects/acl/" {
+    require "system/glibc"
+    require "library/acl"
+    collect "usr/bin/**"
+}

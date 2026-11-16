@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/e2fsprogs" publisher="canopa" summary="e2fsprogs shared library" license="GPL-2.0-or-later AND LGPL-2.0-or-later" homepage="https://e2fsprogs.sourceforge.net/" {
+    collect "usr/lib/**"
+    collect "usr/include/**"
+    collect "usr/share/**"
+}

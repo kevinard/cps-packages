@@ -1,0 +1,26 @@
+Subject: Use readelf for the test binary diagnostic during bootstrap
+Origin: Canopa CPS recipe (local)
+Upstream-Status: Not submitted (bootstrap toolchain)
+
+The target prints the executable format before running its checks. Readelf
+verifies the ELF header without the file utility, whose compression-enabled
+library itself depends on zstd. All compression and CLI checks stay enabled.
+
+--- a/tests/Makefile
++++ b/tests/Makefile
+@@ -352,13 +352,13 @@
+ test-zstd-nolegacy: zstd-nolegacy
+ 
+ test-zstd test-zstd32 test-zstd-nolegacy test-zstd-dll: datagen
+-	file $(ZSTD)
++	readelf -h $(ZSTD)
+ 	EXE_PREFIX="$(QEMU_SYS)" ZSTD_BIN="$(ZSTD)" DATAGEN_BIN=./datagen ./playTests.sh $(ZSTDRTTEST)
+ 
+ .PHONY: test-cli-tests
+ test-cli-tests: ZSTD = $(PRGDIR)/zstd
+ test-cli-tests: zstd datagen
+-	file $(ZSTD)
++	readelf -h $(ZSTD)
+ 	./cli-tests/run.py --exec-prefix="$(QEMU_SYS)" --zstd="$(ZSTD)" --datagen=./datagen
+ 
+ .PHONY: test-fullbench

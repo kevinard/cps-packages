@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "devel/tcl" publisher="canopa" summary="tcl tools" license="TCL" homepage="https://www.tcl-lang.org/" {
+    require "system/bash"
+    require "system/glibc"
+    require "library/tcl"
+    collect "usr/bin/**"
+}

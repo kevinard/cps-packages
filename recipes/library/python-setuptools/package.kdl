@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/python-setuptools" publisher="canopa" summary="Setuptools is a tool used to download, build, install, upgrade, and uninstall Python packages." license="MIT" homepage="https://setuptools.pypa.io/" {
+    require "devel/python"
+    require "library/python-packaging"
+    collect "usr/**"
+}

@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "devel/dejagnu" publisher="canopa" summary="dejagnu tools" license="GPL-3.0-or-later" homepage="https://www.gnu.org/software/dejagnu/" {
+    require "devel/expect"
+    require "system/bash"
+    require "system/glibc"
+    collect "usr/**"
+}

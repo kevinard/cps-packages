@@ -1,0 +1,76 @@
+schema-version 1 kind="build-recipe"
+// Source-built toolchain bundle; its smoke programs run without a seed publisher.
+build architecture="x86_64" epoch=1794268800 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "devel/gcc"
+        package "devel/binutils"
+        package "devel/linux-headers"
+        package "devel/make"
+        package "devel/pkgconf"
+        package "devel/m4"
+        package "devel/bison"
+        package "devel/flex"
+        package "devel/bc"
+        package "devel/gperf"
+        package "devel/perl"
+        package "devel/python"
+        package "devel/meson"
+        package "devel/ninja"
+        package "system/filesystem"
+        package "system/glibc"
+        package "system/gcc-libs"
+        package "system/bash"
+        package "system/coreutils"
+        package "system/grep"
+        package "system/sed"
+        package "system/gawk"
+        package "system/findutils"
+        package "system/diffutils"
+        package "system/tar"
+        package "system/gzip"
+        package "system/bzip2"
+        package "system/xz"
+        package "system/zstd"
+        package "devel/patch"
+    }
+    version "1.0.0-1" upstream="1.0.0"
+    manifest "base.kdl" sha256="0ccc7938dee39ea7b369441ac210ee0dace13f9e506afc38d960a9d478106e7f"
+    script """
+    cat > native.c <<'C'
+    #include <stdio.h>
+    #include <pthread.h>
+    #include <linux/magic.h>
+    static void *worker(void *value) { return value; }
+    int main(void) {
+        pthread_t thread;
+        void *answer = 0;
+        int value = 42;
+        if (pthread_create(&thread, 0, worker, &value)) return 1;
+        if (pthread_join(thread, &answer) || answer != &value) return 2;
+        if (BTRFS_SUPER_MAGIC != 0x9123683E) return 3;
+        puts("Canopa native C");
+        return 0;
+    }
+    C
+    cat > native.cc <<'CXX'
+    #include <algorithm>
+    #include <iostream>
+    #include <stdexcept>
+    #include <thread>
+    #include <vector>
+    int main() {
+        std::vector<int> values{3, 1, 2};
+        std::thread work([&] { std::sort(values.begin(), values.end()); });
+        work.join();
+        if (values != std::vector<int>{1, 2, 3}) return 1;
+        try { throw std::runtime_error("Canopa native C++"); }
+        catch (const std::exception &error) { std::cout << error.what() << std::endl; }
+    }
+    CXX
+    cc -O2 -flto -pthread native.c -o native-c
+    c++ -O2 -flto -std=c++17 -pthread native.cc -o native-cxx
+    ./native-c
+    ./native-cxx
+    """
+}

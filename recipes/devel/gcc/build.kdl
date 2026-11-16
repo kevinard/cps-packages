@@ -1,0 +1,112 @@
+schema-version 1 kind="build-recipe"
+// Converted from Canopa LFS 13.1-systemd; redirected archives use the
+// byte-verified LFS source mirror. Security updates are recorded in the migration guide.
+build architecture="x86_64" epoch=1786090800 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "system/filesystem"
+        package "build/seed-kernel"
+        package "cps://canopa/system/gawk"
+        package "cps://canopa/devel/binutils"
+        package "cps://canopa/library/gmp"
+        package "cps://canopa/library/mpfr"
+        package "cps://canopa/library/mpc"
+        package "cps://canopa/library/zstd"
+        package "cps://canopa/library/zlib"
+        package "cps://canopa/system/glibc"
+        package "cps://canopa/devel/linux-headers"
+        package "cps://canopa/devel/dejagnu"
+    }
+    version "16.2.0-1" upstream="16.2.0"
+    option FULL_TESTS "0"
+    manifest "package.kdl" sha256="247b8378b53cdb09f2c318d92ffd78e09381e1962ba46b0756c241ab24dbde71"
+    manifest "system-gcc-libs.kdl" sha256="31aa9a4407f3168ebcf629a6ac06dbe088f47c16495ed8a8f172b253394c8f06"
+    source "gcc-16.2.0.tar.xz" size=107200820 sha256="e6738e29597f733270731aa90600f37ffdc045079dfc27ec7e8192cc81085c3e" url="https://ftp.osuosl.org/pub/lfs/lfs-packages/13.1/gcc-16.2.0.tar.xz"
+    script """
+    export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"
+    export CXXFLAGS="$CFLAGS"
+    export LDFLAGS="-Wl,--build-id -Wl,-z,relro,-z,now"
+    mkdir -p "$DESTDIR"/usr/{bin,lib/pkgconfig,include,share/{doc,info,man}} "$DESTDIR/etc"
+    tar -xf "$CPS_SOURCES/gcc-16.2.0.tar.xz"
+    cd "gcc-16.2.0"
+    case $(uname -m) in
+      x86_64)
+        sed -e '/m64=/s/lib64/lib/' \\
+            -i.orig gcc/config/i386/t-linux64
+      ;;
+    esac
+    
+    mkdir -v build
+    cd       build
+    
+    ../configure --prefix=/usr            \\
+                 LD=ld                    \\
+                 --enable-languages=c,c++ \\
+                 --enable-default-pie     \\
+                 --enable-default-ssp     \\
+                 --enable-host-pie        \\
+                 --enable-targets=all     \\
+                 --disable-multilib       \\
+                 --disable-bootstrap --enable-linker-build-id      \\
+                 --disable-fixincludes    \\
+                 --with-system-zlib
+    
+    make
+    
+    
+    if [ "$CPS_BUILD_FULL_TESTS" = 1 ]; then make check; fi
+    
+    
+    
+    make DESTDIR="$DESTDIR" install
+    
+    
+    ln -sv ../bin/cpp "$DESTDIR/usr/lib/cpp"
+    
+    ln -sv gcc.1 $DESTDIR/usr/share/man/man1/cc.1
+    
+    mkdir -p "$DESTDIR/usr/lib/bfd-plugins"
+    plugin=$(find "$DESTDIR/usr" -type f -name liblto_plugin.so)
+    test -f "$plugin"
+    ln -svr "$plugin" "$DESTDIR/usr/lib/bfd-plugins/liblto_plugin.so"
+    
+    mkdir -pv $DESTDIR/usr/share/gdb/auto-load/usr/lib
+    mv -v $DESTDIR/usr/lib/*gdb.py $DESTDIR/usr/share/gdb/auto-load/usr/lib
+    
+    ln -sv gcc "$DESTDIR/usr/bin/cc"
+    
+    # LFS removes libtool archives and the generated shared Info index.
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+    find "$DESTDIR" -name perllocal.pod -delete
+    
+    # Canopa has a merged /usr, and state under /var is never packaged.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+    
+    "$DESTDIR/usr/bin/gcc" --version
+    printf '%s\\n' 'int main(void) { return 0; }' > /build/gcc-smoke.c
+    "$DESTDIR/usr/bin/gcc" -flto /build/gcc-smoke.c -o /build/gcc-smoke
+    /build/gcc-smoke
+    printf '%s\\n' '#include <iostream>' 'int main() { std::cout << "Canopa C++"; }' > /build/gcc-smoke.cc
+    "$DESTDIR/usr/bin/g++" -flto /build/gcc-smoke.cc -o /build/gcc-smoke-cxx
+    LD_LIBRARY_PATH="$DESTDIR/usr/lib" /build/gcc-smoke-cxx
+    
+    install -Dm644 /build/gcc-16.2.0/COPYING.RUNTIME "$DESTDIR/usr/share/licenses/gcc-runtime/COPYING.RUNTIME"
+    install -d "$DESTDIR/usr/share/licenses/gcc"
+    find /build/gcc-16.2.0 -maxdepth 1 -type f \\( -iname "COPYING*" -o -iname "LICENSE*" -o -iname "COPYRIGHT*" \\) -exec install -m644 {} "$DESTDIR/usr/share/licenses/gcc/" \\;
+    """
+}

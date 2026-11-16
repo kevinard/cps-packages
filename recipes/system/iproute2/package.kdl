@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "system/iproute2" publisher="canopa" summary="iproute2 tools" license="GPL-2.0-only" homepage="https://wiki.linuxfoundation.org/networking/iproute2" {
+    require "system/glibc"
+    collect "usr/**"
+}

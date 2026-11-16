@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/attr" publisher="canopa" summary="attr shared library" license="LGPL-2.1-or-later AND GPL-2.0-or-later" homepage="https://savannah.nongnu.org/projects/attr/" {
+    collect "etc/**" preserve=#true
+    collect "usr/lib/**"
+    collect "usr/include/**"
+    collect "usr/share/**"
+}

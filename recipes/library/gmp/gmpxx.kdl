@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/gmpxx" publisher="canopa" summary="C++ interface to GNU GMP" license="LGPL-3.0-or-later" homepage="https://gmplib.org/" {
+    require "library/gmp"
+    collect "usr/lib/libgmpxx.so*"
+    collect "usr/include/gmpxx.h"
+    collect "usr/lib/pkgconfig/gmpxx.pc"
+}

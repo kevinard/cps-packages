@@ -1,0 +1,24 @@
+Subject: Read raw environment records in the Perl ENV regression tests
+Origin: Canopa CPS recipe (local)
+Upstream-Status: Not submitted (test portability with GNU coreutils 9.12)
+
+GNU env can quote values in its human-readable output. Use NUL-delimited
+records so the tests compare the original bytes, including high-bit keys
+and values, rather than the presentation quoting. Production code is
+unchanged; the complete minimal harness remains enabled.
+
+--- a/t/op/magic.t
++++ b/t/op/magic.t
+@@ -81,10 +81,10 @@
+         $eqv = "\n" if length($eqv) == 2 and $eqv eq "\000\n";
+         is $eqv, "$val\n", $desc;
+     } else {
+-        my @env = `env`;
++        my @env = split /\0/, `env -0`;
+         SKIP: {
+             skip("env doesn't work on this android", 1) if !@env && $^O =~ /android/;
+-            chomp (my @env = grep { s/^$key=// } @env);
++            my @env = grep { s/^$key=// } @env;
+             is "@env", $val, $desc;
+         }
+     }

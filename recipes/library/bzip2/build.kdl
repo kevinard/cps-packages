@@ -1,0 +1,72 @@
+schema-version 1 kind="build-recipe"
+// Converted from Canopa LFS 13.1-systemd; redirected archives use the
+// byte-verified LFS source mirror. Security updates are recorded in the migration guide.
+build architecture="x86_64" epoch=1563040205 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "system/filesystem"
+        package "build/seed-kernel"
+    }
+    version "1.0.8-2" upstream="1.0.8"
+    manifest "package.kdl" sha256="63f5720c843d7a4748d33736ffb6e7dc4f6b38016fdeafcb78ba48ca60185989"
+    manifest "system-bzip2.kdl" sha256="89d41a7327e592442bafd9226737de58e968c66e4809eba0d6c81fe11dfbca9a"
+    source "bzip2-1.0.8.tar.gz" size=810029 sha256="ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269" url="https://www.sourceware.org/pub/bzip2/bzip2-1.0.8.tar.gz"
+    source "0001-bzip2-1-0-8-install-docs-1.patch" size=1877 sha256="47cf8919b5f1214531d0827f05fe6664f2c12a400f1133b4b6aa4e487bf6ce7a"
+    script """
+    export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"
+    export CXXFLAGS="$CFLAGS"
+    export LDFLAGS="-Wl,--build-id -Wl,-z,relro,-z,now"
+    mkdir -p "$DESTDIR"/usr/{bin,lib/pkgconfig,include,share/{doc,info,man}} "$DESTDIR/etc"
+    tar -xf "$CPS_SOURCES/bzip2-1.0.8.tar.gz"
+    cd "bzip2-1.0.8"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0001-bzip2-1-0-8-install-docs-1.patch"
+    
+    sed -i 's@\\(ln -s -f \\)$(PREFIX)/bin/@\\1@' Makefile
+    
+    sed -i "s@(PREFIX)/man@(PREFIX)/share/man@g" Makefile
+    
+    make -f Makefile-libbz2_so
+    make clean
+    
+    make
+    
+    make PREFIX="$DESTDIR/usr" install
+    
+    cp -av libbz2.so.* $DESTDIR/usr/lib
+    ln -sfv libbz2.so.1.0.8 $DESTDIR/usr/lib/libbz2.so
+    
+    ln -sfv libbz2.so.1.0.8 $DESTDIR/usr/lib/libbz2.so.1
+    
+    cp -v bzip2-shared $DESTDIR/usr/bin/bzip2
+    for i in $DESTDIR/usr/bin/{bzcat,bunzip2}; do
+      ln -sfv bzip2 $i
+    done
+    
+    rm -fv $DESTDIR/usr/lib/libbz2.a
+    
+    # LFS removes libtool archives and the generated shared Info index.
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+    find "$DESTDIR" -name perllocal.pod -delete
+    
+    # Canopa has a merged /usr, and state under /var is never packaged.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+    
+    install -d "$DESTDIR/usr/share/licenses/bzip2"
+    find /build/bzip2-1.0.8 -maxdepth 1 -type f \\( -iname "COPYING*" -o -iname "LICENSE*" -o -iname "COPYRIGHT*" \\) -exec install -m644 {} "$DESTDIR/usr/share/licenses/bzip2/" \\;
+    """
+}

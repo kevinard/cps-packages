@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "system/file" publisher="canopa" summary="file tools" license="BSD-2-Clause" homepage="https://www.darwinsys.com/file/" {
+    require "system/glibc"
+    require "library/libmagic"
+    collect "usr/bin/**"
+}

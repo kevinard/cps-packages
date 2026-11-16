@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/libffi" publisher="canopa" summary="libffi shared library" license="MIT" homepage="https://sourceware.org/libffi/" {
+    collect "usr/**"
+}

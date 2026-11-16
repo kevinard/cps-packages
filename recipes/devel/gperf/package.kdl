@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "devel/gperf" publisher="canopa" summary="Gperf generates a perfect hash function from a key set." license="GPL-3.0-or-later" homepage="https://www.gnu.org/software/gperf/" {
+    require "system/glibc"
+    collect "usr/**"
+}

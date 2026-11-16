@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "devel/meson" publisher="canopa" summary="Meson is an open source build system designed to be both extremely fast and as user friendly as possible." license="Apache-2.0" homepage="https://mesonbuild.com/" {
+    require "devel/python"
+    require "devel/ninja"
+    require "system/glibc"
+    collect "usr/**"
+}

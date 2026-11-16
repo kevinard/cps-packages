@@ -1,0 +1,69 @@
+schema-version 1 kind="build-recipe"
+// Converted from Canopa LFS 13.1-systemd; redirected archives use the
+// byte-verified LFS source mirror. Security updates are recorded in the migration guide.
+build architecture="x86_64" epoch=1768416419 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "system/filesystem"
+        package "build/seed-kernel"
+        package "cps://canopa/devel/bison"
+        package "cps://canopa/devel/flex"
+        package "cps://canopa/devel/pkgconf"
+        package "cps://canopa/devel/gettext"
+        package "cps://canopa/devel/python"
+        package "cps://canopa/devel/texinfo"
+        package "cps://canopa/library/libelf"
+    }
+    version "2.14-1" upstream="2.14"
+    manifest "package.kdl" sha256="9f6f86c54e2b62cd2da00e515436736540c96fbe3aaa76fad08a45b6bdf4abe2"
+    source "grub-2.14.tar.xz" size=7725668 sha256="bc8d3c73535b8838d8c8e2654d73edc4e6ae8c8acdb45d5df5dc9a1547446d43" url="https://ftp.osuosl.org/pub/lfs/lfs-packages/13.1/grub-2.14.tar.xz"
+    script """
+    export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"
+    export CXXFLAGS="$CFLAGS"
+    export LDFLAGS="-Wl,--build-id -Wl,-z,relro,-z,now"
+    mkdir -p "$DESTDIR"/usr/{bin,lib/pkgconfig,include,share/{doc,info,man}} "$DESTDIR/etc"
+    tar -xf "$CPS_SOURCES/grub-2.14.tar.xz"
+    cd "grub-2.14"
+    unset {C,CPP,CXX,LD}FLAGS
+    
+    sed 's/--image-base/--nonexist-linker-option/' -i configure
+    
+    ./configure --prefix=/usr       \\
+                --sysconfdir=/etc   \\
+                --target=x86_64     \\
+                --with-platform=efi \\
+                --disable-efiemu    \\
+                --disable-werror
+    
+    make
+    ./grub-mkimage -O x86_64-efi -d grub-core -p /boot/grub -o /build/grub-smoke.efi normal configfile linux
+    ./grub-file --is-x86_64-efi /build/grub-smoke.efi
+    
+    make DESTDIR="$DESTDIR" install
+    
+    # LFS removes libtool archives and the generated shared Info index.
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+    find "$DESTDIR" -name perllocal.pod -delete
+    
+    # Canopa has a merged /usr, and state under /var is never packaged.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+    
+    install -d "$DESTDIR/usr/share/licenses/grub"
+    find /build/grub-2.14 -maxdepth 1 -type f \\( -iname "COPYING*" -o -iname "LICENSE*" -o -iname "COPYRIGHT*" \\) -exec install -m644 {} "$DESTDIR/usr/share/licenses/grub/" \\;
+    """
+}

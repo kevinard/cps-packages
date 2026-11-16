@@ -4,8 +4,9 @@
 #
 # usage: tools/image.sh [--root DIR] [PACKAGE...]
 #
-# Without packages, every package that tools/build.sh published is
-# installed. The image is created at DIR (default .cache/image), replacing
+# Without packages, every package that tools/build.sh published except
+# build/* toolchain bundles is installed. The image is created at DIR
+# (default .cache/image), replacing
 # an earlier one.
 #
 # Packages own their files as uid 0, so apply and verify run in a user
@@ -29,7 +30,8 @@ if ((${#packages[@]} == 0)); then
     while IFS= read -r -d '' stamp; do
         bundle=${stamp%.published}
         while IFS= read -r -d '' manifest; do
-            packages+=("$(sed -n '2s/^package "\([^"]*\)".*/\1/p' "$manifest")")
+            package_name=$(sed -n '2s/^package "\([^"]*\)".*/\1/p' "$manifest")
+            [[ $package_name == build/* ]] || packages+=("$package_name")
         done < <(find "$bundle/manifests" -name '*.kdl' -print0)
     done < <(find "$cache/bundles" -maxdepth 1 -name '*.published' -print0 | sort -z)
 fi
@@ -46,7 +48,7 @@ fi
 "${as_root[@]}" "$cps" image create --root "$root" --repo "$repo" \
     --trust-root "$cache/keys/canopa.trust.json"
 "${as_root[@]}" "$cps" install --root "$root" -y "${packages[@]}"
-"${as_root[@]}" "$cps" verify --root "$root"
+"${as_root[@]}" "$cps" verify --root "$root" --runtime
 # --pristine also reports unmanaged paths. It expects the account databases
 # and other state that the packages' systemd actions write; tmpfiles rules
 # for /var run at boot, so an offline image leaves var/ empty.

@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "devel/linux-headers" publisher="canopa" summary="Linux userspace API headers" license="GPL-2.0-only WITH Linux-syscall-note" homepage="https://www.kernel.org/" {
+    collect "usr/include/**"
+    collect "usr/share/licenses/**"
+}

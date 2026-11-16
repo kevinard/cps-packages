@@ -1,0 +1,19 @@
+Subject: Allow selecting Bash test drivers on restricted workers
+Origin: Canopa CPS recipe (local)
+Upstream-Status: Not submitted (worker-specific test selection)
+
+The default remains the complete upstream suite. CPS workers have bounded
+rlimits, no controlling terminal or account database, and a limited locale
+set; allow the recipe to select the applicable upstream drivers explicitly.
+
+--- a/tests/run-all
++++ b/tests/run-all
+@@ -58,7 +58,7 @@
+ 
+ echo Any output from any test, unless otherwise noted, indicates a possible anomaly
+ 
+-for x in run-*
++for x in ${CPS_BASH_TESTS:-run-*}
+ do
+ 	case $x in
+ 	$0|run-minimal|run-gprof)	;;

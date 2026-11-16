@@ -6,8 +6,8 @@ build architecture="x86_64" epoch=1770408856 {
         // The kernel layer supplies Perl for the upstream test suite.
         package "build/seed-kernel"
     }
-    version "1.4.21-1" upstream="1.4.21"
-    manifest "m4.kdl" sha256="b51b7e63582f1a2e71fe6a8635def941cbaeb419cd7ca3297edeb37d9981de52"
+    version "1.4.21-2" upstream="1.4.21"
+    manifest "m4.kdl" sha256="1377d3109a44ca614a3cd663f39d7697c63bb5c36de533711de3a58dcb06a24e"
     source "m4-1.4.21.tar.xz" size=2080016 sha256="f25c6ab51548a73a75558742fb031e0625d6485fe5f9155949d6486a2408ab66" url="https://ftp.gnu.org/gnu/m4/m4-1.4.21.tar.xz"
     script """
     tar -xJf "$CPS_SOURCES/m4-1.4.21.tar.xz"

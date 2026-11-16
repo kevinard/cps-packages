@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "devel/autoconf" publisher="canopa" summary="autoconf tools" license="GPL-3.0-or-later" homepage="https://www.gnu.org/software/autoconf/" {
+    require "devel/perl"
+    require "devel/m4"
+    require "system/bash"
+    require "system/glibc"
+    collect "usr/**"
+}

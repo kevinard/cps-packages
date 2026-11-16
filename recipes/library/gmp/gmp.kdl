@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/gmp" publisher="canopa" summary="GNU GMP arithmetic library" license="LGPL-3.0-or-later" homepage="https://www.gnu.org/software/gmp/" {
+    collect "usr/lib/libgmp.so*"
+    collect "usr/include/gmp.h"
+    collect "usr/lib/pkgconfig/gmp.pc"
+    collect "usr/share/**"
+}

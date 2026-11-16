@@ -1,0 +1,90 @@
+schema-version 1 kind="build-recipe"
+// Converted from Canopa LFS 13.1-systemd; redirected archives use the
+// byte-verified LFS source mirror. Security updates are recorded in the migration guide.
+build architecture="x86_64" epoch=1792095891 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "system/filesystem"
+        package "build/seed-kernel"
+        package "cps://canopa/library/ncurses"
+    }
+    version "9.2.1201-1" upstream="9.2.1201"
+    manifest "package.kdl" sha256="3ae04d811bcc06fb8fe1f219db66f51c7b89260637854b435f33421203f6d337"
+    source "vim-9.2.1201.tar.gz" size=20275300 sha256="b280c2abebc3b32adb5295f3e7f4dd63340a68127cb26300c745024ef8b31af6" url="https://codeload.github.com/vim/vim/tar.gz/refs/tags/v9.2.1201"
+    script """
+    export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"
+    export CXXFLAGS="$CFLAGS"
+    export LDFLAGS="-Wl,--build-id -Wl,-z,relro,-z,now"
+    mkdir -p "$DESTDIR"/usr/{bin,lib/pkgconfig,include,share/{doc,info,man}} "$DESTDIR/etc"
+    tar -xf "$CPS_SOURCES/vim-9.2.1201.tar.gz"
+    cd "vim-9.2.1201"
+    echo '#define SYS_VIMRC_FILE "/etc/vimrc"' >> src/feature.h
+    
+    ./configure --prefix=/usr
+    
+    make
+    
+    # Exercise editing, regular expressions, Unicode, and persistent output
+    # in batch mode; the full suite requires a PTY and network access.
+    printf 'alpha\\nbeta\\n' > /build/vim-input
+    src/vim -Nu NONE -n -es /build/vim-input -c 'set encoding=utf-8' \\
+        -c '%s/alpha/Canopa/' -c 'normal! GoUnicode: λ' \\
+        -c 'w! /build/vim-output' -c 'qa!'
+    printf 'Canopa\\nbeta\\nUnicode: λ\\n' > /build/vim-expected
+    cmp /build/vim-expected /build/vim-output
+
+    # The upstream manual-install targets write overlapping aliases.
+    make -j1 DESTDIR="$DESTDIR" install
+    
+    ln -sv vim $DESTDIR/usr/bin/vi
+    for L in  $DESTDIR/usr/share/man/{,*/}man1/vim.1; do
+        ln -sv vim.1 $(dirname $L)/vi.1
+    done
+    
+    ln -sv ../vim/vim92/doc $DESTDIR/usr/share/doc/vim-9.2.1201
+    
+    cat > $DESTDIR/etc/vimrc << "EOF"
+    " Begin /etc/vimrc
+    
+    " Ensure defaults are set before customizing settings, not after
+    source $VIMRUNTIME/defaults.vim
+    let skip_defaults_vim=1
+    
+    set nocompatible
+    set backspace=2
+    set mouse=
+    syntax on
+    if (&term == "xterm") || (&term == "putty")
+      set background=dark
+    endif
+    
+    " End /etc/vimrc
+    EOF
+    
+    # LFS removes libtool archives and the generated shared Info index.
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+    find "$DESTDIR" -name perllocal.pod -delete
+    
+    # Canopa has a merged /usr, and state under /var is never packaged.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+    
+    install -Dm644 /build/vim-9.2.1201/runtime/doc/uganda.txt "$DESTDIR/usr/share/licenses/vim/LICENSE"
+    install -d "$DESTDIR/usr/share/licenses/vim"
+    find /build/vim-9.2.1201 -maxdepth 1 -type f \\( -iname "COPYING*" -o -iname "LICENSE*" -o -iname "COPYRIGHT*" \\) -exec install -m644 {} "$DESTDIR/usr/share/licenses/vim/" \\;
+    """
+}

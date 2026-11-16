@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "devel/texinfo" publisher="canopa" summary="texinfo tools" license="GPL-3.0-or-later" homepage="https://www.gnu.org/software/texinfo/" {
+    require "devel/perl"
+    require "system/glibc"
+    collect "usr/**"
+}

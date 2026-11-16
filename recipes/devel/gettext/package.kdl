@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "devel/gettext" publisher="canopa" summary="gettext tools" license="GPL-3.0-or-later AND LGPL-2.1-or-later" homepage="https://www.gnu.org/software/gettext/" {
+    require "system/bash"
+    require "system/glibc"
+    require "library/gettext"
+    collect "usr/bin/**"
+    collect "usr/libexec/**"
+}

@@ -24,7 +24,7 @@
 #
 # Environment: CPS (cps binary), CANOPA_DISTFILES (colon-separated
 # directories of already downloaded sources to use before the recipe URLs),
-# and STAGE0_EXTRA_ROOTS (see stage0/seed.sh).
+# STAGE0_EXTRA_ROOTS (see stage0/seed.sh), and CPS_WORKER_CONFIG (worker limits).
 set -euo pipefail
 umask 022
 # shellcheck source=lib.sh
@@ -45,6 +45,7 @@ done
 
 cps=$(cps_binary)
 export CPS=$cps
+export CPS_WORKER_CONFIG=${CPS_WORKER_CONFIG:-$top/tools/bootstrap-worker.kdl}
 repo=$cache/repo
 keys=$cache/keys
 if $reseed; then
@@ -95,7 +96,12 @@ work=$cache/work/recipes
 rm -rf -- "$work"
 mkdir -p -- "$cache/work" "$cache/bundles" "$cache/logs" "$cache/sources"
 cp -a -- "$top/recipes" "$work"
-mapfile -t order < <("$cps" recipe order "$work")
+order_file=$(mktemp "$cache/.recipe-order.XXXXXXXX")
+trap 'rm -f -- "$order_file"' EXIT
+"$cps" recipe order "$work" > "$order_file"
+mapfile -t order < "$order_file"
+rm -f -- "$order_file"
+trap - EXIT
 
 # The pinned source names of a recipe.
 source_names() {
@@ -186,6 +192,11 @@ build_one() {
         note "$dir ships paths under /var"
         return 1
     fi
+    # Independently staged builds may finish together. Keep policy edits and
+    # publication under one lock so approvals cannot overwrite each other.
+    local publish_lock_fd
+    exec {publish_lock_fd}> "$cache/publish.lock" || return 1
+    flock "$publish_lock_fd" || { exec {publish_lock_fd}>&-; return 1; }
     while IFS= read -r -d '' manifest; do
         name=$(sed -n '2s/^package "\([^"]*\)".*/\1/p' "$manifest")
         version=$(sed -n '2s/^package .* version="\([^"]*\)".*/\1/p' "$manifest")
@@ -195,10 +206,12 @@ build_one() {
     if ! "$cps" publish bundle --repo "$repo" --key "$keys/canopa.der" \
         --builder-key "$keys/builder-public.der" --recipe-sha256 "$sha" \
         --source-cache "$cache/sources" "$bundle" >> "$log" 2>&1; then
+        exec {publish_lock_fd}>&-
         note "publication failed for $dir; last lines of $log:"
         tail -n 15 -- "$log" >&2
         return 1
     fi
+    exec {publish_lock_fd}>&-
     printf '%s\n' "$sha" > "$bundle.published"
     printf '%s\n' "$input_sha" > "$bundle.inputs"
     published+=("$dir")

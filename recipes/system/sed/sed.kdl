@@ -1,7 +1,7 @@
 schema-version 1 kind="package-manifest"
 package "system/sed" publisher="canopa" summary="GNU stream editor" license="GPL-3.0-or-later" homepage="https://www.gnu.org/software/sed/" {
-    require "system/elf-runtime"
-    require "system/busybox"
+    require "system/glibc"
+    require "system/bash"
     collect "usr/bin/sed"
     collect "usr/share/**"
 }

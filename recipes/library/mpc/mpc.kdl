@@ -1,0 +1,9 @@
+schema-version 1 kind="package-manifest"
+package "library/mpc" publisher="canopa" summary="GNU MPC arithmetic library" license="LGPL-3.0-or-later" homepage="https://www.gnu.org/software/mpc/" {
+    require "library/gmp"
+    require "library/mpfr"
+    collect "usr/lib/libmpc.so*"
+    collect "usr/include/**"
+    collect "usr/lib/pkgconfig/mpc.pc"
+    collect "usr/share/**"
+}

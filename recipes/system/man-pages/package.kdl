@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "system/man-pages" publisher="canopa" summary="man pages tools" license="LicenseRef-Linux-man-pages" homepage="https://www.kernel.org/doc/man-pages/" {
+    collect "usr/**"
+}

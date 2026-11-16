@@ -1,0 +1,91 @@
+schema-version 1 kind="build-recipe"
+// Converted from Canopa LFS 13.1-systemd; redirected archives use the
+// byte-verified LFS source mirror. Security updates are recorded in the migration guide.
+build architecture="x86_64" epoch=1792947471 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "system/filesystem"
+        package "build/seed-kernel"
+        package "cps://canopa/library/zlib"
+        package "cps://canopa/library/bzip2"
+        package "cps://canopa/library/xz"
+        package "cps://canopa/library/expat"
+        package "cps://canopa/library/libffi"
+        package "cps://canopa/library/mpdecimal"
+        package "cps://canopa/library/openssl"
+        package "cps://canopa/library/gdbm"
+        package "cps://canopa/library/ncurses"
+        package "cps://canopa/library/readline"
+        package "cps://canopa/library/sqlite"
+        package "cps://canopa/system/util-linux"
+    }
+    version "3.15.2-1" upstream="3.15.2"
+    manifest "library-python.kdl" sha256="35304497c2b48843ed3e069869b64cd5aae4d1f3e72a0935c4e0a798513a0082"
+    manifest "package.kdl" sha256="465ddb2b5a8bc9ea7a23eab78197dcf5528799c3c64732d9d1811b0c193b0d95"
+    source "Python-3.15.2.tar.xz" size=27960396 sha256="8b5536d280142ecf6cdfe15d12a21ba1c65e300bbf7b28a8d0cdb849575797de" url="https://www.python.org/ftp/python/3.15.2/Python-3.15.2.tar.xz"
+    script """
+    export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"
+    export CXXFLAGS="$CFLAGS"
+    export LDFLAGS="-Wl,--build-id -Wl,-z,relro,-z,now"
+    export PYTHONHASHSEED=0
+    mkdir -p "$DESTDIR"/usr/{bin,lib/pkgconfig,include,share/{doc,info,man}} "$DESTDIR/etc"
+    tar -xf "$CPS_SOURCES/Python-3.15.2.tar.xz"
+    cd "Python-3.15.2"
+    ./configure --prefix=/usr          \\
+                --enable-shared        \\
+                --with-system-expat    \\
+                --without-static-libpython
+    
+    make
+    
+    LD_LIBRARY_PATH="$PWD" ./python -m test -j "$CPS_BUILD_JOBS" test_json test_decimal test_struct test_str test_unicodedata test_zlib test_bz2 test_lzma test_ctypes test_hashlib test_sqlite3 test_uuid
+    LD_LIBRARY_PATH="$PWD" ./python - <<'PY'
+    import _ssl, _hashlib, _uuid, ssl
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    assert context.minimum_version >= ssl.TLSVersion.TLSv1_2
+    print(ssl.OPENSSL_VERSION)
+    PY
+    
+    make DESTDIR="$DESTDIR" install
+    
+    cat > $DESTDIR/etc/pip.conf << EOF
+    [global]
+    root-user-action = ignore
+    disable-pip-version-check = true
+    EOF
+    
+    # LFS removes libtool archives and the generated shared Info index.
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+    find "$DESTDIR" -name perllocal.pod -delete
+    # Rebuild caches after ensurepip with canonical installed paths, a stable
+    # hash seed, and source hashes instead of installation-time timestamps.
+    find "$DESTDIR" -type f -name '*.pyc' -delete
+    # A fresh installed-runtime process and serial traversal keep compiler
+    # state independent of parallel build scheduling. Force replacement of
+    # caches that importing compileall itself creates during startup.
+    LD_LIBRARY_PATH="$PWD" PYTHONHOME="$DESTDIR/usr" ./python -S -m compileall -f -q -j 1 \\
+        --invalidation-mode=checked-hash -o 0 -o 1 -o 2 \\
+        -s "$DESTDIR" -p / -x 'bad_coding|badsyntax' "$DESTDIR/usr/lib/python3.15"
+    
+    # Canopa has a merged /usr, and state under /var is never packaged.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+    
+    install -d "$DESTDIR/usr/share/licenses/python"
+    find /build/Python-3.15.2 -maxdepth 1 -type f \\( -iname "COPYING*" -o -iname "LICENSE*" -o -iname "COPYRIGHT*" \\) -exec install -m644 {} "$DESTDIR/usr/share/licenses/python/" \\;
+    """
+}

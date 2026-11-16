@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/sqlite" publisher="canopa" summary="SQLite command-line database shell" license="blessing" homepage="https://www.sqlite.org/" {
+    require "system/glibc"
+    require "library/sqlite" version="={version}"
+    collect "usr/bin/sqlite3"
+    collect "usr/share/man/man1/sqlite3.1"
+}

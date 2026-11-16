@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "apps/vim" publisher="canopa" summary="vim tools" license="Vim" homepage="https://www.vim.org/" {
+    require "system/glibc"
+    collect "etc/**" preserve=#true
+    collect "usr/**"
+}

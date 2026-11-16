@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/zstd" publisher="canopa" summary="Zstandard is a real-time compression algorithm, providing high compression ratios. It offers a very wide range of compression / speed trade-offs, while being backed by a very fast decoder." license="BSD-3-Clause OR GPL-2.0-only" homepage="https://facebook.github.io/zstd/" {
+    collect "usr/lib/**"
+    collect "usr/include/**"
+    collect "usr/share/**"
+}

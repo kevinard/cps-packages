@@ -1,0 +1,9 @@
+schema-version 1 kind="package-manifest"
+package "system/xz" publisher="canopa" summary="xz tools" license="0BSD AND GPL-2.0-or-later AND LGPL-2.1-or-later" homepage="https://tukaani.org/xz/" {
+    require "system/bash"
+    require "system/grep"
+    require "system/diffutils"
+    require "system/glibc"
+    require "library/xz"
+    collect "usr/bin/**"
+}

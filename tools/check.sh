@@ -21,9 +21,11 @@ elif (($#)); then
     die 'usage: tools/check.sh [--distfiles]'
 fi
 note 'checking recipe pins'
-"$cps" recipe repin --check --manifests --local-sources "${sources[@]}" recipes
+# Explicit paths also reject malformed recipes that directory discovery skips.
+mapfile -d '' -t recipes < <(find recipes -type f \( -name build.kdl -o -name build.kdl.in \) -print0 | sort -z)
+"$cps" recipe repin --check --manifests --local-sources "${sources[@]}" "${recipes[@]}"
 note 'checking the build order'
-"$cps" recipe order --explain recipes > /dev/null
+"$cps" recipe order --explain "${recipes[@]}" > /dev/null
 note 'linting recipes'
 "$top/tools/lint.sh"
 note 'all checks passed'

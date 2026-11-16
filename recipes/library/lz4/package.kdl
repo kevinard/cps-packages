@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/lz4" publisher="canopa" summary="Lz4 is a lossless compression algorithm, providing compression speed greater than 500 MB/s per core. It features an extremely fast decoder, with speed in multiple GB/s per core. Lz4 can work with Zstandard to allow both algorithms to compress..." license="BSD-2-Clause AND GPL-2.0-or-later" homepage="https://lz4.org/" {
+    collect "usr/lib/**"
+    collect "usr/include/**"
+    collect "usr/share/**"
+}

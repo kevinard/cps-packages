@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "system/tzdata" publisher="canopa" summary="IANA time zone database" license="LicenseRef-IANA-TZ-Public-Domain" homepage="https://www.iana.org/time-zones" {
+    collect "usr/**"
+}

@@ -1,0 +1,72 @@
+schema-version 1 kind="build-recipe"
+// Converted from Canopa LFS 13.1-systemd; redirected archives use the
+// byte-verified LFS source mirror. Security updates are recorded in the migration guide.
+build architecture="x86_64" epoch=1783615763 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "system/filesystem"
+        package "build/seed-kernel"
+        package "cps://canopa/library/readline"
+        package "cps://canopa/library/mpfr"
+        package "cps://canopa/library/gmp"
+    }
+    version "5.4.1-2" upstream="5.4.1"
+    manifest "package.kdl" sha256="0742433aa4d5472af8b842589ca49c05cbf0f97d9a66bfbb647a86f9f08eb3fd"
+    source "gawk-5.4.1.tar.xz" size=3838416 sha256="07f6f7342b7febe4313fc2c2542ad93d64fe20ad8717200109f105a826f5fd37" url="https://ftp.osuosl.org/pub/lfs/lfs-packages/13.1/gawk-5.4.1.tar.xz"
+    source "0001-offline-test-selection.patch" size=944 sha256="6943220effb4f000372bdf9afed3e9c00f62e5f8f4b9d5a24fb024884f412106"
+    script """
+    export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"
+    export CXXFLAGS="$CFLAGS"
+    export LDFLAGS="-Wl,--build-id -Wl,-z,relro,-z,now"
+    mkdir -p "$DESTDIR"/usr/{bin,lib/pkgconfig,include,share/{doc,info,man}} "$DESTDIR/etc"
+    tar -xf "$CPS_SOURCES/gawk-5.4.1.tar.xz"
+    cd "gawk-5.4.1"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0001-offline-test-selection.patch"
+    sed -i 's/extras//' Makefile.in
+    
+    ./configure --prefix=/usr
+    
+    make
+    
+    # Old upstream test scripts still call the removed egrep/fgrep aliases.
+    # Keep the compatibility commands local to the test environment.
+    mkdir /build/test-bin
+    printf '#!/bin/sh\\nexec grep -E "$@"\\n' > /build/test-bin/egrep
+    printf '#!/bin/sh\\nexec grep -F "$@"\\n' > /build/test-bin/fgrep
+    chmod 755 /build/test-bin/egrep /build/test-bin/fgrep
+    # nonfatal3 opens an Internet socket; the worker permits Unix sockets.
+    PATH="/build/test-bin:$PATH" PAGER=cat make check VERBOSE=yes
+    
+    rm -f $DESTDIR/usr/bin/gawk-5.4.1
+    make DESTDIR="$DESTDIR" install
+    
+    ln -sv gawk.1 $DESTDIR/usr/share/man/man1/awk.1
+    
+    install -vDm644 doc/{awkforai.txt,*.{eps,pdf,jpg}} -t $DESTDIR/usr/share/doc/gawk-5.4.1
+    
+    # LFS removes libtool archives and the generated shared Info index.
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+    find "$DESTDIR" -name perllocal.pod -delete
+    
+    # Canopa has a merged /usr, and state under /var is never packaged.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+    
+    install -d "$DESTDIR/usr/share/licenses/gawk"
+    find /build/gawk-5.4.1 -maxdepth 1 -type f \\( -iname "COPYING*" -o -iname "LICENSE*" -o -iname "COPYRIGHT*" \\) -exec install -m644 {} "$DESTDIR/usr/share/licenses/gawk/" \\;
+    """
+}

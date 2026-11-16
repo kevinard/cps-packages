@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/readline" publisher="canopa" summary="readline shared library" license="GPL-3.0-or-later" homepage="https://www.gnu.org/software/readline/" {
+    collect "usr/**"
+}

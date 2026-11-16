@@ -1,0 +1,33 @@
+schema-version 1 kind="build-recipe"
+// The CPS worker blocks nested user namespaces. Run the upstream utility
+// tests here and verify namespace isolation outside the worker in the image smoke.
+build architecture="x86_64" epoch=1791980460 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "system/filesystem"
+        package "build/seed-kernel"
+        package "cps://canopa/devel/meson"
+        package "cps://canopa/devel/ninja"
+        package "cps://canopa/library/libcap"
+    }
+    version "0.13.1-1" upstream="0.13.1"
+    manifest "bubblewrap.kdl" sha256="8e06554c6f01fd382b8605104f687246958dceef449941471b59685d2a34a493"
+    source "bubblewrap-0.13.1.tar.gz" size=149135 sha256="b5cdc362b4bbe8906318ec68418de1fb050a8c6701534a81c0e94088ad74c22e" url="https://codeload.github.com/containers/bubblewrap/tar.gz/refs/tags/v0.13.1"
+    script """
+    tar -xf "$CPS_SOURCES/bubblewrap-0.13.1.tar.gz"
+    cd bubblewrap-0.13.1
+    export CFLAGS="-O2 -fstack-protector-strong -D_FORTIFY_SOURCE=3 -ffile-prefix-map=/build=/usr/src"
+    export LDFLAGS="-Wl,--build-id -Wl,-z,relro,-z,now"
+    meson setup out --prefix=/usr --libdir=lib --buildtype=release --wrap-mode=nodownload \\
+        -Dman=disabled -Dselinux=disabled -Dtests=true \\
+        -Dbash_completion_dir=/usr/share/bash-completion/completions \\
+        -Dzsh_completion_dir=/usr/share/zsh/site-functions
+    ninja -C out -j "$CPS_BUILD_JOBS"
+    meson test -C out --no-rebuild --print-errorlogs test-utils
+    out/bwrap --version
+    DESTDIR="$DESTDIR" meson install -C out --no-rebuild
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/bubblewrap/COPYING"
+    install -Dm644 README.md "$DESTDIR/usr/share/doc/bubblewrap/README.md"
+    """
+}

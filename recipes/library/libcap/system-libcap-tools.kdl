@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "system/libcap-tools" publisher="canopa" summary="libcap tools tools" license="BSD-3-Clause OR GPL-2.0-only" homepage="https://sites.google.com/site/fullycapable/" {
+    require "system/glibc"
+    require "library/libcap"
+    require "system/bash"
+    collect "usr/bin/**"
+}
