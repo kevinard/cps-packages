@@ -27,4 +27,6 @@ version=$(sed -n -E 's/^    version "([^"]*)" upstream-version=.*/\1/p' "$recipe
 version="${BASH_REMATCH[1]}-$((BASH_REMATCH[2] + 1))"
 sed -i -E "s/^(    version \")[^\"]*(\" upstream-version=\"0\\.1\\.0\\+git\\.)[0-9a-f]+\"/\\1$version\\2${commit:0:10}\"/" "$recipe"
 "$cps" recipe repin --sources "$distfiles" "$recipe"
+# A bump may add files to the package, so its manifest digest follows.
+"$cps" recipe repin --manifests "$recipe"
 note "pinned CPS $commit as system/cps $version"
