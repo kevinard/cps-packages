@@ -3,9 +3,9 @@ package "system/systemd" publisher="canopa" summary="System and service manager,
     require "system/glibc"
     require "system/util-linux"
     require "library/libseccomp" version=">=2.6.1-1"
-    dir "etc/udev" mode="0755" uid=0 gid=0
-    file "usr/lib/sysusers.d/basic.conf" mode="0644" uid=0 gid=0
-    file "usr/bin/systemd-hwdb" mode="0755" uid=0 gid=0
+    dir "etc/udev" mode="0755"
+    file "usr/lib/sysusers.d/basic.conf" mode="0644"
+    file "usr/bin/systemd-hwdb" mode="0755"
     collect "usr/bin/*"
     collect "usr/lib/**"
     collect "usr/include/**"

@@ -3,16 +3,18 @@ schema-version 1 kind="build-recipe"
 // byte-verified LFS source mirror. Security updates are recorded in the migration guide.
 build architecture="x86_64" epoch=1709463484 {
     toolchain solver="sat-v2" {
-        publisher "canopa" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "system/filesystem"
         package "build/seed-kernel"
         package "cps://canopa/library/ncurses"
         package "cps://canopa/devel/dejagnu"
     }
-    version "23.7-2" upstream="23.7"
+    version "23.7-2" upstream-version="23.7"
     manifest "package.kdl" sha256="8c11a8a174bc40d75cee9fa3eab252b7976e57beaa5646c6c51ee2317c41777c"
-    source "psmisc-23.7.tar.xz" size=432208 sha256="58c55d9c1402474065adae669511c191de374b0871eec781239ab400b907c327" url="https://ftp.osuosl.org/pub/lfs/lfs-packages/13.1/psmisc-23.7.tar.xz"
+    source "psmisc-23.7.tar.xz" size=432208 sha256="58c55d9c1402474065adae669511c191de374b0871eec781239ab400b907c327" {
+        url "https://ftp.osuosl.org/pub/lfs/lfs-packages/13.1/psmisc-23.7.tar.xz"
+    }
     source "0001-fuser-local-socket-device.patch" size=784 sha256="5a264e7607418b34eeedefa2f6000629e2fa1e9c8c5cb3e75aacefddd8e86f65"
     script """
     export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"

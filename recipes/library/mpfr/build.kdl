@@ -2,16 +2,18 @@ schema-version 1 kind="build-recipe"
 // Converted from the recorded Canopa LFS 13.1-systemd build.
 build architecture="x86_64" epoch=1742477909 {
     toolchain solver="sat-v2" {
-        publisher "canopa" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "system/filesystem"
         package "build/seed-c"
         package "library/gmp"
     }
-    version "4.2.2-1" upstream="4.2.2"
+    version "4.2.2-1" upstream-version="4.2.2"
     manifest "mpfr.kdl" sha256="2d8b71ba74133bdc71d2ccfa993704de6641e8a024cdae4aea485f9ebbadd0aa"
     discard "usr/lib/*.la"
-    source "mpfr-4.2.2.tar.xz" size=1505596 sha256="b67ba0383ef7e8a8563734e2e889ef5ec3c3b898a01d00fa0a6869ad81c6ce01" url="https://ftp.gnu.org/gnu/mpfr/mpfr-4.2.2.tar.xz"
+    source "mpfr-4.2.2.tar.xz" size=1505596 sha256="b67ba0383ef7e8a8563734e2e889ef5ec3c3b898a01d00fa0a6869ad81c6ce01" {
+        url "https://ftp.gnu.org/gnu/mpfr/mpfr-4.2.2.tar.xz"
+    }
     script """
     tar -xf "$CPS_SOURCES/mpfr-4.2.2.tar.xz"
     cd mpfr-4.2.2

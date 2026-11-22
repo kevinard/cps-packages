@@ -3,16 +3,18 @@ schema-version 1 kind="build-recipe"
 // byte-verified LFS source mirror. Security updates are recorded in the migration guide.
 build architecture="x86_64" epoch=1750971215 {
     toolchain solver="sat-v2" {
-        publisher "canopa" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "system/filesystem"
         package "build/seed-kernel"
         package "cps://canopa/devel/autoconf"
         package "cps://canopa/devel/perl"
     }
-    version "1.18.1-1" upstream="1.18.1"
+    version "1.18.1-1" upstream-version="1.18.1"
     manifest "package.kdl" sha256="cae609792b6b3c7c02f4babe3c73edc83caabf1751c82b2f1852b2a39d6a6c1a"
-    source "automake-1.18.1.tar.xz" size=1652392 sha256="168aa363278351b89af56684448f525a5bce5079d0b6842bd910fdd3f1646887" url="https://ftp.osuosl.org/pub/lfs/lfs-packages/13.1/automake-1.18.1.tar.xz"
+    source "automake-1.18.1.tar.xz" size=1652392 sha256="168aa363278351b89af56684448f525a5bce5079d0b6842bd910fdd3f1646887" {
+        url "https://ftp.osuosl.org/pub/lfs/lfs-packages/13.1/automake-1.18.1.tar.xz"
+    }
     script """
     export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"
     export CXXFLAGS="$CFLAGS"

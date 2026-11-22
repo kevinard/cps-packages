@@ -29,14 +29,28 @@ for recipe in "${recipes[@]}"; do
     if [[ -x $dir/sources.sh ]]; then
         "$dir/sources.sh" "$distfiles"
     fi
-    # source "NAME" ... url="URL"
-    sed -n 's/^    source "\([^"]*\)".* url="\([^"]*\)".*/\1 \2/p' "$recipe" |
+    # source "NAME" ... {
+    #     url "URL"
+    # }
+    # prints "NAME URL" for each URL, in the order the recipe tries them.
+    awk '
+        /^    source "[^"]*".* \{$/ { split($0, field, "\""); name = field[2]; next }
+        /^    \}$/ { name = ""; next }
+        name != "" && /^        url "[^"]*"$/ { split($0, field, "\""); print name, field[2] }
+    ' "$recipe" |
     while read -r name url; do
         [[ -f $dir/$name || -f $distfiles/$name ]] && continue
+        # Like cps, follow only HTTPS redirects, and fall back to the next URL.
         note "downloading $url"
-        curl --fail --silent --show-error --proto '=https' --max-redirs 0 \
-            -o "$distfiles/$name.part" -- "$url"
-        mv -- "$distfiles/$name.part" "$distfiles/$name"
+        if curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
+            --max-redirs 10 -o "$distfiles/$name.part" -- "$url"; then
+            mv -- "$distfiles/$name.part" "$distfiles/$name"
+        else
+            rm -f -- "$distfiles/$name.part"
+        fi
     done
+    while read -r name; do
+        [[ -f $dir/$name || -f $distfiles/$name ]] || die "$recipe: could not download $name from any URL"
+    done < <(awk '/^    source "[^"]*".* \{$/ { split($0, field, "\""); print field[2] }' "$recipe")
 done
 "$cps" recipe repin --manifests --local-sources --sources "$distfiles" "$@"

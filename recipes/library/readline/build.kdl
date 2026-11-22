@@ -3,15 +3,17 @@ schema-version 1 kind="build-recipe"
 // byte-verified LFS source mirror. Security updates are recorded in the migration guide.
 build architecture="x86_64" epoch=1751291999 {
     toolchain solver="sat-v2" {
-        publisher "canopa" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "system/filesystem"
         package "build/seed-kernel"
         package "cps://canopa/library/ncurses"
     }
-    version "8.3-1" upstream="8.3"
+    version "8.3-1" upstream-version="8.3"
     manifest "package.kdl" sha256="bc098f15b4b7fd5f669974a90a82ad1a0a85160643817e534977330979694fcb"
-    source "readline-8.3.tar.gz" size=3419642 sha256="fe5383204467828cd495ee8d1d3c037a7eba1389c22bc6a041f627976f9061cc" url="https://ftp.osuosl.org/pub/lfs/lfs-packages/13.1/readline-8.3.tar.gz"
+    source "readline-8.3.tar.gz" size=3419642 sha256="fe5383204467828cd495ee8d1d3c037a7eba1389c22bc6a041f627976f9061cc" {
+        url "https://ftp.osuosl.org/pub/lfs/lfs-packages/13.1/readline-8.3.tar.gz"
+    }
     script """
     export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"
     export CXXFLAGS="$CFLAGS"

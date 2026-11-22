@@ -3,18 +3,20 @@ schema-version 1 kind="build-recipe"
 // byte-verified LFS source mirror. Security updates are recorded in the migration guide.
 build architecture="x86_64" epoch=1786536204 {
     toolchain solver="sat-v2" {
-        publisher "canopa" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "system/filesystem"
         package "build/seed-kernel"
         package "cps://canopa/system/systemd"
         package "cps://canopa/library/ncurses"
         package "cps://canopa/devel/dejagnu"
     }
-    version "4.0.7-1" upstream="4.0.7"
+    version "4.0.7-1" upstream-version="4.0.7"
     manifest "library-procps.kdl" sha256="d15747579c7faafad360507ef77ddb1e97aae6f736f50b06bd49109ab57b34fc"
     manifest "package.kdl" sha256="5bb984ad396b2945a4ab3b64dfe57ed33ed49084f8106dd16b7be1c81c697ca4"
-    source "procps-ng-4.0.7.tar.xz" size=1588352 sha256="9d2021f47a4501c667862c9942a92d1953694b21d11bcd1702e83eb594e3d67d" url="https://ftp.osuosl.org/pub/lfs/lfs-packages/13.1/procps-ng-4.0.7.tar.xz"
+    source "procps-ng-4.0.7.tar.xz" size=1588352 sha256="9d2021f47a4501c667862c9942a92d1953694b21d11bcd1702e83eb594e3d67d" {
+        url "https://ftp.osuosl.org/pub/lfs/lfs-packages/13.1/procps-ng-4.0.7.tar.xz"
+    }
     source "0001-existing-path-traversal-fixture.patch" size=955 sha256="9f770772aaaddb0d63d61259668f2c58c95c9b23e55dcfbbcb2c66832372d944"
     script """
     set -o pipefail

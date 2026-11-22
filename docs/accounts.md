@@ -1,0 +1,55 @@
+# Accounts that own packaged files
+
+Manifests name the owner and group of a file, `root` unless they say
+otherwise. Each image resolves a name against its own `/etc/passwd` and
+`/etc/group`. When a transaction installs a file whose account does not
+exist yet, CPS runs the `sysusers.d` files that the transaction installs
+before it writes any file. So an account that owns or groups a packaged
+file must be created by a `sysusers.d` file in the same package or in a
+package it requires. The ID can be dynamic unless something outside CPS
+needs a fixed one.
+
+Everything else gets its account from `systemd-sysusers` at boot and never
+appears in a manifest:
+
+- accounts that own only state under `/var`, `/run`, or `/etc`, created by
+  `tmpfiles.d` rules after the account exists (the common case for daemons);
+- groups that udev rules name for device nodes, such as `disk` or `video`.
+
+`tools/lint.sh` rejects a manifest that names an account missing from the
+table below.
+
+## Accounts
+
+The table is parsed by `tools/lint.sh`: the first column is the account
+name.
+
+| Name | Created by | Owns packaged files in | Notes |
+| --- | --- | --- | --- |
+| root | every image | every package | ID 0 |
+| tty | `system/util-linux` (`util-linux.conf`), `system/systemd` (`basic.conf`) | `system/util-linux` (`wall` and `write` are setgid `tty`) | GID 5: systemd mounts devpts with it |
+| messagebus | `system/dbus` (`dbus.conf`) | `system/dbus` launch helper | Dynamic ID |
+
+## Adding an account
+
+1. Ship a `usr/lib/sysusers.d/NAME.conf` that creates the account
+   (`u NAME - "Description" /var/lib/NAME`) and declare it with
+   `sysusers "NAME.conf"` in the manifest.
+2. Name it in the manifest action, as `owner="NAME"` or `group="NAME"`.
+3. Add the row here in the same commit.
+
+## ID ranges
+
+| Range | Use |
+| --- | --- |
+| 0 | `root` |
+| 1–99 | Fixed system IDs, such as GID 5 for `tty` |
+| 100 | `users` (group only) |
+| 101–999 | Dynamic system accounts, allocated by `systemd-sysusers` |
+| 1000–60000 | Regular users |
+| 65534 | `nobody` / `nogroup` |
+
+The systemd recipe passes these boundaries to Meson (`-Dsystem-uid-max=999`,
+`-Dsystem-gid-max=999`, `-Dtty-gid=5`, `-Dusers-gid=100`,
+`-Dnobody-user=nobody`, `-Dnobody-group=nobody`), so `sysusers` and this
+table cannot drift apart.

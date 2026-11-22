@@ -2,5 +2,5 @@ schema-version 1 kind="package-manifest"
 package "library/pkgconf" publisher="canopa" summary="Library for reading package build configuration" license="ISC" homepage="https://github.com/pkgconf/pkgconf" {
     collect "usr/lib/**"
     collect "usr/include/**"
-    file "usr/share/licenses/libpkgconf/COPYING" mode="0644" uid=0 gid=0
+    file "usr/share/licenses/libpkgconf/COPYING" mode="0644"
 }

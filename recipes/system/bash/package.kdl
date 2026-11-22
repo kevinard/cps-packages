@@ -3,7 +3,7 @@ package "system/bash" publisher="canopa" summary="bash tools" license="GPL-3.0-o
     require "system/glibc"
     require "library/readline"
     require "library/ncurses"
-    symlink "usr/bin/sh" target="bash" uid=0 gid=0
+    symlink "usr/bin/sh" target="bash"
     mediate "usr/bin/sh" group="sh" priority=50
     collect "usr/**"
 }

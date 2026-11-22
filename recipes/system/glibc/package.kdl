@@ -1,6 +1,6 @@
 schema-version 1 kind="package-manifest"
 package "system/glibc" publisher="canopa" summary="GNU C library and runtime utilities" license="LGPL-2.1-or-later AND GPL-2.0-or-later AND BSD-3-Clause" homepage="https://www.gnu.org/software/glibc/" {
-    file "usr/lib/tmpfiles.d/glibc-state.conf" mode="0644" uid=0 gid=0
+    file "usr/lib/tmpfiles.d/glibc-state.conf" mode="0644"
     require "system/filesystem"
     tmpfiles "glibc-state.conf"
     collect "usr/lib/*.a" facet="devel"

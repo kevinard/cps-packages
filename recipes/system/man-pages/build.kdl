@@ -3,14 +3,16 @@ schema-version 1 kind="build-recipe"
 // byte-verified LFS source mirror. Security updates are recorded in the migration guide.
 build architecture="x86_64" epoch=1776885767 {
     toolchain solver="sat-v2" {
-        publisher "canopa" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "system/filesystem"
         package "build/seed-kernel"
     }
-    version "6.18-1" upstream="6.18"
+    version "6.18-1" upstream-version="6.18"
     manifest "package.kdl" sha256="9362591aee6f50d1adebdb273f23cd2f7add2a62d7b337586af0819d4887b9f6"
-    source "man-pages-6.18.tar.xz" size=1902724 sha256="c934fadc8b59748c68227a34f6581d2ddf8282b73cdcd52546c8cd88b74b24d1" url="https://cdn.kernel.org/pub/linux/docs/man-pages/man-pages-6.18.tar.xz"
+    source "man-pages-6.18.tar.xz" size=1902724 sha256="c934fadc8b59748c68227a34f6581d2ddf8282b73cdcd52546c8cd88b74b24d1" {
+        url "https://cdn.kernel.org/pub/linux/docs/man-pages/man-pages-6.18.tar.xz"
+    }
     script """
     export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"
     export CXXFLAGS="$CFLAGS"

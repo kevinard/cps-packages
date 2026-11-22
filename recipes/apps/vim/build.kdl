@@ -3,15 +3,17 @@ schema-version 1 kind="build-recipe"
 // byte-verified LFS source mirror. Security updates are recorded in the migration guide.
 build architecture="x86_64" epoch=1792095891 {
     toolchain solver="sat-v2" {
-        publisher "canopa" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "system/filesystem"
         package "build/seed-kernel"
         package "cps://canopa/library/ncurses"
     }
-    version "9.2.1201-1" upstream="9.2.1201"
+    version "9.2.1201-1" upstream-version="9.2.1201"
     manifest "package.kdl" sha256="3ae04d811bcc06fb8fe1f219db66f51c7b89260637854b435f33421203f6d337"
-    source "vim-9.2.1201.tar.gz" size=20275300 sha256="b280c2abebc3b32adb5295f3e7f4dd63340a68127cb26300c745024ef8b31af6" url="https://codeload.github.com/vim/vim/tar.gz/refs/tags/v9.2.1201"
+    source "vim-9.2.1201.tar.gz" size=20275300 sha256="b280c2abebc3b32adb5295f3e7f4dd63340a68127cb26300c745024ef8b31af6" {
+        url "https://codeload.github.com/vim/vim/tar.gz/refs/tags/v9.2.1201"
+    }
     script """
     export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"
     export CXXFLAGS="$CFLAGS"

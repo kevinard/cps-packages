@@ -2,7 +2,7 @@ schema-version 1 kind="build-recipe"
 // Source-built toolchain bundle; its smoke programs run without a seed publisher.
 build architecture="x86_64" epoch=1794268800 {
     toolchain solver="sat-v2" {
-        publisher "canopa" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "devel/gcc"
         package "devel/binutils"
         package "devel/linux-headers"
@@ -34,7 +34,7 @@ build architecture="x86_64" epoch=1794268800 {
         package "system/zstd"
         package "devel/patch"
     }
-    version "1.0.0-1" upstream="1.0.0"
+    version "1.0.0-1" upstream-version="1.0.0"
     manifest "base.kdl" sha256="0ccc7938dee39ea7b369441ac210ee0dace13f9e506afc38d960a9d478106e7f"
     script """
     cat > native.c <<'C'

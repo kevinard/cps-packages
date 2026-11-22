@@ -3,15 +3,17 @@ schema-version 1 kind="build-recipe"
 // byte-verified LFS source mirror. Security updates are recorded in the migration guide.
 build architecture="x86_64" epoch=1785888000 {
     toolchain solver="sat-v2" {
-        publisher "canopa" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "system/filesystem"
         package "build/seed-kernel"
         package "cps://canopa/system/glibc"
     }
-    version "2026c-1" upstream="2026c"
+    version "2026c-1" upstream-version="2026c"
     manifest "package.kdl" sha256="93f302929453f8fefa39a8b606eeac0a190c79ac656180d3cec1850eb0513f0a"
-    source "tzdata2026c.tar.gz" size=475694 sha256="e4a178a4477f3d0ea77cc31828ff72aa38feff8d61aa13e7e99e142e9d902be4" url="https://data.iana.org/time-zones/releases/tzdata2026c.tar.gz"
+    source "tzdata2026c.tar.gz" size=475694 sha256="e4a178a4477f3d0ea77cc31828ff72aa38feff8d61aa13e7e99e142e9d902be4" {
+        url "https://data.iana.org/time-zones/releases/tzdata2026c.tar.gz"
+    }
     script """
     export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"
     export CXXFLAGS="$CFLAGS"

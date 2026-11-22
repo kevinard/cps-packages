@@ -5,7 +5,7 @@
 #      (cps recipe repin --check), and with --distfiles also the pins of
 #      downloaded sources in .cache/distfiles;
 #   2. the tree has a build order (cps recipe order);
-#   3. tools/lint.sh: no package content under /var, owners from docs/uids.md,
+#   3. tools/lint.sh: no package content under /var, owners from docs/accounts.md,
 #      recipe layout and naming.
 #
 # usage: tools/check.sh [--distfiles]

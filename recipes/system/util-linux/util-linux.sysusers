@@ -1,0 +1,3 @@
+# wall and write are setgid tty. systemd mounts devpts with this GID, and
+# its basic.conf declares the same group.
+g tty 5

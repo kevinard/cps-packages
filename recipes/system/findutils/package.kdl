@@ -4,7 +4,7 @@ package "system/findutils" publisher="canopa" summary="findutils tools" license=
     require "system/coreutils"
     require "system/gawk"
     require "system/sed"
-    file "usr/lib/tmpfiles.d/canopa-lfs-findutils.conf" mode="0644" uid=0 gid=0
+    file "usr/lib/tmpfiles.d/canopa-lfs-findutils.conf" mode="0644"
     require "system/glibc"
     tmpfiles "canopa-lfs-findutils.conf"
     collect "usr/**"

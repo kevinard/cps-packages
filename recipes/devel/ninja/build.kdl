@@ -3,17 +3,21 @@ schema-version 1 kind="build-recipe"
 // byte-verified LFS source mirror. Security updates are recorded in the migration guide.
 build architecture="x86_64" epoch=1763655980 {
     toolchain solver="sat-v2" {
-        publisher "canopa" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "system/filesystem"
         package "build/seed-kernel"
         package "cps://seed/devel/python"
     }
-    version "1.13.2-1" upstream="1.13.2"
+    version "1.13.2-1" upstream-version="1.13.2"
     manifest "package.kdl" sha256="821b1fa6c4bf8f557786821905882df1c094cbd0469d26446957e900bb91e679"
-    source "ninja-1.13.2.tar.gz" size=292385 sha256="974d6b2f4eeefa25625d34da3cb36bdcebe7fbce40f4c16ac0835fd1c0cbae17" url="https://ftp.osuosl.org/pub/lfs/lfs-packages/13.1/ninja-1.13.2.tar.gz"
+    source "ninja-1.13.2.tar.gz" size=292385 sha256="974d6b2f4eeefa25625d34da3cb36bdcebe7fbce40f4c16ac0835fd1c0cbae17" {
+        url "https://ftp.osuosl.org/pub/lfs/lfs-packages/13.1/ninja-1.13.2.tar.gz"
+    }
     // Match the test dependency selected by upstream Ninja.
-    source "googletest-1.16.0.tar.gz" size=876245 sha256="78c676fc63881529bf97bf9d45948d905a66833fbfa5318ea2cd7478cb98f399" url="https://codeload.github.com/google/googletest/tar.gz/refs/tags/v1.16.0"
+    source "googletest-1.16.0.tar.gz" size=876245 sha256="78c676fc63881529bf97bf9d45948d905a66833fbfa5318ea2cd7478cb98f399" {
+        url "https://codeload.github.com/google/googletest/tar.gz/refs/tags/v1.16.0"
+    }
     script """
     export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"
     export CXXFLAGS="$CFLAGS"

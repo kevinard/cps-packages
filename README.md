@@ -23,7 +23,7 @@ self-hosting work.
 | `recipes/CATEGORY/NAME/` | One recipe: `build.kdl`, its manifest templates, and checked-in sources such as patches and config fragments. The directory is the name of the package it produces. |
 | `stage0/` | The bootstrap seed: a script that copies this host's toolchain into a local repository. **Untrusted**; see [stage0/README.md](stage0/README.md). |
 | `tools/` | The build, pin, and check scripts. |
-| `docs/` | [Bootstrap roadmap](docs/bootstrap.md), [LFS recipe migration](docs/lfs-migration.md), [static user and group IDs](docs/uids.md), and [CPS on other distributions](docs/foreign-distros.md). |
+| `docs/` | [Bootstrap roadmap](docs/bootstrap.md), [LFS recipe migration](docs/lfs-migration.md), [accounts that own packaged files](docs/accounts.md), and [CPS on other distributions](docs/foreign-distros.md). |
 | `cps.pin` | The exact CPS commit this tree is written for. |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Recipe conventions and policy. |
 | `.cache/` | Everything a build produces. Git-ignored. |

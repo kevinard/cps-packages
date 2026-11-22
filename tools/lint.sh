@@ -7,7 +7,7 @@
 #     produces the package CATEGORY/NAME
 #   - every manifest is published by "canopa"
 #   - no manifest ships or collects anything under /var
-#   - every numeric uid and gid in a manifest is in docs/uids.md
+#   - every owner and group a manifest names is in docs/accounts.md
 #   - a concrete recipe or manifest has no @PLACEHOLDER@ left
 set -euo pipefail
 # shellcheck source=lib.sh
@@ -18,9 +18,9 @@ categories='apps build devel library system'
 status=0
 fail() { printf 'lint: %s\n' "$*" >&2; status=1; }
 
-# The allocated IDs: table rows of docs/uids.md as "| name | uid | gid | ...".
-uids=$(awk -F'|' 'NF > 4 && $3 ~ /^ *[0-9]+ *$/ { gsub(/ /, "", $3); print $3 }' docs/uids.md)
-gids=$(awk -F'|' 'NF > 4 && $4 ~ /^ *[0-9]+ *$/ { gsub(/ /, "", $4); print $4 }' docs/uids.md)
+# The listed accounts: the first column of the table rows in docs/accounts.md
+# that come after its "## Accounts" heading and before the next heading.
+accounts=$(awk -F'|' '/^## / { listed = ($0 == "## Accounts") } listed && NF > 4 && $2 !~ /Name|---/ { gsub(/ /, "", $2); print $2 }' docs/accounts.md)
 
 while IFS= read -r -d '' file; do
     kind=$(sed -n '1s/^schema-version 1 kind="\([^"]*\)".*/\1/p' "$file")
@@ -46,11 +46,9 @@ while IFS= read -r -d '' file; do
             if grep -nE '^ *(file|dir|symlink|hardlink|collect) "var(/|")' "$file"; then
                 fail "$file: packages never ship files under /var; use tmpfiles.d"
             fi
-            for id in $(grep -oE ' uid=[0-9]+' "$file" | cut -d= -f2 | sort -u); do
-                grep -Fxq "$id" <<< "$uids" || fail "$file: uid $id is not allocated in docs/uids.md"
-            done
-            for id in $(grep -oE ' gid=[0-9]+' "$file" | cut -d= -f2 | sort -u); do
-                grep -Fxq "$id" <<< "$gids" || fail "$file: gid $id is not allocated in docs/uids.md"
+            # mediate also has a group property, so only actions count.
+            for name in $(grep -E '^ *(file|dir|symlink|collect) ' "$file" | grep -oE ' (owner|group)="[^"]*"' | cut -d'"' -f2 | sort -u); do
+                grep -Fxq "$name" <<< "$accounts" || fail "$file: account $name is not listed in docs/accounts.md"
             done
             ;;
         *) continue ;;

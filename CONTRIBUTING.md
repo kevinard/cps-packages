@@ -26,7 +26,7 @@ and [concepts](https://github.com/kevinard/cps/blob/main/docs/concepts.md).
 
 - Every package is published by `canopa`. Only stage 0 uses `seed`.
 - A recipe carries the package version in its `version` node, with the
-  upstream version in `upstream`, and its templates omit `version`. The
+  upstream version in `upstream-version`, and its templates omit `version`. The
   revision after the `-` starts at 1 and increases with every published
   change that does not change the upstream version, including a rebuild
   for a new toolchain.
@@ -54,11 +54,11 @@ and SHA-256. Do not edit digests by hand:
   catalog signed with a local throwaway key.
 - `tools/check.sh` runs `cps recipe repin --check`, which fails when a
   pin no longer matches the file it pins.
-- Every source has an HTTPS `url` that answers without a redirect (CPS
-  refuses redirects), unless it is checked in next to the recipe. Prefer
-  the upstream release URL; when upstream only redirects, as GitHub release
-  assets do, use a byte-identical mirror and say so in a comment, as
-  `library/libseccomp` does with Debian's copy.
+- Every source lists its HTTPS URLs as `url` children, unless it is checked
+  in next to the recipe. CPS tries them in order and follows up to 10
+  redirects that stay on HTTPS, so GitHub release assets work. Put the
+  upstream release URL first; add a byte-identical mirror after it only
+  when upstream is unreliable.
 
 ## Manifests, facets, and packages
 
@@ -68,7 +68,7 @@ Follow CPS's rule of one mechanism per problem (`docs/concepts.md` in CPS):
 | --- | --- |
 | **Facet** | Optional content inside one package that adds no dependencies: headers, `.so` links and `pkg-config` files (`devel`), manual pages (`doc.man`), info pages (`doc.info`), other docs (`doc`), translations (`locale.LANG`), debug files (`debug.symbols`). |
 | **Separate package** | Content installed on its own, or with its own dependencies: a library that other programs link against and the tools that come with it, a plugin that needs another service. Publish it from the same recipe with a second `manifest`. |
-| **Variant** | A mutually exclusive property of the image, such as `arch`. |
+| **Variant** | A mutually exclusive property of the image, such as `architecture`. |
 
 - Use `collect` patterns and let CPS assign the built-in facets; write an
   explicit `facet=` only for content the built-in rules miss. Never make a
@@ -83,9 +83,11 @@ Follow CPS's rule of one mechanism per problem (`docs/concepts.md` in CPS):
   dependency. `system/elf-runtime` is a compatibility bundle for older images. Add a versioned `require` only for a real minimum version.
 - Competing implementations of one command, such as `/usr/bin/sh`, use a
   mediated link (`mediate "usr/bin/sh" group="sh" priority=N`).
-- Owners are numeric. `uid=0 gid=0` unless the file needs a static ID from
-  [docs/uids.md](docs/uids.md); add the ID there first. Setuid and setgid
-  bits go in an explicit `file` action, never through `make install`.
+- Owners and groups are account names and default to `root`. Name another
+  account (`group="tty"`) only when it is listed in
+  [docs/accounts.md](docs/accounts.md); add it there first. Setuid and
+  setgid bits go in an explicit `file` action, never through
+  `make install`.
 
 ## No files under /var
 
@@ -100,9 +102,9 @@ same check at publication.
   `tmpfiles "NAME.conf"`. Declared files may contain only `d`, `f`, and `L`
   rules; anything else runs at boot from `systemd-tmpfiles-setup.service`.
 - Service accounts come from `usr/lib/sysusers.d/NAME.conf`, declared with
-  `sysusers "NAME.conf"`. sysusers runs after the files are written, so an
-  account that owns a packaged file needs a static ID in
-  [docs/uids.md](docs/uids.md).
+  `sysusers "NAME.conf"`. CPS runs the sysusers.d files a transaction
+  installs before it writes files that name their accounts, so the ID can
+  be dynamic; see [docs/accounts.md](docs/accounts.md).
 - Configure builds so they do not install into `/var` at all (for example
   `-Dcreate-log-dirs=false` for systemd, `--disable-uuidd` for util-linux)
   instead of discarding what they install there.

@@ -1,7 +1,7 @@
 schema-version 1 kind="package-manifest"
 package "system/gcc-libs" publisher="canopa" summary="GNU compiler runtime libraries" license="GPL-3.0-or-later WITH GCC-exception-3.1" homepage="https://gcc.gnu.org/" {
     require "system/glibc"
-    file "usr/share/licenses/gcc-runtime/COPYING.RUNTIME" mode="0644" uid=0 gid=0
+    file "usr/share/licenses/gcc-runtime/COPYING.RUNTIME" mode="0644"
     collect "usr/lib/*.a" facet="devel"
     collect "usr/lib/lib*"
 }

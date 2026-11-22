@@ -3,17 +3,19 @@ schema-version 1 kind="build-recipe"
 // byte-verified LFS source mirror. Security updates are recorded in the migration guide.
 build architecture="x86_64" epoch=1779693496 {
     toolchain solver="sat-v2" {
-        publisher "canopa" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "system/filesystem"
         package "build/seed-kernel"
         package "cps://canopa/devel/flex"
         package "cps://canopa/devel/bison"
         package "cps://canopa/devel/autoconf"
     }
-    version "2.10.0-1" upstream="2.10.0"
+    version "2.10.0-1" upstream-version="2.10.0"
     manifest "package.kdl" sha256="87c0040ca1a4dc9d8ec9eef3d6c6bfc6f6a330350e995d581ba82fa617d4a67c"
-    source "kbd-2.10.0.tar.xz" size=1788500 sha256="6e5ca4f8d76ee9e3a8db700b667f13e12aac9933828a64e1aaad93d26be9b479" url="https://cdn.kernel.org/pub/linux/utils/kbd/kbd-2.10.0.tar.xz"
+    source "kbd-2.10.0.tar.xz" size=1788500 sha256="6e5ca4f8d76ee9e3a8db700b667f13e12aac9933828a64e1aaad93d26be9b479" {
+        url "https://cdn.kernel.org/pub/linux/utils/kbd/kbd-2.10.0.tar.xz"
+    }
     source "0001-kbd-2-10-0-backspace-1.patch" size=12910 sha256="e55cc474ef96e5734fc1a6eba42f05334f45f3e842a965c930ff379302823b2c"
     script """
     export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"

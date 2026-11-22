@@ -3,15 +3,17 @@ schema-version 1 kind="build-recipe"
 // byte-verified LFS source mirror. Security updates are recorded in the migration guide.
 build architecture="x86_64" epoch=1785874517 {
     toolchain solver="sat-v2" {
-        publisher "canopa" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "system/filesystem"
         package "build/seed-kernel"
         package "cps://canopa/devel/python"
     }
-    version "4.0.2-1" upstream="4.0.2"
+    version "4.0.2-1" upstream-version="4.0.2"
     manifest "package.kdl" sha256="b9ac7d370d254b99bb8e4bab7287ce498f3496bcdcf61985c71d4ca38513dc8d"
-    source "flit_core-4.0.2.tar.gz" size=53083 sha256="b6929defd93884b584d7c87829e0e7b5c26ed6be17b0b873979019314aa841c8" url="https://files.pythonhosted.org/packages/46/ef/34533186e76c526d9ec17a1ad9a10c7354cbfb20f51583cc36dfe4bdccd0/flit_core-4.0.2.tar.gz"
+    source "flit_core-4.0.2.tar.gz" size=53083 sha256="b6929defd93884b584d7c87829e0e7b5c26ed6be17b0b873979019314aa841c8" {
+        url "https://files.pythonhosted.org/packages/46/ef/34533186e76c526d9ec17a1ad9a10c7354cbfb20f51583cc36dfe4bdccd0/flit_core-4.0.2.tar.gz"
+    }
     script """
     export PYTHONHASHSEED=0 PYTHONDONTWRITEBYTECODE=1
     export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"

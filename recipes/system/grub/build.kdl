@@ -3,8 +3,8 @@ schema-version 1 kind="build-recipe"
 // byte-verified LFS source mirror. Security updates are recorded in the migration guide.
 build architecture="x86_64" epoch=1768416419 {
     toolchain solver="sat-v2" {
-        publisher "canopa" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "system/filesystem"
         package "build/seed-kernel"
         package "cps://canopa/devel/bison"
@@ -15,9 +15,11 @@ build architecture="x86_64" epoch=1768416419 {
         package "cps://canopa/devel/texinfo"
         package "cps://canopa/library/libelf"
     }
-    version "2.14-1" upstream="2.14"
+    version "2.14-1" upstream-version="2.14"
     manifest "package.kdl" sha256="9f6f86c54e2b62cd2da00e515436736540c96fbe3aaa76fad08a45b6bdf4abe2"
-    source "grub-2.14.tar.xz" size=7725668 sha256="bc8d3c73535b8838d8c8e2654d73edc4e6ae8c8acdb45d5df5dc9a1547446d43" url="https://ftp.osuosl.org/pub/lfs/lfs-packages/13.1/grub-2.14.tar.xz"
+    source "grub-2.14.tar.xz" size=7725668 sha256="bc8d3c73535b8838d8c8e2654d73edc4e6ae8c8acdb45d5df5dc9a1547446d43" {
+        url "https://ftp.osuosl.org/pub/lfs/lfs-packages/13.1/grub-2.14.tar.xz"
+    }
     script """
     export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"
     export CXXFLAGS="$CFLAGS"

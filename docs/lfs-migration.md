@@ -23,9 +23,9 @@ information use facets. For example, Python produces `library/python` and
 shell is `apps/sqlite`. The inventory lists every split output.
 
 Installation paths use merged `/usr`. LFS's `su tester`, ownership changes,
-and writes into an installed compiler do not run in a CPS build. Static
-service identities are in [uids.md](uids.md), including D-Bus's
-`messagebus` account. Privileged executables have explicit manifest modes.
+and writes into an installed compiler do not run in a CPS build. Service
+accounts that own packaged files are in [accounts.md](accounts.md),
+including D-Bus's `messagebus` account. Privileged executables have explicit manifest modes.
 State under `/var` is created by tmpfiles, never shipped in a package.
 Glibc's NSS database Makefile is a factory default under `/usr/share`.
 
@@ -46,7 +46,8 @@ Python to 3.15.2, Vim to 9.2.1201, and MarkupSafe to 3.0.4. Glibc 2.44
 applies version 4 of LFS's upstream-fixes series; security patches are
 named by CVE and retain their upstream origins.
 
-CPS refuses redirected source URLs. Where upstream redirects, recipes use
+CPS refused redirected source URLs when these recipes were converted, so
+where upstream redirects, recipes use
 byte-identical LFS, Debian, or Gentoo mirror archives, GitHub's direct codeload endpoint,
 or PyPI's immutable hashed source URLs. Sources retained from the LFS book
 were checked against the recorded hashes. Manifests, local patches, and
@@ -54,7 +55,7 @@ archives are pinned independently.
 
 ## Validation
 
-`tools/check.sh --distfiles` checks pins, build order, naming, numeric IDs,
+`tools/check.sh --distfiles` checks pins, build order, naming, file owners,
 and the no-`/var` policy. All 91 concrete recipes passed CPS's second build
 with a different job count (`--check-reproducible`). Published builds are
 signed and archive their inputs in the local repository. `.cache/logs/`

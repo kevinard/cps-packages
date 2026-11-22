@@ -2,12 +2,14 @@ schema-version 1 kind="build-recipe"
 // Based on canopa-linux's LFS 13.1-systemd section 8.62 build.
 build architecture="x86_64" epoch=1744167227 {
     toolchain solver="sat-v2" {
-        publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/seed-kernel"
     }
-    version "3.12.0-2" upstream="3.12"
+    version "3.12.0-2" upstream-version="3.12"
     manifest "diffutils.kdl" sha256="7c256ceef07ac1441462c76ade3411b4a6e682fa41ef4e88f610cd909dd72e8a"
-    source "diffutils-3.12.tar.xz" size=1938800 sha256="7c8b7f9fc8609141fdea9cece85249d308624391ff61dedaf528fcb337727dfd" url="https://ftp.gnu.org/gnu/diffutils/diffutils-3.12.tar.xz"
+    source "diffutils-3.12.tar.xz" size=1938800 sha256="7c8b7f9fc8609141fdea9cece85249d308624391ff61dedaf528fcb337727dfd" {
+        url "https://ftp.gnu.org/gnu/diffutils/diffutils-3.12.tar.xz"
+    }
     script """
     tar -xJf "$CPS_SOURCES/diffutils-3.12.tar.xz"
     cd diffutils-3.12

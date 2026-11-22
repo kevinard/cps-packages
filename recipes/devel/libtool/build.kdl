@@ -3,17 +3,19 @@ schema-version 1 kind="build-recipe"
 // byte-verified LFS source mirror. Security updates are recorded in the migration guide.
 build architecture="x86_64" epoch=1784218031 {
     toolchain solver="sat-v2" {
-        publisher "canopa" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "system/filesystem"
         package "build/seed-kernel"
         package "cps://canopa/devel/autoconf"
         package "cps://canopa/devel/automake"
     }
-    version "2.6.2-1" upstream="2.6.2"
+    version "2.6.2-1" upstream-version="2.6.2"
     manifest "library-libltdl.kdl" sha256="d456f50c67eb75f8be7ff0d0d9e091d8b94ab0a8f17b08981f244a9b52f9a9e2"
     manifest "package.kdl" sha256="79fd7fb888dc8ec85f70b12cc5994c670eecf093d0204358236e42c3fa25b2b0"
-    source "libtool-2.6.2.tar.xz" size=1093564 sha256="2ef1067c16c97db930fd740cc9bc3d3ba9a583804ae5ac42cc3e8719e49e191e" url="https://ftp.osuosl.org/pub/lfs/lfs-packages/13.1/libtool-2.6.2.tar.xz"
+    source "libtool-2.6.2.tar.xz" size=1093564 sha256="2ef1067c16c97db930fd740cc9bc3d3ba9a583804ae5ac42cc3e8719e49e191e" {
+        url "https://ftp.osuosl.org/pub/lfs/lfs-packages/13.1/libtool-2.6.2.tar.xz"
+    }
     script """
     export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"
     export CXXFLAGS="$CFLAGS"

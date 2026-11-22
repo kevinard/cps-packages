@@ -121,7 +121,7 @@ def main():
     def publish(name, tree, requires):
         manifest = run(args.cps, "manifest", "generate", "--proto", tree,
                        "--publisher", "seed", "--version", "1.0.0-0", "--arch", "x86_64",
-                       "--uid", "0", "--gid", "0", name)
+                       name)
         lines = manifest.splitlines()
         lines[1] = lines[1].removesuffix(" {") + ' summary="Stage 0 seed: untrusted host toolchain" {'
         additions = [f"    require {json.dumps(dep)}" for dep in sorted(requires)]

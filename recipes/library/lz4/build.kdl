@@ -3,15 +3,17 @@ schema-version 1 kind="build-recipe"
 // byte-verified LFS source mirror. Security updates are recorded in the migration guide.
 build architecture="x86_64" epoch=1721582989 {
     toolchain solver="sat-v2" {
-        publisher "canopa" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "system/filesystem"
         package "build/seed-kernel"
     }
-    version "1.10.0-1" upstream="1.10.0"
+    version "1.10.0-1" upstream-version="1.10.0"
     manifest "package.kdl" sha256="da983261f3be17f3e3dad1b0b2bfe786a30dacfbdddbe5b188d2ebed96786dad"
     manifest "system-lz4.kdl" sha256="bc3a658b645d8683d97696e53a6b7244c6cebd1e76219b0115863c64a990daba"
-    source "lz4-1.10.0.tar.gz" size=387114 sha256="537512904744b35e232912055ccf8ec66d768639ff3abe5788d90d792ec5f48b" url="https://ftp.osuosl.org/pub/lfs/lfs-packages/13.1/lz4-1.10.0.tar.gz"
+    source "lz4-1.10.0.tar.gz" size=387114 sha256="537512904744b35e232912055ccf8ec66d768639ff3abe5788d90d792ec5f48b" {
+        url "https://ftp.osuosl.org/pub/lfs/lfs-packages/13.1/lz4-1.10.0.tar.gz"
+    }
     script """
     export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"
     export CXXFLAGS="$CFLAGS"

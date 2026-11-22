@@ -3,15 +3,17 @@ schema-version 1 kind="build-recipe"
 // byte-verified LFS source mirror. Security updates are recorded in the migration guide.
 build architecture="x86_64" epoch=1782731133 {
     toolchain solver="sat-v2" {
-        publisher "canopa" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "system/filesystem"
         package "build/seed-kernel"
     }
-    version "2.6.0-1" upstream="2.6.0"
+    version "2.6.0-1" upstream-version="2.6.0"
     manifest "package.kdl" sha256="c5edc70f503fa29c96b8251a14a52934d58483950227975e87d5e4bf6094d3d7"
     manifest "system-attr-tools.kdl" sha256="68b6dcba7ab1db0e9cafd37003dee548af8cd123963ac32daa27b0ea5ad6c64e"
-    source "attr-2.6.0.tar.gz" size=506247 sha256="d42fa374513180bb48cb11a46696f488240e5124ff1e6ad88b0abff706985612" url="https://download-mirror.savannah.gnu.org/releases/attr/attr-2.6.0.tar.gz"
+    source "attr-2.6.0.tar.gz" size=506247 sha256="d42fa374513180bb48cb11a46696f488240e5124ff1e6ad88b0abff706985612" {
+        url "https://download-mirror.savannah.gnu.org/releases/attr/attr-2.6.0.tar.gz"
+    }
     script """
     export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"
     export CXXFLAGS="$CFLAGS"

@@ -3,17 +3,19 @@ schema-version 1 kind="build-recipe"
 // byte-verified LFS source mirror. Security updates are recorded in the migration guide.
 build architecture="x86_64" epoch=1784899005 {
     toolchain solver="sat-v2" {
-        publisher "canopa" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "system/filesystem"
         package "build/seed-kernel"
         package "cps://seed/devel/python"
         package "devel/linux-headers"
     }
-    version "2.44-1" upstream="2.44"
+    version "2.44-1" upstream-version="2.44"
     option FULL_TESTS "0"
-    manifest "package.kdl" sha256="916e5a4fa1c8a3bfb97b711302db259ef30f0519d7990d68fe073a6ded3c4be7"
-    source "glibc-2.44.tar.xz" size=20620544 sha256="37f600f2bef3c5e8300147059568b2a2e40a7ad6ccc65ce942556d49429cc667" url="https://ftp.osuosl.org/pub/lfs/lfs-packages/13.1/glibc-2.44.tar.xz"
+    manifest "package.kdl" sha256="2cc8e81edfee20a45a56720a92c5ff1487a38d2ccda92cde152155fc9051eb3d"
+    source "glibc-2.44.tar.xz" size=20620544 sha256="37f600f2bef3c5e8300147059568b2a2e40a7ad6ccc65ce942556d49429cc667" {
+        url "https://ftp.osuosl.org/pub/lfs/lfs-packages/13.1/glibc-2.44.tar.xz"
+    }
     source "0002-glibc-fhs-1.patch" size=2982 sha256="65c1a687dab4f93636fce2fc9e818f2fbd1ba84cb87db3f84f582edf7a128281"
     source "0001-upstream-fix.patch" size=54487 sha256="0b43fc382d7a892152127663dc0d4c9668247a44413a817d02db28634c641a0c"
     source "0002-upstream-fix.patch" size=979 sha256="71c6581c1da302ed1e2b6122e5c9083f4d16b399003c226913d1e085a9ba47a7"

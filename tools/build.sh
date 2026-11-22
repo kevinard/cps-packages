@@ -79,7 +79,7 @@ toolchain_config() {
     config=$cache/work/toolchain-$(sha "$recipe").kdl
     {
         printf 'schema-version 1 kind="toolchain-config"\n'
-        sed -n 's/^        publisher "\([^"]*\)" catalog=.*/\1/p' "$recipe" | while read -r publisher; do
+        sed -n 's/^        publisher "\([^"]*\)" catalog-sha256=.*/\1/p' "$recipe" | while read -r publisher; do
             case $publisher in
                 seed) location=$cache/stage0/repo ;;
                 canopa) location=$repo ;;

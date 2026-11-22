@@ -5,7 +5,7 @@ package "system/man-db" publisher="canopa" summary="man db tools" license="GPL-2
     require "system/gzip"
     require "system/xz"
     require "system/glibc"
-    file "usr/lib/tmpfiles.d/man-db-state.conf" mode="0644" uid=0 gid=0
+    file "usr/lib/tmpfiles.d/man-db-state.conf" mode="0644"
     tmpfiles "man-db-state.conf"
     collect "etc/**" preserve=#true
     collect "usr/**"

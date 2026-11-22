@@ -3,12 +3,14 @@ schema-version 1 kind="build-recipe"
 // Modules are installed under /usr/lib/modules with their depmod indexes.
 build architecture="x86_64" epoch=1793361987 {
     toolchain solver="sat-v2" {
-        publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/seed-kernel"
     }
-    version "6.12.115-2" upstream="6.12.115"
-    manifest "kernel.kdl" sha256="2b510d845c59d1a5ac5e384920ac6aecc75bd958c384b3e55500716ca1b02062"
-    source "linux-6.12.115.tar.xz" size=148760708 sha256="0ec90fe4b20422b1b664b77e6d2dde22b40bd41e7eb2cad8ac8739a4749cb1bb" url="https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.12.115.tar.xz"
+    version "6.12.115-2" upstream-version="6.12.115"
+    manifest "kernel.kdl" sha256="f7259d86ef53d85f40e136b88b58870fe5829e7bd6878baa3d8188f6d0f45631"
+    source "linux-6.12.115.tar.xz" size=148760708 sha256="0ec90fe4b20422b1b664b77e6d2dde22b40bd41e7eb2cad8ac8739a4749cb1bb" {
+        url "https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.12.115.tar.xz"
+    }
     source "canopa.config" size=1067 sha256="a9b160be16dc5c52813819ea51e72c40c75b0b145e2cd6fd863f08cb2512988b"
     script """
     tar -xf "$CPS_SOURCES/linux-6.12.115.tar.xz"

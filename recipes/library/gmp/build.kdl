@@ -2,17 +2,19 @@ schema-version 1 kind="build-recipe"
 // Converted from the recorded Canopa LFS 13.1-systemd build.
 build architecture="x86_64" epoch=1690719649 {
     toolchain solver="sat-v2" {
-        publisher "canopa" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "system/filesystem"
         package "build/seed-c"
         package "cps://seed/devel/m4"
     }
-    version "6.3.0-1" upstream="6.3.0"
+    version "6.3.0-1" upstream-version="6.3.0"
     manifest "gmp.kdl" sha256="d260fa773256328deedcd7a65f1e99d5393f02f6558de7f98d03988e4d52daf6"
     manifest "gmpxx.kdl" sha256="b89e4f5bb1a274353c7ac750c14fb5524798d4013ec3c967b4bce94a9829cac6"
     discard "usr/lib/*.la"
-    source "gmp-6.3.0.tar.xz" size=2094196 sha256="a3c2b80201b89e68616f4ad30bc66aee4927c3ce50e33929ca819d5c43538898" url="https://ftp.gnu.org/gnu/gmp/gmp-6.3.0.tar.xz"
+    source "gmp-6.3.0.tar.xz" size=2094196 sha256="a3c2b80201b89e68616f4ad30bc66aee4927c3ce50e33929ca819d5c43538898" {
+        url "https://ftp.gnu.org/gnu/gmp/gmp-6.3.0.tar.xz"
+    }
     script """
     tar -xf "$CPS_SOURCES/gmp-6.3.0.tar.xz"
     cd gmp-6.3.0

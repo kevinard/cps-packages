@@ -1,10 +1,10 @@
 schema-version 1 kind="package-manifest"
 package "system/dbus" publisher="canopa" summary="D-Bus system message bus and tools" license="AFL-2.1 OR GPL-2.0-or-later" homepage="https://www.freedesktop.org/wiki/Software/dbus/" {
-    file "usr/lib/sysusers.d/dbus.conf" mode="0644" uid=0 gid=0
-    file "usr/lib/tmpfiles.d/dbus.conf" mode="0644" uid=0 gid=0
+    file "usr/lib/sysusers.d/dbus.conf" mode="0644"
+    file "usr/lib/tmpfiles.d/dbus.conf" mode="0644"
     require "system/glibc"
     require "library/dbus"
-    file "usr/libexec/dbus-daemon-launch-helper" mode="4110" uid=0 gid=18
+    file "usr/libexec/dbus-daemon-launch-helper" mode="4110" group="messagebus"
     sysusers "dbus.conf"
     tmpfiles "dbus.conf"
     collect "etc/**" preserve=#true

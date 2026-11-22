@@ -6,8 +6,8 @@ schema-version 1 kind="build-recipe"
 // -Dcreate-log-dirs=false; tmpfiles.d creates /var state at boot.
 build architecture="x86_64" epoch=1792187472 {
     toolchain solver="sat-v2" {
-        publisher "canopa" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/seed-kernel"
         package "cps://canopa/devel/meson"
         package "cps://canopa/devel/ninja"
@@ -17,9 +17,11 @@ build architecture="x86_64" epoch=1792187472 {
         package "cps://canopa/system/util-linux"
         package "cps://canopa/library/libseccomp"
     }
-    version "262.1.0-3" upstream="262.1"
-    manifest "systemd.kdl" sha256="95d7740dde60a1a02356113cfdb83965cf6a918d61e2c7547e8087a213ade9ba"
-    source "systemd-262.1.tar.gz" size=19088198 sha256="100fc873b848b9b0297d8a705e8e2ed326256c8483d9960ee1ffe264c8a5c3e3" url="https://codeload.github.com/systemd/systemd/tar.gz/refs/tags/v262.1"
+    version "262.1.0-3" upstream-version="262.1"
+    manifest "systemd.kdl" sha256="a52ee8854ba5600fa4b4d0e05f365a4f468b6cb86c9e74be6198395376505397"
+    source "systemd-262.1.tar.gz" size=19088198 sha256="100fc873b848b9b0297d8a705e8e2ed326256c8483d9960ee1ffe264c8a5c3e3" {
+        url "https://codeload.github.com/systemd/systemd/tar.gz/refs/tags/v262.1"
+    }
     source "0001-core-set-RUNPATH-on-libsystemd-core.patch" size=871 sha256="49899fb634f6c6659eacdd5db363a897d4e27c2638816602450d84ddffec7926"
     script """
     tar -xzf "$CPS_SOURCES/systemd-262.1.tar.gz"

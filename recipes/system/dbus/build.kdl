@@ -3,8 +3,8 @@ schema-version 1 kind="build-recipe"
 // byte-verified LFS source mirror. Security updates are recorded in the migration guide.
 build architecture="x86_64" epoch=1740673852 {
     toolchain solver="sat-v2" {
-        publisher "canopa" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "system/filesystem"
         package "build/seed-kernel"
         package "cps://canopa/system/systemd"
@@ -13,12 +13,14 @@ build architecture="x86_64" epoch=1740673852 {
         package "cps://canopa/library/expat"
         package "cps://canopa/library/libcap"
     }
-    version "1.16.2-1" upstream="1.16.2"
+    version "1.16.2-2" upstream-version="1.16.2"
     option FULL_TESTS "0"
     manifest "library-dbus.kdl" sha256="2a5cb416b052c3922598bff52a7f974f594eac3378ffa3e17b983890545e302f"
-    manifest "package.kdl" sha256="05d8cb7df7938af38c5ac50be5e156d9e4eb05e4ea2b85f22beba840cd93e869"
-    source "dbus-1.16.2.tar.xz" size=1115644 sha256="0ba2a1a4b16afe7bceb2c07e9ce99a8c2c3508e5dec290dbb643384bd6beb7e2" url="https://dbus.freedesktop.org/releases/dbus/dbus-1.16.2.tar.xz"
-    source "dbus.sysusers" size=60 sha256="2e2a6e674b0a97b3b75cb38a42adbe0a93491c9a629e819dd6776c12554a44c7"
+    manifest "package.kdl" sha256="a1b9d99afea9f6ed8cb120a773d50ad92e2f881875bcb544639a34de936ffafc"
+    source "dbus-1.16.2.tar.xz" size=1115644 sha256="0ba2a1a4b16afe7bceb2c07e9ce99a8c2c3508e5dec290dbb643384bd6beb7e2" {
+        url "https://dbus.freedesktop.org/releases/dbus/dbus-1.16.2.tar.xz"
+    }
+    source "dbus.sysusers" size=56 sha256="7fc7c292dc6d546443e9815684f47c098579ccd408745b8b1f71afa77fa1e0ff"
     source "test-passwd.c" size=1405 sha256="1de589dc8d9882b0423322906b1731d96159fd354d375f9cef9e6608d596983c"
     source "0001-skip-sandbox-tcp-cases.patch" size=806 sha256="bc9da9ec862217e732d0977a84b54c3fe2cdfa13943e4da078ccbbfefba8d511"
     script """

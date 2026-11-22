@@ -3,8 +3,8 @@ schema-version 1 kind="build-recipe"
 // byte-verified LFS source mirror. Security updates are recorded in the migration guide.
 build architecture="x86_64" epoch=1786090800 {
     toolchain solver="sat-v2" {
-        publisher "canopa" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "system/filesystem"
         package "build/seed-kernel"
         package "cps://canopa/system/gawk"
@@ -18,11 +18,13 @@ build architecture="x86_64" epoch=1786090800 {
         package "cps://canopa/devel/linux-headers"
         package "cps://canopa/devel/dejagnu"
     }
-    version "16.2.0-1" upstream="16.2.0"
+    version "16.2.0-1" upstream-version="16.2.0"
     option FULL_TESTS "0"
     manifest "package.kdl" sha256="247b8378b53cdb09f2c318d92ffd78e09381e1962ba46b0756c241ab24dbde71"
-    manifest "system-gcc-libs.kdl" sha256="31aa9a4407f3168ebcf629a6ac06dbe088f47c16495ed8a8f172b253394c8f06"
-    source "gcc-16.2.0.tar.xz" size=107200820 sha256="e6738e29597f733270731aa90600f37ffdc045079dfc27ec7e8192cc81085c3e" url="https://ftp.osuosl.org/pub/lfs/lfs-packages/13.1/gcc-16.2.0.tar.xz"
+    manifest "system-gcc-libs.kdl" sha256="f3ab50c4eccfeda57c5a05da7610bccbc5d085400e99d875c1685de6375d7cac"
+    source "gcc-16.2.0.tar.xz" size=107200820 sha256="e6738e29597f733270731aa90600f37ffdc045079dfc27ec7e8192cc81085c3e" {
+        url "https://ftp.osuosl.org/pub/lfs/lfs-packages/13.1/gcc-16.2.0.tar.xz"
+    }
     script """
     export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"
     export CXXFLAGS="$CFLAGS"

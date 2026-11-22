@@ -3,8 +3,8 @@ schema-version 1 kind="build-recipe"
 // byte-verified LFS source mirror. Security updates are recorded in the migration guide.
 build architecture="x86_64" epoch=1784117078 {
     toolchain solver="sat-v2" {
-        publisher "canopa" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "system/filesystem"
         package "build/seed-kernel"
         package "cps://canopa/system/coreutils"
@@ -13,9 +13,11 @@ build architecture="x86_64" epoch=1784117078 {
         package "cps://canopa/library/gdbm"
         package "cps://canopa/library/libxcrypt"
     }
-    version "5.44.0-1" upstream="5.44.0"
+    version "5.44.0-1" upstream-version="5.44.0"
     manifest "package.kdl" sha256="d4b876224fd1cb7734b1b5499dda778ad8b033dbd7b9d312dbea8ab02942fad2"
-    source "perl-5.44.0.tar.xz" size=14919940 sha256="505cf43912e9480495c344c70260452e32aa2a73c546a026b3f100053b23ce91" url="https://www.cpan.org/src/5.0/perl-5.44.0.tar.xz"
+    source "perl-5.44.0.tar.xz" size=14919940 sha256="505cf43912e9480495c344c70260452e32aa2a73c546a026b3f100053b23ce91" {
+        url "https://www.cpan.org/src/5.0/perl-5.44.0.tar.xz"
+    }
     source "0001-env-null-tests.patch" size=956 sha256="047bb892043c1ee2be4f47809ae5ab8ecbc65f48bae62830d99154871bc3ff6f"
     source "0002-reproducible-timestamps.patch" size=1201 sha256="66783e117cef0e92f440ad10375ca4dfa53c9f33cd0d485262874742a0de9eef"
     script """

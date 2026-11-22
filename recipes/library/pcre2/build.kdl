@@ -3,18 +3,20 @@ schema-version 1 kind="build-recipe"
 // byte-verified LFS source mirror. Security updates are recorded in the migration guide.
 build architecture="x86_64" epoch=1790596962 {
     toolchain solver="sat-v2" {
-        publisher "canopa" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "system/filesystem"
         package "build/seed-kernel"
         package "cps://canopa/library/zlib"
         package "cps://canopa/library/bzip2"
         package "cps://canopa/library/readline"
     }
-    version "10.49-2" upstream="10.49"
+    version "10.49-2" upstream-version="10.49"
     manifest "package.kdl" sha256="0e2f0c450d50795e018595add6f55504b4526a44ba59a252c31635334b169ed8"
     manifest "devel-pcre2-tools.kdl" sha256="0fc8076a600ed7663e78df2bf2772826a91a6d4e8398e7d5c72c94a6c7f71181"
-    source "pcre2-10.49.tar.gz" size=2880625 sha256="929f0b20e62879252a15886b06c89f1edef61a363cbd5826fb041080a5e557ae" url="https://deb.debian.org/debian/pool/main/p/pcre2/pcre2_10.49.orig.tar.gz"
+    source "pcre2-10.49.tar.gz" size=2880625 sha256="929f0b20e62879252a15886b06c89f1edef61a363cbd5826fb041080a5e557ae" {
+        url "https://deb.debian.org/debian/pool/main/p/pcre2/pcre2_10.49.orig.tar.gz"
+    }
     script """
     export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"
     export CXXFLAGS="$CFLAGS"

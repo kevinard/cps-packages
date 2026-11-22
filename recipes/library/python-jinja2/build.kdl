@@ -3,17 +3,19 @@ schema-version 1 kind="build-recipe"
 // byte-verified LFS source mirror. Security updates are recorded in the migration guide.
 build architecture="x86_64" epoch=1741204277 {
     toolchain solver="sat-v2" {
-        publisher "canopa" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "system/filesystem"
         package "build/seed-kernel"
         package "cps://canopa/devel/python"
         package "cps://canopa/library/python-flit-core"
         package "cps://canopa/library/python-markupsafe"
     }
-    version "3.1.6-1" upstream="3.1.6"
+    version "3.1.6-1" upstream-version="3.1.6"
     manifest "package.kdl" sha256="f6915f0bb8cf52cfc9892a783a553173001bde880cbc92040350e7394fff8bc0"
-    source "jinja2-3.1.6.tar.gz" size=245115 sha256="0137fb05990d35f1275a587e9aee6d56da821fc83491a0fb838183be43f66d6d" url="https://files.pythonhosted.org/packages/df/bf/f7da0350254c0ed7c72f3e33cef02e048281fec7ecec5f032d4aac52226b/jinja2-3.1.6.tar.gz"
+    source "jinja2-3.1.6.tar.gz" size=245115 sha256="0137fb05990d35f1275a587e9aee6d56da821fc83491a0fb838183be43f66d6d" {
+        url "https://files.pythonhosted.org/packages/df/bf/f7da0350254c0ed7c72f3e33cef02e048281fec7ecec5f032d4aac52226b/jinja2-3.1.6.tar.gz"
+    }
     script """
     export PYTHONHASHSEED=0 PYTHONDONTWRITEBYTECODE=1
     export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"

@@ -3,14 +3,16 @@ schema-version 1 kind="build-recipe"
 // byte-verified LFS source mirror. Security updates are recorded in the migration guide.
 build architecture="x86_64" epoch=1783760774 {
     toolchain solver="sat-v2" {
-        publisher "canopa" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "system/filesystem"
         package "build/seed-kernel"
     }
-    version "4.11.0-1" upstream="4.11.0"
-    manifest "package.kdl" sha256="23f923994e1e1f8171935e7ddf2a964d09a0a30e590f30242b42cbca46ddff04"
-    source "findutils-4.11.0.tar.xz" size=2451424 sha256="bfd19cb06cc71f3352d567e90284d8cdac02ac89774bbeadf0b533b0c11432fd" url="https://ftp.osuosl.org/pub/lfs/lfs-packages/13.1/findutils-4.11.0.tar.xz"
+    version "4.11.0-1" upstream-version="4.11.0"
+    manifest "package.kdl" sha256="4161e5d302968e361aa8c93a27c5e68bfc832e4259480b10c031460cd09f4e74"
+    source "findutils-4.11.0.tar.xz" size=2451424 sha256="bfd19cb06cc71f3352d567e90284d8cdac02ac89774bbeadf0b533b0c11432fd" {
+        url "https://ftp.osuosl.org/pub/lfs/lfs-packages/13.1/findutils-4.11.0.tar.xz"
+    }
     source "0001-locate-state-at-boot.patch" size=838 sha256="baef12199505fe4e5598ddf62dcbaf0151a48aefb3c7c252fbc2843c395bfe17"
     script """
     export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"

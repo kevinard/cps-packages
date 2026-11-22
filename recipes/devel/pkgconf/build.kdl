@@ -3,17 +3,19 @@ schema-version 1 kind="build-recipe"
 // byte-verified LFS source mirror. Security updates are recorded in the migration guide.
 build architecture="x86_64" epoch=1785631185 {
     toolchain solver="sat-v2" {
-        publisher "canopa" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "system/filesystem"
         package "build/seed-kernel"
         package "cps://canopa/devel/meson"
         package "cps://canopa/devel/ninja"
     }
-    version "3.0.5-1" upstream="3.0.5"
+    version "3.0.5-1" upstream-version="3.0.5"
     manifest "package.kdl" sha256="f93cfcbcee47b62e22149a85d07904f15a21b7cfe168d2c9b706462092af293c"
-    manifest "library-pkgconf.kdl" sha256="b756f57e6439aee386675e1022a8bee24c5ca5ecc5cb93c2f8ce8809ebe60d56"
-    source "pkgconf-3.0.5.tar.xz" size=426972 sha256="3acd3a8a3cce65a8d620321855d92fb602e026cbe8e13ee36bdec58483b59ace" url="https://distfiles.ariadne.space/pkgconf/pkgconf-3.0.5.tar.xz"
+    manifest "library-pkgconf.kdl" sha256="1d30b93203e6747b37c92355663651425a407065bed9dd1c2137055c7cdd8e15"
+    source "pkgconf-3.0.5.tar.xz" size=426972 sha256="3acd3a8a3cce65a8d620321855d92fb602e026cbe8e13ee36bdec58483b59ace" {
+        url "https://distfiles.ariadne.space/pkgconf/pkgconf-3.0.5.tar.xz"
+    }
     script """
     export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"
     export CXXFLAGS="$CFLAGS"

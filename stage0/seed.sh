@@ -301,7 +301,7 @@ publish() {
     local name=$1 proto=$2
     shift 2
     "$cps" manifest generate --proto "$proto" --publisher seed --version "$version" \
-        --arch "$arch" --uid 0 --gid 0 "$name" > "$work/manifest.kdl"
+        --arch "$arch" "$name" > "$work/manifest.kdl"
     local require
     for require; do
         sed -i "/^package .* {\$/a\\    require \"$require\"" "$work/manifest.kdl"

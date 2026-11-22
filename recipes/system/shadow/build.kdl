@@ -3,15 +3,17 @@ schema-version 1 kind="build-recipe"
 // byte-verified LFS source mirror. Security updates are recorded in the migration guide.
 build architecture="x86_64" epoch=1786191647 {
     toolchain solver="sat-v2" {
-        publisher "canopa" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "system/filesystem"
         package "build/seed-kernel"
         package "cps://canopa/library/libxcrypt"
     }
-    version "4.20.2-1" upstream="4.20.2"
-    manifest "package.kdl" sha256="d95c9ce839870b5e7a18498c026f7df5d8753f0e7a77523a8359dbe9de21b8b8"
-    source "shadow-4.20.2.tar.xz" size=2291052 sha256="b89f432b75ae55a2d852b446d0365484795fdf533ab97d550e325fa15594a224" url="https://ftp.osuosl.org/pub/lfs/lfs-packages/13.1/shadow-4.20.2.tar.xz"
+    version "4.20.2-1" upstream-version="4.20.2"
+    manifest "package.kdl" sha256="cbb43ed739602f4f2afd49cec51725505475abcccca4fef5a13b516059bae24b"
+    source "shadow-4.20.2.tar.xz" size=2291052 sha256="b89f432b75ae55a2d852b446d0365484795fdf533ab97d550e325fa15594a224" {
+        url "https://ftp.osuosl.org/pub/lfs/lfs-packages/13.1/shadow-4.20.2.tar.xz"
+    }
     script """
     export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"
     export CXXFLAGS="$CFLAGS"

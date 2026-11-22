@@ -3,17 +3,19 @@ schema-version 1 kind="build-recipe"
 // byte-verified LFS source mirror. Security updates are recorded in the migration guide.
 build architecture="x86_64" epoch=1746190604 {
     toolchain solver="sat-v2" {
-        publisher "canopa" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "system/filesystem"
         package "build/seed-kernel"
         package "cps://canopa/library/libpipeline"
         package "cps://canopa/library/gdbm"
         package "cps://canopa/devel/groff"
     }
-    version "2.13.1-1" upstream="2.13.1"
-    manifest "package.kdl" sha256="f10c699137becec3ec7a29626277ec674e222b04191b851c675854ba31126110"
-    source "man-db-2.13.1.tar.xz" size=2110328 sha256="8afebb6f7eb6bb8542929458841f5c7e6f240e30c86358c1fbcefbea076c87d9" url="https://download-mirror.savannah.gnu.org/releases/man-db/man-db-2.13.1.tar.xz"
+    version "2.13.1-1" upstream-version="2.13.1"
+    manifest "package.kdl" sha256="2ed8986d594f3d0204f9096e6395ad11602283b4bb562a614ac2ff7cfd715e9a"
+    source "man-db-2.13.1.tar.xz" size=2110328 sha256="8afebb6f7eb6bb8542929458841f5c7e6f240e30c86358c1fbcefbea076c87d9" {
+        url "https://download-mirror.savannah.gnu.org/releases/man-db/man-db-2.13.1.tar.xz"
+    }
     source "man-db-state.conf" size=34 sha256="45469e8cd0b27c5e052fbef1c4627ed2ee9eda9b311f922a285206c195ce5253"
     script """
     export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"

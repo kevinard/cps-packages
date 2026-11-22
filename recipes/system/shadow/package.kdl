@@ -1,15 +1,15 @@
 schema-version 1 kind="package-manifest"
 package "system/shadow" publisher="canopa" summary="shadow tools" license="BSD-3-Clause AND GPL-2.0-or-later" homepage="https://github.com/shadow-maint/shadow" {
     require "system/glibc"
-    file "usr/bin/chage" mode="4755" uid=0 gid=0
-    file "usr/bin/chfn" mode="4755" uid=0 gid=0
-    file "usr/bin/chsh" mode="4755" uid=0 gid=0
-    file "usr/bin/gpasswd" mode="4755" uid=0 gid=0
-    file "usr/bin/newgidmap" mode="4755" uid=0 gid=0
-    file "usr/bin/newgrp" mode="4755" uid=0 gid=0
-    file "usr/bin/newuidmap" mode="4755" uid=0 gid=0
-    file "usr/bin/passwd" mode="4755" uid=0 gid=0
-    file "usr/bin/su" mode="4755" uid=0 gid=0
+    file "usr/bin/chage" mode="4755"
+    file "usr/bin/chfn" mode="4755"
+    file "usr/bin/chsh" mode="4755"
+    file "usr/bin/gpasswd" mode="4755"
+    file "usr/bin/newgidmap" mode="4755"
+    file "usr/bin/newgrp" mode="4755"
+    file "usr/bin/newuidmap" mode="4755"
+    file "usr/bin/passwd" mode="4755"
+    file "usr/bin/su" mode="4755"
     collect "etc/**" preserve=#true
     collect "usr/**"
 }

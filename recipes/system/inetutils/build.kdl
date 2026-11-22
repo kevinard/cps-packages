@@ -3,18 +3,20 @@ schema-version 1 kind="build-recipe"
 // byte-verified LFS source mirror. Security updates are recorded in the migration guide.
 build architecture="x86_64" epoch=1777449205 {
     toolchain solver="sat-v2" {
-        publisher "canopa" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "cps://canopa/system/iana-etc"
         package "system/filesystem"
         package "build/seed-kernel"
         package "cps://canopa/library/readline"
         package "cps://canopa/library/libxcrypt"
     }
-    version "2.8-1" upstream="2.8"
+    version "2.8-1" upstream-version="2.8"
     option FULL_TESTS "0"
-    manifest "package.kdl" sha256="0ec8ac4c9d93b3bc6fcae1b52a0c0e6089db808b32ba54a3715fc2fa76a589b2"
-    source "inetutils-2.8.tar.gz" size=2985957 sha256="57b3cf4f77555992881e5ba2a09a63b05aa2c56342a60ed4305b5f45938390b5" url="https://ftp.osuosl.org/pub/lfs/lfs-packages/13.1/inetutils-2.8.tar.gz"
+    manifest "package.kdl" sha256="f2b39a227eb376ec88321c7614fe2ae56755ef1eb71009e875d9466bdcf53ee3"
+    source "inetutils-2.8.tar.gz" size=2985957 sha256="57b3cf4f77555992881e5ba2a09a63b05aa2c56342a60ed4305b5f45938390b5" {
+        url "https://ftp.osuosl.org/pub/lfs/lfs-packages/13.1/inetutils-2.8.tar.gz"
+    }
     source "0001-offline-worker-tests.patch" size=1222 sha256="5da8e67cef30ab6fd75c44871d895e91eeca852bdec7f2f43b716045c8613f2d"
     script """
     export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"
