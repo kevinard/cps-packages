@@ -1,0 +1,32 @@
+schema-version 1 kind="build-recipe"
+// A test dependency of library/python-build, written for this tree.
+// Not built in this tree yet; see docs/blfs-migration.md.
+build architecture="x86_64" epoch=1789628922 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/python-packaging"
+        package "library/python-pytest"
+        package "library/python-setuptools"
+    }
+    version "16.7-1" upstream-version="16.7"
+    manifest "package.kdl" sha256="e1400190af55458ae6fd6b17879c536c286851c011aee9f7be444d07f4f306c2"
+    source "pytest_rerunfailures-16.7.tar.gz" size=59666 sha256="6956ddfb65ca1d07e7e3d99e2c5359d82300f4cb062e6049563bd2c106f72d5c" {
+        url "https://files.pythonhosted.org/packages/d1/b0/6b5337f9d59b26b0069ea3d5e863c31dc04b69e51bbfb1cf2ea6328fba87/pytest_rerunfailures-16.7.tar.gz"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    build=/build/pytest-rerunfailures
+    mkdir -p "$build/test-home"
+    tar -xf /sources/pytest_rerunfailures-16.7.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" pytest_rerunfailures
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/pytest-rerunfailures/LICENSE"
+    # The tests run against the built wheel.
+    python3 -m venv --system-site-packages "$build/testenv"
+    "$build/testenv/bin/python3" -m pip install --no-index --no-deps --no-compile --ignore-installed dist/*.whl
+    env HOME="$build/test-home" TZ=UTC "$build/testenv/bin/python3" -m pytest
+    """
+}

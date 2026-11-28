@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "library/python-pytest-rerunfailures" publisher="canopa" summary="Pytest plugin to re-run flaky tests" license="MPL-2.0" homepage="https://github.com/pytest-dev/pytest-rerunfailures" {
+    require "library/python"
+    require "devel/python"
+    require "library/python-packaging"
+    require "library/python-pytest"
+    collect "usr/**"
+}

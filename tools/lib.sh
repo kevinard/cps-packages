@@ -49,6 +49,30 @@ repository() {
     cp -- "$repo/trust/1.json" "$cache/keys/$publisher.trust.json"
 }
 
+# RECIPE_DIR DIR NAME WORK prints the path of source NAME of the recipe in
+# RECIPE_DIR, for a recipe's sources.sh: from DIR, the recipe directory, or
+# .cache/distfiles, or else downloaded from the recipe's first URL for it
+# into WORK.
+recipe_source() {
+    local recipe_dir=$1 dir=$2 name=$3 work=$4 candidate url
+    for candidate in "$dir/$name" "$recipe_dir/$name" "$cache/distfiles/$name"; do
+        if [[ -f $candidate ]]; then
+            printf '%s\n' "$candidate"
+            return
+        fi
+    done
+    url=$(awk -v name="$name" '
+        $0 ~ "^    source \"" name "\".* \\{$" { inside = 1; next }
+        inside && /^    \}$/ { exit }
+        inside && /^        url "[^"]*"$/ { split($0, field, "\""); print field[2]; exit }
+    ' "$recipe_dir/build.kdl")
+    [[ -n $url ]] || die "$recipe_dir/build.kdl: source $name has no URL"
+    note "downloading $url"
+    curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
+        --max-redirs 10 -o "$work/$name" -- "$url"
+    printf '%s\n' "$work/$name"
+}
+
 # The quoted KDL string for a value.
 kdl_string() {
     local value=$1

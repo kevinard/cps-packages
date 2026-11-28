@@ -1,0 +1,33 @@
+schema-version 1 kind="build-recipe"
+// A test dependency of library/python-build, written for this tree.
+// Not built in this tree yet; see docs/blfs-migration.md.
+build architecture="x86_64" epoch=1792254038 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/python-pytest"
+        package "library/python-pytest-asyncio"
+        package "library/python-setuptools"
+        package "library/python-setuptools-scm"
+    }
+    version "3.17.0-1" upstream-version="3.17.0"
+    manifest "package.kdl" sha256="f46bab2daa2567d48404baf78579e23119a05ecf1c0b3a0a9ae42412480c1d08"
+    source "pytest_mock-3.17.0.tar.gz" size=43064 sha256="e36576e0985e01027e999891e7a966c67822d40c89ef1b4c8b6e22737e3590b4" {
+        url "https://files.pythonhosted.org/packages/97/c2/28b9f5b955ff2bcd4727a6f768e2ca9b586cd7c37b95ea5f7b9b873ac7b3/pytest_mock-3.17.0.tar.gz"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    build=/build/pytest-mock
+    mkdir -p "$build/test-home"
+    tar -xf /sources/pytest_mock-3.17.0.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" pytest_mock
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/pytest-mock/LICENSE"
+    # The tests run against the built wheel.
+    python3 -m venv --system-site-packages "$build/testenv"
+    "$build/testenv/bin/python3" -m pip install --no-index --no-deps --no-compile --ignore-installed dist/*.whl
+    env HOME="$build/test-home" TZ=UTC "$build/testenv/bin/python3" -m pytest
+    """
+}

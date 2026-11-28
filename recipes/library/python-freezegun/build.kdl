@@ -1,0 +1,32 @@
+schema-version 1 kind="build-recipe"
+// A test dependency of library/python-babel, written for this tree.
+// Not built in this tree yet; see docs/blfs-migration.md.
+build architecture="x86_64" epoch=1754735935 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/python-dateutil"
+        package "library/python-pytest"
+        package "library/python-setuptools"
+    }
+    version "1.5.5-1" upstream-version="1.5.5"
+    manifest "package.kdl" sha256="288ebf190f9a7a1f46e9ff5cd7645dd136895ca6b65afa23a098b39d7aafd5bc"
+    source "freezegun-1.5.5.tar.gz" size=35914 sha256="ac7742a6cc6c25a2c35e9292dfd554b897b517d2dec26891a2e8debf205cb94a" {
+        url "https://files.pythonhosted.org/packages/95/dd/23e2f4e357f8fd3bdff613c1fe4466d21bfb00a6177f238079b17f7b1c84/freezegun-1.5.5.tar.gz"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    build=/build/freezegun
+    mkdir -p "$build/test-home"
+    tar -xf /sources/freezegun-1.5.5.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" freezegun
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/freezegun/LICENSE"
+    # The tests run against the built wheel.
+    python3 -m venv --system-site-packages "$build/testenv"
+    "$build/testenv/bin/python3" -m pip install --no-index --no-deps --no-compile --ignore-installed dist/*.whl
+    env HOME="$build/test-home" TZ=UTC "$build/testenv/bin/python3" -m pytest
+    """
+}

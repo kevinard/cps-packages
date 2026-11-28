@@ -1,0 +1,37 @@
+schema-version 1 kind="build-recipe"
+// A test dependency of library/python-freezegun, written for this tree.
+// Not built in this tree yet; see docs/blfs-migration.md.
+build architecture="x86_64" epoch=1709318173 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/python-pytest"
+        package "library/python-setuptools"
+        package "library/python-setuptools-scm"
+        package "library/python-six"
+    }
+    version "2.9.0.post0-1" upstream-version="2.9.0.post0"
+    manifest "package.kdl" sha256="1f46fe6a9e5be9b2f21208a6bf1a0a3cc930b42f1b8b5fe087e7b5ee6b223a88"
+    source "python-dateutil-2.9.0.post0.tar.gz" size=342432 sha256="37dd54208da7e1cd875388217d5e00ebd4179249f90fb72437e91a35459a0ad3" {
+        url "https://files.pythonhosted.org/packages/66/c0/0c8b6ad9f17a802ee498c46e004a0eb49bc148f2fd230864601a86dcf6db/python-dateutil-2.9.0.post0.tar.gz"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    build=/build/dateutil
+    mkdir -p "$build/test-home"
+    tar -xf /sources/python-dateutil-2.9.0.post0.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" python-dateutil
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/dateutil/LICENSE"
+    # The tests run against the built wheel.
+    python3 -m venv --system-site-packages "$build/testenv"
+    "$build/testenv/bin/python3" -m pip install --no-index --no-deps --no-compile --ignore-installed dist/*.whl
+    # The property tests need hypothesis, which is not packaged, and
+    # test_utils.py and test_rrule.py need freezegun, which depends on
+    # this package. Its warnings-as-errors setting predates pytest 9.
+    env HOME="$build/test-home" TZ=UTC "$build/testenv/bin/python3" -m pytest -o filterwarnings= \\
+        --ignore=tests/property --ignore=tests/test_utils.py --ignore=tests/test_rrule.py
+    """
+}

@@ -32,29 +32,7 @@ mkdir -p -- "$cache/tmp"
 work=$(mktemp -d "$cache/tmp/cargo-vendor.XXXXXXXX")
 trap 'rm -rf -- "$work"' EXIT
 
-# Print the path of source NAME: from DIR, the recipe directory, the
-# distfiles cache, or a download of the recipe's first URL for it.
-fetch() {
-    local name=$1 candidate url
-    for candidate in "$dir/$name" "$recipe_dir/$name" "$cache/distfiles/$name"; do
-        if [[ -f $candidate ]]; then
-            printf '%s\n' "$candidate"
-            return
-        fi
-    done
-    url=$(awk -v name="$name" '
-        $0 ~ "^    source \"" name "\".* \\{$" { inside = 1; next }
-        inside && /^    \}$/ { exit }
-        inside && /^        url "[^"]*"$/ { split($0, field, "\""); print field[2]; exit }
-    ' "$recipe")
-    [[ -n $url ]] || die "$recipe: source $name has no URL"
-    note "downloading $url" >&2
-    curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
-        --max-redirs 10 -o "$work/$name" -- "$url"
-    printf '%s\n' "$work/$name"
-}
-
-archive=$(fetch "$source")
+archive=$(recipe_source "$recipe_dir" "$dir" "$source" "$work")
 mkdir -- "$work/src" "$work/out"
 tar -xf "$archive" -C "$work/src"
 shopt -s nullglob
@@ -63,7 +41,7 @@ shopt -u nullglob
 ((${#roots[@]} == 1)) || die "$source: expected one top-level directory"
 root=${roots[0]}
 if [[ -n $lockfile ]]; then
-    cp -- "$(fetch "$lockfile")" "$root/Cargo.lock"
+    cp -- "$(recipe_source "$recipe_dir" "$dir" "$lockfile" "$work")" "$root/Cargo.lock"
 fi
 [[ -f $root/Cargo.lock ]] || die "$source has no Cargo.lock; give one as LOCKFILE"
 (

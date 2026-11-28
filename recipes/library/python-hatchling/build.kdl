@@ -18,13 +18,9 @@ build architecture="x86_64" epoch=1580601600 {
     source "hatchling-1.32.0.tar.gz" size=57783 sha256="0bdbde4a52b06c37e3eca395f85a762bf0ef06fe374fd8ae429dc6be10230f5f" {
         url "https://files.pythonhosted.org/packages/source/h/hatchling/hatchling-1.32.0.tar.gz"
     }
-    source "python-bootstrap-test-artifacts-20261117.tar.xz" size=117601608 sha256="ba2ac90ca31cc5d5d5eb6eefc32b7fb95da17e5fd527a66b71ef83753cf71dca"
     script """
     set -o pipefail
-    # canopa-linux ran these steps as an unprivileged "builder" user and kept
-    # their logs; CPS builds run unprivileged and keep the build log.
-    run_test() { "$@"; }
-    # Final source build and full upstream target: system/hatchling 1.32.0-1.
+    # Final source build: system/hatchling 1.32.0-1.
     # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/python-dependencies.html#hatchling
     export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
     cd /sources

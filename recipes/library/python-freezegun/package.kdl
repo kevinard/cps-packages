@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/python-freezegun" publisher="canopa" summary="Lets Python tests travel through time by mocking the datetime module" license="Apache-2.0" homepage="https://github.com/spulec/freezegun" {
+    require "library/python"
+    require "devel/python"
+    require "library/python-dateutil"
+    collect "usr/**"
+}

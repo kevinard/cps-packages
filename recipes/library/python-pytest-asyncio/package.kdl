@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/python-pytest-asyncio" publisher="canopa" summary="Pytest support for asyncio" license="Apache-2.0" homepage="https://github.com/pytest-dev/pytest-asyncio" {
+    require "library/python"
+    require "devel/python"
+    require "library/python-pytest"
+    collect "usr/**"
+}

@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/python-xmlschema" publisher="canopa" summary="XML Schema validator and data conversion library for Python" license="MIT" homepage="https://github.com/sissaschool/xmlschema" {
+    require "library/python"
+    require "devel/python"
+    require "library/python-elementpath"
+    collect "usr/**"
+}

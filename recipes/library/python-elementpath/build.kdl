@@ -1,0 +1,34 @@
+schema-version 1 kind="build-recipe"
+// A test dependency of library/python-xmlschema, written for this tree.
+// Not built in this tree yet; see docs/blfs-migration.md.
+build architecture="x86_64" epoch=1786220203 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/python-setuptools"
+    }
+    version "5.1.4-1" upstream-version="5.1.4"
+    manifest "package.kdl" sha256="61176decee6a4577c045a5f35babae093f46f8010abf7ce12eebd354fee0b44b"
+    source "elementpath-5.1.4.tar.gz" size=381114 sha256="3c912a9c41311ac5244c038867670d7c0b0fec0e444813608e5b846dbb3428ac" {
+        url "https://files.pythonhosted.org/packages/69/9d/766386c47959bb8b014242af8770c869350884a3c3f7054375576e11f30a/elementpath-5.1.4.tar.gz"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    build=/build/elementpath
+    mkdir -p "$build/test-home" "$build/locales"
+    tar -xf /sources/elementpath-5.1.4.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" elementpath
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/elementpath/LICENSE"
+    # The tests run against the built wheel.
+    python3 -m venv --system-site-packages "$build/testenv"
+    "$build/testenv/bin/python3" -m pip install --no-index --no-deps --no-compile --ignore-installed dist/*.whl
+    # The collation tests need these locales; Canopa's glibc lacks it_IT.
+    for locale in en_US de_DE it_IT; do
+        localedef -i "$locale" -f UTF-8 "$build/locales/$locale.UTF-8"
+    done
+    env HOME="$build/test-home" TZ=UTC LOCPATH="$build/locales" "$build/testenv/bin/python3" -m unittest
+    """
+}

@@ -1,0 +1,95 @@
+Subject: Run pytest's tests without attrs and hypothesis installed
+Origin: Canopa CPS recipe (local)
+Upstream-Status: Not submitted (packaging-specific test selection)
+
+Canopa builds pytest before attrs, whose own build and tests need pytest,
+and does not package hypothesis, which builds with maturin. Three test
+modules import them, so without them collection fails. Skip the tests that
+use them instead.
+
+--- a/testing/test_assertion.py
++++ b/testing/test_assertion.py
+@@ -14,7 +14,10 @@
+ from typing import Literal
+ from typing import NamedTuple
+ 
+-import attr
++try:
++    import attr
++except ImportError:
++    attr = None
+ 
+ from _pytest import outcomes
+ import _pytest.assertion as plugin
+@@ -1417,6 +1420,7 @@
+         result.stdout.no_re_match_line(".*AttributeError.*")
+ 
+ 
++@pytest.mark.skipif(attr is None, reason="attrs is not installed")
+ class TestAssert_reprcompare_attrsclass:
+     def test_attrs(self) -> None:
+         @attr.s
+--- a/testing/test_error_diffs.py
++++ b/testing/test_error_diffs.py
+@@ -7,6 +7,8 @@
+ 
+ from __future__ import annotations
+ 
++import importlib.util
++
+ from _pytest.pytester import Pytester
+ import pytest
+ 
+@@ -283,6 +285,9 @@
+         E           + spam
+         """,
+         id="Compare attrs classes",
++        marks=pytest.mark.skipif(
++            importlib.util.find_spec("attr") is None, reason="attrs is not installed"
++        ),
+     ),
+ ]
+ 
+--- a/testing/python/metafunc.py
++++ b/testing/python/metafunc.py
+@@ -12,8 +12,11 @@
+ from typing import cast
+ from typing import ClassVar
+ 
+-import hypothesis
+-from hypothesis import strategies
++try:
++    import hypothesis
++    from hypothesis import strategies
++except ImportError:
++    hypothesis = None
+ 
+ from _pytest import fixtures
+ from _pytest import python
+@@ -370,14 +373,18 @@
+         assert metafunc._calls[2].id == "x1-a"
+         assert metafunc._calls[3].id == "x1-b"
+ 
+-    @hypothesis.given(strategies.text() | strategies.binary())
+-    @hypothesis.settings(
+-        deadline=400.0
+-    )  # very close to std deadline and CI boxes are not reliable in CPU power
+-    def test_idval_hypothesis(self, value) -> None:
+-        escaped = IdMaker([], [], None, None, None, None)._idval(value, "a", 6)
+-        assert isinstance(escaped, str)
+-        escaped.encode("ascii")
++    @pytest.mark.skipif(hypothesis is None, reason="hypothesis is not installed")
++    def test_idval_hypothesis(self) -> None:
++        @hypothesis.given(strategies.text() | strategies.binary())
++        @hypothesis.settings(
++            deadline=400.0
++        )  # very close to std deadline and CI boxes are not reliable in CPU power
++        def check(value) -> None:
++            escaped = IdMaker([], [], None, None, None, None)._idval(value, "a", 6)
++            assert isinstance(escaped, str)
++            escaped.encode("ascii")
++
++        check()
+ 
+     def test_unicode_idval(self) -> None:
+         """Test that Unicode strings outside the ASCII character set get

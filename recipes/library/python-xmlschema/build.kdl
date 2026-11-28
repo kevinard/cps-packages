@@ -1,0 +1,32 @@
+schema-version 1 kind="build-recipe"
+// A test dependency of library/python-pytest, written for this tree.
+// Not built in this tree yet; see docs/blfs-migration.md.
+build architecture="x86_64" epoch=1782798995 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/python-elementpath"
+        package "library/python-setuptools"
+    }
+    version "4.3.2-1" upstream-version="4.3.2"
+    manifest "package.kdl" sha256="038f00cfa86ba4682c7669e5d809a9a7aa8a3b8eb9284a17390f3f0831e4c04b"
+    source "xmlschema-4.3.2.tar.gz" size=682724 sha256="f3b33a21a2b2cdc404ddc3fb599d8bc1dee90b155d547370672e6e684746b8d6" {
+        url "https://files.pythonhosted.org/packages/55/f0/2431c2c8f77326757f2e2b1d79226c17b2abfe44a78a41c7d7b944e90732/xmlschema-4.3.2.tar.gz"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    build=/build/xmlschema
+    mkdir -p "$build/test-home"
+    tar -xf /sources/xmlschema-4.3.2.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" xmlschema
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/xmlschema/LICENSE"
+    # The tests run against the built wheel.
+    python3 -m venv --system-site-packages "$build/testenv"
+    "$build/testenv/bin/python3" -m pip install --no-index --no-deps --no-compile --ignore-installed dist/*.whl
+    # The remote tests skip themselves without network access.
+    env HOME="$build/test-home" TZ=UTC "$build/testenv/bin/python3" -m unittest
+    """
+}

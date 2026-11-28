@@ -17,7 +17,6 @@ build architecture="x86_64" epoch=1491423416 {
     source "webencodings-0.5.1-LICENSE" size=1490 sha256="f23bae6ada76095610a77137fb92aec7342723900211c5826d54b4c57907ca56" {
         url "https://raw.githubusercontent.com/gsnedders/python-webencodings/fa2cb5d75ab41e63ace691bc0825d3432ba7d694/LICENSE"
     }
-    source "python-text-test-artifacts-20261117.tar.xz" size=1513384 sha256="4ce80db0d36cd46a14ba166b8b813347c97c48c4b38811a4ae199f66de7bd80d"
     script """
     set -o pipefail
     mkdir -p /build/evidence
@@ -42,20 +41,8 @@ build architecture="x86_64" epoch=1491423416 {
      fi
     done
     install -Dm644 /sources/webencodings-0.5.1-LICENSE "$DESTDIR/usr/share/licenses/webencodings/LICENSE"
-    testdeps=/build/blfs-testdeps/python-text-4ce80db0d36cd46a
-    if [[ ! -d "$testdeps" ]]; then
-     mkdir -p "$testdeps"
-     tar -xf /sources/python-text-test-artifacts-20261117.tar.xz -C "$testdeps" --strip-components=1
-    fi
-    python3 - "$testdeps" <<'CHECK'
-    import hashlib,json,pathlib,sys
-    root=pathlib.Path(sys.argv[1])
-    for e in json.loads((root/'file-index.json').read_text()):
-     p=root/e['path'];assert p.is_file() and hashlib.sha256(p.read_bytes()).hexdigest()==e['sha256'],e['path']
-    CHECK
     python3 -m venv --system-site-packages "$build/testenv"
     mkdir -p "$build/test-home" "$build/canopa-hooks"
-    run_test "$build/testenv/bin/python3" -m pip install --no-index --no-deps --no-build-isolation --require-hashes --find-links "$testdeps/wheels" -r "$testdeps/requirements.txt"
     run_test "$build/testenv/bin/python3" -m pip install --no-index --no-deps --no-compile --ignore-installed dist/*.whl
     cat > "$build/canopa-hooks/canopa_pytest_record.py" <<'PLUGIN'
     "\"\"Record the unfiltered final collection and outcomes without changing test behavior."\"\"

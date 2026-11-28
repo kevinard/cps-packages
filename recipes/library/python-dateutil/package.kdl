@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/python-dateutil" publisher="canopa" summary="Extensions to the standard Python datetime module" license="Apache-2.0 AND BSD-3-Clause" homepage="https://github.com/dateutil/dateutil" {
+    require "library/python"
+    require "devel/python"
+    require "library/python-six"
+    collect "usr/**"
+}

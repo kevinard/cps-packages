@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/python-pytest-mock" publisher="canopa" summary="Thin wrapper around the mock package for pytest" license="MIT" homepage="https://github.com/pytest-dev/pytest-mock" {
+    require "library/python"
+    require "devel/python"
+    require "library/python-pytest"
+    collect "usr/**"
+}

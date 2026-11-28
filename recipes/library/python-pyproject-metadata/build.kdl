@@ -9,13 +9,13 @@ build architecture="x86_64" epoch=1783131484 {
         package "build/blfs"
         package "library/python-flit-core"
         package "library/python-packaging"
+        package "library/python-pytest"
     }
     version "0.12.1-1" upstream-version="0.12.1"
     manifest "package.kdl" sha256="75b7415f51d6bc053b6e328df99ab8ae5f55be9c9dbfe06d8cf80f852a4f1c6d"
     source "pyproject_metadata-0.12.1.tar.gz" size=48457 sha256="8809a4df6fe08279b39a8890669506ed3158e0617855ac9aff098fcbe772ae4c" {
         url "https://files.pythonhosted.org/packages/source/p/pyproject-metadata/pyproject_metadata-0.12.1.tar.gz"
     }
-    source "python-bootstrap-test-artifacts-20261117.tar.xz" size=117601608 sha256="ba2ac90ca31cc5d5d5eb6eefc32b7fb95da17e5fd527a66b71ef83753cf71dca"
     script """
     set -o pipefail
     mkdir -p /build/evidence
@@ -41,21 +41,9 @@ build architecture="x86_64" epoch=1783131484 {
       install -Dm644 "$license" "$DESTDIR/usr/share/licenses/pyproject-metadata/${license##*/}"
      fi
     done
-    testdeps=/build/blfs-testdeps/python-bootstrap-ba2ac90ca31cc5d5
-    if [[ ! -d "$testdeps" ]]; then
-     mkdir -p "$testdeps"
-     tar -xf /sources/python-bootstrap-test-artifacts-20261117.tar.xz -C "$testdeps" --strip-components=1
-    fi
-    python3 - "$testdeps" <<'CHECK'
-    import hashlib,json,pathlib,sys
-    root=pathlib.Path(sys.argv[1])
-    for e in json.loads((root/'file-index.json').read_text()):
-     p=root/e['path'];assert p.is_file() and hashlib.sha256(p.read_bytes()).hexdigest()==e['sha256'],e['path']
-    CHECK
     python3 -m venv --system-site-packages "$build/testenv"
     mkdir -p "$build/test-home"
-    run_test "$build/testenv/bin/python3" -m pip install --no-index --no-deps --no-build-isolation --require-hashes --find-links "$testdeps/wheels" -r "$testdeps/locks/pyproject-metadata.txt"
-    run_test env HOME="$build/test-home" TZ=UTC PATH="$build/testenv/bin:/usr/bin:/usr/sbin" VIRTUAL_ENV="$build/testenv" PIP_FIND_LINKS="$testdeps/wheels" "$build/testenv/bin/python3" -m pytest --junitxml="$build/pytest-junit.xml"
+    run_test env HOME="$build/test-home" TZ=UTC PATH="$build/testenv/bin:/usr/bin:/usr/sbin" VIRTUAL_ENV="$build/testenv" "$build/testenv/bin/python3" -m pytest --junitxml="$build/pytest-junit.xml"
     install -m644 "$build/pytest-junit.xml" "/build/evidence/pytest-junit.xml"
 
     # Canopa has a merged /usr: sbin directories merge into usr/bin.

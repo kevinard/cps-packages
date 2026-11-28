@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/python-testpath" publisher="canopa" summary="Test utilities for code working with files and commands" license="BSD-3-Clause" homepage="https://github.com/jupyter/testpath" {
+    require "library/python"
+    require "devel/python"
+    collect "usr/**"
+}
