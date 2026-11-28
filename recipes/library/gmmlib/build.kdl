@@ -3,15 +3,15 @@ schema-version 1 kind="build-recipe"
 // batch general-libraries). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/gmmlib.html#gmmlib
-build architecture="x86_64" epoch=1774286105 {
+build architecture="x86_64" epoch=1788928338 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
     }
-    version "22.10.0-1" upstream-version="22.10.0"
+    version "22.10.2-1" upstream-version="22.10.2"
     manifest "package.kdl" sha256="b9ba85141a61a512726194da1462fa1ef14968319771168ea8700b8f2693edbf"
-    source "gmmlib-22.10.0.tar.gz" size=886735 sha256="8466e1246fff4b9227aca85c6e953af52519f211e75382af66352aefb282f744" {
-        url "https://github.com/lfs-book/gmmlib/archive/v22.10.0/gmmlib-22.10.0.tar.gz"
+    source "gmmlib-22.10.2.tar.gz" size=886820 sha256="1bbaa9b361ff30453442bd69f66cf12bfe56bc545a91b2ccb6f76cd0a55e5270" {
+        url "https://codeload.github.com/lfs-book/gmmlib/tar.gz/refs/tags/v22.10.2"
     }
     script """
     set -o pipefail
@@ -23,7 +23,7 @@ build architecture="x86_64" epoch=1774286105 {
     cd /sources
     build=/build/gmmlib
     mkdir -p "$build"
-    tar -xf gmmlib-22.10.0.tar.gz -C "$build" --strip-components=1
+    tar -xf gmmlib-22.10.2.tar.gz -C "$build" --strip-components=1
     cd "$build"
     mkdir build
     cd build

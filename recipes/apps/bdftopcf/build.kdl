@@ -17,7 +17,7 @@ build architecture="x86_64" epoch=1665860211 {
     version "1.1.1-1" upstream-version="1.1.1"
     manifest "package.kdl" sha256="f7faefaf485203dd4aa5634de234c4d75698bd29207dd8182ca883df7a88dbec"
     source "bdftopcf-1.1.1.tar.xz" size=142716 sha256="11c953d53c0f3ed349d0198dfb0a40000b5121df7eef09f2615a262892fed908" {
-        url "https://www.x.org/pub/individual/util/bdftopcf-1.1.1.tar.xz"
+        url "https://xorg.freedesktop.org/archive/individual/util/bdftopcf-1.1.1.tar.xz"
     }
     script """
     set -o pipefail

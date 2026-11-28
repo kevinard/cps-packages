@@ -3,7 +3,7 @@ schema-version 1 kind="build-recipe"
 // batch python-bootstrap). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/python-modules.html#pypa-build
-build architecture="x86_64" epoch=1783577715 {
+build architecture="x86_64" epoch=1789026909 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
@@ -11,10 +11,10 @@ build architecture="x86_64" epoch=1783577715 {
         package "library/python-packaging"
         package "library/python-pyproject-hooks"
     }
-    version "1.5.1-1" upstream-version="1.5.1"
+    version "1.6.1-1" upstream-version="1.6.1"
     manifest "package.kdl" sha256="b6992dca108a0037a41fb37e5ba6955cbc2dcf20a02e7e072f8af854d21dad9f"
-    source "build-1.5.1.tar.gz" size=112439 sha256="94e17f1db803ab22f46049376c44c8437c52090f0dfdf1adc43df56542d644fb" {
-        url "https://files.pythonhosted.org/packages/source/b/build/build-1.5.1.tar.gz"
+    source "build-1.6.1.tar.gz" size=113427 sha256="51cc11666391ab6f092070437ac747002ff46f3e4113a3622177ee6b488bfc53" {
+        url "https://files.pythonhosted.org/packages/source/b/build/build-1.6.1.tar.gz"
     }
     source "python-bootstrap-test-artifacts-20261117.tar.xz" size=117601608 sha256="ba2ac90ca31cc5d5d5eb6eefc32b7fb95da17e5fd527a66b71ef83753cf71dca"
     source "python-build-test-backends-20261117.tar.xz" size=110588 sha256="02d08877735447ca715943d49b50de817259e897ae27ab6a2620cd5aeac2f0ec"
@@ -24,13 +24,13 @@ build architecture="x86_64" epoch=1783577715 {
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     run_test() { "$@"; }
-    # Final source build and full upstream target: system/python-build 1.5.1-1.
+    # Final source build and full upstream target: system/python-build 1.6.1-1.
     # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/python-modules.html#pypa-build
     export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
     cd /sources
     build=/build/python-build
     mkdir -p "$build"
-    tar -xf /sources/build-1.5.1.tar.gz -C "$build" --strip-components=1
+    tar -xf /sources/build-1.6.1.tar.gz -C "$build" --strip-components=1
     cd "$build"
     pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
     pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" build

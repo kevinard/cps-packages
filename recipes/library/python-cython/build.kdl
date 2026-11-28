@@ -3,7 +3,7 @@ schema-version 1 kind="build-recipe"
 // batch python-compiler-support). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/python-modules.html#cython
-build architecture="x86_64" epoch=1784868566 {
+build architecture="x86_64" epoch=1793534356 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
@@ -11,10 +11,10 @@ build architecture="x86_64" epoch=1784868566 {
         package "library/python-setuptools"
         package "library/python-wheel"
     }
-    version "3.2.9-1" upstream-version="3.2.9"
+    version "3.3.1-1" upstream-version="3.3.1"
     manifest "package.kdl" sha256="9d942d2853fd484838630a18f4efc53dd4f73ec6e8213b73b4efba32ee16f69f"
-    source "cython-3.2.9.tar.gz" size=3293493 sha256="d249c9022ab13286b17bd66f30609e800c5f95efeecb06168990c7a66cecde6c" {
-        url "https://github.com/cython/cython/releases/download/3.2.9/cython-3.2.9.tar.gz"
+    source "cython-3.3.1.tar.gz" size=3743354 sha256="e0e45989e821bef6aa9ae15c7d583ab5e055f7406c4b3624e49e06d24e90375a" {
+        url "https://github.com/cython/cython/releases/download/3.3.1/cython-3.3.1.tar.gz"
     }
     script """
     set -o pipefail
@@ -27,7 +27,7 @@ build architecture="x86_64" epoch=1784868566 {
     cd /sources
     build=/build/cython
     mkdir -p "$build"
-    tar -xf /sources/cython-3.2.9.tar.gz -C "$build" --strip-components=1
+    tar -xf /sources/cython-3.3.1.tar.gz -C "$build" --strip-components=1
     cd "$build"
     pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
     pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" Cython

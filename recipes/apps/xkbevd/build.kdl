@@ -17,7 +17,7 @@ build architecture="x86_64" epoch=1733347446 {
     version "1.1.6-1" upstream-version="1.1.6"
     manifest "package.kdl" sha256="371f93c6cdf0cd6a043561a111c819e1aacce2b0d43f23be457dc55a6506576f"
     source "xkbevd-1.1.6.tar.xz" size=150004 sha256="d9b401f84cf8568342ff63b1ffc6aecd3877579256d89fe6408645e2741b073e" {
-        url "https://www.x.org/pub/individual/app/xkbevd-1.1.6.tar.xz"
+        url "https://xorg.freedesktop.org/archive/individual/app/xkbevd-1.1.6.tar.xz"
     }
     script """
     set -o pipefail

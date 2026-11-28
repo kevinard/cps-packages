@@ -16,7 +16,7 @@ build architecture="x86_64" epoch=1734142616 {
     version "1.0.13-1" upstream-version="1.0.13"
     manifest "package.kdl" sha256="34716809df6db9da97141701c9b504546e20f1fa764d964369a51b4d50399ad9"
     source "libXv-1.0.13.tar.xz" size=281460 sha256="7d34910958e1c1f8d193d828fea1b7da192297280a35437af0692f003ba03755" {
-        url "https://www.x.org/pub/individual/lib/libXv-1.0.13.tar.xz"
+        url "https://xorg.freedesktop.org/archive/individual/lib/libXv-1.0.13.tar.xz"
     }
     script """
     set -o pipefail

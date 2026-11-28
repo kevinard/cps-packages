@@ -3,15 +3,15 @@ schema-version 1 kind="build-recipe"
 // batch system-libraries). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libyaml.html#libyaml
-build architecture="x86_64" epoch=1591047298 {
+build architecture="x86_64" epoch=1795478100 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
     }
-    version "0.2.5-1" upstream-version="0.2.5"
+    version "0.2.7-1" upstream-version="0.2.7"
     manifest "package.kdl" sha256="9da9017b12af709cdda204916121e4985ecccdec9f39b5cb584754f0ad05f16c"
-    source "yaml-0.2.5.tar.gz" size=609454 sha256="c642ae9b75fee120b2d96c712538bd2cf283228d2337df2cf2988e3c02678ef4" {
-        url "https://github.com/yaml/libyaml/releases/download/0.2.5/yaml-0.2.5.tar.gz"
+    source "yaml-0.2.7.tar.gz" size=667781 sha256="0c39256b8be0fc689f5c7bfdea1bc9f3fb1fd648468fd3cc6fd375e09ffb6f13" {
+        url "https://github.com/yaml/libyaml/releases/download/0.2.7/yaml-0.2.7.tar.gz"
     }
     script """
     set -o pipefail
@@ -23,7 +23,7 @@ build architecture="x86_64" epoch=1591047298 {
     cd /sources
     build=/build/libyaml
     mkdir -p "$build"
-    tar -xf yaml-0.2.5.tar.gz -C "$build" --strip-components=1
+    tar -xf yaml-0.2.7.tar.gz -C "$build" --strip-components=1
     cd "$build"
     ./configure --prefix=/usr --disable-static
     make

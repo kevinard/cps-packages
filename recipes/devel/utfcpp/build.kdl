@@ -3,15 +3,15 @@ schema-version 1 kind="build-recipe"
 // batch extended-libraries). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/utfcpp.html#utfcpp
-build architecture="x86_64" epoch=1779314345 {
+build architecture="x86_64" epoch=1794704312 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
     }
-    version "4.1.1-1" upstream-version="4.1.1"
+    version "5.0.0-1" upstream-version="5.0.0"
     manifest "package.kdl" sha256="eb48a18c6d8b56e98e1b3a5089311da06726f9309ba20242f361c151429f056f"
-    source "utfcpp-4.1.1.tar.gz" size=36846 sha256="1ca68016f0abc24172998e39ce0d8f8e2b7a26f7579a0ff85d4e1b9a7aea56f8" {
-        url "https://github.com/nemtrif/utfcpp/archive/v4.1.1/utfcpp-4.1.1.tar.gz"
+    source "utfcpp-5.0.0.tar.gz" size=43991 sha256="42c36e1ef1307b1186996e4644f9999970e26325670b99019f3408bf0d3c952a" {
+        url "https://codeload.github.com/nemtrif/utfcpp/tar.gz/refs/tags/v5.0.0"
     }
     script """
     set -o pipefail
@@ -23,12 +23,14 @@ build architecture="x86_64" epoch=1779314345 {
     cd /sources
     build=/build/utfcpp
     mkdir -p "$build"
-    tar -xf utfcpp-4.1.1.tar.gz -C "$build" --strip-components=1
+    tar -xf utfcpp-5.0.0.tar.gz -C "$build" --strip-components=1
     cd "$build"
     mkdir build
     cd build
     cmake -D CMAKE_INSTALL_PREFIX=/usr ..
-    # Test note from canopa-linux: BLFS: this package does not come with a test suite.
+    cmake .. -D UTF8CPP_ENABLE_TESTS=ON
+    make
+    run_test make test
     make DESTDIR="$DESTDIR" install
     find "$DESTDIR" -name "*.la" -delete
     if [[ -f $DESTDIR/usr/share/info/dir ]]; then unlink "$DESTDIR/usr/share/info/dir"; fi

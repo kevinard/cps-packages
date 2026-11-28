@@ -3,7 +3,7 @@ schema-version 1 kind="build-recipe"
 // batch device-development-foundation). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/umockdev.html#umockdev
-build architecture="x86_64" epoch=1783321884 {
+build architecture="x86_64" epoch=1794775590 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
@@ -17,11 +17,11 @@ build architecture="x86_64" epoch=1783321884 {
         package "devel/vala"
         package "apps/which"
     }
-    version "0.19.8-1" upstream-version="0.19.8"
+    version "0.20.0-1" upstream-version="0.20.0"
     manifest "package.kdl" sha256="76e9a7614ae96eac069c2704d56dd5e43bd664ecac3e81f02483e8454cc17728"
     manifest "devel-umockdev.kdl" sha256="6bc56401e77ff5d8db76bd0758de51e838486f81010506f0c9aeeb1bdab06a18"
-    source "umockdev-0.19.8.tar.xz" size=499460 sha256="9d57c917a32dc696877ab525eb510971a8109899d5b92d986e7bac32573125b0" {
-        url "https://github.com/martinpitt/umockdev/releases/download/0.19.8/umockdev-0.19.8.tar.xz"
+    source "umockdev-0.20.0.tar.xz" size=508476 sha256="c6ea246c457d29d5892c6622bf4812737aee975153497f3462c572e61b0404be" {
+        url "https://github.com/martinpitt/umockdev/releases/download/0.20.0/umockdev-0.20.0.tar.xz"
     }
     script """
     set -o pipefail
@@ -35,7 +35,7 @@ build architecture="x86_64" epoch=1783321884 {
     cd /sources
     build=/build/umockdev
     mkdir -p "$build"
-    tar -xf /sources/umockdev-0.19.8.tar.xz -C "$build" --strip-components=1
+    tar -xf /sources/umockdev-0.20.0.tar.xz -C "$build" --strip-components=1
     cd "$build"
     mkdir build &&
     cd    build &&

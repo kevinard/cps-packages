@@ -3,7 +3,7 @@ schema-version 1 kind="build-recipe"
 // batch core-utilities). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/apr-util.html#apr-util
-build architecture="x86_64" epoch=1786114502 {
+build architecture="x86_64" epoch=1793281978 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
@@ -21,10 +21,10 @@ build architecture="x86_64" epoch=1786114502 {
         package "apps/unixodbc"
         package "system/util-linux"
     }
-    version "1.6.5-1" upstream-version="1.6.5"
+    version "1.6.6-1" upstream-version="1.6.6"
     manifest "package.kdl" sha256="234d2b8166de870dd35afd3fcb1c228dc11f5e1e4ee3e40f4177c8a6d9476c80"
-    source "apr-util-1.6.5.tar.bz2" size=442045 sha256="96de1dd6f6a0476d2d2e7964926d8c1ddc3bb0e210e1b1812d3ba5a454a392e2" {
-        url "https://archive.apache.org/dist/apr/apr-util-1.6.5.tar.bz2"
+    source "apr-util-1.6.6.tar.bz2" size=442523 sha256="aa77dd25f036731b7246abbfbebe6cc813b42799b62c874bc82bd4e1f90f2918" {
+        url "https://archive.apache.org/dist/apr/apr-util-1.6.6.tar.bz2"
     }
     script """
     set -o pipefail
@@ -37,7 +37,7 @@ build architecture="x86_64" epoch=1786114502 {
     cd /sources
     build=/build/apr-util
     mkdir -p "$build"
-    tar -xf apr-util-1.6.5.tar.bz2 -C "$build" --strip-components=1
+    tar -xf apr-util-1.6.6.tar.bz2 -C "$build" --strip-components=1
     cd "$build"
     # Select the supported OpenSSL >=3 API branch; OpenSSL 4 removed ENGINE symbols.
     ./configure --prefix=/usr --with-apr=/usr --with-gdbm=/usr --with-openssl=/usr --with-crypto

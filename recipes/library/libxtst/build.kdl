@@ -3,7 +3,7 @@ schema-version 1 kind="build-recipe"
 // batch xorg-libraries). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7lib.html#xorg7-lib
-build architecture="x86_64" epoch=1722558474 {
+build architecture="x86_64" epoch=1792183846 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
@@ -14,10 +14,10 @@ build architecture="x86_64" epoch=1722558474 {
         package "devel/xorg-build-config"
         package "devel/xorgproto"
     }
-    version "1.2.5-1" upstream-version="1.2.5"
+    version "1.2.6-1" upstream-version="1.2.6"
     manifest "package.kdl" sha256="022520b74d3d4cb593d3cae947e7d667a355ca89e75c8a041543b1b4acb16cbe"
-    source "libXtst-1.2.5.tar.xz" size=291748 sha256="b50d4c25b97009a744706c1039c598f4d8e64910c9fde381994e1cae235d9242" {
-        url "https://www.x.org/pub/individual/lib/libXtst-1.2.5.tar.xz"
+    source "libXtst-1.2.6.tar.xz" size=299372 sha256="f94f0b37c07d80d877f3eda2c2405cc7e62aa9842f6310354aa349e3d66a4fe5" {
+        url "https://xorg.freedesktop.org/archive/individual/lib/libXtst-1.2.6.tar.xz"
     }
     script """
     set -o pipefail
@@ -30,9 +30,9 @@ build architecture="x86_64" epoch=1722558474 {
     cd /sources
     build=/build/libxtst
     mkdir -p "$build"
-    tar -xf /sources/libXtst-1.2.5.tar.xz -C "$build" --strip-components=1
+    tar -xf /sources/libXtst-1.2.6.tar.xz -C "$build" --strip-components=1
     cd "$build"
-    ./configure $XORG_CONFIG --docdir="$XORG_PREFIX/share/doc/libXtst-1.2.5"
+    ./configure $XORG_CONFIG --docdir="$XORG_PREFIX/share/doc/libXtst-1.2.6"
     make
     status=0
     run_test make check || status=$?

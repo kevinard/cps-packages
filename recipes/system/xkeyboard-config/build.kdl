@@ -3,7 +3,7 @@ schema-version 1 kind="build-recipe"
 // batch xorg-server-input-session). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/xkeyboard-config.html#xkeyboard-config
-build architecture="x86_64" epoch=1782003969 {
+build architecture="x86_64" epoch=1792617726 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
@@ -21,10 +21,10 @@ build architecture="x86_64" epoch=1782003969 {
         package "devel/xorg-build-config"
         package "devel/xorgproto"
     }
-    version "2.48-1" upstream-version="2.48"
+    version "2.49-1" upstream-version="2.49"
     manifest "package.kdl" sha256="d99fdd2ad9263d7d4428356aef2583dff1f92b8ab9bb02d023a327ce6078332d"
-    source "xkeyboard-config-2.48.tar.xz" size=953316 sha256="b77041324f0109f77161ee43743fe04baa485866af8460d31e476ad3f7648fd5" {
-        url "https://www.x.org/pub/individual/data/xkeyboard-config/xkeyboard-config-2.48.tar.xz"
+    source "xkeyboard-config-2.49.tar.xz" size=970508 sha256="c49cb51f26d6c3061d329fd2771ce429fe6de20eba295f4e3abd8950252ac845" {
+        url "https://anduin.linuxfromscratch.org/BLFS/xkeyboard/xkeyboard-config-2.49.tar.xz"
     }
     script """
     set -o pipefail
@@ -42,7 +42,7 @@ build architecture="x86_64" epoch=1782003969 {
     cd /sources
     build=/build/xkeyboard-config
     mkdir -p "$build"
-    tar -xf /sources/xkeyboard-config-2.48.tar.xz -C "$build" --strip-components=1
+    tar -xf /sources/xkeyboard-config-2.49.tar.xz -C "$build" --strip-components=1
     cd "$build"
     as_builder mkdir build
     cd build

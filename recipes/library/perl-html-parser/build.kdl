@@ -3,17 +3,18 @@ schema-version 1 kind="build-recipe"
 // batch perl-network). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/perl-modules.html#perl-html-parser
-build architecture="x86_64" epoch=1779226745 {
+build architecture="x86_64" epoch=1795018742 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
         package "library/perl-html-tagset"
         package "library/perl-http-message"
+        package "library/perl-clone"
     }
-    version "3.85-1" upstream-version="3.85"
+    version "3.87-1" upstream-version="3.87"
     manifest "package.kdl" sha256="722c15855b858157f9ebaeb3ee8b15ebc49ea48b0bcdf7ee56d038a14f11bdb7"
-    source "HTML-Parser-3.85.tar.gz" size=151577 sha256="fd42ba6abe07241cf0ad57be246c3980065f683e4465e59b46af9efebc8e0c71" {
-        url "https://www.cpan.org/authors/id/O/OA/OALDERS/HTML-Parser-3.85.tar.gz"
+    source "HTML-Parser-3.87.tar.gz" size=153602 sha256="04342b30b3b1675041b28cfecb693a3d3a0c051587cc40b746a7f9a72a7e3b8a" {
+        url "https://www.cpan.org/authors/id/O/OA/OALDERS/HTML-Parser-3.87.tar.gz"
     }
     script """
     set -o pipefail
@@ -26,7 +27,7 @@ build architecture="x86_64" epoch=1779226745 {
     cd /sources
     build=/build/perl-html-parser
     mkdir -p "$build"
-    tar -xf HTML-Parser-3.85.tar.gz -C "$build" --strip-components=1
+    tar -xf HTML-Parser-3.87.tar.gz -C "$build" --strip-components=1
     cd "$build"
     # Keep site manuals distinct from dual-life modules in the Perl core.
     perl Makefile.PL MAN3EXT=3pm

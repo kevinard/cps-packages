@@ -2,7 +2,7 @@ schema-version 1 kind="package-manifest"
 package "apps/screen" publisher="canopa" summary="Terminal session multiplexer" license="GPL-3.0-or-later" homepage="https://www.gnu.org/software/screen/" {
     require "system/glibc"
     require "system/bash"
-    file "usr/bin/screen-5.0.2" mode="4755"
+    tmpfiles "screen.conf"
     collect "usr/**"
     collect "etc/**" preserve=#true
 }

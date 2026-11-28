@@ -19,7 +19,7 @@ build architecture="x86_64" epoch=1767211351 {
     version "1.1.5-1" upstream-version="1.1.5"
     manifest "package.kdl" sha256="661b91d5834e2134f2c48f40d039d819d2acbc9c5f9163dfca070674a66c863c"
     source "xauth-1.1.5.tar.xz" size=165480 sha256="a4000e2f441facebf569026bedecc23ba262cc6927be52070abe0002625cfbe0" {
-        url "https://www.x.org/pub/individual/app/xauth-1.1.5.tar.xz"
+        url "https://xorg.freedesktop.org/archive/individual/app/xauth-1.1.5.tar.xz"
     }
     script """
     set -o pipefail

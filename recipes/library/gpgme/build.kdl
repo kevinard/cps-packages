@@ -3,7 +3,7 @@ schema-version 1 kind="build-recipe"
 // batch security-tools). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/gpgme.html#gpgme
-build architecture="x86_64" epoch=1782813541 {
+build architecture="x86_64" epoch=1795108178 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
@@ -12,11 +12,11 @@ build architecture="x86_64" epoch=1782813541 {
         package "library/libgpg-error"
         package "apps/libgpg-error-tools"
     }
-    version "2.1.2-1" upstream-version="2.1.2"
+    version "2.3.1-1" upstream-version="2.3.1"
     manifest "package.kdl" sha256="493f632348d187ebec88c0270f60a1b83d8ba658c42860e2e573a0e2fa517ef3"
     manifest "devel-gpgme.kdl" sha256="a3b825c2e9c7ff40b5647cc2c8daca88a34c96eec96ac3e72696d25d73e06c99"
-    source "gpgme-2.1.2.tar.bz2" size=1420275 sha256="0687a95b299871c4141f507c0f740de6b429c9ac067d0fa4e062e3264df5fb77" {
-        url "https://www.gnupg.org/ftp/gcrypt/gpgme/gpgme-2.1.2.tar.bz2"
+    source "gpgme-2.3.1.tar.bz2" size=1427150 sha256="2bf94e0e677e5a8fc31f79dd323f91c5416b36fb851058bc1e8bce39f2642434" {
+        url "https://www.gnupg.org/ftp/gcrypt/gpgme/gpgme-2.3.1.tar.bz2"
     }
     script """
     set -o pipefail
@@ -28,7 +28,7 @@ build architecture="x86_64" epoch=1782813541 {
     cd /sources
     build=/build/gpgme
     mkdir -p "$build"
-    tar -xf /sources/gpgme-2.1.2.tar.bz2 -C "$build" --strip-components=1
+    tar -xf /sources/gpgme-2.3.1.tar.bz2 -C "$build" --strip-components=1
     cd "$build"
     mkdir build
     cd build

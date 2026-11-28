@@ -17,7 +17,7 @@ build architecture="x86_64" epoch=1677539966 {
     version "1.0.5-1" upstream-version="1.0.5"
     manifest "package.kdl" sha256="a050a69d883e819404fa9b3372de9cc606eb4a9cf6ba1f71d7b83133a2ad9e09"
     source "font-adobe-utopia-type1-1.0.5.tar.xz" size=264312 sha256="4cb280bc47693b07c5e00fd0e5ad5721aabebc0548c3f06774e5cc3cbcf75697" {
-        url "https://www.x.org/pub/individual/font/font-adobe-utopia-type1-1.0.5.tar.xz"
+        url "https://xorg.freedesktop.org/archive/individual/font/font-adobe-utopia-type1-1.0.5.tar.xz"
     }
     script """
     set -o pipefail

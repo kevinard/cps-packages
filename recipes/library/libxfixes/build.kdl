@@ -15,7 +15,7 @@ build architecture="x86_64" epoch=1756769166 {
     version "6.0.2-1" upstream-version="6.0.2"
     manifest "package.kdl" sha256="9f0c13935a0b58a78cea970145430e9a8e4a44b840614545b812b6e8402ba49a"
     source "libXfixes-6.0.2.tar.xz" size=270896 sha256="39f115d72d9c5f8111e4684164d3d68cc1fd21f9b27ff2401b08fddfc0f409ba" {
-        url "https://www.x.org/pub/individual/lib/libXfixes-6.0.2.tar.xz"
+        url "https://xorg.freedesktop.org/archive/individual/lib/libXfixes-6.0.2.tar.xz"
     }
     script """
     set -o pipefail

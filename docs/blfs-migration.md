@@ -76,6 +76,37 @@ canopa-linux applied three with fuzz: the GLib, NSS, and GPT fdisk patches
 were rebased onto the released sources after the import, and their headers
 say so. Rerunning the importer would bring back the originals.
 
+## Development book versions
+
+On 2026-11-28 about 110 drafts moved to the versions of the BLFS
+development book (r13.1-712), which its editors build together with the
+LFS development book. Each recipe took the book's changes to its download,
+patches, commands and required dependencies; releases newer than the book
+are not taken. The notable ones:
+
+- **LLVM 23.1.0**, with SPIRV-LLVM-Translator 23.1.2 and Mesa 26.2.7. The
+  book archived libclc: Mesa builds its own `mesa_clc`, so `devel/libclc`
+  is gone. Rust stays at 1.99.1, the version CPS needs; it accepts LLVM 21
+  and later. The book has Rust 1.100.0.
+- **Library renames** that need the libraries' users rebuilt: ICU 79
+  (`library/boost`, `library/libxkbcommon`, `library/libxml2`,
+  `library/xapian`, `library/xfsprogs`, `library/harfbuzz`,
+  `library/libqalculate`), Graphviz 16 (`libcgraph.so.10`, `libxdot.so.5`;
+  `library/vala`), FAAC 2.2, ntfs-3g, simdutf, and libjxl. None of these
+  drafts is published yet, so their first build already uses the new
+  libraries.
+- **Rust tools** vendor their crates from each recipe's own `Cargo.lock`:
+  the recipe's `sources.sh` runs `tools/cargo-vendor.sh`, which writes a
+  reproducible archive (`devel/rust-bindgen`, `devel/cargo-c`,
+  `devel/cbindgen`, `library/librsvg`).
+- **x.org downloads** come from `https://xorg.freedesktop.org/archive/`,
+  because `https://www.x.org/pub/` now redirects to plain HTTP, which CPS
+  refuses.
+
+Where a book checksum was wrong, the source was checked another way:
+HTML-Parser 3.87 against CPAN's `CHECKSUMS`, and gpgmepp 2.2.0 by its
+OpenPGP signature (the book repeats gpgme's MD5 sum for it).
+
 ## Building them
 
 Most sources download from their URLs. Seven inputs that canopa-linux
@@ -106,15 +137,15 @@ four hours `tools/bootstrap-worker.kdl` grants; set `CPS_WORKER_CONFIG`.
 ## What needs work before or during the first build
 
 The importer marks every command it could not translate with a
-`TODO(import)` comment line above it. 44 recipes have one:
+`TODO(import)` comment line above it. 43 recipes have one:
 
 - **Inputs that existed only in the VM** (`/canopa/inputs`, `/canopa/bootstrap`):
   license-notice installers, a Rust bootstrap configuration, private test
   frameworks, Xvfb test drivers, and build helpers. `apps/glib-networking`,
   `apps/gsettings-desktop-schemas`, `apps/mkfontscale`,
   `apps/wayfire-plugins-extra`, `apps/xwayland`, `devel/cargo-c`,
-  `devel/cbindgen`, `devel/docbook-xml`, `devel/docbook-xsl`, `devel/libclc`,
-  `devel/rust`, `devel/rust-bindgen`, `library/at-spi2-core`, `library/boost`,
+  `devel/cbindgen`, `devel/docbook-xml`, `devel/docbook-xsl`, `devel/rust`,
+  `devel/rust-bindgen`, `library/at-spi2-core`, `library/boost`,
   `library/glibmm`, `library/graphene`, `library/libei`, `library/libepoxy`,
   `library/libjxl`, `library/libva`, `library/libwacom`, `library/libxkbcommon`,
   `library/mesa`, `library/python-cairo`, `library/python-dbus`,
@@ -131,7 +162,7 @@ The importer marks every command it could not translate with a
   tests), `library/llvm` (`/etc/clang`), `system/ca-certificates`,
   `system/openssh`, `system/stunnel`.
 - **Accounts and ownership changed on the build host** (`useradd`,
-  `chown`): `apps/xauth`, `devel/cargo-c`, `devel/cbindgen`, `devel/libclc`,
+  `chown`): `apps/xauth`, `devel/cargo-c`, `devel/cbindgen`,
   `devel/rust-bindgen`, `library/libjxl`, `library/libva`, `library/libxcb`,
   `library/mesa`, `library/openldap`, `system/openssh`, `system/stunnel`.
   The manifests already name the owners; the build needs none of these.

@@ -13,7 +13,7 @@ build architecture="x86_64" epoch=1777147028 {
     version "1.1.4-1" upstream-version="1.1.4"
     manifest "package.kdl" sha256="908eb534c2f14d19c4e59ba5e2197cd68f15f93df4d4943a9eb212699c657e36"
     source "xbitmaps-1.1.4.tar.xz" size=114616 sha256="895722f136e21e728c52f2d99fd2dae95018b9ddad1bac1f29d61bcd6593721d" {
-        url "https://www.x.org/pub/individual/data/xbitmaps-1.1.4.tar.xz"
+        url "https://xorg.freedesktop.org/archive/individual/data/xbitmaps-1.1.4.tar.xz"
     }
     script """
     set -o pipefail

@@ -3,7 +3,7 @@ schema-version 1 kind="build-recipe"
 // batch image-document-foundation). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/qpdf.html#qpdf
-build architecture="x86_64" epoch=1786297053 {
+build architecture="x86_64" epoch=1790458509 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
@@ -16,11 +16,11 @@ build architecture="x86_64" epoch=1786297053 {
         package "system/openssl"
         package "library/zlib"
     }
-    version "12.4.0-1" upstream-version="12.4.0"
+    version "12.4.2-1" upstream-version="12.4.2"
     manifest "package.kdl" sha256="60854cd019bba8290faa4569007f8131e80a106b8633753ee0cf2dd08a226ea0"
     manifest "apps-qpdf.kdl" sha256="1526df269a41286ff607437ae8085afc55df1dbebc411869ed5a2885c38db245"
-    source "qpdf-12.4.0.tar.gz" size=19675978 sha256="2783a032f443cc886dad41aa6d5fae3dabf23dec00ee7ec2cfb27ef67ebcf529" {
-        url "https://github.com/qpdf/qpdf/releases/download/v12.4.0/qpdf-12.4.0.tar.gz"
+    source "qpdf-12.4.2.tar.gz" size=19724355 sha256="8a58af5b6141319287c1883bec8bd1bd545b7567b7fc5e6ce5d25a1c85f36397" {
+        url "https://github.com/qpdf/qpdf/releases/download/v12.4.2/qpdf-12.4.2.tar.gz"
     }
     script """
     set -o pipefail
@@ -33,11 +33,11 @@ build architecture="x86_64" epoch=1786297053 {
     cd /sources
     build=/build/qpdf
     mkdir -p "$build"
-    tar -xf /sources/qpdf-12.4.0.tar.gz -C "$build" --strip-components=1
+    tar -xf /sources/qpdf-12.4.2.tar.gz -C "$build" --strip-components=1
     cd "$build"
     mkdir build
     cd build
-    cmake -D CMAKE_INSTALL_PREFIX=/usr -D CMAKE_BUILD_TYPE=Release -D BUILD_STATIC_LIBS=OFF -D CMAKE_INSTALL_DOCDIR=/usr/share/doc/qpdf-12.4.0 ..
+    cmake -D CMAKE_INSTALL_PREFIX=/usr -D CMAKE_BUILD_TYPE=Release -D BUILD_STATIC_LIBS=OFF -D CMAKE_INSTALL_DOCDIR=/usr/share/doc/qpdf-12.4.2 ..
     make
     ctest --show-only=json-v1 > "/build/evidence/ctest-declared.json"
     run_test ctest --output-on-failure

@@ -13,7 +13,7 @@ build architecture="x86_64" epoch=1709415448 {
     version "1.1.5-1" upstream-version="1.1.5"
     manifest "package.kdl" sha256="50ab72e23b5d9db1fe6b902da0630426d09561ed53aafb4368a2a9293b256145"
     source "libXdmcp-1.1.5.tar.xz" size=297596 sha256="d8a5222828c3adab70adf69a5583f1d32eb5ece04304f7f8392b6a353aa2228c" {
-        url "https://www.x.org/pub/individual/lib/libXdmcp-1.1.5.tar.xz"
+        url "https://xorg.freedesktop.org/archive/individual/lib/libXdmcp-1.1.5.tar.xz"
     }
     script """
     set -o pipefail

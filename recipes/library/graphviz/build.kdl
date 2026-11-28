@@ -3,7 +3,7 @@ schema-version 1 kind="build-recipe"
 // batch device-development-foundation). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/graphviz.html#graphviz
-build architecture="x86_64" epoch=1785921718 {
+build architecture="x86_64" epoch=1795227502 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
@@ -33,11 +33,11 @@ build architecture="x86_64" epoch=1785921718 {
         package "devel/tcl"
         package "library/zlib"
     }
-    version "15.1.1-1" upstream-version="15.1.1"
+    version "16.1.2-1" upstream-version="16.1.2"
     manifest "package.kdl" sha256="53e6547a83aa0f7ea75473869ef86c308b54584ee9f66add4b9b2348a8ca3ac8"
     manifest "apps-graphviz.kdl" sha256="7530d9db556c2b472c84e27435ae1894fc9eb8dc1e3f217e26682423543c2481"
-    source "graphviz-15.1.1.tar.bz2" size=36690322 sha256="748a9a2ebdb6c1748e64249d2cb3a1700f056713d8a28f7c8c66dea417f3a4a7" {
-        url "https://gitlab.com/graphviz/graphviz/-/archive/15.1.1/graphviz-15.1.1.tar.bz2"
+    source "graphviz-16.1.2.tar.bz2" size=36630918 sha256="3b4788642c123657fd1b3e177dc31e4948f6c334dfdaee3ade73927554d7746c" {
+        url "https://gitlab.com/graphviz/graphviz/-/archive/16.1.2/graphviz-16.1.2.tar.bz2"
     }
     script """
     set -o pipefail
@@ -51,7 +51,7 @@ build architecture="x86_64" epoch=1785921718 {
     cd /sources
     build=/build/graphviz
     mkdir -p "$build"
-    tar -xf /sources/graphviz-15.1.1.tar.bz2 -C "$build" --strip-components=1
+    tar -xf /sources/graphviz-16.1.2.tar.bz2 -C "$build" --strip-components=1
     cd "$build"
     sed '/ORIGIN/d' -i lib/CMakeLists.txt
     mkdir build &&

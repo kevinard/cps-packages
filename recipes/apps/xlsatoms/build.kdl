@@ -17,7 +17,7 @@ build architecture="x86_64" epoch=1783462004 {
     version "1.1.5-1" upstream-version="1.1.5"
     manifest "package.kdl" sha256="93f52e7533dfbfa9b01a8df11fcf1473ab0c7f4f292b794ec00edc44a193c1d0"
     source "xlsatoms-1.1.5.tar.xz" size=127500 sha256="9ac9400328fbeffe15c9d94a90dedb90d09dcaa9d51482efabc55b33a736e317" {
-        url "https://www.x.org/pub/individual/app/xlsatoms-1.1.5.tar.xz"
+        url "https://xorg.freedesktop.org/archive/individual/app/xlsatoms-1.1.5.tar.xz"
     }
     script """
     set -o pipefail

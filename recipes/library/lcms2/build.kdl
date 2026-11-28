@@ -3,7 +3,7 @@ schema-version 1 kind="build-recipe"
 // batch graphics-runtime). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/lcms2.html#lcms2
-build architecture="x86_64" epoch=1778055549 {
+build architecture="x86_64" epoch=1793463077 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
@@ -12,10 +12,10 @@ build architecture="x86_64" epoch=1778055549 {
         package "library/tiff"
         package "apps/tiff"
     }
-    version "2.19.1-1" upstream-version="2.19.1"
+    version "2.20-1" upstream-version="2.20"
     manifest "package.kdl" sha256="a2a2441eb3ec10707532e6dc0d48d87124e5b10b3dae7d6b6c34916ba185e87b"
-    source "lcms2-2.19.1.tar.gz" size=5728743 sha256="bfc54f7bab59fbc921012014a8032e4cba4abd46db47d46b76416a8c0b2815c8" {
-        url "https://github.com/mm2/Little-CMS/releases/download/lcms2.19.1/lcms2-2.19.1.tar.gz"
+    source "lcms2-2.20.tar.gz" size=5477898 sha256="18ff5504fa9cc8a2b1f3591180d90ead16c8a2ea78e530523b46eab70e1ca6b9" {
+        url "https://github.com/mm2/Little-CMS/releases/download/lcms2.20/lcms2-2.20.tar.gz"
     }
     script """
     set -o pipefail
@@ -28,7 +28,7 @@ build architecture="x86_64" epoch=1778055549 {
     cd /sources
     build=/build/lcms2
     mkdir -p "$build"
-    tar -xf lcms2-2.19.1.tar.gz -C "$build" --strip-components=1
+    tar -xf lcms2-2.20.tar.gz -C "$build" --strip-components=1
     cd "$build"
     mkdir build
     cd build

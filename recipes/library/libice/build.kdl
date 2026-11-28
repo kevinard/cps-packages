@@ -15,7 +15,7 @@ build architecture="x86_64" epoch=1734126047 {
     version "1.1.2-1" upstream-version="1.1.2"
     manifest "package.kdl" sha256="fbd0f2dbf4a144930d69ba265e83a8f3a1ffcc27fc9cc111649c1f6c5668e4a4"
     source "libICE-1.1.2.tar.xz" size=342900 sha256="974e4ed414225eb3c716985df9709f4da8d22a67a2890066bc6dfc89ad298625" {
-        url "https://www.x.org/pub/individual/lib/libICE-1.1.2.tar.xz"
+        url "https://xorg.freedesktop.org/archive/individual/lib/libICE-1.1.2.tar.xz"
     }
     script """
     set -o pipefail

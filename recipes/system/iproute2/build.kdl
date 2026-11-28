@@ -1,7 +1,7 @@
 schema-version 1 kind="build-recipe"
 // Converted from Canopa LFS 13.1-systemd; redirected archives use the
 // byte-verified LFS source mirror. Security updates are recorded in the migration guide.
-build architecture="x86_64" epoch=1781563805 {
+build architecture="x86_64" epoch=1792550020 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "system/filesystem"
@@ -9,18 +9,18 @@ build architecture="x86_64" epoch=1781563805 {
         package "library/libelf"
         package "library/libcap"
     }
-    version "7.1.0-1" upstream-version="7.1.0"
+    version "7.3.0-1" upstream-version="7.3.0"
     manifest "package.kdl" sha256="cb2ca19b95e8b4cac8fa027f7f3bed680bf390827bbddc7d9b2bd7040315b52e"
-    source "iproute2-7.1.0.tar.xz" size=964700 sha256="fd9fa1b95809417157ca83dd72957e3261bdbce896353cb936f80af0b33a4b5c" {
-        url "https://cdn.kernel.org/pub/linux/utils/net/iproute2/iproute2-7.1.0.tar.xz"
+    source "iproute2-7.3.0.tar.xz" size=975960 sha256="5c1789d290bba048a6135ed1ab81b0402dd0fb528d1f1421765c42b1fc3d6289" {
+        url "https://cdn.kernel.org/pub/linux/utils/net/iproute2/iproute2-7.3.0.tar.xz"
     }
     script """
     export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"
     export CXXFLAGS="$CFLAGS"
     export LDFLAGS="-Wl,--build-id -Wl,-z,relro,-z,now"
     mkdir -p "$DESTDIR"/usr/{bin,lib/pkgconfig,include,share/{doc,info,man}} "$DESTDIR/etc"
-    tar -xf "$CPS_SOURCES/iproute2-7.1.0.tar.xz"
-    cd "iproute2-7.1.0"
+    tar -xf "$CPS_SOURCES/iproute2-7.3.0.tar.xz"
+    cd "iproute2-7.3.0"
     sed -i /ARPD/d Makefile
     rm -fv man/man8/arpd.8
     
@@ -31,7 +31,7 @@ build architecture="x86_64" epoch=1781563805 {
     
     make DESTDIR="$DESTDIR" SBINDIR=/usr/sbin install
     
-    install -vDm644 COPYING README* -t $DESTDIR/usr/share/doc/iproute2-7.1.0
+    install -vDm644 COPYING README* -t $DESTDIR/usr/share/doc/iproute2-7.3.0
     
     # LFS removes libtool archives and the generated shared Info index.
     find "$DESTDIR" -name '*.la' -delete
@@ -55,6 +55,6 @@ build architecture="x86_64" epoch=1781563805 {
     rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
     
     install -d "$DESTDIR/usr/share/licenses/iproute2"
-    find /build/iproute2-7.1.0 -maxdepth 1 -type f \\( -iname "COPYING*" -o -iname "LICENSE*" -o -iname "COPYRIGHT*" \\) -exec install -m644 {} "$DESTDIR/usr/share/licenses/iproute2/" \\;
+    find /build/iproute2-7.3.0 -maxdepth 1 -type f \\( -iname "COPYING*" -o -iname "LICENSE*" -o -iname "COPYRIGHT*" \\) -exec install -m644 {} "$DESTDIR/usr/share/licenses/iproute2/" \\;
     """
 }

@@ -17,7 +17,7 @@ build architecture="x86_64" epoch=1677543817 {
     version "1.0.4-1" upstream-version="1.0.4"
     manifest "package.kdl" sha256="4fe9bf9610bb4860e7f4297ec3ecad3eb9cb57630eb96dbf155c1c9ea27b679a"
     source "font-ibm-type1-1.0.4.tar.xz" size=378468 sha256="c4395e95ba46d40c4ad1737e91cac20c0ab75411329b60db5d99fed92b60ce7f" {
-        url "https://www.x.org/pub/individual/font/font-ibm-type1-1.0.4.tar.xz"
+        url "https://xorg.freedesktop.org/archive/individual/font/font-ibm-type1-1.0.4.tar.xz"
     }
     script """
     set -o pipefail

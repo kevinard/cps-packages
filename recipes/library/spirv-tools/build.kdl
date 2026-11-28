@@ -3,31 +3,30 @@ schema-version 1 kind="build-recipe"
 // batch compiler-shader-foundation). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/spirv-tools.html#spirv-tools
-build architecture="x86_64" epoch=1784752494 {
+build architecture="x86_64" epoch=1789046898 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
         package "devel/cmake"
         package "devel/spirv-headers"
     }
-    version "1.4.357.0-1" upstream-version="1.4.357.0"
+    version "1.4.363.0-1" upstream-version="1.4.363.0"
     manifest "package.kdl" sha256="abf9864163595df190275f921f8ff0772b74db012f3e7eee3c7f57192b680005"
     manifest "devel-spirv-tools.kdl" sha256="521d8ca9238f22a991b6113a90fd79ed904acb2f467a2cbaebd57fda2e866181"
-    source "SPIRV-Tools-vulkan-sdk-1.4.357.0.tar.gz" size=3518451 sha256="d31e7109b6ef3559067e53e520870eafed7c9534d00db9728814b6df03fa4a5e" {
-        url "https://github.com/KhronosGroup/SPIRV-Tools/archive/vulkan-sdk-1.4.357.0/SPIRV-Tools-vulkan-sdk-1.4.357.0.tar.gz"
+    source "SPIRV-Tools-vulkan-sdk-1.4.363.0.tar.gz" size=3556753 sha256="e6c83a215538fbfd265ccf398d3877985055df1273dbed73912bd05307664688" {
+        url "https://codeload.github.com/KhronosGroup/SPIRV-Tools/tar.gz/refs/tags/vulkan-sdk-1.4.363.0"
     }
-    source "googletest-8240fa7d62f73e01c7af27d61ed965d6d66698fa.tar.gz" size=894733 sha256="9fe33b5a82ff21f0eb99705af20a5446fd42b79a31d8189058a30ab4c899b026" {
-        url "https://github.com/google/googletest/archive/8240fa7d62f73e01c7af27d61ed965d6d66698fa/googletest-8240fa7d62f73e01c7af27d61ed965d6d66698fa.tar.gz"
+    source "googletest-283c17563fe7a1111cd7f581aa5d541e8baeff2f.tar.gz" size=894266 sha256="836c7aa5ef074eae6a1924a580599ad17da25c647612a578516b4a9737449801" {
+        url "https://codeload.github.com/google/googletest/tar.gz/283c17563fe7a1111cd7f581aa5d541e8baeff2f"
     }
-    source "effcee-910ed15722d5d05c9d71ecf36c1a22243cb79b02.tar.gz" size=41344 sha256="f6852e768d212de5de7dc7f178a6cc21badaf1457b0ffaf2716d56f4696b40c6" {
-        url "https://github.com/google/effcee/archive/910ed15722d5d05c9d71ecf36c1a22243cb79b02/effcee-910ed15722d5d05c9d71ecf36c1a22243cb79b02.tar.gz"
-        url "https://codeload.github.com/google/effcee/tar.gz/910ed15722d5d05c9d71ecf36c1a22243cb79b02"
+    source "effcee-f8e8a164822d4f65e757bff66bc00e1567959aa0.tar.gz" size=41518 sha256="7c3f76f36d591578db29f0fa9abf16826a091b6da654a2797a84b88bf264cf52" {
+        url "https://codeload.github.com/google/effcee/tar.gz/f8e8a164822d4f65e757bff66bc00e1567959aa0"
     }
     source "re2-972a15cedd008d846f1a39b2e88ce48d7f166cbd.tar.gz" size=398012 sha256="cd4a75bdc0ec2e2506026ea4ccc9f0c429aceab8b6305b2cd30a1f4cc67644bc" {
         url "https://github.com/google/re2/archive/972a15cedd008d846f1a39b2e88ce48d7f166cbd/re2-972a15cedd008d846f1a39b2e88ce48d7f166cbd.tar.gz"
     }
-    source "abseil-cpp-db1bdc86effd20c9ac9c9939326c0d280c9ff733.tar.gz" size=2410635 sha256="68efc4e25175294862ce3403763c210ce3ef7ef9ee6d67e046b4a03b11d6df4e" {
-        url "https://github.com/abseil/abseil-cpp/archive/db1bdc86effd20c9ac9c9939326c0d280c9ff733/abseil-cpp-db1bdc86effd20c9ac9c9939326c0d280c9ff733.tar.gz"
+    source "abseil-cpp-d203903a1d02bfa22b044094e0638232ce99d305.tar.gz" size=2433143 sha256="9697872011781d1b61f52f05d7b991b6280ad62a4192be06f89c00403f69f133" {
+        url "https://codeload.github.com/abseil/abseil-cpp/tar.gz/d203903a1d02bfa22b044094e0638232ce99d305"
     }
     script """
     set -o pipefail
@@ -42,16 +41,16 @@ build architecture="x86_64" epoch=1784752494 {
     cd /sources
     build=/build/spirv-tools
     mkdir -p "$build"
-    tar -xf /sources/SPIRV-Tools-vulkan-sdk-1.4.357.0.tar.gz -C "$build" --strip-components=1
+    tar -xf /sources/SPIRV-Tools-vulkan-sdk-1.4.363.0.tar.gz -C "$build" --strip-components=1
     cd "$build"
     install -dm755 "$build/external/googletest"
-    tar -xf /sources/googletest-8240fa7d62f73e01c7af27d61ed965d6d66698fa.tar.gz -C "$build/external/googletest" --strip-components=1
+    tar -xf /sources/googletest-283c17563fe7a1111cd7f581aa5d541e8baeff2f.tar.gz -C "$build/external/googletest" --strip-components=1
     install -dm755 "$build/external/effcee"
-    tar -xf /sources/effcee-910ed15722d5d05c9d71ecf36c1a22243cb79b02.tar.gz -C "$build/external/effcee" --strip-components=1
+    tar -xf /sources/effcee-f8e8a164822d4f65e757bff66bc00e1567959aa0.tar.gz -C "$build/external/effcee" --strip-components=1
     install -dm755 "$build/external/re2"
     tar -xf /sources/re2-972a15cedd008d846f1a39b2e88ce48d7f166cbd.tar.gz -C "$build/external/re2" --strip-components=1
     install -dm755 "$build/external/abseil_cpp"
-    tar -xf /sources/abseil-cpp-db1bdc86effd20c9ac9c9939326c0d280c9ff733.tar.gz -C "$build/external/abseil_cpp" --strip-components=1
+    tar -xf /sources/abseil-cpp-d203903a1d02bfa22b044094e0638232ce99d305.tar.gz -C "$build/external/abseil_cpp" --strip-components=1
     mkdir build
     cd build
     cmake -D CMAKE_INSTALL_PREFIX=/usr -D CMAKE_BUILD_TYPE=Release -D SPIRV_WERROR=OFF -D BUILD_SHARED_LIBS=ON -D SPIRV_TOOLS_BUILD_STATIC=OFF -D SPIRV-Headers_SOURCE_DIR=/usr -G Ninja ..

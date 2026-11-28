@@ -3,17 +3,17 @@ schema-version 1 kind="build-recipe"
 // batch library-foundation). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libksba.html
-build architecture="x86_64" epoch=1778666697 {
+build architecture="x86_64" epoch=1795091256 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
         package "library/libgpg-error"
         package "apps/libgpg-error-tools"
     }
-    version "1.8.0-1" upstream-version="1.8.0"
+    version "1.9.1-1" upstream-version="1.9.1"
     manifest "package.kdl" sha256="94993c16885a5644e7fa92b6201e4f1dee05c24088557c76a96898b0b47a4c4e"
-    source "libksba-1.8.0.tar.bz2" size=721895 sha256="296b9db9095749f2aa104202d7ab7fd09ad10710e00780a709c9754b1a1d9292" {
-        url "https://www.gnupg.org/ftp/gcrypt/libksba/libksba-1.8.0.tar.bz2"
+    source "libksba-1.9.1.tar.bz2" size=767904 sha256="9afdd398b4a076735e1e7fd29c7f6e7670b6c382aee2d3a55aa937b283f43e5b" {
+        url "https://www.gnupg.org/ftp/gcrypt/libksba/libksba-1.9.1.tar.bz2"
     }
     script """
     set -o pipefail
@@ -25,7 +25,7 @@ build architecture="x86_64" epoch=1778666697 {
     cd /sources
     build=/build/libksba
     mkdir -p "$build"
-    tar -xf libksba-1.8.0.tar.bz2 -C "$build" --strip-components=1
+    tar -xf libksba-1.9.1.tar.bz2 -C "$build" --strip-components=1
     cd "$build"
     ./configure --prefix=/usr
     make

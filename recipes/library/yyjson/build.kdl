@@ -3,15 +3,15 @@ schema-version 1 kind="build-recipe"
 // batch extended-libraries). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/yyjson.html#yyjson
-build architecture="x86_64" epoch=1755542654 {
+build architecture="x86_64" epoch=1788891415 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
     }
-    version "0.12.0-1" upstream-version="0.12.0"
+    version "0.13.0-1" upstream-version="0.13.0"
     manifest "package.kdl" sha256="be50b9e5d570fabe5f95e72058186f9ddb820469278723057c0cf9903994fb24"
-    source "yyjson-0.12.0.tar.gz" size=1620674 sha256="b16246f617b2a136c78d73e5e2647c6f1de1313e46678062985bdcf1f40bb75d" {
-        url "https://github.com/ibireme/yyjson/archive/0.12.0/yyjson-0.12.0.tar.gz"
+    source "yyjson-0.13.0.tar.gz" size=1641525 sha256="34e0f62a2bc11ab20d601e8ca1cc2b2079503aa45119a19133d89d19b94a0fae" {
+        url "https://codeload.github.com/ibireme/yyjson/tar.gz/refs/tags/0.13.0"
     }
     script """
     set -o pipefail
@@ -23,7 +23,7 @@ build architecture="x86_64" epoch=1755542654 {
     cd /sources
     build=/build/yyjson
     mkdir -p "$build"
-    tar -xf yyjson-0.12.0.tar.gz -C "$build" --strip-components=1
+    tar -xf yyjson-0.13.0.tar.gz -C "$build" --strip-components=1
     cd "$build"
     mkdir build
     cd build

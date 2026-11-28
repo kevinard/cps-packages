@@ -16,7 +16,7 @@ build architecture="x86_64" epoch=1757295195 {
     version "1.2.3-1" upstream-version="1.2.3"
     manifest "package.kdl" sha256="f967aa608e59a4c89fc6d1dd077fa1bdc0050c1151aedd4273f12a68551b7eb4"
     source "libXres-1.2.3.tar.xz" size=268476 sha256="d2de8f5401d6c86a8992791654547eb8def585dfdc0c08cc16e24ef6aeeb69dc" {
-        url "https://www.x.org/pub/individual/lib/libXres-1.2.3.tar.xz"
+        url "https://xorg.freedesktop.org/archive/individual/lib/libXres-1.2.3.tar.xz"
     }
     script """
     set -o pipefail

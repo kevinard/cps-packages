@@ -3,16 +3,16 @@ schema-version 1 kind="build-recipe"
 // batch extended-libraries). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/simdutf.html#simdutf
-build architecture="x86_64" epoch=1776805319 {
+build architecture="x86_64" epoch=1795480685 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
     }
-    version "9.0.0-1" upstream-version="9.0.0"
+    version "9.5.0-1" upstream-version="9.5.0"
     manifest "package.kdl" sha256="634718291dc93cd0e83252d3b78f6cdd073c147e96e94b95fdb892ab42aaf78e"
     manifest "apps-simdutf.kdl" sha256="49030cadb05817cc6072b1d71aed152997c3a2fc1f5ac1c6fbeaf764ab38ac3a"
-    source "simdutf-9.0.0.tar.gz" size=2437537 sha256="fd2ce975f29809a975a8da8843cfb3a7265af3f71be548f199d23cf65e101764" {
-        url "https://github.com/simdutf/simdutf/archive/v9.0.0/simdutf-9.0.0.tar.gz"
+    source "simdutf-9.5.0.tar.gz" size=3555169 sha256="833a71de6224a3370e7116af1a2c2e666a6a9efe63c41198e6197f7e047674b3" {
+        url "https://codeload.github.com/simdutf/simdutf/tar.gz/refs/tags/v9.5.0"
     }
     script """
     set -o pipefail
@@ -24,11 +24,11 @@ build architecture="x86_64" epoch=1776805319 {
     cd /sources
     build=/build/simdutf
     mkdir -p "$build"
-    tar -xf simdutf-9.0.0.tar.gz -C "$build" --strip-components=1
+    tar -xf simdutf-9.5.0.tar.gz -C "$build" --strip-components=1
     cd "$build"
     mkdir build
     cd build
-    cmake -D CMAKE_INSTALL_PREFIX=/usr -D CMAKE_BUILD_TYPE=Release -D BUILD_SHARED_LIBS=ON -G Ninja ..
+    cmake -D CMAKE_INSTALL_PREFIX=/usr -D CMAKE_BUILD_TYPE=Release -D BUILD_SHARED_LIBS=ON -D SIMDUTF_CXX_STANDARD=20 -G Ninja ..
     ninja -j "$CPS_BUILD_JOBS"
     run_test ninja test
     DESTDIR="$DESTDIR" ninja install

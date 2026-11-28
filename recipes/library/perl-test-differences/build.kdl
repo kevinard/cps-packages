@@ -3,17 +3,17 @@ schema-version 1 kind="build-recipe"
 // batch perl-network). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/perl-modules.html#perl-test-differences
-build architecture="x86_64" epoch=1751898644 {
+build architecture="x86_64" epoch=1791044313 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
         package "library/perl-capture-tiny"
         package "library/perl-text-diff"
     }
-    version "0.72-1" upstream-version="0.72"
+    version "0.73-1" upstream-version="0.73"
     manifest "package.kdl" sha256="1dd0b78908fdc320f444cde28c4f90d5b89a20631d35197f82322854a39c518d"
-    source "Test-Differences-0.72.tar.gz" size=15469 sha256="648844b9dcb7dae6f9b5a15c9359d0f09de247a624b65c4620ebff249558f913" {
-        url "https://www.cpan.org/authors/id/D/DC/DCANTRELL/Test-Differences-0.72.tar.gz"
+    source "Test-Differences-0.73.tar.gz" size=15581 sha256="3c113f4e25c38323a3fe5992d30c337264d00ef872aecfd2d9431ca8ea0083e2" {
+        url "https://www.cpan.org/authors/id/D/DC/DCANTRELL/Test-Differences-0.73.tar.gz"
     }
     script """
     set -o pipefail
@@ -26,7 +26,7 @@ build architecture="x86_64" epoch=1751898644 {
     cd /sources
     build=/build/perl-test-differences
     mkdir -p "$build"
-    tar -xf Test-Differences-0.72.tar.gz -C "$build" --strip-components=1
+    tar -xf Test-Differences-0.73.tar.gz -C "$build" --strip-components=1
     cd "$build"
     # Keep site manuals distinct from dual-life modules in the Perl core.
     perl Makefile.PL MAN3EXT=3pm

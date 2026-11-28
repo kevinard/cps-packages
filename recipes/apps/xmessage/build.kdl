@@ -18,7 +18,7 @@ build architecture="x86_64" epoch=1709505335 {
     version "1.0.7-1" upstream-version="1.0.7"
     manifest "package.kdl" sha256="159a9b65290f5df460aadf2d88a8bd751c77fd0779ea88765fbc5368e05ce4d2"
     source "xmessage-1.0.7.tar.xz" size=128968 sha256="703fccb7a0b772d61d7e603c189b9739866aa97ba985c727275420f829a30356" {
-        url "https://www.x.org/pub/individual/app/xmessage-1.0.7.tar.xz"
+        url "https://xorg.freedesktop.org/archive/individual/app/xmessage-1.0.7.tar.xz"
     }
     script """
     set -o pipefail

@@ -3,15 +3,15 @@ schema-version 1 kind="build-recipe"
 // batch general-libraries). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/liburcu.html#liburcu
-build architecture="x86_64" epoch=1769437563 {
+build architecture="x86_64" epoch=1789136917 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
     }
-    version "0.15.6-1" upstream-version="0.15.6"
+    version "0.15.7-1" upstream-version="0.15.7"
     manifest "package.kdl" sha256="1c20bcfd55f47ab0068132a4a1ec5be51b6a6e445fe3916f06b11ef7d68e6bcd"
-    source "userspace-rcu-0.15.6.tar.bz2" size=686061 sha256="850b192096eb11ebf2c70e8f97bc7da7479ee41da1bebeb44e3986908bac414f" {
-        url "https://lttng.org/files/urcu/userspace-rcu-0.15.6.tar.bz2"
+    source "userspace-rcu-0.15.7.tar.bz2" size=687049 sha256="2556b83adc0f9b3ac8024e613e17d014d04c4c49110604ce55fcb14eae32edd3" {
+        url "https://lttng.org/files/urcu/userspace-rcu-0.15.7.tar.bz2"
     }
     script """
     set -o pipefail
@@ -23,9 +23,9 @@ build architecture="x86_64" epoch=1769437563 {
     cd /sources
     build=/build/liburcu
     mkdir -p "$build"
-    tar -xf userspace-rcu-0.15.6.tar.bz2 -C "$build" --strip-components=1
+    tar -xf userspace-rcu-0.15.7.tar.bz2 -C "$build" --strip-components=1
     cd "$build"
-    ./configure --prefix=/usr --disable-static --docdir=/usr/share/doc/liburcu-0.15.6
+    ./configure --prefix=/usr --disable-static --docdir=/usr/share/doc/liburcu-0.15.7
     make
     run_test make check
     make DESTDIR="$DESTDIR" install

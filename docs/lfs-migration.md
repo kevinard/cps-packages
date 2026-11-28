@@ -41,7 +41,7 @@ Python for Glibc; see [the stages](bootstrap.md#build-cycles).
 ## Sources and security updates
 
 The recorded LFS advisory audit informed the source versions and patches.
-The conversion keeps the maintained kernel 6.12.115 series and already
+The conversion keeps the maintained kernel 6.12 series and already
 updated coreutils, SQLite, util-linux, and systemd. It also updates zlib to
 1.4, XZ to 5.8.4, PCRE2 to 10.49, Expat to 2.10.0, OpenSSL to 4.1.0,
 Python to 3.15.2, Vim to 9.2.1201, and MarkupSafe to 3.0.4. Glibc 2.44
@@ -55,11 +55,19 @@ flit-core to 4.2.0, setuptools to 84.2.1, and Meson to 1.12.1, which the
 [BLFS recipes](blfs-migration.md) were built against. These recipes follow
 it from the same source archives, but have not been rebuilt here yet. Its
 other changes are already here (OpenSSL 4.1.0 is newer than its 4.0.3) or
-are not taken yet. Shadow (4.20.2-2) and systemd are built with Linux-PAM,
+are not taken yet. Shadow and systemd are built with Linux-PAM,
 as its `pam-system-transition` batch rebuilt them. Linux-PAM links an
 earlier `library/systemd` through a [bootstrap request](bootstrap.md#build-cycles),
 so it builds before systemd. This tree also keeps the 6.12 kernel series
 rather than its 7.3 kernel.
+
+On 2026-11-28 the recipes moved to the versions of the LFS development book
+(r13.1-42-systemd), whose editors build them together: Less 710, Automake
+1.20, Flex 2.6.13, Groff 1.25.0, Pkgconf 3.0.10, elfutils 0.197, LZ4
+1.11.1, GRUB 2.16, Gzip 1.15, Iana-Etc 20261106, IPRoute2 7.3.0, Kmod
+34.3, man-pages 6.20, Shadow 4.20.3, systemd 262.2, and tzdata 2026f. The
+kernel and its UAPI headers stay on the 6.12 series, at 6.12.119. Releases
+newer than the book are not taken. The inventory lists the versions.
 
 CPS refused redirected source URLs when these recipes were converted, so
 where upstream redirects, recipes use

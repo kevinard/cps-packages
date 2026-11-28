@@ -3,7 +3,7 @@ schema-version 1 kind="build-recipe"
 // batch rust-graphics-inputs-foundation). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libjxl.html#libjxl
-build architecture="x86_64" epoch=1782923819 {
+build architecture="x86_64" epoch=1794395810 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
@@ -23,11 +23,11 @@ build architecture="x86_64" epoch=1782923819 {
         package "apps/libwebp-tools"
         package "library/zlib"
     }
-    version "0.12.0-1" upstream-version="0.12.0"
+    version "0.13.0-1" upstream-version="0.13.0"
     manifest "package.kdl" sha256="c5b06f68f2a7dbca3959a4b4f46b372f80baf18f32ba9bf461a8179233279242"
     manifest "apps-libjxl-tools.kdl" sha256="483c591195731b6734fc555f265d910319628837af782a3fbf74f4f0f1964780"
-    source "libjxl-0.12.0.tar.gz" size=1698757 sha256="03e9be69a30be4011f559da75328b6d7cea8ad921fabfbd551ce10bf45cdc992" {
-        url "https://github.com/libjxl/libjxl/archive/v0.12.0/libjxl-0.12.0.tar.gz"
+    source "libjxl-0.13.0.tar.gz" size=1734982 sha256="24d18c9af2d1f5a17730b3f8d3f70a5c16e5ac303f5d9d5fe9dc00cf7ca82af2" {
+        url "https://codeload.github.com/libjxl/libjxl/tar.gz/refs/tags/v0.13.0"
     }
     source "googletest-6910c9d9165801d8827d628cb72eb7ea9dd538c5.tar.gz" size=877456 sha256="bde221be7f3841fcbc3971665d77d717116394a42155d988ee6407dfc39f1f09" {
         url "https://github.com/google/googletest/archive/6910c9d9165801d8827d628cb72eb7ea9dd538c5.tar.gz"
@@ -51,7 +51,7 @@ build architecture="x86_64" epoch=1782923819 {
     name=libjxl
     build=/build/libjxl
     mkdir -p "$build"
-    tar -xf /sources/libjxl-0.12.0.tar.gz -C "$build" --strip-components=1
+    tar -xf /sources/libjxl-0.13.0.tar.gz -C "$build" --strip-components=1
     cd "$build"
     install -dm755 third_party/googletest
     tar -xf /sources/googletest-6910c9d9165801d8827d628cb72eb7ea9dd538c5.tar.gz -C third_party/googletest --strip-components=1

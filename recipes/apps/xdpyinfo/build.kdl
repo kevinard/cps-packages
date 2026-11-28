@@ -27,7 +27,7 @@ build architecture="x86_64" epoch=1753572155 {
     version "1.4.0-1" upstream-version="1.4.0"
     manifest "package.kdl" sha256="9441df6c79da7b88998aa58287900eebecda266f0c34ae71a2b0cd43211f83b8"
     source "xdpyinfo-1.4.0.tar.xz" size=144060 sha256="dc1de6e6e091ed46c4837b0ae9811e8182f7be0d2af638cab3e530ff081a48b6" {
-        url "https://www.x.org/pub/individual/app/xdpyinfo-1.4.0.tar.xz"
+        url "https://xorg.freedesktop.org/archive/individual/app/xdpyinfo-1.4.0.tar.xz"
     }
     script """
     set -o pipefail

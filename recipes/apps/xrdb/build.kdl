@@ -17,7 +17,7 @@ build architecture="x86_64" epoch=1783638806 {
     version "1.2.3-1" upstream-version="1.2.3"
     manifest "package.kdl" sha256="b9cee532c1bf504b10cee243031f01d565374314ac50dea0cda657a4ee19b5d5"
     source "xrdb-1.2.3.tar.xz" size=144084 sha256="c88f560243278c896ce4fc92ae5a45a2b505a316ffa427fe55b02e5d5914c4e4" {
-        url "https://www.x.org/pub/individual/app/xrdb-1.2.3.tar.xz"
+        url "https://xorg.freedesktop.org/archive/individual/app/xrdb-1.2.3.tar.xz"
     }
     script """
     set -o pipefail

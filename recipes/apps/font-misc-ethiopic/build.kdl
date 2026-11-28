@@ -17,7 +17,7 @@ build architecture="x86_64" epoch=1677545018 {
     version "1.0.5-1" upstream-version="1.0.5"
     manifest "package.kdl" sha256="bddbea5954d4385d29474955f5cdbd4e053e617d65955f91a864f1cd405025e3"
     source "font-misc-ethiopic-1.0.5.tar.xz" size=222624 sha256="4749a7e6e1a1eef6c91fcc9a04e8b1c0ed027d40c1599e5a6c93270d8469b612" {
-        url "https://www.x.org/pub/individual/font/font-misc-ethiopic-1.0.5.tar.xz"
+        url "https://xorg.freedesktop.org/archive/individual/font/font-misc-ethiopic-1.0.5.tar.xz"
     }
     script """
     set -o pipefail

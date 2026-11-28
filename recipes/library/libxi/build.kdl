@@ -3,7 +3,7 @@ schema-version 1 kind="build-recipe"
 // batch xorg-libraries). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7lib.html#xorg7-lib
-build architecture="x86_64" epoch=1779063351 {
+build architecture="x86_64" epoch=1792180261 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
@@ -14,10 +14,10 @@ build architecture="x86_64" epoch=1779063351 {
         package "devel/xorg-build-config"
         package "devel/xorgproto"
     }
-    version "1.8.3-1" upstream-version="1.8.3"
+    version "1.8.4-1" upstream-version="1.8.4"
     manifest "package.kdl" sha256="929f7aa7c77c6c45426ffd7cf1752a606a92a808e0d67267b7f4d9c9746d82b8"
-    source "libXi-1.8.3.tar.xz" size=411684 sha256="7ad60056f01af4f786cfe93b3a7707447711626fc8da2637bec71a90409babe5" {
-        url "https://www.x.org/pub/individual/lib/libXi-1.8.3.tar.xz"
+    source "libXi-1.8.4.tar.xz" size=422212 sha256="ddd6057b89a91903bc2f884d55c8467440906945e482c36547260dff28661afc" {
+        url "https://xorg.freedesktop.org/archive/individual/lib/libXi-1.8.4.tar.xz"
     }
     script """
     set -o pipefail
@@ -30,9 +30,9 @@ build architecture="x86_64" epoch=1779063351 {
     cd /sources
     build=/build/libxi
     mkdir -p "$build"
-    tar -xf /sources/libXi-1.8.3.tar.xz -C "$build" --strip-components=1
+    tar -xf /sources/libXi-1.8.4.tar.xz -C "$build" --strip-components=1
     cd "$build"
-    ./configure $XORG_CONFIG --docdir="$XORG_PREFIX/share/doc/libXi-1.8.3"
+    ./configure $XORG_CONFIG --docdir="$XORG_PREFIX/share/doc/libXi-1.8.4"
     make
     status=0
     run_test make check || status=$?

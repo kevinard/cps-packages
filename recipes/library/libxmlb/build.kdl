@@ -3,7 +3,7 @@ schema-version 1 kind="build-recipe"
 // batch glib-consumers). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libxmlb.html#libxmlb
-build architecture="x86_64" epoch=1785164515 {
+build architecture="x86_64" epoch=1794324415 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
@@ -12,11 +12,11 @@ build architecture="x86_64" epoch=1785164515 {
         package "library/xz"
         package "library/zstd"
     }
-    version "0.3.29-1" upstream-version="0.3.29"
+    version "0.3.30-1" upstream-version="0.3.30"
     manifest "package.kdl" sha256="a7de842734a4bcb786bc974556fd9925068cd9cde6101d21a5ef8e89074e11d5"
     manifest "apps-libxmlb-tools.kdl" sha256="04280938ed008deea42167dda6ced43994b02d9f091228d8dd5ef31ccad01490"
-    source "libxmlb-0.3.29.tar.xz" size=108240 sha256="448294be33bfae62f00fa66e506f1cae80237ce71b7ab6530aefa75005eeb08a" {
-        url "https://github.com/hughsie/libxmlb/releases/download/0.3.29/libxmlb-0.3.29.tar.xz"
+    source "libxmlb-0.3.30.tar.xz" size=117916 sha256="2cb894b873aac5fc9e9b6228d4e795f7236d16e429ed2de8f95179a131be3a68" {
+        url "https://github.com/hughsie/libxmlb/releases/download/0.3.30/libxmlb-0.3.30.tar.xz"
     }
     script """
     set -o pipefail
@@ -28,7 +28,7 @@ build architecture="x86_64" epoch=1785164515 {
     cd /sources
     build=/build/libxmlb
     mkdir -p "$build"
-    tar -xf /sources/libxmlb-0.3.29.tar.xz -C "$build" --strip-components=1
+    tar -xf /sources/libxmlb-0.3.30.tar.xz -C "$build" --strip-components=1
     cd "$build"
     meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload -D gtkdoc=false
     ninja -C build -j "$CPS_BUILD_JOBS"

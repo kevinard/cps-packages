@@ -18,7 +18,7 @@ build architecture="x86_64" epoch=1677526875 {
     version "1.0.4-1" upstream-version="1.0.4"
     manifest "package.kdl" sha256="f1eae3d90b8838174bde458f48203e933d9987a203b9172642319f902bb13cec"
     source "font-adobe-100dpi-1.0.4.tar.xz" size=886528 sha256="b67aff445e056328d53f9732d39884f55dd8d303fc25af3dbba33a8ba35a9ccf" {
-        url "https://www.x.org/pub/individual/font/font-adobe-100dpi-1.0.4.tar.xz"
+        url "https://xorg.freedesktop.org/archive/individual/font/font-adobe-100dpi-1.0.4.tar.xz"
     }
     script """
     set -o pipefail

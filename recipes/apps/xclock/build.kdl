@@ -22,7 +22,7 @@ build architecture="x86_64" epoch=1784391268 {
     version "1.2.1-1" upstream-version="1.2.1"
     manifest "package.kdl" sha256="531357f264aecfeb2633d42e5b5430d92d8970ad6ef04d09b063aec0d093c8d3"
     source "xclock-1.2.1.tar.xz" size=180196 sha256="e326cac20f7ad2af5412b9c4b70b1c3d392e08cd3cc6246e0a77b7c3935a4851" {
-        url "https://www.x.org/pub/individual/app/xclock-1.2.1.tar.xz"
+        url "https://xorg.freedesktop.org/archive/individual/app/xclock-1.2.1.tar.xz"
     }
     script """
     set -o pipefail

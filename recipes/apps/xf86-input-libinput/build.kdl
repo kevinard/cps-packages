@@ -18,7 +18,7 @@ build architecture="x86_64" epoch=1728965291 {
     version "1.5.0-1" upstream-version="1.5.0"
     manifest "package.kdl" sha256="d2301a7b783a39a759124c858021b1fb5050b3f4d7aaa40f5d237e7629b4181a"
     source "xf86-input-libinput-1.5.0.tar.xz" size=330088 sha256="2524c35f196554ea11aef3bba1cf324759454e1d49f98ac026ace2f6003580e6" {
-        url "https://www.x.org/pub/individual/driver/xf86-input-libinput-1.5.0.tar.xz"
+        url "https://xorg.freedesktop.org/archive/individual/driver/xf86-input-libinput-1.5.0.tar.xz"
     }
     script """
     set -o pipefail

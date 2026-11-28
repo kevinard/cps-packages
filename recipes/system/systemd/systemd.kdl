@@ -2,7 +2,7 @@ schema-version 1 kind="package-manifest"
 package "system/systemd" publisher="canopa" summary="System and service manager, udev, systemd-boot, and kernel-install" license="LGPL-2.1-or-later AND GPL-2.0-or-later" homepage="https://systemd.io/" {
     require "system/glibc"
     require "system/util-linux"
-    require "library/libseccomp" version=">=2.6.1-1"
+    require "library/libseccomp" version=">=2.6.2-1"
     require "library/systemd" version="={version}"
     // systemd-user includes Linux-PAM's system-account policy.
     require "library/linux-pam"

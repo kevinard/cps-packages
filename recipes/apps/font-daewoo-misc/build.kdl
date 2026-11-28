@@ -18,7 +18,7 @@ build architecture="x86_64" epoch=1677543044 {
     version "1.0.4-1" upstream-version="1.0.4"
     manifest "package.kdl" sha256="5e5434d1925da9769073ed10bbfd379673b63fe8c5b7e89f60bdff4efbcba55c"
     source "font-daewoo-misc-1.0.4.tar.xz" size=493896 sha256="f63c8b3dc8f30098cb868b7db2c2c0c8b5b3fd2cefd044035697a43d4c7a4f31" {
-        url "https://www.x.org/pub/individual/font/font-daewoo-misc-1.0.4.tar.xz"
+        url "https://xorg.freedesktop.org/archive/individual/font/font-daewoo-misc-1.0.4.tar.xz"
     }
     script """
     set -o pipefail

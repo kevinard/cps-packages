@@ -3,16 +3,16 @@ schema-version 1 kind="build-recipe"
 // batch perl-network). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/perl-modules.html#perl-net-dns
-build architecture="x86_64" epoch=1788264596 {
+build architecture="x86_64" epoch=1795177677 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
         package "library/perl-digest-hmac"
     }
-    version "1.57-1" upstream-version="1.57"
+    version "1.58-1" upstream-version="1.58"
     manifest "package.kdl" sha256="f5c0f8b697b6ba0bffedc3da592b66960bf9d5d42c326c72a0394884dcfcd2b6"
-    source "Net-DNS-1.57.tar.gz" size=267831 sha256="7c98de329cb5d6a99abbb03aaad2866cb041092ed9936a7246908e170005b058" {
-        url "https://www.cpan.org/authors/id/N/NL/NLNETLABS/Net-DNS-1.57.tar.gz"
+    source "Net-DNS-1.58.tar.gz" size=268477 sha256="6335e9e253bc457c7f7e26aaef673c613f62bde26ab8d1cbdd3ddfeb402871a7" {
+        url "https://www.cpan.org/authors/id/N/NL/NLNETLABS/Net-DNS-1.58.tar.gz"
     }
     script """
     set -o pipefail
@@ -25,7 +25,7 @@ build architecture="x86_64" epoch=1788264596 {
     cd /sources
     build=/build/perl-net-dns
     mkdir -p "$build"
-    tar -xf Net-DNS-1.57.tar.gz -C "$build" --strip-components=1
+    tar -xf Net-DNS-1.58.tar.gz -C "$build" --strip-components=1
     cd "$build"
     # Keep site manuals distinct from dual-life modules in the Perl core.
     perl Makefile.PL MAN3EXT=3pm

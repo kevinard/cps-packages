@@ -15,7 +15,7 @@ build architecture="x86_64" epoch=1769385400 {
     version "1.2.0-1" upstream-version="1.2.0"
     manifest "package.kdl" sha256="4fa81d88cc1d9f6e89c8756d41dd00a82a4378d431b13b5fd2653101105738fd"
     source "libxkbfile-1.2.0.tar.xz" size=57856 sha256="7f71884e5faf56fb0e823f3848599cf9b5a9afce51c90982baeb64f635233ebf" {
-        url "https://www.x.org/pub/individual/lib/libxkbfile-1.2.0.tar.xz"
+        url "https://xorg.freedesktop.org/archive/individual/lib/libxkbfile-1.2.0.tar.xz"
     }
     script """
     set -o pipefail

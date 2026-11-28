@@ -17,7 +17,7 @@ build architecture="x86_64" epoch=1677171484 {
     version "1.0.7-1" upstream-version="1.0.7"
     manifest "package.kdl" sha256="d4820296fbacd828759382cd535c813212f12f0d6b4162976edef7c0856c4b48"
     source "xcursor-themes-1.0.7.tar.xz" size=1490616 sha256="95bae8f48823d894a05bf42dfbf453674ab7dbdeb11e2bc079e8525ad47378c8" {
-        url "https://www.x.org/pub/individual/data/xcursor-themes-1.0.7.tar.xz"
+        url "https://xorg.freedesktop.org/archive/individual/data/xcursor-themes-1.0.7.tar.xz"
     }
     script """
     set -o pipefail

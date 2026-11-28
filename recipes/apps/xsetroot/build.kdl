@@ -19,7 +19,7 @@ build architecture="x86_64" epoch=1783704593 {
     version "1.1.4-1" upstream-version="1.1.4"
     manifest "package.kdl" sha256="9557edc5a4233e303cd960c577ed37b8554b7ca8be24a81b99194a720fa09e52"
     source "xsetroot-1.1.4.tar.xz" size=129272 sha256="1315a3f7e9abe06357363b93461e272601f67225ce0bc075c430cce35073362b" {
-        url "https://www.x.org/pub/individual/app/xsetroot-1.1.4.tar.xz"
+        url "https://xorg.freedesktop.org/archive/individual/app/xsetroot-1.1.4.tar.xz"
     }
     script """
     set -o pipefail

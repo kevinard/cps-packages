@@ -16,7 +16,7 @@ build architecture="x86_64" epoch=1769382219 {
     version "1.1.7-1" upstream-version="1.1.7"
     manifest "package.kdl" sha256="69e25a5155f67d5359f911653fa058afbc4a5650379d1b46c92df427bf09c71f"
     source "libXdamage-1.1.7.tar.xz" size=265336 sha256="127067f521d3ee467b97bcb145aeba1078e2454d448e8748eb984d5b397bde24" {
-        url "https://www.x.org/pub/individual/lib/libXdamage-1.1.7.tar.xz"
+        url "https://xorg.freedesktop.org/archive/individual/lib/libXdamage-1.1.7.tar.xz"
     }
     script """
     set -o pipefail

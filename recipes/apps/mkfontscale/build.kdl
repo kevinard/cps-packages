@@ -19,7 +19,7 @@ build architecture="x86_64" epoch=1776551129 {
     version "1.2.4-1" upstream-version="1.2.4"
     manifest "package.kdl" sha256="b2231f4b62baa7c9c7bbe657321e16c0d529fa58e8fdf2131d0c2c4d372d96f0"
     source "mkfontscale-1.2.4.tar.xz" size=152700 sha256="a01492a17a9b6c0ee3f92ee578850e305315b9f298da5f006a1cd4b51db01a5e" {
-        url "https://www.x.org/pub/individual/app/mkfontscale-1.2.4.tar.xz"
+        url "https://xorg.freedesktop.org/archive/individual/app/mkfontscale-1.2.4.tar.xz"
     }
     script """
     set -o pipefail

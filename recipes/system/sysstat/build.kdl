@@ -3,17 +3,17 @@ schema-version 1 kind="build-recipe"
 // batch system-network-utilities). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/sysstat.html#sysstat
-build architecture="x86_64" epoch=1765097005 {
+build architecture="x86_64" epoch=1794740251 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
         package "library/lm-sensors"
         package "system/lm-sensors"
     }
-    version "12.7.9-1" upstream-version="12.7.9"
+    version "12.8.1-1" upstream-version="12.8.1"
     manifest "package.kdl" sha256="325ae605fc332d64474f720c1957fadf08d51b89fe0fb580fb6dee329f18d408"
-    source "sysstat-12.7.9.tar.xz" size=935912 sha256="9896143f0dba8d130eabae276d0362c6d4303295612ab9bf060eae225eb766fd" {
-        url "https://sysstat.github.io/sysstat-packages/sysstat-12.7.9.tar.xz"
+    source "sysstat-12.8.1.tar.xz" size=952368 sha256="d068da50bca2c7aa866d03d4d468dd902c2abb1292832ce3ed4e11366058ba57" {
+        url "https://sysstat.github.io/sysstat-packages/sysstat-12.8.1.tar.xz"
     }
     script """
     set -o pipefail
@@ -21,16 +21,19 @@ build architecture="x86_64" epoch=1765097005 {
     cd /sources
     build=/build/sysstat
     mkdir -p "$build"
-    tar -xf /sources/sysstat-12.7.9.tar.xz -C "$build" --strip-components=1
+    tar -xf /sources/sysstat-12.8.1.tar.xz -C "$build" --strip-components=1
     cd "$build"
-    sa_lib_dir=/usr/lib/sa sa_dir=/var/log/sa conf_dir=/etc/sysstat ./configure --prefix=/usr --disable-file-attr
+    # Since 12.8.0, make install also installs the systemd units, timers and
+    # sleep hook (automated sar reporting is on by default). Name the
+    # directories, as systemd.pc is not in the toolchain, and copy only, so
+    # make install does not run systemctl enable.
+    sa_lib_dir=/usr/lib/sa sa_dir=/var/log/sa conf_dir=/etc/sysstat ./configure --prefix=/usr --disable-file-attr \\
+        --enable-copy-only \\
+        --with-systemdsystemunitdir=/usr/lib/systemd/system \\
+        --with-systemdsleepdir=/usr/lib/systemd/system-sleep
     make
     # Test note from canopa-linux: The book states that its test suite does not work. No upstream passes claimed. Installed live CPU/process/disk reporting, binary activity-file round trips, tmpfiles and native service acceptance are required.
     make DESTDIR="$DESTDIR" install
-    install -Dm644 sysstat.service "$DESTDIR/usr/lib/systemd/system/sysstat.service"
-    for name in collect rotate summary; do
-     install -m644 "cron/sysstat-$name.service" "cron/sysstat-$name.timer" "$DESTDIR/usr/lib/systemd/system/"
-    done
     sed -i '/^Also=/d' "$DESTDIR/usr/lib/systemd/system/sysstat.service"
     # Statistics are mutable runtime data. Keep the staged /var tree empty.
     rmdir "$DESTDIR/var/log/sa" "$DESTDIR/var/log" "$DESTDIR/var"

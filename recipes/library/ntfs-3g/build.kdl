@@ -3,17 +3,21 @@ schema-version 1 kind="build-recipe"
 // batch numeric-device-runtime). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/ntfs-3g.html#ntfs-3g
-build architecture="x86_64" epoch=1783440640 {
+build architecture="x86_64" epoch=1790655833 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
         package "system/util-linux"
+        package "library/libgcrypt"
+        package "apps/libgcrypt-tools"
+        package "library/gnutls"
+        package "apps/gnutls"
     }
-    version "2026.7.7-1" upstream-version="2026.7.7"
+    version "2026.9.28-1" upstream-version="2026.9.28"
     manifest "package.kdl" sha256="8e2bf09368f4605cef285ad918f15ad15288c3f4025a4d331a277f800b547fb5"
     manifest "system-ntfs-3g.kdl" sha256="0824022cec6f7602397b037d601d9f368c220593afdd07ef39d70f66acc1a344"
-    source "ntfs-3g-2026.7.7.tar.gz" size=904838 sha256="7742bfe3399a7b2f677fea8aa193dc21d38112d77ae8beb0fb66aaf550f72c1d" {
-        url "https://github.com/tuxera/ntfs-3g/archive/2026.7.7/ntfs-3g-2026.7.7.tar.gz"
+    source "ntfs-3g_ntfsprogs-2026.9.28.tgz" size=1343029 sha256="350d9415c59f7c3fa74e23985ad2d56423c6a168337368f672e2e362d8f295c8" {
+        url "https://download.tuxera.com/opensource/ntfs-3g_ntfsprogs-2026.9.28.tgz"
     }
     script """
     set -o pipefail
@@ -25,10 +29,10 @@ build architecture="x86_64" epoch=1783440640 {
     cd /sources
     build=/build/ntfs-3g
     mkdir -p "$build"
-    tar -xf /sources/ntfs-3g-2026.7.7.tar.gz -C "$build" --strip-components=1
+    tar -xf /sources/ntfs-3g_ntfsprogs-2026.9.28.tgz -C "$build" --strip-components=1
     cd "$build"
-    ./autogen.sh
-    ./configure --prefix=/usr --disable-static --with-fuse=internal --docdir=/usr/share/doc/ntfs-3g-2026.7.7
+    # --enable-crypto (ntfsdecrypt) needs GnuTLS as well as libgcrypt.
+    ./configure --prefix=/usr --disable-static --enable-crypto --with-fuse=internal --docdir=/usr/share/doc/ntfs-3g-2026.9.28
     make
     make DESTDIR="$DESTDIR" install
     # Normalize the upstream root directories into the merged-/usr layout.

@@ -1,7 +1,6 @@
 schema-version 1 kind="package-manifest"
 package "apps/mesa" publisher="canopa" summary="OpenGL, EGL, Gallium and Vulkan graphics drivers (tools)" license="LicenseRef-mesa-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/mesa.html#mesa" {
     require "system/glibc"
-    require "devel/libclc"
     require "devel/spirv-llvm-translator"
     require "library/mesa" version="={version}"
     collect "usr/bin/**"

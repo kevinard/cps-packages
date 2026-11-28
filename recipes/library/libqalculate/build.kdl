@@ -3,7 +3,7 @@ schema-version 1 kind="build-recipe"
 // batch core-utilities). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libqalculate.html#libqalculate
-build architecture="x86_64" epoch=1783881285 {
+build architecture="x86_64" epoch=1791258127 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
@@ -20,11 +20,11 @@ build architecture="x86_64" epoch=1783881285 {
         package "system/ncurses-tools"
         package "library/readline"
     }
-    version "5.12.0-1" upstream-version="5.12.0"
+    version "5.13.1-1" upstream-version="5.13.1"
     manifest "package.kdl" sha256="4e288a190679bb5d82844ca451c167378ba15637460284eb9313a1c19c145792"
     manifest "apps-libqalculate-tools.kdl" sha256="7813216e6c25c3c26af76760c387f03519eb976f79bf5942b75caf6380924fe0"
-    source "libqalculate-5.12.0.tar.gz" size=3597692 sha256="f3dfdcf97d5a9e3a5bc0ebe66afd184721b606276eee3ba0ada8c92a5e71d44c" {
-        url "https://github.com/Qalculate/libqalculate/releases/download/v5.12.0/libqalculate-5.12.0.tar.gz"
+    source "libqalculate-5.13.1.tar.gz" size=3585122 sha256="cf8d3eaf3d85030115701e997b6585e69573e71add88e7758486c5d1b01d3cc3" {
+        url "https://github.com/Qalculate/libqalculate/releases/download/v5.13.1/libqalculate-5.13.1.tar.gz"
     }
     script """
     set -o pipefail
@@ -37,9 +37,9 @@ build architecture="x86_64" epoch=1783881285 {
     cd /sources
     build=/build/libqalculate
     mkdir -p "$build"
-    tar -xf libqalculate-5.12.0.tar.gz -C "$build" --strip-components=1
+    tar -xf libqalculate-5.13.1.tar.gz -C "$build" --strip-components=1
     cd "$build"
-    ./configure --prefix=/usr --disable-static --docdir=/usr/share/doc/libqalculate-5.12.0
+    ./configure --prefix=/usr --disable-static --docdir=/usr/share/doc/libqalculate-5.13.1
     make
     run_test make check
     make DESTDIR="$DESTDIR" install

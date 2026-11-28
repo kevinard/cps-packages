@@ -17,7 +17,7 @@ build architecture="x86_64" epoch=1677547283 {
     version "1.0.5-1" upstream-version="1.0.5"
     manifest "package.kdl" sha256="1fa6a0f9251982a2ddba338b918c8ea235a7937413d31a623e259595c8d5fdb2"
     source "font-xfree86-type1-1.0.5.tar.xz" size=120500 sha256="a93c2c788a5ea1c002af7c8662cf9d9821fb1df51b8d2b2c5e0026dfdfea4837" {
-        url "https://www.x.org/pub/individual/font/font-xfree86-type1-1.0.5.tar.xz"
+        url "https://xorg.freedesktop.org/archive/individual/font/font-xfree86-type1-1.0.5.tar.xz"
     }
     script """
     set -o pipefail

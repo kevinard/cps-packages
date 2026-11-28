@@ -17,7 +17,7 @@ build architecture="x86_64" epoch=1769387147 {
     version "1.5.5-1" upstream-version="1.5.5"
     manifest "package.kdl" sha256="293cf1ababca1991a752635815afe827be42ba1dad0b292fcc68728107d29c87"
     source "libXrandr-1.5.5.tar.xz" size=288912 sha256="72b922c2e765434e9e9f0960148070bd4504b288263e2868a4ccce1b7cf2767a" {
-        url "https://www.x.org/pub/individual/lib/libXrandr-1.5.5.tar.xz"
+        url "https://xorg.freedesktop.org/archive/individual/lib/libXrandr-1.5.5.tar.xz"
     }
     script """
     set -o pipefail

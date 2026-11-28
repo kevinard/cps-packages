@@ -15,7 +15,7 @@ build architecture="x86_64" epoch=1722557671 {
     version "1.0.10-1" upstream-version="1.0.10"
     manifest "package.kdl" sha256="036b9423bccba733f7741d7776a3b4caf5163208c16a42517106731a8bc74636"
     source "libFS-1.0.10.tar.xz" size=293016 sha256="9babbd3c86069c98563da044045fdc0ece4ec0c93dcdd2c68aa74eb34b4f3b77" {
-        url "https://www.x.org/pub/individual/lib/libFS-1.0.10.tar.xz"
+        url "https://xorg.freedesktop.org/archive/individual/lib/libFS-1.0.10.tar.xz"
     }
     script """
     set -o pipefail

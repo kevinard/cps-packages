@@ -2,15 +2,15 @@ schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/libunistring 1.4.2-1 (BLFS 13.1-systemd,
 // batch first-batch). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
-build architecture="x86_64" epoch=1771888317 {
+build architecture="x86_64" epoch=1792273851 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
     }
-    version "1.4.2-1" upstream-version="1.4.2"
+    version "1.5-1" upstream-version="1.5"
     manifest "package.kdl" sha256="8c28f18569da7cffc46b9c26b32ef9c775293528259b91549572313a4a2c86e6"
-    source "libunistring-1.4.2.tar.xz" size=2786084 sha256="5b46e74377ed7409c5b75e7a96f95377b095623b689d8522620927964a41499c" {
-        url "https://ftpmirror.gnu.org/libunistring/libunistring-1.4.2.tar.xz"
+    source "libunistring-1.5.tar.xz" size=2856424 sha256="fe89007a8a414ae4790b816b86859e877d3ab135db3c37f06541ff7e85ac344b" {
+        url "https://ftpmirror.gnu.org/libunistring/libunistring-1.5.tar.xz"
     }
     script """
     set -o pipefail
@@ -22,9 +22,9 @@ build architecture="x86_64" epoch=1771888317 {
     cd /sources
     build=/build/libunistring
     mkdir -p "$build"
-    tar -xf libunistring-1.4.2.tar.xz -C "$build" --strip-components=1
+    tar -xf libunistring-1.5.tar.xz -C "$build" --strip-components=1
     cd "$build"
-    ./configure --prefix=/usr --disable-static --docdir=/usr/share/doc/libunistring-1.4.2
+    ./configure --prefix=/usr --disable-static --docdir=/usr/share/doc/libunistring-1.5
     make
     run_test make check
     make DESTDIR="$DESTDIR" install

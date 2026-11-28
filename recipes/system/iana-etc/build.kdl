@@ -1,24 +1,24 @@
 schema-version 1 kind="build-recipe"
 // Converted from Canopa LFS 13.1-systemd; redirected archives use the
 // byte-verified LFS source mirror. Security updates are recorded in the migration guide.
-build architecture="x86_64" epoch=1700000000 {
+build architecture="x86_64" epoch=1794130434 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "system/filesystem"
         package "build/base"
     }
-    version "20260805-1" upstream-version="20260805"
+    version "20261106-1" upstream-version="20261106"
     manifest "package.kdl" sha256="849897447ee1e10721f884ba3282eb5e78d76f4842fe35f6ba96306b48ffe053"
-    source "iana-etc-20260805.tar.gz" size=610207 sha256="29270860664e324107537f32ea476a333ca52d71b59c74bc06ecc3b0fa9cf490" {
-        url "https://ftp.osuosl.org/pub/lfs/lfs-packages/13.1/iana-etc-20260805.tar.gz"
+    source "iana-etc-20261106.tar.gz" size=611506 sha256="933a46404c521996e94d2374af5d9dfface321c522b6ee710f180326d45a60df" {
+        url "https://github.com/Mic92/iana-etc/releases/download/20261106/iana-etc-20261106.tar.gz"
     }
     script """
     export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"
     export CXXFLAGS="$CFLAGS"
     export LDFLAGS="-Wl,--build-id -Wl,-z,relro,-z,now"
     mkdir -p "$DESTDIR"/usr/{bin,lib/pkgconfig,include,share/{doc,info,man}} "$DESTDIR/etc"
-    tar -xf "$CPS_SOURCES/iana-etc-20260805.tar.gz"
-    cd "iana-etc-20260805"
+    tar -xf "$CPS_SOURCES/iana-etc-20261106.tar.gz"
+    cd "iana-etc-20261106"
     test -s services && test -s protocols
     grep -q '^ssh[[:space:]]*22/tcp' services
     grep -q '^tcp[[:space:]]*6' protocols
@@ -46,6 +46,6 @@ build architecture="x86_64" epoch=1700000000 {
     rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
     
     install -d "$DESTDIR/usr/share/licenses/iana-etc"
-    find /build/iana-etc-20260805 -maxdepth 1 -type f \\( -iname "COPYING*" -o -iname "LICENSE*" -o -iname "COPYRIGHT*" \\) -exec install -m644 {} "$DESTDIR/usr/share/licenses/iana-etc/" \\;
+    find /build/iana-etc-20261106 -maxdepth 1 -type f \\( -iname "COPYING*" -o -iname "LICENSE*" -o -iname "COPYRIGHT*" \\) -exec install -m644 {} "$DESTDIR/usr/share/licenses/iana-etc/" \\;
     """
 }

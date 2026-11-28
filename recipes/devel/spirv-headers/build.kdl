@@ -3,16 +3,16 @@ schema-version 1 kind="build-recipe"
 // batch core-utilities). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/spirv-headers.html#spirv-headers
-build architecture="x86_64" epoch=1783525793 {
+build architecture="x86_64" epoch=1787769682 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
         package "devel/cmake"
     }
-    version "1.4.357.0-1" upstream-version="1.4.357.0"
+    version "1.4.363.0-1" upstream-version="1.4.363.0"
     manifest "package.kdl" sha256="5470c6663430c5a284330463a2845621f19d345b62550428828ca4a8c5157653"
-    source "SPIRV-Headers-vulkan-sdk-1.4.357.0.tar.gz" size=571830 sha256="4d703067a7e06331ccb37bdfed3f9b7879cc61969a2689ae95c95db34a47ff07" {
-        url "https://github.com/KhronosGroup/SPIRV-Headers/archive/vulkan-sdk-1.4.357.0/SPIRV-Headers-vulkan-sdk-1.4.357.0.tar.gz"
+    source "SPIRV-Headers-vulkan-sdk-1.4.363.0.tar.gz" size=594073 sha256="5b3a0d099f5c7649e29c0938476c462e71d66ad89a0bde42fa1ba3eb476956c9" {
+        url "https://codeload.github.com/KhronosGroup/SPIRV-Headers/tar.gz/refs/tags/vulkan-sdk-1.4.363.0"
     }
     script """
     set -o pipefail
@@ -25,7 +25,7 @@ build architecture="x86_64" epoch=1783525793 {
     cd /sources
     build=/build/spirv-headers
     mkdir -p "$build"
-    tar -xf SPIRV-Headers-vulkan-sdk-1.4.357.0.tar.gz -C "$build" --strip-components=1
+    tar -xf SPIRV-Headers-vulkan-sdk-1.4.363.0.tar.gz -C "$build" --strip-components=1
     cd "$build"
     mkdir build
     cd build

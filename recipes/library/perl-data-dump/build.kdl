@@ -3,15 +3,15 @@ schema-version 1 kind="build-recipe"
 // batch perl-data). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/perl-modules.html#perl-data-dump
-build architecture="x86_64" epoch=1624680262 {
+build architecture="x86_64" epoch=1795488129 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
     }
-    version "1.25-1" upstream-version="1.25"
+    version "1.28-1" upstream-version="1.28"
     manifest "package.kdl" sha256="264b215b3cd22e114a4cdf60c5f9c8ff94daa06d7e5f54bcbcba5b22565e4325"
-    source "Data-Dump-1.25.tar.gz" size=20912 sha256="a4aa6e0ddbf39d5ad49bddfe0f89d9da864e3bc00f627125d1bc580472f53fbd" {
-        url "https://www.cpan.org/authors/id/G/GA/GARU/Data-Dump-1.25.tar.gz"
+    source "Data-Dump-1.28.tar.gz" size=22695 sha256="2ce73373892b9b70170678530dac192ec3dfe9148bb06fec7becba536fc040df" {
+        url "https://www.cpan.org/authors/id/G/GA/GARU/Data-Dump-1.28.tar.gz"
     }
     script """
     set -o pipefail
@@ -24,7 +24,7 @@ build architecture="x86_64" epoch=1624680262 {
     cd /sources
     build=/build/perl-data-dump
     mkdir -p "$build"
-    tar -xf Data-Dump-1.25.tar.gz -C "$build" --strip-components=1
+    tar -xf Data-Dump-1.28.tar.gz -C "$build" --strip-components=1
     cd "$build"
     perl Makefile.PL
     make

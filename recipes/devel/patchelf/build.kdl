@@ -3,15 +3,15 @@ schema-version 1 kind="build-recipe"
 // batch system-libraries). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/patchelf.html#patchelf
-build architecture="x86_64" epoch=1783373888 {
+build architecture="x86_64" epoch=1793396696 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
     }
-    version "0.19.1-1" upstream-version="0.19.1"
+    version "0.19.3-1" upstream-version="0.19.3"
     manifest "package.kdl" sha256="910b5b7a2e7768c9baa50a33230eaf1d58745c9ec7462bb3fcb151ece73c442b"
-    source "patchelf-0.19.1.tar.gz" size=485565 sha256="491108728f120ce05b539934b41a750235031a6df8abc6b47e57aff7de15094d" {
-        url "https://github.com/NixOS/patchelf/releases/download/0.19.1/patchelf-0.19.1.tar.gz"
+    source "patchelf-0.19.3.tar.gz" size=492713 sha256="fac76a3c0b730e8d53ea1d10cd6015322d78c9900af91736f2cca51d5837b612" {
+        url "https://github.com/NixOS/patchelf/releases/download/0.19.3/patchelf-0.19.3.tar.gz"
     }
     script """
     set -o pipefail
@@ -23,9 +23,9 @@ build architecture="x86_64" epoch=1783373888 {
     cd /sources
     build=/build/patchelf
     mkdir -p "$build"
-    tar -xf patchelf-0.19.1.tar.gz -C "$build" --strip-components=1
+    tar -xf patchelf-0.19.3.tar.gz -C "$build" --strip-components=1
     cd "$build"
-    ./configure --prefix=/usr --docdir=/usr/share/doc/patchelf-0.19.1
+    ./configure --prefix=/usr --docdir=/usr/share/doc/patchelf-0.19.3
     make
     run_test bash -c 'LC_ALL=C make check'
     make DESTDIR="$DESTDIR" install

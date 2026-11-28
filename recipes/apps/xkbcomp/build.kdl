@@ -17,7 +17,7 @@ build architecture="x86_64" epoch=1764734667 {
     version "1.5.0-1" upstream-version="1.5.0"
     manifest "package.kdl" sha256="0c918e8c9fb04904cc5f3c9b16734ba81dacb2b6ab4829a91124ce51b8e533a5"
     source "xkbcomp-1.5.0.tar.xz" size=247996 sha256="2ac31f26600776db6d9cd79b3fcd272263faebac7eb85fb2f33c7141b8486060" {
-        url "https://www.x.org/pub/individual/app/xkbcomp-1.5.0.tar.xz"
+        url "https://xorg.freedesktop.org/archive/individual/app/xkbcomp-1.5.0.tar.xz"
     }
     script """
     set -o pipefail

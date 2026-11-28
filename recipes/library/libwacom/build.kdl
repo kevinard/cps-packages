@@ -3,7 +3,7 @@ schema-version 1 kind="build-recipe"
 // batch desktop-accessibility-foundation). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libwacom.html#libwacom
-build architecture="x86_64" epoch=1784517249 {
+build architecture="x86_64" epoch=1788763839 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
@@ -17,11 +17,11 @@ build architecture="x86_64" epoch=1784517249 {
         package "library/pkgconf"
         package "library/python-pytest"
     }
-    version "2.19.1-1" upstream-version="2.19.1"
+    version "2.20.0-1" upstream-version="2.20.0"
     manifest "package.kdl" sha256="dedcfe05d0f91f3dc464b7251584f13f670a1c2f7d29769b85d3135e7d698803"
     manifest "apps-libwacom-tools.kdl" sha256="ea1776331c8cdcec415ec007fe5a3a24e2b3ff3b65228a94610de64dff4de94e"
-    source "libwacom-2.19.1.tar.xz" size=185284 sha256="a1e5b1e7ef60fa70ed05b55d888d980ec7e86bd15594857f3c48c529b661bf32" {
-        url "https://github.com/linuxwacom/libwacom/releases/download/libwacom-2.19.1/libwacom-2.19.1.tar.xz"
+    source "libwacom-2.20.0.tar.xz" size=186424 sha256="370b45b5e05a91960df0aeb9c9481ae05846aab92ab2d4ec66945a0da4216888" {
+        url "https://github.com/linuxwacom/libwacom/releases/download/libwacom-2.20.0/libwacom-2.20.0.tar.xz"
     }
     script """
     set -o pipefail
@@ -35,7 +35,7 @@ build architecture="x86_64" epoch=1784517249 {
     cd /sources
     build=/build/libwacom
     mkdir -p "$build"
-    tar -xf /sources/libwacom-2.19.1.tar.xz -C "$build" --strip-components=1
+    tar -xf /sources/libwacom-2.20.0.tar.xz -C "$build" --strip-components=1
     cd "$build"
     # TODO(import): needs an input that existed only in the canopa-linux VM
     export CANOPA_DESKTOP_TEST_PREFIX=/canopa/bootstrap/desktop-accessibility-tests

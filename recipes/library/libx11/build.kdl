@@ -3,7 +3,7 @@ schema-version 1 kind="build-recipe"
 // batch xorg-libraries). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7lib.html#xorg7-lib
-build architecture="x86_64" epoch=1770503223 {
+build architecture="x86_64" epoch=1792178571 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
@@ -13,10 +13,10 @@ build architecture="x86_64" epoch=1770503223 {
         package "devel/xorgproto"
         package "devel/xtrans"
     }
-    version "1.8.13-1" upstream-version="1.8.13"
+    version "1.8.14-1" upstream-version="1.8.14"
     manifest "package.kdl" sha256="236d401582519a55564f080958e364528e4c3ac34c440f6f85f3f053a6cc511b"
-    source "libX11-1.8.13.tar.xz" size=1803464 sha256="69606f485c2c07c14ef64f75b7bb326d48587af33795d9ab3e607c0b5f94f11c" {
-        url "https://www.x.org/pub/individual/lib/libX11-1.8.13.tar.xz"
+    source "libX11-1.8.14.tar.xz" size=1897544 sha256="bbc78c46217174655c2b32b138ad119f3ac15f50808b4d0b3a2677a4b1afc950" {
+        url "https://xorg.freedesktop.org/archive/individual/lib/libX11-1.8.14.tar.xz"
     }
     script """
     set -o pipefail
@@ -29,9 +29,9 @@ build architecture="x86_64" epoch=1770503223 {
     cd /sources
     build=/build/libx11
     mkdir -p "$build"
-    tar -xf /sources/libX11-1.8.13.tar.xz -C "$build" --strip-components=1
+    tar -xf /sources/libX11-1.8.14.tar.xz -C "$build" --strip-components=1
     cd "$build"
-    ./configure $XORG_CONFIG --docdir="$XORG_PREFIX/share/doc/libX11-1.8.13"
+    ./configure $XORG_CONFIG --docdir="$XORG_PREFIX/share/doc/libX11-1.8.14"
     make
     status=0
     run_test make check || status=$?

@@ -16,7 +16,7 @@ build architecture="x86_64" epoch=1769390585 {
     version "1.1.7-1" upstream-version="1.1.7"
     manifest "package.kdl" sha256="3c5b1b4f6cd3d921ec844466047a9c040bee772561cb1db088a8424afd0070c6"
     source "libXxf86vm-1.1.7.tar.xz" size=272632 sha256="ae50c0f669e0af5a67cc4cd0f54f21d64a64d2660af883e80e95d3fe51b945d8" {
-        url "https://www.x.org/pub/individual/lib/libXxf86vm-1.1.7.tar.xz"
+        url "https://xorg.freedesktop.org/archive/individual/lib/libXxf86vm-1.1.7.tar.xz"
     }
     script """
     set -o pipefail

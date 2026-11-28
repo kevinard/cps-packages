@@ -3,17 +3,17 @@ schema-version 1 kind="build-recipe"
 // batch media-codec-extensions). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/multimedia/faad2.html#faad2
-build architecture="x86_64" epoch=1787118336 {
+build architecture="x86_64" epoch=1790840744 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
         package "devel/cmake"
     }
-    version "2.11.3-1" upstream-version="2.11.3"
+    version "2.11.4-1" upstream-version="2.11.4"
     manifest "package.kdl" sha256="7f2c9a806fcf69fff48465b95d83f2649b6d47c174825c0242423293262ad51b"
     manifest "apps-faad2.kdl" sha256="1c043b1d64ea503ee52b3685a9647189c198f29882b2a6e25f502ef8238f6bc9"
-    source "faad2-2.11.3.tar.gz" size=659176 sha256="860ab62087e336c1844a70e33196c1790b525fb9a9e7b6ac4fab1a1a4e4d5ce8" {
-        url "https://github.com/knik0/faad2/archive/2.11.3/faad2-2.11.3.tar.gz"
+    source "faad2-2.11.4.tar.gz" size=662855 sha256="ee479ccbae4a8387ab696e6f21a481bd83fe3881471cafa81b4ae59d7d3aed43" {
+        url "https://github.com/knik0/faad2/archive/2.11.4/faad2-2.11.4.tar.gz"
     }
     script """
     set -o pipefail
@@ -24,7 +24,7 @@ build architecture="x86_64" epoch=1787118336 {
     cd /sources
     build=/build/faad2
     mkdir -p "$build"
-    tar -xf /sources/faad2-2.11.3.tar.gz -C "$build" --strip-components=1
+    tar -xf /sources/faad2-2.11.4.tar.gz -C "$build" --strip-components=1
     cd "$build"
     cmake -S . -B build -D CMAKE_INSTALL_PREFIX=/usr -D CMAKE_BUILD_TYPE=Release -D BUILD_SHARED_LIBS=ON
     cmake --build build -j2

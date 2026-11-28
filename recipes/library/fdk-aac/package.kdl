@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "library/fdk-aac" publisher="canopa" summary="Fraunhofer AAC codec library and example encoder (library)" license="LicenseRef-FDK-AAC AND Apache-2.0" homepage="https://github.com/mstorsjo/fdk-aac" {
+package "library/fdk-aac" publisher="canopa" summary="Fraunhofer AAC codec library and example encoder (library)" license="LicenseRef-FDK-AAC AND LicenseRef-FDK-xHE-AAC AND Apache-2.0" homepage="https://github.com/mstorsjo/fdk-aac" {
     collect "usr/include/**"
     collect "usr/lib/**"
     collect "usr/share/**"

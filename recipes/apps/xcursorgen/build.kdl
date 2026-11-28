@@ -19,7 +19,7 @@ build architecture="x86_64" epoch=1747609709 {
     version "1.0.9-1" upstream-version="1.0.9"
     manifest "package.kdl" sha256="92bae40ca0ec21b3367ce0f7ba10128580ddfb4db06f87e2f7e6f6d071d43807"
     source "xcursorgen-1.0.9.tar.xz" size=126956 sha256="0cc9e156ac84ca16ea902710af35e0faffa51d13797071e3b4b6cc7cbd493bbc" {
-        url "https://www.x.org/pub/individual/app/xcursorgen-1.0.9.tar.xz"
+        url "https://xorg.freedesktop.org/archive/individual/app/xcursorgen-1.0.9.tar.xz"
     }
     script """
     set -o pipefail

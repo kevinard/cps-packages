@@ -17,7 +17,7 @@ build architecture="x86_64" epoch=1783817082 {
     version "1.1.6-1" upstream-version="1.1.6"
     manifest "package.kdl" sha256="d79621cde771721279c23dae2f991acd6da312348d860632eff5595f17adcbf2"
     source "xvinfo-1.1.6.tar.xz" size=127084 sha256="a436945e6a4ab70590358eec2b85d26970f7de480d27e8a25af8fe8421e88ae2" {
-        url "https://www.x.org/pub/individual/app/xvinfo-1.1.6.tar.xz"
+        url "https://xorg.freedesktop.org/archive/individual/app/xvinfo-1.1.6.tar.xz"
     }
     script """
     set -o pipefail

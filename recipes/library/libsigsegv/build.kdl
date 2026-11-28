@@ -3,15 +3,15 @@ schema-version 1 kind="build-recipe"
 // batch system-libraries). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libsigsegv.html#libsigsegv
-build architecture="x86_64" epoch=1745858198 {
+build architecture="x86_64" epoch=1794574149 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
     }
-    version "2.15-1" upstream-version="2.15"
+    version "2.16-1" upstream-version="2.16"
     manifest "package.kdl" sha256="11704e6795de55ebca3a9773b0ea585566d4f35bc183730ff884caa43212aad0"
-    source "libsigsegv-2.15.tar.gz" size=494383 sha256="036855660225cb3817a190fc00e6764ce7836051bacb48d35e26444b8c1729d9" {
-        url "https://ftpmirror.gnu.org/libsigsegv/libsigsegv-2.15.tar.gz"
+    source "libsigsegv-2.16.tar.gz" size=519519 sha256="f8b2fac06c091fc29d6474733d118dc163ed7cd6be4783240d31ad7af11efa30" {
+        url "https://ftp.gnu.org/gnu/libsigsegv/libsigsegv-2.16.tar.gz"
     }
     script """
     set -o pipefail
@@ -23,7 +23,7 @@ build architecture="x86_64" epoch=1745858198 {
     cd /sources
     build=/build/libsigsegv
     mkdir -p "$build"
-    tar -xf libsigsegv-2.15.tar.gz -C "$build" --strip-components=1
+    tar -xf libsigsegv-2.16.tar.gz -C "$build" --strip-components=1
     cd "$build"
     ./configure --prefix=/usr --enable-shared --disable-static
     make

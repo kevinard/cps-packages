@@ -3,15 +3,15 @@ schema-version 1 kind="build-recipe"
 // batch extended-libraries). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/log4cplus.html#log4cplus
-build architecture="x86_64" epoch=1783452973 {
+build architecture="x86_64" epoch=1791311817 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
     }
-    version "2.2.0.1-1" upstream-version="2.2.0.1"
+    version "2.2.1-1" upstream-version="2.2.1"
     manifest "package.kdl" sha256="355a31f183aa74ecc42a0573e3832ecae002d5b4eab8ff4aa34d99ccacf4a0e6"
-    source "log4cplus-2.2.0.1.tar.xz" size=973136 sha256="6fc6b1b392921b048dcb0a71b5a1b46e9956bff710d288bdc9c4fc689f1a5f0b" {
-        url "https://github.com/log4cplus/log4cplus/releases/download/REL_2_2_0_1/log4cplus-2.2.0.1.tar.xz"
+    source "log4cplus-2.2.1.tar.xz" size=1003100 sha256="4b2801aedcdb32476a6f139a93ca01c9dac5158682516ca5a02df68c600292c6" {
+        url "https://github.com/log4cplus/log4cplus/releases/download/REL_2_2_1/log4cplus-2.2.1.tar.xz"
     }
     script """
     set -o pipefail
@@ -23,7 +23,7 @@ build architecture="x86_64" epoch=1783452973 {
     cd /sources
     build=/build/log4cplus
     mkdir -p "$build"
-    tar -xf log4cplus-2.2.0.1.tar.xz -C "$build" --strip-components=1
+    tar -xf log4cplus-2.2.1.tar.xz -C "$build" --strip-components=1
     cd "$build"
     ./configure --prefix=/usr
     make

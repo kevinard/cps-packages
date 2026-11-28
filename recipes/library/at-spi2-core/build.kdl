@@ -3,7 +3,7 @@ schema-version 1 kind="build-recipe"
 // batch desktop-accessibility-foundation). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/at-spi2-core.html#at-spi2-core
-build architecture="x86_64" epoch=1785607066 {
+build architecture="x86_64" epoch=1795364267 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
@@ -22,10 +22,10 @@ build architecture="x86_64" epoch=1785607066 {
         package "apps/xauth"
         package "apps/xorg-server"
     }
-    version "2.60.6-1" upstream-version="2.60.6"
+    version "2.62.2-1" upstream-version="2.62.2"
     manifest "package.kdl" sha256="81c497ab2fb3378df745fe5b5f4940c5cabf36c398fc214f7cd947b83618a97e"
-    source "at-spi2-core-2.60.6.tar.xz" size=599128 sha256="a89b64a8b217a8042bdf0e35cbfab629ceee35640dba75df578afde9aa789d57" {
-        url "https://download.gnome.org/sources/at-spi2-core/2.60/at-spi2-core-2.60.6.tar.xz"
+    source "at-spi2-core-2.62.2.tar.xz" size=602156 sha256="7ce81820ddf873b8d930177e0790f730f60d22d8e0acee9ba8f75d8202598de3" {
+        url "https://download.gnome.org/sources/at-spi2-core/2.62/at-spi2-core-2.62.2.tar.xz"
     }
     script """
     set -o pipefail
@@ -39,7 +39,7 @@ build architecture="x86_64" epoch=1785607066 {
     cd /sources
     build=/build/at-spi2-core
     mkdir -p "$build"
-    tar -xf /sources/at-spi2-core-2.60.6.tar.xz -C "$build" --strip-components=1
+    tar -xf /sources/at-spi2-core-2.62.2.tar.xz -C "$build" --strip-components=1
     cd "$build"
     # TODO(import): needs an input that existed only in the canopa-linux VM
     export CANOPA_DESKTOP_TEST_PREFIX=/canopa/bootstrap/desktop-accessibility-tests

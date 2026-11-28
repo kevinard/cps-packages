@@ -16,7 +16,7 @@ build architecture="x86_64" epoch=1757295885 {
     version "1.2.5-1" upstream-version="1.2.5"
     manifest "package.kdl" sha256="cc2547f16deef5b925c551b664b7d2992fe9391ba84592e4053a3d2556c5b1ee"
     source "libXScrnSaver-1.2.5.tar.xz" size=271488 sha256="5057365f847253e0e275871441e10ff7846c8322a5d88e1e187d326de1cd8d00" {
-        url "https://www.x.org/pub/individual/lib/libXScrnSaver-1.2.5.tar.xz"
+        url "https://xorg.freedesktop.org/archive/individual/lib/libXScrnSaver-1.2.5.tar.xz"
     }
     script """
     set -o pipefail

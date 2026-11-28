@@ -3,7 +3,7 @@ schema-version 1 kind="build-recipe"
 // batch xorg-server-input-session). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/luit.html#luit
-build architecture="x86_64" epoch=1757720982 {
+build architecture="x86_64" epoch=1788802423 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
@@ -14,10 +14,10 @@ build architecture="x86_64" epoch=1757720982 {
         package "devel/xorgproto"
         package "library/zlib"
     }
-    version "20250912-1" upstream-version="20250912"
+    version "20260907-1" upstream-version="20260907"
     manifest "package.kdl" sha256="45470e4aca2cff1174f4a926d96e4354a39767cabcc8fa39138f3c9d67394404"
-    source "luit-20250912.tgz" size=213001 sha256="46958060e66f35bcb8a51ba22da1c13d726d28a86c1cf520511bcf7914bef39e" {
-        url "https://invisible-mirror.net/archives/luit/luit-20250912.tgz"
+    source "luit-20260907.tgz" size=213708 sha256="97bd13da3e3aa59785d64504d37389612a327953bb7581508c5fea5182f9f561" {
+        url "https://invisible-mirror.net/archives/luit/luit-20260907.tgz"
     }
     script """
     set -o pipefail
@@ -34,7 +34,7 @@ build architecture="x86_64" epoch=1757720982 {
     cd /sources
     build=/build/luit
     mkdir -p "$build"
-    tar -xf /sources/luit-20250912.tgz -C "$build" --strip-components=1
+    tar -xf /sources/luit-20260907.tgz -C "$build" --strip-components=1
     cd "$build"
     as_builder ./configure $XORG_CONFIG
     as_builder make

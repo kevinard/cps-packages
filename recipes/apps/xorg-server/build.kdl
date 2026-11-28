@@ -3,7 +3,7 @@ schema-version 1 kind="build-recipe"
 // batch xorg-server-input-session). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/xorg-server.html#xorg-server
-build architecture="x86_64" epoch=1783474535 {
+build architecture="x86_64" epoch=1794321915 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
@@ -38,12 +38,12 @@ build architecture="x86_64" epoch=1783474535 {
         package "devel/xorgproto"
         package "devel/xtrans"
     }
-    version "21.1.24-1" upstream-version="21.1.24"
+    version "21.1.26-1" upstream-version="21.1.26"
     manifest "package.kdl" sha256="59b6aeb8d776a18d577bba376bd76bb689fa3c7de4009024c2fe4505738b3fb4"
-    source "xorg-server-21.1.24.tar.xz" size=5072780 sha256="1a4eb36ca65cc3b1b936566d677a9786e13c11cd5806e951ac55f3f5ce3984af" {
-        url "https://www.x.org/pub/individual/xserver/xorg-server-21.1.24.tar.xz"
+    source "xorg-server-21.1.26.tar.xz" size=5091024 sha256="c8609f9cdafde14de7ec7cb406dac9507add1d536df8d3c3e3d3d9c1cd864066" {
+        url "https://xorg.freedesktop.org/archive/individual/xserver/xorg-server-21.1.26.tar.xz"
     }
-    source "0001-xorg-server-21-1-24-tearfree-backport-1.patch" size=56911 sha256="49c77a107d74df4d91c65b4855678eac04b2a5a88b2342c7cfb45bc310863049"
+    source "0001-xorg-server-21-1-26-tearfree-backport-1.patch" size=121909 sha256="b346f08dfe4588df6ffcef245815469d2d3f34f61b8ce98bdf0eee6db0ca8350"
     script """
     set -o pipefail
     mkdir -p /build/evidence
@@ -60,9 +60,9 @@ build architecture="x86_64" epoch=1783474535 {
     cd /sources
     build=/build/xorg-server
     mkdir -p "$build"
-    tar -xf /sources/xorg-server-21.1.24.tar.xz -C "$build" --strip-components=1
+    tar -xf /sources/xorg-server-21.1.26.tar.xz -C "$build" --strip-components=1
     cd "$build"
-    patch -Np1 --fuzz=0 --batch -i /sources/0001-xorg-server-21-1-24-tearfree-backport-1.patch
+    patch -Np1 --fuzz=0 --batch -i /sources/0001-xorg-server-21-1-26-tearfree-backport-1.patch
     as_builder mkdir build
     cd build
     as_builder meson setup .. --prefix=/usr --localstatedir=/var -D glamor=true -D xkb_output_dir=/var/lib/xkb

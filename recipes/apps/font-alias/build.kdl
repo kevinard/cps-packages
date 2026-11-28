@@ -16,7 +16,7 @@ build architecture="x86_64" epoch=1770513825 {
     version "1.0.6-1" upstream-version="1.0.6"
     manifest "package.kdl" sha256="8eeee1203e5e3f7559a852d97f26e7d6f761c66d2f33e32ce31b54bd8a183287"
     source "font-alias-1.0.6.tar.xz" size=100892 sha256="f6a5e968b616e728a981fd1fd9ed5fe2ca0fe18fbe072b1888cb3f71b701e4c0" {
-        url "https://www.x.org/pub/individual/font/font-alias-1.0.6.tar.xz"
+        url "https://xorg.freedesktop.org/archive/individual/font/font-alias-1.0.6.tar.xz"
     }
     script """
     set -o pipefail

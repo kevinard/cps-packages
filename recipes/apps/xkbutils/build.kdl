@@ -18,7 +18,7 @@ build architecture="x86_64" epoch=1783461239 {
     version "1.0.7-1" upstream-version="1.0.7"
     manifest "package.kdl" sha256="bab505e097251d18587610d943075558d3ca22dcddc6f8f37f75f57a05b6c146"
     source "xkbutils-1.0.7.tar.xz" size=137116 sha256="5f37be0ee31ada114415780c562638a1b4f03b385e56449927bf0d5665787a26" {
-        url "https://www.x.org/pub/individual/app/xkbutils-1.0.7.tar.xz"
+        url "https://xorg.freedesktop.org/archive/individual/app/xkbutils-1.0.7.tar.xz"
     }
     script """
     set -o pipefail

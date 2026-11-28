@@ -1,6 +1,6 @@
-Origin: https://www.linuxfromscratch.org/patches/blfs/13.1/openldap-2.7.0-consolidated-1.patch
+Origin: https://www.linuxfromscratch.org/patches/blfs/svn/openldap-2.7.2-consolidated-1.patch
 Upstream status: see the original patch header below.
-Purpose: BLFS 13.1-systemd package integration, as canopa-linux applied it.
+Purpose: BLFS development (r13.1-712) package integration, as the book applies it.
 
 Submitted by:            Xi Ruoyao <xry111 at xry111 dot site>
 Date:                    2024-01-30

@@ -17,7 +17,7 @@ build architecture="x86_64" epoch=1769389610 {
     version "1.0.15-1" upstream-version="1.0.15"
     manifest "package.kdl" sha256="18c95b55e9bd67b35ba60126f030f8b0a29e34b87e4b334c2c680abb131e9d30"
     source "libXvMC-1.0.15.tar.xz" size=284392 sha256="4f518afde3d7fd435346af7b368d2f73517f3d5f82647c962caf3f7bb8ff7078" {
-        url "https://www.x.org/pub/individual/lib/libXvMC-1.0.15.tar.xz"
+        url "https://xorg.freedesktop.org/archive/individual/lib/libXvMC-1.0.15.tar.xz"
     }
     script """
     set -o pipefail

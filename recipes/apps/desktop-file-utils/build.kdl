@@ -3,17 +3,17 @@ schema-version 1 kind="build-recipe"
 // batch documentation-glib). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/desktop-file-utils.html#desktop-file-utils
-build architecture="x86_64" epoch=1729889691 {
+build architecture="x86_64" epoch=1794168621 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
         package "library/glib"
         package "apps/glib"
     }
-    version "0.28-1" upstream-version="0.28"
-    manifest "package.kdl" sha256="4c459ac1ccdf88d9c990663aaca028393b8c97a412d78c9092599433df2f6813"
-    source "desktop-file-utils-0.28.tar.xz" size=81620 sha256="4401d4e231d842c2de8242395a74a395ca468cd96f5f610d822df33594898a70" {
-        url "https://www.freedesktop.org/software/desktop-file-utils/releases/desktop-file-utils-0.28.tar.xz"
+    version "0.29-1" upstream-version="0.29"
+    manifest "package.kdl" sha256="b6e715acdb570b08ae6cd537b732d740f3f69a41f8ea630446d4b655062dc8aa"
+    source "desktop-file-utils-0.29.tar.xz" size=85296 sha256="661f225be4c667abc4962f075717db4252b63c84480f6d37b26050d029da8fa0" {
+        url "https://www.freedesktop.org/software/desktop-file-utils/releases/desktop-file-utils-0.29.tar.xz"
     }
     script """
     set -o pipefail
@@ -25,7 +25,7 @@ build architecture="x86_64" epoch=1729889691 {
     cd /sources
     build=/build/desktop-file-utils
     mkdir -p "$build"
-    tar -xf /sources/desktop-file-utils-0.28.tar.xz -C "$build" --strip-components=1
+    tar -xf /sources/desktop-file-utils-0.29.tar.xz -C "$build" --strip-components=1
     cd "$build"
     meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload
     ninja -C build -j "$CPS_BUILD_JOBS"

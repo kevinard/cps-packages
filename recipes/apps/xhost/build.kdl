@@ -18,7 +18,7 @@ build architecture="x86_64" epoch=1738522185 {
     version "1.0.10-1" upstream-version="1.0.10"
     manifest "package.kdl" sha256="08827167c57c1b06b8bf0ef073fa163494c2304e13d7d7dd99e36ac5c00fe4b9"
     source "xhost-1.0.10.tar.xz" size=137076 sha256="a8afd70059479c712948b895e41c35a4a8bfcede3ba2d5a4b855c88bbb725be1" {
-        url "https://www.x.org/pub/individual/app/xhost-1.0.10.tar.xz"
+        url "https://xorg.freedesktop.org/archive/individual/app/xhost-1.0.10.tar.xz"
     }
     script """
     set -o pipefail

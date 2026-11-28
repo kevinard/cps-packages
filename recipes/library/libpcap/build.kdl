@@ -3,7 +3,7 @@ schema-version 1 kind="build-recipe"
 // batch general-libraries). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/basicnet/libpcap.html#libpcap
-build architecture="x86_64" epoch=1767137175 {
+build architecture="x86_64" epoch=1795532095 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
@@ -12,10 +12,10 @@ build architecture="x86_64" epoch=1767137175 {
         package "library/libnl"
         package "system/libnl-tools"
     }
-    version "1.10.6-1" upstream-version="1.10.6"
+    version "1.11.1-1" upstream-version="1.11.1"
     manifest "package.kdl" sha256="d15d2e978fddaa99457e157c915dca46052010358563ae8d67ef6fab46412697"
-    source "libpcap-1.10.6.tar.gz" size=987897 sha256="872dd11337fe1ab02ad9d4fee047c9da244d695c6ddf34e2ebb733efd4ed8aa9" {
-        url "https://www.tcpdump.org/release/libpcap-1.10.6.tar.gz"
+    source "libpcap-1.11.1.tar.gz" size=1074483 sha256="7985b1d20ff82c1e384115038046e0b15034648c6f45c92e08601d4ee1b369ed" {
+        url "https://www.tcpdump.org/release/libpcap-1.11.1.tar.gz"
     }
     script """
     set -o pipefail
@@ -27,7 +27,7 @@ build architecture="x86_64" epoch=1767137175 {
     cd /sources
     build=/build/libpcap
     mkdir -p "$build"
-    tar -xf libpcap-1.10.6.tar.gz -C "$build" --strip-components=1
+    tar -xf libpcap-1.11.1.tar.gz -C "$build" --strip-components=1
     cd "$build"
     ./configure --prefix=/usr
     make

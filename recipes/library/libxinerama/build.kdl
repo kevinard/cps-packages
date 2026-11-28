@@ -16,7 +16,7 @@ build architecture="x86_64" epoch=1769384422 {
     version "1.1.6-1" upstream-version="1.1.6"
     manifest "package.kdl" sha256="e65180992c3d181048c01c98c06b9b76c81518b609fbd3c3e47633426ca5515c"
     source "libXinerama-1.1.6.tar.xz" size=268440 sha256="d00fc1599c303dc5cbc122b8068bdc7405d6fcb19060f4597fc51bd3a8be51d7" {
-        url "https://www.x.org/pub/individual/lib/libXinerama-1.1.6.tar.xz"
+        url "https://xorg.freedesktop.org/archive/individual/lib/libXinerama-1.1.6.tar.xz"
     }
     script """
     set -o pipefail

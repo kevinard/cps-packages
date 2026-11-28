@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "devel/llvm" publisher="canopa" summary="LLVM22 shared compiler infrastructure, Clang and compiler-rt (tools)" license="LicenseRef-llvm-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/llvm.html#llvm" {
+package "devel/llvm" publisher="canopa" summary="LLVM23 shared compiler infrastructure, Clang and compiler-rt (tools)" license="LicenseRef-llvm-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/llvm.html#llvm" {
     require "system/glibc"
     require "devel/git"
     require "system/bash"

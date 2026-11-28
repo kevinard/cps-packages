@@ -16,7 +16,7 @@ build architecture="x86_64" epoch=1783641485 {
     version "1.1.1-1" upstream-version="1.1.1"
     manifest "package.kdl" sha256="46a68a12dc35b2956ad1d833ade3945f4dae27db5f9af71e905ebe064fd421c3"
     source "xrefresh-1.1.1.tar.xz" size=128816 sha256="e947048130f6300e8be86573af8f225b486884fac14fcfe01bd913b41fa73bd3" {
-        url "https://www.x.org/pub/individual/app/xrefresh-1.1.1.tar.xz"
+        url "https://xorg.freedesktop.org/archive/individual/app/xrefresh-1.1.1.tar.xz"
     }
     script """
     set -o pipefail

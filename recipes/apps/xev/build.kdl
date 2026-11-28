@@ -17,7 +17,7 @@ build architecture="x86_64" epoch=1779155912 {
     version "1.2.7-1" upstream-version="1.2.7"
     manifest "package.kdl" sha256="d4fac92b75d3c0d71159f9f62026b50c719e8422aabb0cd974cd0bb4912f8878"
     source "xev-1.2.7.tar.xz" size=136784 sha256="95167895924de58e34b1013b2b0c8476e90d0888c6c39e7ae9bc35e3a19dba04" {
-        url "https://www.x.org/pub/individual/app/xev-1.2.7.tar.xz"
+        url "https://xorg.freedesktop.org/archive/individual/app/xev-1.2.7.tar.xz"
     }
     script """
     set -o pipefail

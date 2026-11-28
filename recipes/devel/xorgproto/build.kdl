@@ -3,17 +3,17 @@ schema-version 1 kind="build-recipe"
 // batch xorg-foundation). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/xorgproto.html#xorgproto
-build architecture="x86_64" epoch=1766128285 {
+build architecture="x86_64" epoch=1791049937 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
         package "devel/util-macros"
         package "devel/xorg-build-config"
     }
-    version "2025.1-1" upstream-version="2025.1"
+    version "2026.1-1" upstream-version="2026.1"
     manifest "package.kdl" sha256="c44ee79c9dc7516ca371ff860fa10784eb6ab57d18a69140a6be1b7bbe2e11e6"
-    source "xorgproto-2025.1.tar.xz" size=766932 sha256="56898c716c0578df8a2d828c9c3e5c528277705c0484381a81960fe1a67668e8" {
-        url "https://xorg.freedesktop.org/archive/individual/proto/xorgproto-2025.1.tar.xz"
+    source "xorgproto-2026.1.tar.xz" size=771720 sha256="f9bfe4a9ed8c8ab9d2a3b0d49797f046052dadd06b7a8b45dbffaffb137e8290" {
+        url "https://xorg.freedesktop.org/archive/individual/proto/xorgproto-2026.1.tar.xz"
     }
     script """
     set -o pipefail
@@ -26,7 +26,7 @@ build architecture="x86_64" epoch=1766128285 {
     cd /sources
     build=/build/xorgproto
     mkdir -p "$build"
-    tar -xf /sources/xorgproto-2025.1.tar.xz -C "$build" --strip-components=1
+    tar -xf /sources/xorgproto-2026.1.tar.xz -C "$build" --strip-components=1
     cd "$build"
     mkdir build
     cd build
@@ -39,7 +39,7 @@ build architecture="x86_64" epoch=1766128285 {
     printf '%s\\n' "$status" > "/build/evidence/upstream-exit-status.txt"
     test "$status" -eq 0
     DESTDIR="$DESTDIR" ninja install
-    mv -v "$DESTDIR$XORG_PREFIX/share/doc/xorgproto" "$DESTDIR$XORG_PREFIX/share/doc/xorgproto-2025.1"
+    mv -v "$DESTDIR$XORG_PREFIX/share/doc/xorgproto" "$DESTDIR$XORG_PREFIX/share/doc/xorgproto-2026.1"
     cd "$build"
     for license in LICENSE LICENSE.* LICENSE-* LICENCE LICENCE.* COPYING COPYING.* COPYING-* Copyright COPYRIGHT COPYRIGHT.* NOTICE NOTICE.*; do
      [[ -f "$license" ]] || continue

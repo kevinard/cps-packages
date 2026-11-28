@@ -16,7 +16,7 @@ build architecture="x86_64" epoch=1769380371 {
     version "0.4.7-1" upstream-version="0.4.7"
     manifest "package.kdl" sha256="95b16699af6ee47f9a4af549071944a6534495d02701f84779065618159c5cc8"
     source "libXcomposite-0.4.7.tar.xz" size=272620 sha256="8bdf310967f484503fa51714cf97bff0723d9b673e0eecbf92b3f97c060c8ccb" {
-        url "https://www.x.org/pub/individual/lib/libXcomposite-0.4.7.tar.xz"
+        url "https://xorg.freedesktop.org/archive/individual/lib/libXcomposite-0.4.7.tar.xz"
     }
     script """
     set -o pipefail

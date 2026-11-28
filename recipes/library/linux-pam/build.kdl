@@ -3,7 +3,7 @@ schema-version 1 kind="build-recipe"
 // batch pam-foundation). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/linux-pam.html#linux-pam
-build architecture="x86_64" epoch=1769083076 {
+build architecture="x86_64" epoch=1790268556 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
@@ -14,14 +14,14 @@ build architecture="x86_64" epoch=1769083076 {
         package "library/libxcrypt"
         package "library/systemd" bootstrap=#true
     }
-    version "1.7.2-1" upstream-version="1.7.2"
+    version "1.7.3-1" upstream-version="1.7.3"
     manifest "package.kdl" sha256="d878deaa7e592b7767e369b0ae1fef55a60287500a88ae6acc5c89f9b018d054"
     manifest "system-linux-pam.kdl" sha256="371c92b67875c912fbddf0e2db926bff6b4805843d3bfe95991b6c57986613b8"
-    source "Linux-PAM-1.7.2.tar.xz" size=511724 sha256="3d86b6383fb5fd9eb9578d2cd47d92801191f4bf3f9bc61419bfefc8aa1e531a" {
-        url "https://github.com/linux-pam/linux-pam/releases/download/v1.7.2/Linux-PAM-1.7.2.tar.xz"
+    source "Linux-PAM-1.7.3.tar.xz" size=515580 sha256="2ce4765fd49df6693771ef2941f81e33d8ee14b94a81a5c7b369aa3b137b85a5" {
+        url "https://github.com/linux-pam/linux-pam/releases/download/v1.7.3/Linux-PAM-1.7.3.tar.xz"
     }
-    source "Linux-PAM-1.7.2-docs.tar.xz" size=511480 sha256="13c178da4dc258708468be33b86d8e5fa0883ee202a48b2e61823c30ff340f31" {
-        url "https://anduin.linuxfromscratch.org/BLFS/Linux-PAM/Linux-PAM-1.7.2-docs.tar.xz"
+    source "Linux-PAM-1.7.3-docs.tar.xz" size=511512 sha256="2ea986ae2276ab46332eb2709806aefad05f7985801c8f1313acb9d00302dace" {
+        url "https://anduin.linuxfromscratch.org/BLFS/Linux-PAM/Linux-PAM-1.7.3-docs.tar.xz"
     }
     script """
     set -o pipefail
@@ -34,11 +34,11 @@ build architecture="x86_64" epoch=1769083076 {
     cd /sources
     build=/build/linux-pam
     mkdir -p "$build"
-    tar -xf /sources/Linux-PAM-1.7.2.tar.xz -C "$build" --strip-components=1
+    tar -xf /sources/Linux-PAM-1.7.3.tar.xz -C "$build" --strip-components=1
     cd "$build"
     mkdir build
     cd build
-    meson setup .. --prefix=/usr --buildtype=release -D docs=disabled -D docdir=/usr/share/doc/Linux-PAM-1.7.2
+    meson setup .. --prefix=/usr --buildtype=release -D docs=disabled -D docdir=/usr/share/doc/Linux-PAM-1.7.3
     ninja
     # The book requires a deny-all other policy before the first unprivileged suite.
     # Existing policies are retained and restored even if a test fails.
@@ -64,7 +64,7 @@ build architecture="x86_64" epoch=1769083076 {
     trap - EXIT
     DESTDIR="$DESTDIR" ninja install
     chmod 4755 "$DESTDIR/usr/sbin/unix_chkpwd"
-    tar -xf /sources/Linux-PAM-1.7.2-docs.tar.xz -C "$DESTDIR" --no-same-owner
+    tar -xf /sources/Linux-PAM-1.7.3-docs.tar.xz -C "$DESTDIR" --no-same-owner
     install -dm755 "$DESTDIR/etc/pam.d"
     cat > "$DESTDIR/etc/pam.d/system-account" <<'EOF'
     # Begin /etc/pam.d/system-account

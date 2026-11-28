@@ -3,7 +3,7 @@ schema-version 1 kind="build-recipe"
 // batch storage-security). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/aspell.html#aspell
-build architecture="x86_64" epoch=1607390377 {
+build architecture="x86_64" epoch=1772052052 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
@@ -11,10 +11,10 @@ build architecture="x86_64" epoch=1607390377 {
         package "apps/aspell"
         package "apps/which"
     }
-    version "2020.12.07-0-1" upstream-version="2020.12.07-0"
+    version "2026.02.25-0-1" upstream-version="2026.02.25-0"
     manifest "package.kdl" sha256="9784974e3572565f71f8a81c63abeca8cd94f3c61e9d4516bb0578f598f196d7"
-    source "aspell6-en-2020.12.07-0.tar.bz2" size=188972 sha256="4c8f734a28a088b88bb6481fcf972d0b2c3dc8da944f7673283ce487eac49fb3" {
-        url "https://ftp.gnu.org/gnu/aspell/dict/en/aspell6-en-2020.12.07-0.tar.bz2"
+    source "aspell6-en-2026.02.25-0.tar.bz2" size=185418 sha256="77a5cb437c45d1115f3b593802c20651d8c93803ed1073278dc1a1240016f10d" {
+        url "https://ftp.gnu.org/gnu/aspell/dict/en/aspell6-en-2026.02.25-0.tar.bz2"
     }
     script """
     set -o pipefail
@@ -26,7 +26,7 @@ build architecture="x86_64" epoch=1607390377 {
     cd /sources
     build=/build/aspell-dict-en
     mkdir -p "$build"
-    tar -xf /sources/aspell6-en-2020.12.07-0.tar.bz2 -C "$build" --strip-components=1
+    tar -xf /sources/aspell6-en-2026.02.25-0.tar.bz2 -C "$build" --strip-components=1
     cd "$build"
     ./configure
     make
@@ -34,7 +34,6 @@ build architecture="x86_64" epoch=1607390377 {
     # Test note from canopa-linux: The book English dictionary example is packaged separately under the same section; installed dictionary/spelling acceptance is required.
     install -Dm644 "Copyright" "$DESTDIR/usr/share/licenses/aspell-dict-en/Copyright"
     install -Dm644 "README.iso" "$DESTDIR/usr/share/licenses/aspell-dict-en/README.iso"
-    install -Dm644 "doc/SCOWL-README" "$DESTDIR/usr/share/licenses/aspell-dict-en/doc/SCOWL-README"
     install -Dm644 "README" "$DESTDIR/usr/share/licenses/aspell-dict-en/README"
     find "$DESTDIR" -name '*.la' -delete
     rm -f "$DESTDIR/usr/share/info/dir"

@@ -3,7 +3,7 @@ schema-version 1 kind="build-recipe"
 // batch xorg-libraries). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7lib.html#xorg7-lib
-build architecture="x86_64" epoch=1776776966 {
+build architecture="x86_64" epoch=1792181337 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
@@ -16,11 +16,11 @@ build architecture="x86_64" epoch=1776776966 {
         package "devel/xorg-build-config"
         package "devel/xorgproto"
     }
-    version "3.5.19-1" upstream-version="3.5.19"
+    version "3.5.20-1" upstream-version="3.5.20"
     manifest "package.kdl" sha256="4c234262a998da015ef265623315a8515850005b760b538a6582a07e2fffcdf7"
     manifest "apps-libxpm-tools.kdl" sha256="c8b9149a2374add15dbb21d516ab3b78f00c8204f8553c18a86c6903a0e564c3"
-    source "libXpm-3.5.19.tar.xz" size=468388 sha256="ad3576d689221a39dc728f0e0dc02ca7bb6a0d724c9a77fd1bfa1e9af83be900" {
-        url "https://www.x.org/pub/individual/lib/libXpm-3.5.19.tar.xz"
+    source "libXpm-3.5.20.tar.xz" size=473428 sha256="c064ead03e4dde78afdeb121fe0b644d25c550444cf903fbdc537f1a78f3ef74" {
+        url "https://xorg.freedesktop.org/archive/individual/lib/libXpm-3.5.20.tar.xz"
     }
     script """
     set -o pipefail
@@ -33,9 +33,9 @@ build architecture="x86_64" epoch=1776776966 {
     cd /sources
     build=/build/libxpm
     mkdir -p "$build"
-    tar -xf /sources/libXpm-3.5.19.tar.xz -C "$build" --strip-components=1
+    tar -xf /sources/libXpm-3.5.20.tar.xz -C "$build" --strip-components=1
     cd "$build"
-    ./configure $XORG_CONFIG --docdir="$XORG_PREFIX/share/doc/libXpm-3.5.19" --disable-open-zfile
+    ./configure $XORG_CONFIG --docdir="$XORG_PREFIX/share/doc/libXpm-3.5.20" --disable-open-zfile
     make
     status=0
     run_test make check || status=$?

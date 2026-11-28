@@ -4,7 +4,7 @@ schema-version 1 kind="build-recipe"
 // Built with Linux-PAM as BLFS rebuilds it (postlfs/shadow.html), with the
 // BLFS service policies; Linux-PAM, libcap-pam, and libpwquality own the
 // system-* policies that they include.
-build architecture="x86_64" epoch=1786191647 {
+build architecture="x86_64" epoch=1790187560 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "system/filesystem"
@@ -12,18 +12,18 @@ build architecture="x86_64" epoch=1786191647 {
         package "library/libxcrypt"
         package "library/linux-pam"
     }
-    version "4.20.2-2" upstream-version="4.20.2"
+    version "4.20.3-1" upstream-version="4.20.3"
     manifest "package.kdl" sha256="bf6c9f560d4c49a3c95a96fbb40ef57718e03cbbed3d998199caba3ab0b82312"
-    source "shadow-4.20.2.tar.xz" size=2291052 sha256="b89f432b75ae55a2d852b446d0365484795fdf533ab97d550e325fa15594a224" {
-        url "https://ftp.osuosl.org/pub/lfs/lfs-packages/13.1/shadow-4.20.2.tar.xz"
+    source "shadow-4.20.3.tar.xz" size=2331188 sha256="623be9429f64fa2165bfc5957c6a642ec309c5cf23c0d53855c99f7591922297" {
+        url "https://github.com/shadow-maint/shadow/releases/download/4.20.3/shadow-4.20.3.tar.xz"
     }
     script """
     export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"
     export CXXFLAGS="$CFLAGS"
     export LDFLAGS="-Wl,--build-id -Wl,-z,relro,-z,now"
     mkdir -p "$DESTDIR"/usr/{bin,lib/pkgconfig,include,share/{doc,info,man}} "$DESTDIR/etc"
-    tar -xf "$CPS_SOURCES/shadow-4.20.2.tar.xz"
-    cd "shadow-4.20.2"
+    tar -xf "$CPS_SOURCES/shadow-4.20.3.tar.xz"
+    cd "shadow-4.20.3"
     find man -name Makefile.in -exec sed -i 's/getspnam\\.3 / /' {} \\;
     find man -name Makefile.in -exec sed -i 's/passwd\\.5 / /'   {} \\;
     
@@ -143,6 +143,6 @@ build architecture="x86_64" epoch=1786191647 {
     rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
     
     install -d "$DESTDIR/usr/share/licenses/shadow"
-    find /build/shadow-4.20.2 -maxdepth 1 -type f \\( -iname "COPYING*" -o -iname "LICENSE*" -o -iname "COPYRIGHT*" \\) -exec install -m644 {} "$DESTDIR/usr/share/licenses/shadow/" \\;
+    find /build/shadow-4.20.3 -maxdepth 1 -type f \\( -iname "COPYING*" -o -iname "LICENSE*" -o -iname "COPYRIGHT*" \\) -exec install -m644 {} "$DESTDIR/usr/share/licenses/shadow/" \\;
     """
 }

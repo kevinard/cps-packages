@@ -3,22 +3,29 @@ schema-version 1 kind="build-recipe"
 // batch gtk-toolkit-prerequisites). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/multimedia/libvpx.html#libvpx
-build architecture="x86_64" epoch=1767888100 {
+build architecture="x86_64" epoch=1787252795 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
         package "devel/nasm"
         package "apps/which"
     }
-    version "1.16.0-1" upstream-version="1.16.0"
+    version "1.17.0-1" upstream-version="1.17.0"
     manifest "package.kdl" sha256="afde5c84a42045b1b2350210463e046a9d2ac7307459fa22e4165cc1dde7bbf9"
     manifest "apps-libvpx-tools.kdl" sha256="3416a91d15390184fbf1c71c1f42fa806273c1cdd94437d55edbcf1e04313ef2"
-    source "libvpx-1.16.0.tar.gz" size=5635379 sha256="7a479a3c66b9f5d5542a4c6a1b7d3768a983b1e5c14c60a9396edc9b649e015c" {
-        url "https://github.com/webmproject/libvpx/archive/v1.16.0/libvpx-1.16.0.tar.gz"
+    source "libvpx-1.17.0.tar.gz" size=5670546 sha256="1020f184046187baa2985dbde38e0691f49c44088bca7a1842b0236c6081dc0a" {
+        url "https://github.com/webmproject/libvpx/archive/v1.17.0/libvpx-1.17.0.tar.gz"
     }
-    source "0001-libvpx-1-16-0-security-fix-1.patch" size=4008 sha256="da1fa90fe558c04b4f96a8a054cef6292a7eace404bb33470ee83c53e57aed3c"
+    // The 1.16.0 corpus is a subset of 1.17.0's test/test-data.sha1, which
+    // adds the two files below.
     source "libvpx-1.16.0-original-test-data.tar.zst" size=848138827 sha256="cf5c2dfb466804528310ec3faca4677391fc28f360c898cfccadf8430c6fa7dd" {
         url "https://storage.googleapis.com/downloads.webmproject.org/test_data/libvpx/"
+    }
+    source "libvpx-repro-oss-fuzz-471723682.yuv" size=766080 sha256="4921cdb73baae7451ce355e1dd254534f089efcf8ed4dc274d56b58aca529be4" {
+        url "https://storage.googleapis.com/downloads.webmproject.org/test_data/libvpx/repro-oss-fuzz-471723682.yuv"
+    }
+    source "libvpx-repro-b488585490.yuv" size=42912 sha256="635a3f10be139fa0ede8e2be29d2e8985a68b5916ad8e3e876bc5b25f0fccabd" {
+        url "https://storage.googleapis.com/downloads.webmproject.org/test_data/libvpx/repro-b488585490.yuv"
     }
     script """
     set -o pipefail
@@ -26,21 +33,22 @@ build architecture="x86_64" epoch=1767888100 {
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     run_builder() { "$@"; }
-    # BLFS release plus its book patch, using the complete checked test corpus.
+    # BLFS release, using the complete checked test corpus.
     export PATH=/usr/bin:/usr/sbin LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
     ulimit -c 0
     cd /sources
-    release=libvpx-1.16.0.tar.gz
-    book_patch=0001-libvpx-1-16-0-security-fix-1.patch
+    release=libvpx-1.17.0.tar.gz
     fixtures=libvpx-1.16.0-original-test-data.tar.zst
     stage=/build/evidence
     build=/build/libvpx
     mkdir -p "$build/source" "$build/build" "$build/gtest-results"
     tar -xf "/sources/$release" -C "$build/source" --strip-components=1
     tar -xf "/sources/$fixtures" -C "$build"
+    for data in repro-oss-fuzz-471723682.yuv repro-b488585490.yuv; do
+        cp "/sources/libvpx-$data" "$build/test-data/$data"
+    done
     cd "$build/source"
     find . -type f -exec touch {} +
-    patch --batch --fuzz=0 --no-backup-if-mismatch -Np1 -i "/sources/$book_patch" > "$stage/book-patch.log"
     sed -i 's/cp -p/cp/' build/make/Makefile
     # Expanded fixture timestamps must satisfy the upstream testdata dependencies.
     touch -r test/test-data.sha1 "$build/test-data"/*

@@ -3,15 +3,15 @@ schema-version 1 kind="build-recipe"
 // batch general-libraries). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/abseil-cpp.html#abseil-cpp
-build architecture="x86_64" epoch=1780339832 {
+build architecture="x86_64" epoch=1787057610 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
     }
-    version "20260526.0-1" upstream-version="20260526.0"
+    version "20260817.0-1" upstream-version="20260817.0"
     manifest "package.kdl" sha256="e46b1232300a4fbdae770cae43ccf38bc69e1e5f23e5ada47e99caf7bff42b62"
-    source "abseil-cpp-20260526.0.tar.gz" size=2391476 sha256="6e1aee535473414164bf83e4ebc40240dec71a4701f8a642d906e95bea1aea0c" {
-        url "https://github.com/abseil/abseil-cpp/releases/download/20260526.0/abseil-cpp-20260526.0.tar.gz"
+    source "abseil-cpp-20260817.0.tar.gz" size=2430876 sha256="f7e05179df39c45434cad433f5783840bb3788ef322976f9138bc6b72b3a107d" {
+        url "https://github.com/abseil/abseil-cpp/releases/download/20260817.0/abseil-cpp-20260817.0.tar.gz"
     }
     script """
     set -o pipefail
@@ -23,7 +23,7 @@ build architecture="x86_64" epoch=1780339832 {
     cd /sources
     build=/build/abseil-cpp
     mkdir -p "$build"
-    tar -xf abseil-cpp-20260526.0.tar.gz -C "$build" --strip-components=1
+    tar -xf abseil-cpp-20260817.0.tar.gz -C "$build" --strip-components=1
     cd "$build"
     mkdir build
     cd build

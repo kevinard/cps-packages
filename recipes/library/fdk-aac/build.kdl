@@ -3,17 +3,17 @@ schema-version 1 kind="build-recipe"
 // batch media-codec-extensions). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/multimedia/fdk-aac.html#fdk-aac
-build architecture="x86_64" epoch=1703156945 {
+build architecture="x86_64" epoch=1791715398 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
     }
-    version "2.0.3-1" upstream-version="2.0.3"
-    manifest "package.kdl" sha256="723fdf919254fc3c84cd5c0ce407977fb505bbaf8fe9a0e819bf048b9dddd441"
-    manifest "apps-fdk-aac.kdl" sha256="fe1f61fbb6dc6e50fdc74ad8d3c7a6aa73ac2d27dfd8c0afcd5c9d0633909f0b"
-    source "fdk-aac-2.0.3.tar.gz" size=2906697 sha256="829b6b89eef382409cda6857fd82af84fabb63417b08ede9ea7a553f811cb79e" {
-        url "https://downloads.sourceforge.net/opencore-amr/fdk-aac-2.0.3.tar.gz"
-        url "https://ftp.osuosl.org/pub/blfs/conglomeration/fdk-aac/fdk-aac-2.0.3.tar.gz"
+    version "3.0.0-1" upstream-version="3.0.0"
+    manifest "package.kdl" sha256="f35709a59e74d9a93b994bb1716527fe18bbea14fa44d8fd0ffca632f8470370"
+    manifest "apps-fdk-aac.kdl" sha256="eed764ac1b4193df96e3faae4465bb36114c56cff88cf13c1f62c5d04191837c"
+    source "fdk-aac-3.0.0.tar.gz" size=5144775 sha256="70b95857b958fb8f794489307a87845dde4cc1fcea060f3f29f40e4b2fe16c82" {
+        url "https://downloads.sourceforge.net/opencore-amr/fdk-aac-3.0.0.tar.gz"
+        url "https://ftp.osuosl.org/pub/blfs/conglomeration/fdk-aac/fdk-aac-3.0.0.tar.gz"
     }
     source "fdk-aac-Sample01_4.wav" size=1543244 sha256="dee49164d7ed61cb531c43086ce743a653ac6231614efd921221f75d1fef3dd9" {
         url "https://media.xiph.org/audio/HA_2011/Sample01_4.wav"
@@ -31,13 +31,13 @@ build architecture="x86_64" epoch=1703156945 {
     cd /sources
     build=/build/fdk-aac
     mkdir -p "$build"
-    tar -xf /sources/fdk-aac-2.0.3.tar.gz -C "$build" --strip-components=1
+    tar -xf /sources/fdk-aac-3.0.0.tar.gz -C "$build" --strip-components=1
     cd "$build"
     python3 - "$CANOPA_PKG" <<'GUARD'
     from pathlib import Path
     import tarfile,hashlib,json,sys
     name=sys.argv[1].split('/')[1];records=[]
-    with tarfile.open('/sources/fdk-aac-2.0.3.tar.gz') as t:
+    with tarfile.open('/sources/fdk-aac-3.0.0.tar.gz') as t:
      for m in t:
       rel='/'.join(Path(m.name).parts[1:]);parts=Path(rel).parts
       selected=any(p in {'test','tests','gnulib-tests'} for p in parts) or (name=='lame' and rel in {'testcase.mp3','testcase.wav','Makefile.am','Makefile.in'}) or (name=='fdk-aac' and rel in {'test-encode-decode.c','wavreader.c','wavreader.h','sha1.c','sha1.h'})
@@ -68,6 +68,7 @@ build architecture="x86_64" epoch=1703156945 {
     make DESTDIR="$DESTDIR" install
     install -Dm644 NOTICE "$DESTDIR/usr/share/licenses/fdk-aac/NOTICE"
     install -Dm644 aac-enc.c "$DESTDIR/usr/share/licenses/fdk-aac/aac-enc.c"
+    install -Dm644 xhe-aac/NOTICE "$DESTDIR/usr/share/licenses/fdk-aac/xhe-aac/NOTICE"
     find "$DESTDIR" -name '*.la' -delete
     rm -f "$DESTDIR/usr/share/info/dir"
     find "$DESTDIR" -type d -exec chmod 755 {} +

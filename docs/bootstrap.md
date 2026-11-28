@@ -217,18 +217,16 @@ means running stages 0 to 2 and the check on a new host.
 
 ## What is left
 
-1. **CPS pin.** The recipes use `bootstrap=#true`, so they need a CPS
-   with bootstrap requests. `cps.pin` and `system/cps` move to that commit
-   with `tools/bump-cps.sh`; until then, run the tools with `CPS=` naming a
-   CPS build that has them.
-2. **Rust for CPS.** `system/cps` builds with `devel/rust`, and CPS needs
-   Rust 1.99, while the imported Rust draft is 1.97.1. Update the draft to
-   1.99 or later, and resolve its `TODO(import)` lines, before stage 1 can
-   build CPS.
-3. **Run** stage 1, stage 2, and the check on the build machine. The BLFS
+1. **Rust for CPS.** `system/cps` builds with `devel/rust`, and CPS needs
+   Rust 1.99. The Rust draft is now 1.99.1, but it still has the
+   `TODO(import)` lines of its canopa-linux recipe (a reviewed
+   `bootstrap.toml`, a test fixture, a license review, and test steps
+   that need privileges the build sandbox lacks). Resolve them before
+   stage 1 can build CPS.
+2. **Run** stage 1, stage 2, and the check on the build machine. The BLFS
    drafts are unbuilt and will need fixes on the way; see
    [the BLFS import](blfs-migration.md).
-4. **Official keys and a published seed.** Today every builder seeds
+3. **Official keys and a published seed.** Today every builder seeds
    locally. Once a project-signed `canopa` catalog exists, commit its digest
    and trust root pins and drop the all-zero convention.
 

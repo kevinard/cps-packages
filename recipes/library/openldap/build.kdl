@@ -3,7 +3,7 @@ schema-version 1 kind="build-recipe"
 // batch authentication). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/server/openldap.html#openldap
-build architecture="x86_64" epoch=1786045651 {
+build architecture="x86_64" epoch=1792682456 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
@@ -14,13 +14,13 @@ build architecture="x86_64" epoch=1786045651 {
         package "system/openssl"
         package "system/util-linux"
     }
-    version "2.7.0-1" upstream-version="2.7.0"
+    version "2.7.2-1" upstream-version="2.7.2"
     manifest "package.kdl" sha256="57dd969be0fc5525f1cb75741046ebabca07db97f35c21c93d838c09fee8586a"
     manifest "system-openldap.kdl" sha256="125d4985942b813450df3029bfd5f1625607c3ad53239e7faf89dc795b8987ad"
-    source "openldap-2.7.0.tgz" size=6505512 sha256="9e86f37da375aa948a1b478dd76fe87b02090e47c21facae19223588e3407922" {
-        url "https://www.openldap.org/software/download/OpenLDAP/openldap-release/openldap-2.7.0.tgz"
+    source "openldap-2.7.2.tgz" size=6513229 sha256="aad731aa22118ff327b9b4ddfc4b6f18ef9476586205da88a532e90940b523d2" {
+        url "https://www.openldap.org/software/download/OpenLDAP/openldap-release/openldap-2.7.2.tgz"
     }
-    source "0001-openldap-2-7-0-consolidated-1.patch" size=8220 sha256="67662916baebc1f9711ebe1b459ea4dadaec7f940bd2e1900d5a0376700e0c81"
+    source "0001-openldap-2-7-2-consolidated-1.patch" size=8226 sha256="5e84b5810a315070b17c0d4404b1ae10dc58a98129ff47926744e1396b0dc913"
     source "blfs-systemd-units-20251204.tar.xz" size=10760 sha256="5d53c011c69219d62cf9abd796010064e0d27877ee41a606adf1e22465c9ebe0" {
         url "https://www.linuxfromscratch.org/blfs/downloads/13.1-systemd/blfs-systemd-units-20251204.tar.xz"
     }
@@ -34,7 +34,7 @@ build architecture="x86_64" epoch=1786045651 {
     cd /sources
     build=/build/openldap
     mkdir -p "$build"
-    tar -xf openldap-2.7.0.tgz -C "$build" --strip-components=1
+    tar -xf openldap-2.7.2.tgz -C "$build" --strip-components=1
     cd "$build"
     # TODO(import): changes accounts or ownership on the build host; CPS builds
     # run unprivileged, and manifests name owners (docs/accounts.md).
@@ -42,7 +42,7 @@ build architecture="x86_64" epoch=1786045651 {
     # TODO(import): changes accounts or ownership on the build host; CPS builds
     # run unprivileged, and manifests name owners (docs/accounts.md).
     id ldap >/dev/null 2>&1 || useradd -c 'OpenLDAP Daemon Owner' -d /var/lib/openldap -u 83 -g ldap -s /bin/false ldap
-    patch --batch --forward --fuzz=0 -p1 -i /sources/0001-openldap-2-7-0-consolidated-1.patch
+    patch --batch --forward --fuzz=0 -p1 -i /sources/0001-openldap-2-7-2-consolidated-1.patch
     autoconf
     # The book disables LDAP_DEBUG, but test065-proxyauthz requires its
     # CACHING BIND log messages. Retain upstream logging so every test can run.
@@ -59,8 +59,8 @@ build architecture="x86_64" epoch=1786045651 {
     # TODO(import): changes accounts or ownership on the build host; CPS builds
     # run unprivileged, and manifests name owners (docs/accounts.md).
     chown root:ldap "$DESTDIR"/etc/openldap/slapd.{conf,ldif}
-    install -dm755 "$DESTDIR/usr/share/doc/openldap-2.7.0"
-    cp -fr doc/drafts doc/rfc doc/guide "$DESTDIR/usr/share/doc/openldap-2.7.0/"
+    install -dm755 "$DESTDIR/usr/share/doc/openldap-2.7.2"
+    cp -fr doc/drafts doc/rfc doc/guide "$DESTDIR/usr/share/doc/openldap-2.7.2/"
     mkdir units
     tar -xf /sources/blfs-systemd-units-20251204.tar.xz -C units --strip-components=1
     # Install the book's unit files directly: its Make target runs tmpfiles

@@ -3,7 +3,7 @@ schema-version 1 kind="build-recipe"
 // batch xorg-app-font-foundation). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7app.html#xorg7-app
-build architecture="x86_64" epoch=1709506943 {
+build architecture="x86_64" epoch=1786988621 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
@@ -14,10 +14,10 @@ build architecture="x86_64" epoch=1709506943 {
         package "devel/xorg-build-config"
         package "devel/xorgproto"
     }
-    version "1.2.0-1" upstream-version="1.2.0"
+    version "1.2.1-1" upstream-version="1.2.1"
     manifest "package.kdl" sha256="863bbaeee866a6338d39d0a968038ac7ff51300d485aa4be6c35971a6719019b"
-    source "xpr-1.2.0.tar.xz" size=143948 sha256="8b9402f8331309f0a9d8143d4d6129c4a7479ff9449616849b9f1e2a5835cec3" {
-        url "https://www.x.org/pub/individual/app/xpr-1.2.0.tar.xz"
+    source "xpr-1.2.1.tar.xz" size=149996 sha256="0a5b947cd5e3990c9fcd04fdf92603241de4a55a29b89d4e8a0e473320b778ba" {
+        url "https://xorg.freedesktop.org/archive/individual/app/xpr-1.2.1.tar.xz"
     }
     script """
     set -o pipefail
@@ -30,7 +30,7 @@ build architecture="x86_64" epoch=1709506943 {
     cd /sources
     build=/build/xpr
     mkdir -p "$build"
-    tar -xf /sources/xpr-1.2.0.tar.xz -C "$build" --strip-components=1
+    tar -xf /sources/xpr-1.2.1.tar.xz -C "$build" --strip-components=1
     cd "$build"
     bash -c "cd '$build' && ./configure $XORG_CONFIG && make"
     # Test note from canopa-linux: No executable test declaration in original Automake build definitions. Empty make check targets are not executed or counted as passed suites.

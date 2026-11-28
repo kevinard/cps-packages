@@ -1,7 +1,8 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/rust 1.97.1-1 (BLFS 13.1-systemd,
 // batch rust-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// the recorded commands; see docs/blfs-migration.md. Updated to 1.99.1,
+// bootstrapped from the 1.98.0 that its src/stage0 names, for CPS.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/rust.html#rust
 build architecture="x86_64" epoch=1153704088 {
     toolchain solver="sat-v2" {
@@ -20,19 +21,19 @@ build architecture="x86_64" epoch=1153704088 {
         package "apps/sqlite"
         package "library/zlib"
     }
-    version "1.97.1-1" upstream-version="1.97.1"
-    manifest "package.kdl" sha256="029f8016da7c7677d8058b387f0b120029ebb94ca7c7ffaebc6fc0f9b11afe31"
-    source "rustc-1.97.1-src.tar.xz" size=242787896 sha256="0ed06fdaffd4722a7702e0b4eebfafc897ab8f513e8e1b247cdd7e5c6df6ded2" {
-        url "https://static.rust-lang.org/dist/rustc-1.97.1-src.tar.xz"
+    version "1.99.1-1" upstream-version="1.99.1"
+    manifest "package.kdl" sha256="d073b2960d0c9edce84d461824067a5dff2dac20f8903eedcb15c1fdcc4de7e3"
+    source "rustc-1.99.1-src.tar.xz" size=265270392 sha256="6451598a99e77f07571960f6b21d577399d3a30f33e80cbd2e3a4aae6535d265" {
+        url "https://static.rust-lang.org/dist/rustc-1.99.1-src.tar.xz"
     }
-    source "rustc-1.96.0-x86_64-unknown-linux-gnu.tar.xz" size=80188348 sha256="7d7fa1d0cfb0fab71a956bb78f41107202c17f30ab56c45288e869a37fd9633d" {
-        url "https://static.rust-lang.org/dist/2026-05-28/rustc-1.96.0-x86_64-unknown-linux-gnu.tar.xz"
+    source "rustc-1.98.0-x86_64-unknown-linux-gnu.tar.xz" size=79745456 sha256="0e37cb339f447fc44d6d781073bacacebfdc5612f2600e4c7e84c266f5f3aced" {
+        url "https://static.rust-lang.org/dist/2026-08-20/rustc-1.98.0-x86_64-unknown-linux-gnu.tar.xz"
     }
-    source "rust-std-1.96.0-x86_64-unknown-linux-gnu.tar.xz" size=29740704 sha256="c09c7c646248f14f473f5f7a029af15ee57c3a9f9bc93dfa72d9621938586b82" {
-        url "https://static.rust-lang.org/dist/2026-05-28/rust-std-1.96.0-x86_64-unknown-linux-gnu.tar.xz"
+    source "rust-std-1.98.0-x86_64-unknown-linux-gnu.tar.xz" size=30715556 sha256="f5022e6c95a5ad23cca2513dc8281200f585fa188de6370aa37b128a43f876a3" {
+        url "https://static.rust-lang.org/dist/2026-08-20/rust-std-1.98.0-x86_64-unknown-linux-gnu.tar.xz"
     }
-    source "cargo-1.96.0-x86_64-unknown-linux-gnu.tar.xz" size=11154668 sha256="dee75c3c8f9f600ad75bc0c93249e767d3047845a4dd668327ce43ab039ba266" {
-        url "https://static.rust-lang.org/dist/2026-05-28/cargo-1.96.0-x86_64-unknown-linux-gnu.tar.xz"
+    source "cargo-1.98.0-x86_64-unknown-linux-gnu.tar.xz" size=11669560 sha256="2f512d170d3dd23e16ababcda32ee2e6d5172d861a7af1f504e0b1e270cafab9" {
+        url "https://static.rust-lang.org/dist/2026-08-20/cargo-1.98.0-x86_64-unknown-linux-gnu.tar.xz"
     }
     script """
     set -o pipefail
@@ -86,14 +87,14 @@ build architecture="x86_64" epoch=1153704088 {
     )
     if [[ -z $resume ]]; then
         mkdir -p "$build"
-        tar -xf /sources/rustc-1.97.1-src.tar.xz -C "$build" --strip-components=1
+        tar -xf /sources/rustc-1.99.1-src.tar.xz -C "$build" --strip-components=1
         cd "$build"
     # TODO(import): needs an input that existed only in the canopa-linux VM
         cp /canopa/inputs/rust-bootstrap-reviewed.toml bootstrap.toml
-        mkdir -p build/cache/2026-05-28
-        cp /sources/rustc-1.96.0-x86_64-unknown-linux-gnu.tar.xz build/cache/2026-05-28/
-        cp /sources/rust-std-1.96.0-x86_64-unknown-linux-gnu.tar.xz build/cache/2026-05-28/
-        cp /sources/cargo-1.96.0-x86_64-unknown-linux-gnu.tar.xz build/cache/2026-05-28/
+        mkdir -p build/cache/2026-08-20
+        cp /sources/rustc-1.98.0-x86_64-unknown-linux-gnu.tar.xz build/cache/2026-08-20/
+        cp /sources/rust-std-1.98.0-x86_64-unknown-linux-gnu.tar.xz build/cache/2026-08-20/
+        cp /sources/cargo-1.98.0-x86_64-unknown-linux-gnu.tar.xz build/cache/2026-08-20/
         # Cache hashes are bound by upstream src/stage0. Stage0 remains private.
         bash -c './x.py build'
         cp build/metrics.json "$stage/build-metrics-before-tests.json"
@@ -138,9 +139,9 @@ build architecture="x86_64" epoch=1153704088 {
     sha256sum "$compiler" > "$stage/compiler-after-install.sha256"
     cmp "$stage/compiler-before.sha256" "$stage/compiler-after-install.sha256"
     install -d "$DESTDIR/opt"
-    ln -s rustc-1.97.1 "$DESTDIR/opt/rustc"
-    rm -fv "$DESTDIR/opt/rustc-1.97.1/share/doc/rustc-1.97.1/"*.old
-    install -Dm644 README.md "$DESTDIR/opt/rustc-1.97.1/share/doc/rustc-1.97.1/README.md"
+    ln -s rustc-1.99.1 "$DESTDIR/opt/rustc"
+    rm -fv "$DESTDIR/opt/rustc-1.99.1/share/doc/rustc-1.99.1/"*.old
+    install -Dm644 README.md "$DESTDIR/opt/rustc-1.99.1/share/doc/rustc-1.99.1/README.md"
     install -d "$DESTDIR/usr/share/zsh/site-functions"
     ln -s /opt/rustc/share/zsh/site-functions/_cargo "$DESTDIR/usr/share/zsh/site-functions/_cargo"
     install -d "$DESTDIR/usr/share/bash-completion/completions"
@@ -150,7 +151,7 @@ build architecture="x86_64" epoch=1153704088 {
     install -Dm644 /canopa/inputs/rust-profile.sh "$DESTDIR/etc/profile.d/rustc.sh"
     # Rust's component manifests are used after DESTDIR is gone. Preserve the
     # original installer transcript in the build receipt and normalize its paths.
-    rustlib="$DESTDIR/opt/rustc-1.97.1/lib/rustlib"
+    rustlib="$DESTDIR/opt/rustc-1.99.1/lib/rustlib"
     cp "$rustlib/install.log" "$stage/upstream-installer-log.txt"
     python3 -B - "$DESTDIR" "$rustlib" <<'MANIFESTS'
     from pathlib import Path

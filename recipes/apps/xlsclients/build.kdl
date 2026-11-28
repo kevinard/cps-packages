@@ -17,7 +17,7 @@ build architecture="x86_64" epoch=1779734714 {
     version "1.1.6-1" upstream-version="1.1.6"
     manifest "package.kdl" sha256="98b1a89bbad46d128f230400ac9383bdc071610b7aef06b50e1c2a8497cafb15"
     source "xlsclients-1.1.6.tar.xz" size=132260 sha256="909810a3fdbd01d84747907f2c0cc32ee732e77afc88cb310abb9d155b2a0807" {
-        url "https://www.x.org/pub/individual/app/xlsclients-1.1.6.tar.xz"
+        url "https://xorg.freedesktop.org/archive/individual/app/xlsclients-1.1.6.tar.xz"
     }
     script """
     set -o pipefail

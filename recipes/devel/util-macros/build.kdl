@@ -12,7 +12,7 @@ build architecture="x86_64" epoch=1731540202 {
     version "1.20.2-1" upstream-version="1.20.2"
     manifest "package.kdl" sha256="166ae4fdb3e7a8bb9c95f97dedf28a7d8e030fd060288a18510862545804f346"
     source "util-macros-1.20.2.tar.xz" size=83592 sha256="9ac269eba24f672d7d7b3574e4be5f333d13f04a7712303b1821b2a51ac82e8e" {
-        url "https://www.x.org/pub/individual/util/util-macros-1.20.2.tar.xz"
+        url "https://xorg.freedesktop.org/archive/individual/util/util-macros-1.20.2.tar.xz"
     }
     script """
     set -o pipefail

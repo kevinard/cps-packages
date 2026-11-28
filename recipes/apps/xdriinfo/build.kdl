@@ -18,7 +18,7 @@ build architecture="x86_64" epoch=1753572996 {
     version "1.0.8-1" upstream-version="1.0.8"
     manifest "package.kdl" sha256="9038d919a16803df8608c0ae035c9211de626ed93cb4bfce1d568955db2cb7db"
     source "xdriinfo-1.0.8.tar.xz" size=123872 sha256="00463056435b82261c227ad0de1873fd4536101607fbc57540e28e4a0a9b71f7" {
-        url "https://www.x.org/pub/individual/app/xdriinfo-1.0.8.tar.xz"
+        url "https://xorg.freedesktop.org/archive/individual/app/xdriinfo-1.0.8.tar.xz"
     }
     script """
     set -o pipefail

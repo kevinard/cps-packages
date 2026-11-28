@@ -12,7 +12,6 @@ build architecture="x86_64" epoch=1794050520 {
     manifest "package.kdl" sha256="0d96b34744e3505bae4611299e7c05e6b8b9533b8a15c508e626e50710736f5b"
     source "7zip-26.06.tar.gz" size=2270079 sha256="63bbf0ede83e4286ec8a2905ed732a12acc36dd4771984d870b054240ce761fa" {
         url "https://github.com/ip7z/7zip/archive/26.06/7zip-26.06.tar.gz"
-        url "https://github.com/ip7z/7zip/archive/26.02/7zip-26.02.tar.gz"
     }
     script """
     set -o pipefail

@@ -3,7 +3,7 @@ schema-version 1 kind="build-recipe"
 // batch xorg-server-input-session). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7driver.html#libevdev
-build architecture="x86_64" epoch=1764567389 {
+build architecture="x86_64" epoch=1791357114 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
@@ -14,11 +14,11 @@ build architecture="x86_64" epoch=1764567389 {
         package "devel/xorg-build-config"
         package "devel/xorgproto"
     }
-    version "1.13.6-1" upstream-version="1.13.6"
+    version "1.14.0-1" upstream-version="1.14.0"
     manifest "package.kdl" sha256="d24ffccd43e2535977f76f991586c03ce7b5bcbc644a9e63c479530537b3b3fd"
     manifest "apps-libevdev-tools.kdl" sha256="549ff5c48ddca7d0cc77aaadc2ee576822f3e8eb79ecb06d65c98cfe597d7c12"
-    source "libevdev-1.13.6.tar.xz" size=472152 sha256="73f215eccbd8233f414737ac06bca2687e67c44b97d2d7576091aa9718551110" {
-        url "https://www.freedesktop.org/software/libevdev/libevdev-1.13.6.tar.xz"
+    source "libevdev-1.14.0.tar.xz" size=427752 sha256="5a0966c7110648665983848bad696c7acba614a2160d2865d535397101007332" {
+        url "https://www.freedesktop.org/software/libevdev/libevdev-1.14.0.tar.xz"
     }
     script """
     set -o pipefail
@@ -36,7 +36,7 @@ build architecture="x86_64" epoch=1764567389 {
     cd /sources
     build=/build/libevdev
     mkdir -p "$build"
-    tar -xf /sources/libevdev-1.13.6.tar.xz -C "$build" --strip-components=1
+    tar -xf /sources/libevdev-1.14.0.tar.xz -C "$build" --strip-components=1
     cd "$build"
     as_builder mkdir build
     cd build

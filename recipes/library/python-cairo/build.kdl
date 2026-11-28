@@ -3,7 +3,7 @@ schema-version 1 kind="build-recipe"
 // batch desktop-accessibility-foundation). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/python-modules.html#pycairo
-build architecture="x86_64" epoch=1786091044 {
+build architecture="x86_64" epoch=1791140081 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
@@ -12,10 +12,10 @@ build architecture="x86_64" epoch=1786091044 {
         package "library/pkgconf"
         package "library/python-pytest"
     }
-    version "1.29.1-1" upstream-version="1.29.1"
+    version "1.29.2-1" upstream-version="1.29.2"
     manifest "package.kdl" sha256="05f68f49db5ca11acbf98d045f78fa26f06393c1be26ac976eecc288c86aab7e"
-    source "pycairo-1.29.1.tar.gz" size=666272 sha256="4fbd26b4af24c9787d84cf5448e34eb8dca064b732479aaecd03109520eebd5f" {
-        url "https://github.com/pygobject/pycairo/releases/download/v1.29.1/pycairo-1.29.1.tar.gz"
+    source "pycairo-1.29.2.tar.gz" size=666308 sha256="3e69fff74fe64f5ba2dfa31f67c6bdf26413342574047437d2ac520d35e9a489" {
+        url "https://github.com/pygobject/pycairo/releases/download/v1.29.2/pycairo-1.29.2.tar.gz"
     }
     script """
     set -o pipefail
@@ -29,7 +29,7 @@ build architecture="x86_64" epoch=1786091044 {
     cd /sources
     build=/build/pycairo
     mkdir -p "$build"
-    tar -xf /sources/pycairo-1.29.1.tar.gz -C "$build" --strip-components=1
+    tar -xf /sources/pycairo-1.29.2.tar.gz -C "$build" --strip-components=1
     cd "$build"
     # TODO(import): needs an input that existed only in the canopa-linux VM
     export CANOPA_DESKTOP_TEST_PREFIX=/canopa/bootstrap/desktop-accessibility-tests

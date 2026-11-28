@@ -1,7 +1,7 @@
 schema-version 1 kind="build-recipe"
 // Converted from Canopa LFS 13.1-systemd; redirected archives use the
 // byte-verified LFS source mirror. Security updates are recorded in the migration guide.
-build architecture="x86_64" epoch=1768416419 {
+build architecture="x86_64" epoch=1790012361 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "system/filesystem"
@@ -14,21 +14,19 @@ build architecture="x86_64" epoch=1768416419 {
         package "devel/texinfo"
         package "library/libelf"
     }
-    version "2.14-1" upstream-version="2.14"
+    version "2.16-1" upstream-version="2.16"
     manifest "package.kdl" sha256="9f6f86c54e2b62cd2da00e515436736540c96fbe3aaa76fad08a45b6bdf4abe2"
-    source "grub-2.14.tar.xz" size=7725668 sha256="bc8d3c73535b8838d8c8e2654d73edc4e6ae8c8acdb45d5df5dc9a1547446d43" {
-        url "https://ftp.osuosl.org/pub/lfs/lfs-packages/13.1/grub-2.14.tar.xz"
+    source "grub-2.16.tar.xz" size=7938512 sha256="f0db0104927df0b9a48bc41b735c702936190d17eb2d73d3018fa77474a0cabe" {
+        url "https://gitlab.freedesktop.org/api/v4/projects/26558/packages/generic/source-assets/grub-2.16/grub-2.16.tar.xz"
     }
     script """
     export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"
     export CXXFLAGS="$CFLAGS"
     export LDFLAGS="-Wl,--build-id -Wl,-z,relro,-z,now"
     mkdir -p "$DESTDIR"/usr/{bin,lib/pkgconfig,include,share/{doc,info,man}} "$DESTDIR/etc"
-    tar -xf "$CPS_SOURCES/grub-2.14.tar.xz"
-    cd "grub-2.14"
+    tar -xf "$CPS_SOURCES/grub-2.16.tar.xz"
+    cd "grub-2.16"
     unset {C,CPP,CXX,LD}FLAGS
-    
-    sed 's/--image-base/--nonexist-linker-option/' -i configure
     
     ./configure --prefix=/usr       \\
                 --sysconfdir=/etc   \\
@@ -65,6 +63,6 @@ build architecture="x86_64" epoch=1768416419 {
     rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
     
     install -d "$DESTDIR/usr/share/licenses/grub"
-    find /build/grub-2.14 -maxdepth 1 -type f \\( -iname "COPYING*" -o -iname "LICENSE*" -o -iname "COPYRIGHT*" \\) -exec install -m644 {} "$DESTDIR/usr/share/licenses/grub/" \\;
+    find /build/grub-2.16 -maxdepth 1 -type f \\( -iname "COPYING*" -o -iname "LICENSE*" -o -iname "COPYRIGHT*" \\) -exec install -m644 {} "$DESTDIR/usr/share/licenses/grub/" \\;
     """
 }

@@ -3,7 +3,7 @@ schema-version 1 kind="build-recipe"
 // batch python-compiler-support). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/python-modules.html#PyYAML
-build architecture="x86_64" epoch=1758834688 {
+build architecture="x86_64" epoch=1795216442 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
@@ -13,10 +13,10 @@ build architecture="x86_64" epoch=1758834688 {
         package "library/python-setuptools"
         package "library/python-wheel"
     }
-    version "6.0.3-1" upstream-version="6.0.3"
+    version "6.0.4-1" upstream-version="6.0.4"
     manifest "package.kdl" sha256="3d4343145c7eccaaa72b3fad70c3cb3e9cd362e457b6ab7c7a2391d534c61a56"
-    source "pyyaml-6.0.3.tar.gz" size=130960 sha256="d76623373421df22fb4cf8817020cbb7ef15c725b9d5e45f17e189bfc384190f" {
-        url "https://files.pythonhosted.org/packages/source/P/PyYAML/pyyaml-6.0.3.tar.gz"
+    source "pyyaml-6.0.4.tar.gz" size=136336 sha256="e24bf71af8a432d7808fabff134d38dfe16d3cbb41f2873bb4b1e42422de0a1a" {
+        url "https://files.pythonhosted.org/packages/source/P/PyYAML/pyyaml-6.0.4.tar.gz"
     }
     script """
     set -o pipefail
@@ -30,7 +30,7 @@ build architecture="x86_64" epoch=1758834688 {
     cd /sources
     build=/build/pyyaml
     mkdir -p "$build"
-    tar -xf /sources/pyyaml-6.0.3.tar.gz -C "$build" --strip-components=1
+    tar -xf /sources/pyyaml-6.0.4.tar.gz -C "$build" --strip-components=1
     cd "$build"
     pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
     pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" PyYAML

@@ -15,7 +15,7 @@ build architecture="x86_64" epoch=1747587160 {
     version "1.1.4-1" upstream-version="1.1.4"
     manifest "package.kdl" sha256="e9bb7363a221aada25ad11b2a9ba5a9e17d122044e0bee7d35f03dc49676e706"
     source "sessreg-1.1.4.tar.xz" size=136868 sha256="4e85b52f4f65a93449753bfb00ceb5d77f3317e24d07dc23147f2f116c785350" {
-        url "https://www.x.org/pub/individual/app/sessreg-1.1.4.tar.xz"
+        url "https://xorg.freedesktop.org/archive/individual/app/sessreg-1.1.4.tar.xz"
     }
     script """
     set -o pipefail

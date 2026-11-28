@@ -3,7 +3,7 @@ schema-version 1 kind="build-recipe"
 // batch device-archive-foundation). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/screen.html#screen
-build architecture="x86_64" epoch=1783772650 {
+build architecture="x86_64" epoch=1795561502 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
@@ -11,11 +11,11 @@ build architecture="x86_64" epoch=1783772650 {
         package "library/ncurses"
         package "system/ncurses-tools"
     }
-    version "5.0.2-1" upstream-version="5.0.2"
-    manifest "package.kdl" sha256="769fa4a12cf9fb7b5ae0229d997c8c2a929c8d73c46d31c133e2890acb1216c6"
-    source "screen-5.0.2.tar.gz" size=892441 sha256="ca9a2c7e240919bc7ac12124593ae4529bb4eb5f7349d8857829b7e3f0b3b332" {
-        url "https://ftp.gnu.org/gnu/screen/screen-5.0.2.tar.gz"
-        url "https://ftpmirror.gnu.org/screen/screen-5.0.2.tar.gz"
+    version "5.0.3-1" upstream-version="5.0.3"
+    manifest "package.kdl" sha256="8a0d6063f6d001fb1697c6e0a25c2135e22feb07380b63bf8aa5005de31f04d4"
+    source "screen-5.0.3.tar.gz" size=892491 sha256="941c98ffecdca4bff4bbd1cd6f08fbd18967353affc46521040a999dafbd39a2" {
+        url "https://ftp.gnu.org/gnu/screen/screen-5.0.3.tar.gz"
+        url "https://ftpmirror.gnu.org/screen/screen-5.0.3.tar.gz"
     }
     script """
     set -o pipefail
@@ -28,7 +28,7 @@ build architecture="x86_64" epoch=1783772650 {
     cd /sources
     build=/build/screen
     mkdir -p "$build"
-    tar -xf /sources/screen-5.0.2.tar.gz -C "$build" --strip-components=1
+    tar -xf /sources/screen-5.0.3.tar.gz -C "$build" --strip-components=1
     cd "$build"
     ./configure --prefix=/usr --infodir=/usr/share/info --mandir=/usr/share/man --disable-pam --enable-socket-dir=/run/screen --with-pty-group=5 --with-system_screenrc=/etc/screenrc
     sed -i -e 's%/usr/local/etc/screenrc%/etc/screenrc%' etc/* doc/*
@@ -39,6 +39,12 @@ build architecture="x86_64" epoch=1783772650 {
     install -dm700 -o builder -g builder "$build/test-sockets"
     run_test env SCREENDIR="$build/test-sockets" make check
     make DESTDIR="$DESTDIR" install
+    # The BLFS development book no longer installs screen setuid root.
+    chmod u-s "$DESTDIR/usr/bin/screen-5.0.3"
+    # Without setuid, screen cannot create the socket directory itself; it
+    # accepts a root-owned mode 0777 directory there (sticky bit allowed).
+    install -dm755 "$DESTDIR/usr/lib/tmpfiles.d"
+    printf '%s\\n' 'd /run/screen 1777 root root -' > "$DESTDIR/usr/lib/tmpfiles.d/screen.conf"
     install -Dm644 etc/etcscreenrc "$DESTDIR/etc/screenrc"
     install -Dm644 "list_license.c" "$DESTDIR/usr/share/licenses/screen/list_license.c"
     install -Dm644 "COPYING" "$DESTDIR/usr/share/licenses/screen/COPYING"

@@ -3,7 +3,7 @@ schema-version 1 kind="build-recipe"
 // batch compiler-shader-foundation). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/llvm.html#llvm
-build architecture="x86_64" epoch=1781562833 {
+build architecture="x86_64" epoch=1787685321 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
@@ -14,15 +14,13 @@ build architecture="x86_64" epoch=1781562833 {
         package "library/zlib"
         package "library/zstd"
     }
-    version "22.1.8-1" upstream-version="22.1.8"
-    manifest "package.kdl" sha256="0e54736286bbc654ef8c3fa077f50b2f373248d84f045c214bbf8650df859c57"
-    manifest "devel-llvm.kdl" sha256="124cb72d196c49ae4d1d142ee6a25394cd0b55d7dc03d22ef437c7d89004035f"
-    source "llvm-project-22.1.8.src.tar.xz" size=167061596 sha256="922f1817a0df7b1489272d18134ee0087a8b068828f87ac63b9861b1a9965888" {
-        url "https://github.com/llvm/llvm-project/releases/download/llvmorg-22.1.8/llvm-project-22.1.8.src.tar.xz"
+    version "23.1.0-1" upstream-version="23.1.0"
+    manifest "package.kdl" sha256="4ca8f1d57775d7fc89b5e8eabcc652fc3c74c24ec4913298d3eabf045b45a796"
+    manifest "devel-llvm.kdl" sha256="98d8b34a3d8d5e4cfd051a070d8acc158d0bc2fdb5def8a8b9fa05f7a1ea47b5"
+    source "llvm-project-23.1.0.src.tar.xz" size=179140728 sha256="ab1f0e3ec52448c33e8782eaf0422504b87c7b016b22514653ee0d8fcee479ff" {
+        url "https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.0/llvm-project-23.1.0.src.tar.xz"
     }
-    source "0001-llvm-22-1-8-upstream-fix-1.patch" size=161627 sha256="965b4977d47da5b9b03ac0986cf0dd6ad379a38571172ebae040f72ddb25604b"
     source "0002-llvm-027da639d255a4990d0d83262a5f66c0628a1438-tsan-glibc244.patch" size=8488 sha256="39ebba515caa412dba6d15a6d4b23796737dba4eb2aac46d94178ca8e50c4a53"
-    source "0003-llvm-0b6a1ef4297bb839fe26041602d32411358e0032-lit-python315.patch" size=3268 sha256="f1a7fd96355be5cafda044e79ca5f853c61f69a300a4d865959c7709967af764"
     script """
     set -o pipefail
     mkdir -p /build/evidence
@@ -36,12 +34,10 @@ build architecture="x86_64" epoch=1781562833 {
     cd /sources
     build=/build/llvm
     mkdir -p "$build"
-    tar -xf /sources/llvm-project-22.1.8.src.tar.xz -C "$build" --strip-components=1
+    tar -xf /sources/llvm-project-23.1.0.src.tar.xz -C "$build" --strip-components=1
     cd "$build"
-    patch --batch --forward --fuzz=0 -p1 -i /sources/0001-llvm-22-1-8-upstream-fix-1.patch > "/build/evidence/book-patch.log"
-    # Exact upstream compatibility fixes, individually reproduced and reviewed.
+    # Exact upstream compatibility fix, individually reproduced and reviewed.
     patch -Np1 --batch --fuzz=0 -i /sources/0002-llvm-027da639d255a4990d0d83262a5f66c0628a1438-tsan-glibc244.patch > "/build/evidence/upstream-compatibility-1.log"
-    patch -Np1 --batch --fuzz=0 -i /sources/0003-llvm-0b6a1ef4297bb839fe26041602d32411358e0032-lit-python315.patch > "/build/evidence/upstream-compatibility-2.log"
     # Apply exactly the book's Python interpreter adjustment.
     grep -rl '#!.*python$' | xargs sed -i '1s/python$/python3/'
     sed 's/utility/tool/' -i llvm/utils/FileCheck/CMakeLists.txt

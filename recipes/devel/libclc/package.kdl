@@ -1,6 +1,0 @@
-schema-version 1 kind="package-manifest"
-package "devel/libclc" publisher="canopa" summary="OpenCL builtin LLVM bitcode and SPIR-V libraries" license="LicenseRef-libclc-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libclc.html#libclc" {
-    require "library/llvm"
-    require "devel/llvm"
-    collect "usr/**"
-}

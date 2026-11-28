@@ -20,7 +20,7 @@ build architecture="x86_64" epoch=1747606744 {
     version "1.0.8-1" upstream-version="1.0.8"
     manifest "package.kdl" sha256="2a9dc02b9f5da47ebfd19a45d833ec2ec37b0a2a3f8bba7a2c5db6ffe0b5d4a7"
     source "smproxy-1.0.8.tar.xz" size=133180 sha256="fee584eae2ec1ce2d178d72d3b484920271ba68a27935769cefbafbc3a2ff6c8" {
-        url "https://www.x.org/pub/individual/app/smproxy-1.0.8.tar.xz"
+        url "https://xorg.freedesktop.org/archive/individual/app/smproxy-1.0.8.tar.xz"
     }
     script """
     set -o pipefail

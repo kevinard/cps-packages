@@ -3,7 +3,7 @@ schema-version 1 kind="build-recipe"
 // batch xorg-libraries). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7lib.html#xorg7-lib
-build architecture="x86_64" epoch=1734124089 {
+build architecture="x86_64" epoch=1792182486 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
@@ -12,10 +12,10 @@ build architecture="x86_64" epoch=1734124089 {
         package "devel/xorg-build-config"
         package "devel/xorgproto"
     }
-    version "0.9.12-1" upstream-version="0.9.12"
+    version "0.9.13-1" upstream-version="0.9.13"
     manifest "package.kdl" sha256="078ec6e388db569b24f4ddd55607c21953722df08dad515dc2db5b8692f5e55d"
-    source "libXrender-0.9.12.tar.xz" size=310432 sha256="b832128da48b39c8d608224481743403ad1691bf4e554e4be9c174df171d1b97" {
-        url "https://www.x.org/pub/individual/lib/libXrender-0.9.12.tar.xz"
+    source "libXrender-0.9.13.tar.xz" size=316404 sha256="3fe88c609df6782e1e7af2e4de36b2563d70cd70ff7dcb1cda561ad64912bb64" {
+        url "https://xorg.freedesktop.org/archive/individual/lib/libXrender-0.9.13.tar.xz"
     }
     script """
     set -o pipefail
@@ -28,9 +28,9 @@ build architecture="x86_64" epoch=1734124089 {
     cd /sources
     build=/build/libxrender
     mkdir -p "$build"
-    tar -xf /sources/libXrender-0.9.12.tar.xz -C "$build" --strip-components=1
+    tar -xf /sources/libXrender-0.9.13.tar.xz -C "$build" --strip-components=1
     cd "$build"
-    ./configure $XORG_CONFIG --docdir="$XORG_PREFIX/share/doc/libXrender-0.9.12"
+    ./configure $XORG_CONFIG --docdir="$XORG_PREFIX/share/doc/libXrender-0.9.13"
     make
     status=0
     run_test make check || status=$?

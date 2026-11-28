@@ -18,7 +18,7 @@ build architecture="x86_64" epoch=1677544328 {
     version "1.0.4-1" upstream-version="1.0.4"
     manifest "package.kdl" sha256="ec790f01c53dff1553d9b626e3b2a73f56c93fc285af1cbb2a8af7d1bf6e1f31"
     source "font-jis-misc-1.0.4.tar.xz" size=514704 sha256="78d1eff6c471f7aa6802a26d62cccf51d8e5185586406d9b6e1ee691b0bffad0" {
-        url "https://www.x.org/pub/individual/font/font-jis-misc-1.0.4.tar.xz"
+        url "https://xorg.freedesktop.org/archive/individual/font/font-jis-misc-1.0.4.tar.xz"
     }
     script """
     set -o pipefail

@@ -19,7 +19,7 @@ build architecture="x86_64" epoch=1745161849 {
     version "2.3.9-1" upstream-version="2.3.9"
     manifest "package.kdl" sha256="00bfda7ca5f8061ff4b1d1da86ba25c01fdcf4a99e357ec1ee6f178ce184dba3"
     source "libXft-2.3.9.tar.xz" size=313852 sha256="60a25b78945ed6932635b3bb1899a517d31df7456e69867ffba27f89ff3976f5" {
-        url "https://www.x.org/pub/individual/lib/libXft-2.3.9.tar.xz"
+        url "https://xorg.freedesktop.org/archive/individual/lib/libXft-2.3.9.tar.xz"
     }
     script """
     set -o pipefail

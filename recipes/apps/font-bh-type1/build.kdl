@@ -17,7 +17,7 @@ build architecture="x86_64" epoch=1677541658 {
     version "1.0.4-1" upstream-version="1.0.4"
     manifest "package.kdl" sha256="7022166de6b4852bea4f5cf4ab1f153d1fd3cc53e2d459b13773731569972947"
     source "font-bh-type1-1.0.4.tar.xz" size=633212 sha256="19dec3ec06abde6bedd10094579e928be0f0fc3bdb4fbe93f4c69cce406d72a6" {
-        url "https://www.x.org/pub/individual/font/font-bh-type1-1.0.4.tar.xz"
+        url "https://xorg.freedesktop.org/archive/individual/font/font-bh-type1-1.0.4.tar.xz"
     }
     script """
     set -o pipefail

@@ -3,7 +3,7 @@ schema-version 1 kind="build-recipe"
 // batch xorg-server-input-session). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/xterm.html#xterm2
-build architecture="x86_64" epoch=1787555901 {
+build architecture="x86_64" epoch=1791759899 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
@@ -31,10 +31,10 @@ build architecture="x86_64" epoch=1787555901 {
         package "devel/xorg-build-config"
         package "devel/xorgproto"
     }
-    version "411-1" upstream-version="411"
+    version "412-1" upstream-version="412"
     manifest "package.kdl" sha256="62ded8020e7b506717333d345b6fedae4b050985cd7fb45515cfcd44a2d06449"
-    source "xterm-411.tgz" size=1633400 sha256="969be283670deadd66934865c4de6c5ab045e3a3facc2b228decf91a20d8c36c" {
-        url "https://invisible-mirror.net/archives/xterm/xterm-411.tgz"
+    source "xterm-412.tgz" size=1634293 sha256="b48bc780c1cbc14f6d89269f7e593712af6095876960d650be28b55e5dad65a6" {
+        url "https://invisible-mirror.net/archives/xterm/xterm-412.tgz"
     }
     script """
     set -o pipefail
@@ -51,7 +51,7 @@ build architecture="x86_64" epoch=1787555901 {
     cd /sources
     build=/build/xterm
     mkdir -p "$build"
-    tar -xf /sources/xterm-411.tgz -C "$build" --strip-components=1
+    tar -xf /sources/xterm-412.tgz -C "$build" --strip-components=1
     cd "$build"
     sed -i '/v0/{n;s/new:/new:kb=^?:/}' termcap
     printf '\\tkbs=\\\\177,\\n' >> terminfo

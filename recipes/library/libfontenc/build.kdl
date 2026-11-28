@@ -3,7 +3,7 @@ schema-version 1 kind="build-recipe"
 // batch xorg-libraries). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7lib.html#xorg7-lib
-build architecture="x86_64" epoch=1770514777 {
+build architecture="x86_64" epoch=1794962662 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
@@ -12,10 +12,10 @@ build architecture="x86_64" epoch=1770514777 {
         package "devel/xorgproto"
         package "library/zlib"
     }
-    version "1.1.9-1" upstream-version="1.1.9"
+    version "1.1.10-1" upstream-version="1.1.10"
     manifest "package.kdl" sha256="6ee8f32fa0d01b77f12adf1262bd2d977da0ab921856c4dfb7850bdd7571a39d"
-    source "libfontenc-1.1.9.tar.xz" size=280828 sha256="9d8392705cb10803d5fe1d27d236cbab3f664e26841ce01916bbbe430cf273e2" {
-        url "https://www.x.org/pub/individual/lib/libfontenc-1.1.9.tar.xz"
+    source "libfontenc-1.1.10.tar.xz" size=288648 sha256="daa186a49e3cc2b6fc585ca09971351e6f010f618abc6a164eda82e42e4aa4d6" {
+        url "https://xorg.freedesktop.org/archive/individual/lib/libfontenc-1.1.10.tar.xz"
     }
     script """
     set -o pipefail
@@ -28,9 +28,9 @@ build architecture="x86_64" epoch=1770514777 {
     cd /sources
     build=/build/libfontenc
     mkdir -p "$build"
-    tar -xf /sources/libfontenc-1.1.9.tar.xz -C "$build" --strip-components=1
+    tar -xf /sources/libfontenc-1.1.10.tar.xz -C "$build" --strip-components=1
     cd "$build"
-    ./configure $XORG_CONFIG --docdir="$XORG_PREFIX/share/doc/libfontenc-1.1.9"
+    ./configure $XORG_CONFIG --docdir="$XORG_PREFIX/share/doc/libfontenc-1.1.10"
     make
     status=0
     run_test make check || status=$?

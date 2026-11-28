@@ -2,7 +2,7 @@ schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/p11-kit 0.26.5-1 (BLFS 13.1-systemd,
 // batch first-batch). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
-build architecture="x86_64" epoch=1786010937 {
+build architecture="x86_64" epoch=1794493909 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
@@ -10,11 +10,11 @@ build architecture="x86_64" epoch=1786010937 {
         package "library/libtasn1"
         package "apps/libtasn1-tools"
     }
-    version "0.26.5-1" upstream-version="0.26.5"
+    version "0.26.6-1" upstream-version="0.26.6"
     manifest "package.kdl" sha256="7131eedf05263c60ed0bb963269e72a4c92c9b1b6da70c523196d528bedc1389"
     manifest "system-p11-kit.kdl" sha256="3716ebabbc755f8f9461c10122b233c7c78198a720f1e8ed3497db1d51ca36c6"
-    source "p11-kit-0.26.5.tar.xz" size=1082584 sha256="f2cc09111e44bf3fea58f023180b33acea90aa82d042d6fbb623fbc5ba033bb7" {
-        url "https://github.com/p11-glue/p11-kit/releases/download/0.26.5/p11-kit-0.26.5.tar.xz"
+    source "p11-kit-0.26.6.tar.xz" size=1150004 sha256="5fda95dc89964af32dbd8e01b139c166717cf96c4fee3d601bcd60bdb23d23c6" {
+        url "https://github.com/p11-glue/p11-kit/releases/download/0.26.6/p11-kit-0.26.6.tar.xz"
     }
     script """
     set -o pipefail
@@ -26,7 +26,7 @@ build architecture="x86_64" epoch=1786010937 {
     cd /sources
     build=/build/p11-kit
     mkdir -p "$build"
-    tar -xf p11-kit-0.26.5.tar.xz -C "$build" --strip-components=1
+    tar -xf p11-kit-0.26.6.tar.xz -C "$build" --strip-components=1
     cd "$build"
     sed '20,$ d' -i trust/trust-extract-compat
     cat >> trust/trust-extract-compat <<'EOF'

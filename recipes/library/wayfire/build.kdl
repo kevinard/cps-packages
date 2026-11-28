@@ -71,7 +71,7 @@ build architecture="x86_64" epoch=1785140817 {
     test ! -e "$source_dir"
     export PKG_CONFIG_PATH="$fixture/lib/pkgconfig"
     pkg-config --exact-version=2.4.12 doctest
-    pkg-config --exact-version=0.12.0 yyjson
+    pkg-config --exact-version=0.13.0 yyjson
     pkg-config --exact-version=0.20.2 wlroots-0.20
     test "$(pkg-config --variable=have_xwayland wlroots-0.20)" = true
 

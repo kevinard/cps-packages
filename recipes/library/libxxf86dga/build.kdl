@@ -16,7 +16,7 @@ build architecture="x86_64" epoch=1769389943 {
     version "1.1.7-1" upstream-version="1.1.7"
     manifest "package.kdl" sha256="0fad6d599c2a12598e07a418f5be5b471666113e474aa8ffaa7e85acb268619f"
     source "libXxf86dga-1.1.7.tar.xz" size=276188 sha256="b3be5b444d324cb6e0f4b5019a4972c99ea336ccb8ab7968eccefecd917ffde6" {
-        url "https://www.x.org/pub/individual/lib/libXxf86dga-1.1.7.tar.xz"
+        url "https://xorg.freedesktop.org/archive/individual/lib/libXxf86dga-1.1.7.tar.xz"
     }
     script """
     set -o pipefail

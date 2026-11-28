@@ -7,6 +7,7 @@ package "apps/desktop-file-utils" publisher="canopa" summary="Desktop entry vali
         run "usr/bin/update-desktop-database" "usr/share/applications"
         watch "usr/share/applications/*.desktop"
         output "usr/share/applications/mimeinfo.cache"
+        output "usr/share/applications/intent.cache"
     }
     collect "usr/**"
 }

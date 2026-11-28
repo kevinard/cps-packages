@@ -16,7 +16,7 @@ build architecture="x86_64" epoch=1776549038 {
     version "1.0.11-1" upstream-version="1.0.11"
     manifest "package.kdl" sha256="75308cb898f51887b3dde59d1eeebb514e5e28dd471927f2d60e5597f1052508"
     source "iceauth-1.0.11.tar.xz" size=140540 sha256="9d633cf0d4d1d98e3ef02d18660372958b60a67016e8a72cd04093a8d8f8d4e9" {
-        url "https://www.x.org/pub/individual/app/iceauth-1.0.11.tar.xz"
+        url "https://xorg.freedesktop.org/archive/individual/app/iceauth-1.0.11.tar.xz"
     }
     script """
     set -o pipefail

@@ -3,7 +3,7 @@ schema-version 1 kind="build-recipe"
 // batch xorg-server-input-session). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7driver.html#libinput
-build architecture="x86_64" epoch=1780535101 {
+build architecture="x86_64" epoch=1789618942 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
@@ -22,11 +22,11 @@ build architecture="x86_64" epoch=1780535101 {
         package "devel/xorg-build-config"
         package "devel/xorgproto"
     }
-    version "1.31.3-1" upstream-version="1.31.3"
+    version "1.32.0-1" upstream-version="1.32.0"
     manifest "package.kdl" sha256="e5d36f15cc3a9e7cda3acacb0da0d944b342e7bed37a334cadf3b8064f53518c"
     manifest "apps-libinput-tools.kdl" sha256="fcaf5858e8a00d8950ee0788eb4692166298b02beac3870a7ebc401b644c6975"
-    source "libinput-1.31.3.tar.gz" size=1176599 sha256="b6749bf6f1890f6631c0a70a027c35fec9d2e096a39f720548896e41474a9854" {
-        url "https://gitlab.freedesktop.org/libinput/libinput/-/archive/1.31.3/libinput-1.31.3.tar.gz"
+    source "libinput-1.32.0.tar.gz" size=1193963 sha256="7dd6c1ca964c86eb6810ccd6639cda634e68bdca43bf3afec39e94e942fac8d4" {
+        url "https://gitlab.freedesktop.org/libinput/libinput/-/archive/1.32.0/libinput-1.32.0.tar.gz"
     }
     script """
     set -o pipefail
@@ -43,7 +43,7 @@ build architecture="x86_64" epoch=1780535101 {
     cd /sources
     build=/build/libinput
     mkdir -p "$build"
-    tar -xf /sources/libinput-1.31.3.tar.gz -C "$build" --strip-components=1
+    tar -xf /sources/libinput-1.32.0.tar.gz -C "$build" --strip-components=1
     cd "$build"
     as_builder mkdir build
     cd build

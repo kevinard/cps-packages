@@ -3,7 +3,7 @@ schema-version 1 kind="build-recipe"
 // batch editors-shells). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/nano.html#nano
-build architecture="x86_64" epoch=1785479144 {
+build architecture="x86_64" epoch=1792565213 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
@@ -11,10 +11,10 @@ build architecture="x86_64" epoch=1785479144 {
         package "system/ncurses-tools"
         package "library/zlib"
     }
-    version "9.2-1" upstream-version="9.2"
+    version "9.3-1" upstream-version="9.3"
     manifest "package.kdl" sha256="676998e414c04c4006ff3c9a1064c4006a5ac2579eb6ce75a0bfd26b116a5cff"
-    source "nano-9.2.tar.xz" size=1760684 sha256="05ecb99247b782e8a5b3a25ed4101dd034b0236902f7449bc9795b717642f7e9" {
-        url "https://www.nano-editor.org/dist/v9/nano-9.2.tar.xz"
+    source "nano-9.3.tar.xz" size=1776496 sha256="a9affc52c9596ee0682bcdd4ceb3c0b235eb221d83d733dfd9b0dff45897cb0d" {
+        url "https://www.nano-editor.org/dist/v9/nano-9.3.tar.xz"
     }
     script """
     set -o pipefail
@@ -26,13 +26,13 @@ build architecture="x86_64" epoch=1785479144 {
     cd /sources
     build=/build/nano
     mkdir -p "$build"
-    tar -xf /sources/nano-9.2.tar.xz -C "$build" --strip-components=1
+    tar -xf /sources/nano-9.3.tar.xz -C "$build" --strip-components=1
     cd "$build"
-    ./configure --prefix=/usr --sysconfdir=/etc --enable-utf8 --docdir=/usr/share/doc/nano-9.2
+    ./configure --prefix=/usr --sysconfdir=/etc --enable-utf8 --docdir=/usr/share/doc/nano-9.3
     make
     # Test note from canopa-linux: BLFS: this package does not come with a test suite. UTF-8 support and a disposable interactive edit are checked separately.
     make DESTDIR="$DESTDIR" install
-    install -m644 doc/{nano.html,sample.nanorc} "$DESTDIR/usr/share/doc/nano-9.2"
+    install -m644 doc/{nano.html,sample.nanorc} "$DESTDIR/usr/share/doc/nano-9.3"
     if [[ -f $DESTDIR/usr/share/info/dir ]]; then unlink "$DESTDIR/usr/share/info/dir"; fi
 
     # Canopa has a merged /usr: sbin directories merge into usr/bin.

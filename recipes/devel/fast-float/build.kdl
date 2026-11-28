@@ -3,17 +3,17 @@ schema-version 1 kind="build-recipe"
 // batch numeric-device-runtime). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/fast_float.html#fast_float
-build architecture="x86_64" epoch=1781445167 {
+build architecture="x86_64" epoch=1795314475 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
         package "devel/cmake"
         package "devel/git"
     }
-    version "8.2.10-1" upstream-version="8.2.10"
+    version "8.4.0-1" upstream-version="8.4.0"
     manifest "package.kdl" sha256="76579059e30fbea1f1007b7e0288cf4f79748be2aee570d2a2825b235e4b436c"
-    source "fast_float-8.2.10.tar.gz" size=140070 sha256="76f958dd97b1cf4d8862d1f0986a47d4bdfa8845252bae15ef0f40de3b95961f" {
-        url "https://github.com/fastfloat/fast_float/archive/v8.2.10/fast_float-8.2.10.tar.gz"
+    source "fast_float-8.4.0.tar.gz" size=159371 sha256="0bf4277827259720028bbef6c11d400f07482608bea5952b289baaef6af141a4" {
+        url "https://codeload.github.com/fastfloat/fast_float/tar.gz/refs/tags/v8.4.0"
     }
     source "fastfloat-doctest-dfb11445b941.tar.gz" size=2189913 sha256="a31178827d624e0e7c31419f61a3b526cadf2f744c82bc532be9773fd673e090" {
         url "https://github.com/lemire/doctest/archive/dfb11445b941a75813c26aa9184f08c6ce774615/fastfloat-doctest-dfb11445b941.tar.gz"
@@ -32,7 +32,7 @@ build architecture="x86_64" epoch=1781445167 {
     cd /sources
     build=/build/fast-float
     mkdir -p "$build"
-    tar -xf /sources/fast_float-8.2.10.tar.gz -C "$build" --strip-components=1
+    tar -xf /sources/fast_float-8.4.0.tar.gz -C "$build" --strip-components=1
     cd "$build"
     cmake -S . -B build -G Ninja -D CMAKE_INSTALL_PREFIX=/usr -D CMAKE_BUILD_TYPE=Release
     # Install the intended headers/exports before enabling test-only dependencies.

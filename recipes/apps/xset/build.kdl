@@ -18,7 +18,7 @@ build architecture="x86_64" epoch=1783643249 {
     version "1.2.6-1" upstream-version="1.2.6"
     manifest "package.kdl" sha256="b3559112797dff9ecbc892e0d984cc35daa21afd1195482547b9bda7e569056e"
     source "xset-1.2.6.tar.xz" size=146116 sha256="623837349ea887bc003f01ee2e4b6b8ddd9c2774f632c6d70eead1b56306b695" {
-        url "https://www.x.org/pub/individual/app/xset-1.2.6.tar.xz"
+        url "https://xorg.freedesktop.org/archive/individual/app/xset-1.2.6.tar.xz"
     }
     script """
     set -o pipefail

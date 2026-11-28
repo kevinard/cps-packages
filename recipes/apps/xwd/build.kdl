@@ -17,7 +17,7 @@ build architecture="x86_64" epoch=1783817773 {
     version "1.0.10-1" upstream-version="1.0.10"
     manifest "package.kdl" sha256="70c12b87e321014c5e177abb17dcc40e65416315843a919854417cd113e7eb82"
     source "xwd-1.0.10.tar.xz" size=147932 sha256="4909eacc26c4cd5a9afcd1468aec26e7c646544639031bdad4f71173aa82f3c3" {
-        url "https://www.x.org/pub/individual/app/xwd-1.0.10.tar.xz"
+        url "https://xorg.freedesktop.org/archive/individual/app/xwd-1.0.10.tar.xz"
     }
     script """
     set -o pipefail

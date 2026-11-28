@@ -3,17 +3,18 @@ schema-version 1 kind="build-recipe"
 // batch extended-libraries). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/icu.html#icu
-build architecture="x86_64" epoch=1773769490 {
+build architecture="x86_64" epoch=1792681328 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
     }
-    version "78.3-1" upstream-version="78.3"
+    version "79.1-1" upstream-version="79.1"
     manifest "package.kdl" sha256="124f4c813d29b6ba1ca25959d7c33f86b898617575146991148a39cd97d0032a"
     manifest "devel-icu.kdl" sha256="0591817c414b59d4182826c96e6aaecf749f0a4d4ac239d827b31b1a5819d470"
-    source "icu4c-78.3-sources.tgz" size=27977255 sha256="3a2e7a47604ba702f345878308e6fefeca612ee895cf4a5f222e7955fabfe0c0" {
-        url "https://github.com/unicode-org/icu/releases/download/release-78.3/icu4c-78.3-sources.tgz"
+    source "icu4c-79.1-sources.tgz" size=28162455 sha256="06fa63ecb521048f8082f12ad988f6b678d90cbd88aafce24cbc94902b191d99" {
+        url "https://github.com/unicode-org/icu/releases/download/release-79.1/icu4c-79.1-sources.tgz"
     }
+    source "0001-icu4c-79-1-upstream-fix-1.patch" size=5416 sha256="72fd01db94f9adb6f83352328d3b8ae06ed169e66c82378bee958fda41dcee5e"
     script """
     set -o pipefail
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
@@ -24,8 +25,10 @@ build architecture="x86_64" epoch=1773769490 {
     cd /sources
     build=/build/icu
     mkdir -p "$build"
-    tar -xf icu4c-78.3-sources.tgz -C "$build" --strip-components=1
+    tar -xf icu4c-79.1-sources.tgz -C "$build" --strip-components=1
     cd "$build"
+    # The patch is rooted at icu4c/, one level above the tarball's icu/.
+    patch --batch --forward --fuzz=0 -p2 -i /sources/0001-icu4c-79-1-upstream-fix-1.patch
     cd source
     ./configure --prefix=/usr
     make

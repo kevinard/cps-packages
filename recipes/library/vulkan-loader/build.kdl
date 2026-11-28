@@ -3,7 +3,7 @@ schema-version 1 kind="build-recipe"
 // batch shader-loader-foundation). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/vulkan-loader.html#vulkan-loader
-build architecture="x86_64" epoch=1784263232 {
+build architecture="x86_64" epoch=1789748904 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
@@ -15,10 +15,10 @@ build architecture="x86_64" epoch=1784263232 {
         package "library/wayland"
         package "devel/wayland"
     }
-    version "1.4.357.0-1" upstream-version="1.4.357.0"
+    version "1.4.363.0-1" upstream-version="1.4.363.0"
     manifest "package.kdl" sha256="f2d71593a7641fe63a4015ca8bd3b9c1a49c6d25183f91201021d1b3edeb3844"
-    source "Vulkan-Loader-vulkan-sdk-1.4.357.0.tar.gz" size=1820868 sha256="54f2537df22313768da0317dda2abdaaab7711b4081c48c869a79db343d0ae70" {
-        url "https://github.com/KhronosGroup/Vulkan-Loader/archive/vulkan-sdk-1.4.357.0/Vulkan-Loader-vulkan-sdk-1.4.357.0.tar.gz"
+    source "Vulkan-Loader-vulkan-sdk-1.4.363.0.tar.gz" size=1866201 sha256="941eff558fc74f248745fb7df367640cf89a8457f216dae498a74ae14b6ba6f7" {
+        url "https://codeload.github.com/KhronosGroup/Vulkan-Loader/tar.gz/refs/tags/vulkan-sdk-1.4.363.0"
     }
     source "googletest-f8d7d77c06936315286eb55f8de22cd23c188571.tar.gz" size=868904 sha256="7ff5db23de232a39cbb5c9f5143c355885e30ac596161a6b9fc50c4538bfbf01" {
         url "https://github.com/google/googletest/archive/f8d7d77c06936315286eb55f8de22cd23c188571.tar.gz"
@@ -34,7 +34,7 @@ build architecture="x86_64" epoch=1784263232 {
     cd /sources
     build=/build/vulkan-loader
     mkdir -p "$build"
-    tar -xf /sources/Vulkan-Loader-vulkan-sdk-1.4.357.0.tar.gz -C "$build" --strip-components=1
+    tar -xf /sources/Vulkan-Loader-vulkan-sdk-1.4.363.0.tar.gz -C "$build" --strip-components=1
     cd "$build"
     mkdir build &&
     cd    build &&

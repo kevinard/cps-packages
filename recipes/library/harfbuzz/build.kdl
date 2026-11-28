@@ -3,7 +3,7 @@ schema-version 1 kind="build-recipe"
 // batch font-foundation). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/harfbuzz.html#harfbuzz
-build architecture="x86_64" epoch=1786575132 {
+build architecture="x86_64" epoch=1795129842 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
@@ -20,11 +20,11 @@ build architecture="x86_64" epoch=1786575132 {
         package "library/python-wheel"
         package "library/zlib"
     }
-    version "14.3.1-1" upstream-version="14.3.1"
+    version "15.2.0-1" upstream-version="15.2.0"
     manifest "package.kdl" sha256="cd7280efc09a50c840156841c40c1247ea3a87be45522ec0606e2e46769c4dd8"
     manifest "apps-harfbuzz.kdl" sha256="a3c56730ddae411b22da1e81a2bcd98cf94b097caea31ef4047bbfc1ba4681ea"
-    source "harfbuzz-14.3.1.tar.xz" size=19826476 sha256="9dae9538aae2ffdf70cec31f2c27bf68e2aaeeae3112688467697d5faf6194f7" {
-        url "https://github.com/harfbuzz/harfbuzz/releases/download/14.3.1/harfbuzz-14.3.1.tar.xz"
+    source "harfbuzz-15.2.0.tar.xz" size=20761992 sha256="e2ec49090744383cdbe7df808c1cedaafba06a97be8dc4211fe546ba585f12cb" {
+        url "https://github.com/harfbuzz/harfbuzz/releases/download/15.2.0/harfbuzz-15.2.0.tar.xz"
     }
     source "fonttools-4.68.0.tar.gz" size=3848583 sha256="73294e233070f71e2b3653b6bd8564af676d57f26d075761fb06d1ab2e4a7a5d" {
         url "https://files.pythonhosted.org/packages/0c/b5/672312ae80ce8b8eb9779c56052a24c8f36652aa7293a1a420553bcf03e5/fonttools-4.68.0.tar.gz"
@@ -40,7 +40,7 @@ build architecture="x86_64" epoch=1786575132 {
     pkg_source fonttools-4.68.0.tar.gz
     build=/build/harfbuzz
     mkdir -p "$build"
-    tar -xf /sources/harfbuzz-14.3.1.tar.xz -C "$build" --strip-components=1
+    tar -xf /sources/harfbuzz-15.2.0.tar.xz -C "$build" --strip-components=1
     cd "$build"
     venv=/home/builder/canopa-harfbuzz-test-venv
     private_source=/home/builder/canopa-harfbuzz-test-source

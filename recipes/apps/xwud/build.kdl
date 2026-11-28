@@ -16,7 +16,7 @@ build architecture="x86_64" epoch=1783818450 {
     version "1.0.8-1" upstream-version="1.0.8"
     manifest "package.kdl" sha256="6ba8b77e656349650201acdc775342cb67bcb5af531ef1f96f10dd72476a586c"
     source "xwud-1.0.8.tar.xz" size=133828 sha256="2e282648c34018fd870052b8d814ea4d35ad9fdb9bcfc8bdc5a06822c0f86e99" {
-        url "https://www.x.org/pub/individual/app/xwud-1.0.8.tar.xz"
+        url "https://xorg.freedesktop.org/archive/individual/app/xwud-1.0.8.tar.xz"
     }
     script """
     set -o pipefail

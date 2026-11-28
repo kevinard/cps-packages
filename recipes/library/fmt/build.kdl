@@ -3,15 +3,15 @@ schema-version 1 kind="build-recipe"
 // batch general-libraries). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/fmt.html#fmt
-build architecture="x86_64" epoch=1781586335 {
+build architecture="x86_64" epoch=1794069583 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
     }
-    version "12.2.0-1" upstream-version="12.2.0"
+    version "12.2.1-1" upstream-version="12.2.1"
     manifest "package.kdl" sha256="e97f423ce0bd2a824ee9dae18f563ae658153f17c461fc8481d96f0d8f9fa6f7"
-    source "fmt-12.2.0.tar.gz" size=738355 sha256="8b852bb5aa6e7d8564f9e81394055395dd1d1936d38dfd3a17792a02bebd7af0" {
-        url "https://github.com/fmtlib/fmt/archive/12.2.0/fmt-12.2.0.tar.gz"
+    source "fmt-12.2.1.tar.gz" size=738814 sha256="449374d74f31b67796dece454d59b93e6f1538efcce0e9ac78000c98142c139e" {
+        url "https://codeload.github.com/fmtlib/fmt/tar.gz/refs/tags/12.2.1"
     }
     script """
     set -o pipefail
@@ -23,7 +23,7 @@ build architecture="x86_64" epoch=1781586335 {
     cd /sources
     build=/build/fmt
     mkdir -p "$build"
-    tar -xf fmt-12.2.0.tar.gz -C "$build" --strip-components=1
+    tar -xf fmt-12.2.1.tar.gz -C "$build" --strip-components=1
     cd "$build"
     mkdir build
     cd build

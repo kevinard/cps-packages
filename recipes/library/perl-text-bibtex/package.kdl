@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "library/perl-text-bibtex" publisher="canopa" summary="Perl Text::BibTeX module" license="(Artistic-1.0-Perl OR GPL-1.0-or-later) AND LGPL-2.0-or-later AND GPL-2.0-or-later" homepage="https://metacpan.org/release/Text-BibTeX" {
+package "library/perl-text-bibtex" publisher="canopa" summary="Perl Text::BibTeX module" license="(Artistic-1.0-Perl OR GPL-1.0-or-later) AND LGPL-2.0-or-later" homepage="https://metacpan.org/release/Text-BibTeX" {
     require "system/glibc"
     require "devel/perl"
     collect "usr/**"

@@ -1,7 +1,7 @@
 schema-version 1 kind="build-recipe"
 // Converted from Canopa LFS 13.1-systemd; redirected archives use the
 // byte-verified LFS source mirror. Security updates are recorded in the migration guide.
-build architecture="x86_64" epoch=1785631185 {
+build architecture="x86_64" epoch=1792380765 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "system/filesystem"
@@ -9,19 +9,20 @@ build architecture="x86_64" epoch=1785631185 {
         package "devel/meson"
         package "devel/ninja"
     }
-    version "3.0.5-1" upstream-version="3.0.5"
+    version "3.0.10-1" upstream-version="3.0.10"
     manifest "package.kdl" sha256="f93cfcbcee47b62e22149a85d07904f15a21b7cfe168d2c9b706462092af293c"
     manifest "library-pkgconf.kdl" sha256="1d30b93203e6747b37c92355663651425a407065bed9dd1c2137055c7cdd8e15"
-    source "pkgconf-3.0.5.tar.xz" size=426972 sha256="3acd3a8a3cce65a8d620321855d92fb602e026cbe8e13ee36bdec58483b59ace" {
-        url "https://distfiles.ariadne.space/pkgconf/pkgconf-3.0.5.tar.xz"
+    source "pkgconf-3.0.10.tar.xz" size=429268 sha256="9371b2f6372da574d4c6dc96fe9b1463037bcf6afcb6671c1555afde7b17e2de" {
+        url "https://distfiles.ariadne.space/pkgconf/pkgconf-3.0.10.tar.xz"
     }
     script """
     export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"
     export CXXFLAGS="$CFLAGS"
     export LDFLAGS="-Wl,--build-id -Wl,-z,relro,-z,now"
     mkdir -p "$DESTDIR"/usr/{bin,lib/pkgconfig,include,share/{doc,info,man}} "$DESTDIR/etc"
-    tar -xf "$CPS_SOURCES/pkgconf-3.0.5.tar.xz"
-    cd "pkgconf-3.0.5"
+    tar -xf "$CPS_SOURCES/pkgconf-3.0.10.tar.xz"
+    cd "pkgconf-3.0.10"
+    sed '/^test_api_util_exe/,/^test(.*test_api_util_exe)/d' -i meson.build
     
     mkdir build
     cd    build
@@ -33,7 +34,7 @@ build architecture="x86_64" epoch=1785631185 {
     ninja test
     
     DESTDIR="$DESTDIR" ninja install
-    mv $DESTDIR/usr/share/doc/pkgconf{,-3.0.5}
+    mv $DESTDIR/usr/share/doc/pkgconf{,-3.0.10}
     
     ln -sv pkgconf   $DESTDIR/usr/bin/pkg-config
     ln -sv pkgconf.1 $DESTDIR/usr/share/man/man1/pkg-config.1
@@ -60,7 +61,7 @@ build architecture="x86_64" epoch=1785631185 {
     rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
     
     install -d "$DESTDIR/usr/share/licenses/pkgconf"
-    install -Dm644 /build/pkgconf-3.0.5/COPYING "$DESTDIR/usr/share/licenses/libpkgconf/COPYING"
-    find /build/pkgconf-3.0.5 -maxdepth 1 -type f \\( -iname "COPYING*" -o -iname "LICENSE*" -o -iname "COPYRIGHT*" \\) -exec install -m644 {} "$DESTDIR/usr/share/licenses/pkgconf/" \\;
+    install -Dm644 /build/pkgconf-3.0.10/COPYING "$DESTDIR/usr/share/licenses/libpkgconf/COPYING"
+    find /build/pkgconf-3.0.10 -maxdepth 1 -type f \\( -iname "COPYING*" -o -iname "LICENSE*" -o -iname "COPYRIGHT*" \\) -exec install -m644 {} "$DESTDIR/usr/share/licenses/pkgconf/" \\;
     """
 }

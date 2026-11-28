@@ -9,10 +9,10 @@ build architecture="x86_64" epoch=1580601600 {
         package "build/blfs"
         package "library/python-hatchling"
     }
-    version "2.20.0-1" upstream-version="2.20.0"
+    version "2.21.0-1" upstream-version="2.21.0"
     manifest "package.kdl" sha256="7530ca73ed656765ef698e24a69e70819f65196fbbe2c1622d5b8fd7f8afbf97"
-    source "pygments-2.20.0.tar.gz" size=4955991 sha256="6757cd03768053ff99f3039c1a36d6c0aa0b263438fcab17520b30a303a82b5f" {
-        url "https://files.pythonhosted.org/packages/source/P/Pygments/pygments-2.20.0.tar.gz"
+    source "pygments-2.21.0.tar.gz" size=5005329 sha256="610ca751c9bc2492b38eb9a38a7fbc93edbbb2d7182edaf34e66ae493dee5c8c" {
+        url "https://files.pythonhosted.org/packages/source/P/Pygments/pygments-2.21.0.tar.gz"
     }
     source "python-bootstrap-test-artifacts-20261117.tar.xz" size=117601608 sha256="ba2ac90ca31cc5d5d5eb6eefc32b7fb95da17e5fd527a66b71ef83753cf71dca"
     script """
@@ -21,13 +21,13 @@ build architecture="x86_64" epoch=1580601600 {
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     run_test() { "$@"; }
-    # Final source build and full upstream target: system/pygments 2.20.0-1.
+    # Final source build and full upstream target: system/pygments 2.21.0-1.
     # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/python-modules.html#pygments
     export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
     cd /sources
     build=/build/pygments
     mkdir -p "$build"
-    tar -xf /sources/pygments-2.20.0.tar.gz -C "$build" --strip-components=1
+    tar -xf /sources/pygments-2.21.0.tar.gz -C "$build" --strip-components=1
     cd "$build"
     pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
     pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" Pygments
