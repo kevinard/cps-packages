@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "library/python-hatch-vcs" publisher="canopa" summary="Hatch version provider from source control metadata" license="MIT" homepage="https://github.com/ofek/hatch-vcs" {
+    require "library/python"
+    require "devel/python"
+    require "library/python-hatchling"
+    require "library/python-setuptools-scm"
+    collect "usr/**"
+}

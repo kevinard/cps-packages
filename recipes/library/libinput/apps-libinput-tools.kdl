@@ -1,0 +1,11 @@
+schema-version 1 kind="package-manifest"
+package "apps/libinput-tools" publisher="canopa" summary="Xorg libinput server/input/session component (tools)" license="LicenseRef-libinput-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7driver.html#libinput" {
+    require "system/glibc"
+    require "devel/python"
+    require "library/libinput" version="={version}"
+    dir "etc/libinput" mode="0755"
+    collect "usr/bin/**"
+    collect "usr/libexec/**"
+    collect "usr/share/man/**"
+    collect "usr/share/zsh/**"
+}

@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/qrencode" publisher="canopa" summary="QR code encoder library and command line tool (tools)" license="LGPL-2.1-or-later" homepage="https://fukuchi.org/works/qrencode/" {
+    require "system/glibc"
+    require "library/qrencode" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+}

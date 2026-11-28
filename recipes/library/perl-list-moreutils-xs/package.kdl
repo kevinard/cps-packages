@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/perl-list-moreutils-xs" publisher="canopa" summary="Perl List::MoreUtils::XS module" license="Apache-2.0" homepage="https://metacpan.org/release/List-MoreUtils-XS" {
+    require "devel/perl"
+    dir "usr/lib/perl5/5.44/core_perl" mode="0755"
+    collect "usr/**"
+}

@@ -19,8 +19,9 @@ ordinary distribution packages. Linux UAPI headers have their own
 Libraries and the tools shipped with them are separate outputs of one
 recipe. Headers, development links, manuals, translations, and debug
 information use facets. For example, Python produces `library/python` and
-`devel/python`; GCC produces `devel/gcc` and `system/gcc-libs`. SQLite's
-shell is `apps/sqlite`. The inventory lists every split output.
+`devel/python`; GCC produces `devel/gcc` and `system/gcc-libs`; systemd
+produces `library/systemd` (libsystemd and libudev) and `system/systemd`.
+SQLite's shell is `apps/sqlite`. The inventory lists every split output.
 
 Installation paths use merged `/usr`. LFS's `su tester`, ownership changes,
 and writes into an installed compiler do not run in a CPS build. Service
@@ -30,11 +31,12 @@ State under `/var` is created by tmpfiles, never shipped in a package.
 Glibc's NSS database Makefile is a factory default under `/usr/share`.
 
 The split seed gives each host component the identity of its source-built
-replacement. Mixed toolchains prefer `canopa` before `seed`, so a source
-library replaces the corresponding seed component without two packages
-owning the same library path. The source math chain (GMP with C++, MPFR,
-and MPC) exercises this transition. Seed-only selectors break bootstrap
-cycles, including Python for Glibc and M4 for GMP.
+replacement. In stage 1, toolchains prefer `bootstrap` before `seed`, so a
+source library replaces the corresponding seed component without two
+packages owning the same library path. The source math chain (GMP with
+C++, MPFR, and MPC) exercises this transition. Bootstrap requests break the
+toolchain cycles, such as `build/base` for the recipes it is built from and
+Python for Glibc; see [the stages](bootstrap.md#build-cycles).
 
 ## Sources and security updates
 
@@ -45,6 +47,19 @@ updated coreutils, SQLite, util-linux, and systemd. It also updates zlib to
 Python to 3.15.2, Vim to 9.2.1201, and MarkupSafe to 3.0.4. Glibc 2.44
 applies version 4 of LFS's upstream-fixes series; security patches are
 named by CVE and retain their upstream origins.
+
+canopa-linux's LFS advisory continuation (`lfs/updates`, reviewed
+2026-11-17) later moved Vim to 9.2.1351, past the advisory minimum
+9.2.1346, and D-Bus to 1.16.4 and Patch to 2.8.1. For Python 3.15 it moved
+flit-core to 4.2.0, setuptools to 84.2.1, and Meson to 1.12.1, which the
+[BLFS recipes](blfs-migration.md) were built against. These recipes follow
+it from the same source archives, but have not been rebuilt here yet. Its
+other changes are already here (OpenSSL 4.1.0 is newer than its 4.0.3) or
+are not taken yet. Shadow (4.20.2-2) and systemd are built with Linux-PAM,
+as its `pam-system-transition` batch rebuilt them. Linux-PAM links an
+earlier `library/systemd` through a [bootstrap request](bootstrap.md#build-cycles),
+so it builds before systemd. This tree also keeps the 6.12 kernel series
+rather than its 7.3 kernel.
 
 CPS refused redirected source URLs when these recipes were converted, so
 where upstream redirects, recipes use
@@ -110,9 +125,10 @@ interactive suites use these explicit bootstrap checks:
   self-inspection cases. Four live-process tests need `ptrace`, which the
   worker denies; they report explicit skips in bootstrap mode, while
   `FULL_TESTS=1` retains them. Offline DWARF and core-file tests remain enabled.
-- Inetutils runs its offline suite. Its interface, ping, and traceroute
-  cases report explicit skips because the worker denies Internet-family
-  sockets; `FULL_TESTS=1` retains those cases for a suitable worker.
+- Inetutils runs its offline suite. Its interface and ping cases report
+  explicit skips because the worker denies Internet-family sockets;
+  `FULL_TESTS=1` retains those cases for a suitable worker. It is built
+  without `traceroute`, which BLFS Traceroute provides.
 - Psmisc runs all 77 upstream DejaGNU tests and requires a positive test
   summary. Fuser discovers the socket filesystem's device number with a
   Unix socket, so local process lookup also works when Internet-family

@@ -1,26 +1,26 @@
 schema-version 1 kind="build-recipe"
 // Converted from Canopa LFS 13.1-systemd; redirected archives use the
 // byte-verified LFS source mirror. Security updates are recorded in the migration guide.
-build architecture="x86_64" epoch=1792095891 {
+build architecture="x86_64" epoch=1794685271 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "system/filesystem"
-        package "build/seed-kernel"
-        package "cps://canopa/library/ncurses"
+        package "build/base"
+        package "library/ncurses"
     }
-    version "9.2.1201-1" upstream-version="9.2.1201"
+    version "9.2.1351-1" upstream-version="9.2.1351"
     manifest "package.kdl" sha256="3ae04d811bcc06fb8fe1f219db66f51c7b89260637854b435f33421203f6d337"
-    source "vim-9.2.1201.tar.gz" size=20275300 sha256="b280c2abebc3b32adb5295f3e7f4dd63340a68127cb26300c745024ef8b31af6" {
-        url "https://codeload.github.com/vim/vim/tar.gz/refs/tags/v9.2.1201"
+    source "vim-9.2.1351.tar.gz" size=20439548 sha256="f5e1c90b7d64ae3349015c514bbad89df3c92dc5115513b5b71269e7c36437da" {
+        url "https://codeload.github.com/vim/vim/tar.gz/refs/tags/v9.2.1351"
+        url "https://github.com/vim/vim/archive/v9.2.1351/vim-9.2.1351.tar.gz"
     }
     script """
     export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"
     export CXXFLAGS="$CFLAGS"
     export LDFLAGS="-Wl,--build-id -Wl,-z,relro,-z,now"
     mkdir -p "$DESTDIR"/usr/{bin,lib/pkgconfig,include,share/{doc,info,man}} "$DESTDIR/etc"
-    tar -xf "$CPS_SOURCES/vim-9.2.1201.tar.gz"
-    cd "vim-9.2.1201"
+    tar -xf "$CPS_SOURCES/vim-9.2.1351.tar.gz"
+    cd "vim-9.2.1351"
     echo '#define SYS_VIMRC_FILE "/etc/vimrc"' >> src/feature.h
     
     ./configure --prefix=/usr
@@ -44,7 +44,7 @@ build architecture="x86_64" epoch=1792095891 {
         ln -sv vim.1 $(dirname $L)/vi.1
     done
     
-    ln -sv ../vim/vim92/doc $DESTDIR/usr/share/doc/vim-9.2.1201
+    ln -sv ../vim/vim92/doc $DESTDIR/usr/share/doc/vim-9.2.1351
     
     cat > $DESTDIR/etc/vimrc << "EOF"
     " Begin /etc/vimrc
@@ -85,8 +85,8 @@ build architecture="x86_64" epoch=1792095891 {
     find "$DESTDIR" -name '*.la' -delete
     rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
     
-    install -Dm644 /build/vim-9.2.1201/runtime/doc/uganda.txt "$DESTDIR/usr/share/licenses/vim/LICENSE"
+    install -Dm644 /build/vim-9.2.1351/runtime/doc/uganda.txt "$DESTDIR/usr/share/licenses/vim/LICENSE"
     install -d "$DESTDIR/usr/share/licenses/vim"
-    find /build/vim-9.2.1201 -maxdepth 1 -type f \\( -iname "COPYING*" -o -iname "LICENSE*" -o -iname "COPYRIGHT*" \\) -exec install -m644 {} "$DESTDIR/usr/share/licenses/vim/" \\;
+    find /build/vim-9.2.1351 -maxdepth 1 -type f \\( -iname "COPYING*" -o -iname "LICENSE*" -o -iname "COPYRIGHT*" \\) -exec install -m644 {} "$DESTDIR/usr/share/licenses/vim/" \\;
     """
 }

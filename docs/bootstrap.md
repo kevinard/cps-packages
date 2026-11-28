@@ -1,99 +1,259 @@
-# Bootstrap roadmap
+# Bootstrap
 
-Canopa is bootstrapped in three stages. Each stage builds with CPS, from
-pinned recipes, and the output of each stage is the toolchain of the next.
-Only stage 0 copies binaries from a host.
+Canopa is bootstrapped from a host toolchain in stages. Every stage builds
+the same recipes with CPS. What changes between stages is the publisher a
+stage publishes as and the catalogs its toolchains resolve from. Only stage 0
+copies binaries from a host. The goal is a `canopa` repository whose
+packages were all built from these recipes, by packages of the same
+repository, so that it rebuilds itself without any earlier stage.
 
 ```
-stage 0  host toolchain ──copy──▶ seed repository (publisher "seed", untrusted)
-stage 1  seed ──cps build──▶ devel/gcc, devel/binutils, system/glibc, … (publisher "canopa")
-stage 2  stage-1 toolchain ──cps build──▶ the whole tree, repeated until it reproduces itself
+stage 0  host toolchain ──copy──▶ seed               (publisher "seed", untrusted)
+stage 1  recipes, toolchains from bootstrap + seed ──cps build──▶ bootstrap   (publisher "bootstrap")
+stage 2  recipes, toolchains from canopa + bootstrap ──cps build──▶ canopa    (publisher "canopa")
+check    recipes, toolchains from canopa only ──cps build──▶ identical to stage 2?
+self     changed recipes, toolchains from canopa only ──cps build──▶ canopa
 ```
 
-## Stage 0: the host seed (works today)
+A stage's packages have the same names as the final ones.
+`cps://seed/system/glibc`, `cps://bootstrap/system/glibc`, and
+`cps://canopa/system/glibc` are three builds of one package from three
+publishers. The stage is the publisher, not part of the name, for three
+reasons. One recipe serves every stage. A seed component can stand in for
+the source package it will be replaced by. And images, which configure only
+`canopa`, can never install a stage package.
 
-`stage0/seed.sh` copies the C/C++ compiler, binutils, glibc, and the
+The recipes, the seed, and `tools/build.sh` implement these stages. They
+have not been run end to end yet; see [what is left](#what-is-left).
+
+## Running the stages
+
+```sh
+tools/build.sh --keep-going          # stage 0, stage 1, stage 2, and the check
+tools/build.sh --stage 1 --keep-going
+tools/build.sh --stage 2 system/shadow
+tools/build.sh --stage check
+tools/build.sh --stage self          # after the check, from canopa alone
+```
+
+Without `--stage`, the driver runs stage 1, stage 2, and the check in
+turn, and stops after a stage with failures.
+
+The earlier stages exist only to reach a `canopa` that builds itself, so
+they build only the *staged recipes*: every recipe that is not an unbuilt
+draft (its header says "Not built in this tree yet"), and everything those
+need. A recipe needs the recipes it follows in `cps recipe order` and the
+producers of its bootstrap requests, which must be in `canopa` before
+`self` can satisfy those requests. Today that is 139 of the 685 recipes:
+the LFS tree with CPS, and the 46 drafts it needs, such as Linux-PAM, its
+policy packages, and LLVM and Rust for CPS. Named recipes, with everything
+they need, replace that set, and `--all` stages every recipe. Removing the
+draft line from a recipe that builds adds it to the staged set.
+
+Everything goes to the git-ignored `.cache/`:
+
+| Path | Contents |
+| --- | --- |
+| `stage0/repo` | The seed, publisher `seed` |
+| `stage1/` | Stage 1: `repo/` (publisher `bootstrap`), `bundles/`, `logs/`, and the staged tree in `work/` |
+| `stage2/` | Stage 2, the same for publisher `canopa`. `tools/image.sh` installs from here. |
+| `check/` | The check's bundles and logs. It publishes nothing. |
+| `sources/` | The source cache that every stage shares |
+| `keys/` | Throwaway seed, bootstrap, canopa, and builder keys |
+
+The staged tree is `recipes/` with only its publishers changed. The package
+templates name the stage's publisher, and each toolchain pins this
+machine's catalogs for the stage. Committed recipes pin `canopa` alone with
+an all-zero placeholder and name no publisher in a request; `tools/lint.sh`
+enforces both. Each stage is derived from the previous stage's final
+catalog. When that catalog changes, for example after `--reseed` or after
+stage 1 publishes again, the next stage is discarded and starts over.
+
+A published version is immutable, so a recipe is rebuilt only when it
+changes or is *stale*: its attested toolchain used a package of its own
+stage that has since been published at another version, as after a fix to
+that package's recipe. The driver reports a stale recipe and fails it; with
+`--bump-stale` it increases the recipe's revision in `recipes/` and
+rebuilds it, and the bumps are then committed like any other rebuild. A fix
+during stage 2 thus rebuilds its dependents in stage 2 before the check
+compares them.
+
+## Stage 0: the host seed
+
+`stage0/seed.sh` copies the C/C++ compiler, binutils, glibc, Python with
+Meson, Ninja, Jinja2, and pyelftools, the kernel build tools, and the
 utilities recipes run from an Arch Linux host. `stage0/split.py` assigns
 these files to component packages with the identities of their eventual
-source replacements, such as `system/glibc`, `devel/gcc`, `system/gcc-libs`,
-and `library/gmp`.
+source replacements, such as `system/glibc`, `devel/gcc`,
+`system/gcc-libs`, and `library/gmp`, and publishes one bundle,
+`build/base`, that requires every component. It stands in for the
+source-built `build/base` until stage 1 has built that. Paths use the same
+merged `/usr` layout as the Canopa filesystem, and Bash's `sh` link is
+mediated.
 
-| Bundle | Required components |
-| --- | --- |
-| `build/seed-c` | C/C++ compiler, binutils, make, Bash, base utilities, headers, and the libraries they load |
-| `build/seed-rust` | The C bundle plus rustc, cargo, and the host Rust standard library |
-| `build/seed-meson` | The C bundle plus Python, Meson, Ninja, gperf, Jinja2, and pyelftools |
-| `build/seed-kernel` | The C bundle plus bison, flex, M4, bc, Perl, cpio, kmod, and kernel build libraries |
-
-The bundles carry dependencies rather than overlapping payloads. Paths use
-the same merged `/usr` layout as the Canopa filesystem. Bash's `sh` link is
-mediated. Source libraries can replace seed libraries in a mixed toolchain
-because they have the same package identities and the `canopa` publisher
-comes first. Explicit `cps://seed/...` selectors retain an older bootstrap
-input where choosing the new source package would create a cycle.
+The seed has no Rust. The Rust recipe bootstraps from upstream's pinned
+binary release, as BLFS does, and CPS builds with that recipe's
+`devel/rust`.
 
 The seed remains **untrusted**: it is only as good as the host. Each
-machine signs its seed catalog with a local key. Committed toolchain pins
-are therefore all-zero placeholders; `tools/build.sh` repins its staged
-copy to the local seed and Canopa catalogs. Neither local catalog pins nor
-throwaway private keys are committed. The seed records a freshness digest
-of both `seed.sh` and `split.py`; changing either requires `--reseed`.
+machine signs its seed catalog with a local key, which is why committed
+toolchain pins are all-zero placeholders. The seed records a freshness
+digest of both `seed.sh` and `split.py`; changing either requires
+`--reseed`. See [stage0/README.md](../stage0/README.md).
 
-`system/elf-runtime` is now a compatibility metapackage requiring the
-source-built `system/glibc` and `system/gcc-libs`. It no longer copies host
-runtime files into the distribution.
+## Build cycles
 
-## Stage 1: a CPS-built toolchain
+A recipe is built once per stage, and a toolchain request is normally
+*ordered*: `cps recipe order` puts the recipe that produces the requested
+package earlier in the same stage. Some packages need each other, though.
+Linux-PAM links `libsystemd` for its logind support, and systemd's PAM
+support needs Linux-PAM. GCC needs a C library and Glibc needs a compiler.
+BLFS solves this by building systemd twice: without PAM in LFS, and again
+after Linux-PAM. Arch Linux builds `pam` against the `systemd-libs` already
+in its repository, then `systemd` against that `pam`. Both take one side of
+the cycle from an earlier build. Here, the recipe says so with a CPS
+[bootstrap request](https://github.com/kevinard/cps/blob/main/docs/maintainer/builds.md#bootstrap-requests):
 
-Goal: no published package depends on `seed` at run time, and the
-toolchain itself is built by CPS from pinned sources.
+```kdl
+toolchain solver="sat-v2" {
+    publisher "canopa" catalog-sha256="..." key-sha256="..."
+    package "build/blfs"
+    package "library/systemd" bootstrap=#true
+}
+```
 
-The [LFS recipe migration](lfs-migration.md) maps the complete
-[final-system inventory](lfs-packages.tsv) to source recipes, including
-the compiler and its math dependencies. A recipe is validated by its
-successful reproducible build and image checks, not merely its presence
-in that inventory.
+A bootstrap request:
 
-The source compiler, Binutils, Glibc, and math libraries have reproducible
-builds. `devel/linux-headers` exports UAPI independently of the kernel.
-`system/bubblewrap` and `library/libcap` supply CPS's sandbox runtime.
-`build/base` contains only Canopa C/C++ tools, libraries, and utilities;
-both builds compile and run threaded C and C++17 programs with LTO.
+- adds no build-order edge, so `cps recipe order` sees no cycle;
+- resolves like any request, by publisher order. It gets this stage's
+  build when that one is already published, and otherwise the previous
+  stage's;
+- is left out when no pinned catalog offers the package. Only stage 1 can
+  hit this case, when the seed lacks the package. The build attestation records
+  the absent request. The recipe must build either way, for example through
+  a Meson `auto` feature or configure-time detection. Stage 2 always has
+  the package, because stage 1 built every recipe, and the driver rejects
+  an absent bootstrap request from stage 2 on.
 
-A Canopa-only installed image passes file and ELF-runtime verification,
-native compiler checks, and Python, cryptographic, D-Bus, and system-tool
-checks. Its installed CPS and Bubblewrap also build a reproducible native
-C package using `build/base`, with no seed publisher configured.
+Ordinary requests must resolve from the stage's own publisher.
+`tools/stage.py` checks each attestation for this before the driver
+publishes, so a producer that failed under `--keep-going` cannot silently
+hand its dependents a previous stage's package.
 
-The remaining bootstrap milestones are:
+Each cycle in the tree is one kind of bootstrap request:
 
-1. Add a source-built Rust toolchain for `system/cps` before removing
-   `build/seed-rust`.
-2. Rebuild recipes against `build/base` with new package revisions, then
-   compare subsequent bootstrap rounds. Packages may request additional
-   source-built tools explicitly.
+| Recipes | Bootstrap request | What stage 1 gets |
+| --- | --- | --- |
+| The 56 recipes in `build/base`'s own closure: GCC, Binutils, Glibc, Make, Bash, Coreutils, Python, Perl, and the libraries they link | `build/base` | the seed's `build/base`, with whatever stage 1 has already built in its place |
+| `system/glibc` | `devel/python` | the seed's Python |
+| `library/ncurses` | `library/ncurses` | the seed's ncurses |
+| `library/linux-pam` | `library/systemd` | nothing: logind support is off |
+| `library/libva` | `library/mesa`, `apps/mesa` | nothing: no GLX support |
+| `system/blfs-shell-config` | `devel/xorg-build-config` | nothing |
 
-Cycles appear at this point (gcc needs glibc headers, glibc needs gcc;
-util-linux can use libsystemd, systemd needs libmount). `cps recipe order`
-reports them; break each by building the first side against the previous
-stage's catalog, which is what the seed is for.
+Every other toolchain request is ordered, including the ones that used to
+come from the seed outside `build/base`'s closure: GMP's M4, and Python for
+Ninja and zstd. The BLFS importer writes the bootstrap requests of the
+drafts: one for each build requirement that closes a cycle against
+canopa-linux's build order, and Linux-PAM's, whose cycle runs through
+systemd, an LFS recipe.
 
-## Stage 2: the fixed point
+The run-time cycles that the BLFS import broke (p11-kit and make-ca, for
+example) are not toolchain requests and stay broken as
+[the BLFS import](blfs-migration.md) describes: images install the dropped
+package explicitly.
 
-Rebuild the whole tree, including the toolchain, with the stage-1
-toolchain, then again with the result. When a round produces byte-identical
-packages (`cps build --check-reproducible` within a round, `cps repo
-verify-rebuild` across rounds), the tree is self-hosting and the seed can be
-deleted. From then on, recipes pin the published `canopa` toolchain catalog
-for real, and bumping it is an ordinary reviewed `cps recipe repin`
-change.
+`library/systemd` holds libsystemd, libudev, their headers, and the
+`pkg-config` files, and comes from the systemd recipe. A package that links
+these libraries requests only `library/systemd`, so its build does not
+need systemd itself. systemd is built with `-Dpam=enabled` and an ordered
+request for `library/linux-pam`, so Linux-PAM builds first, against an
+earlier `library/systemd`. Shadow is built with Linux-PAM and the BLFS
+service policies, as in canopa-linux's `pam-system-transition` batch.
 
-## What is not decided yet
+## Stages 1 and 2, the check, and self
 
-- Official keys and a published seed: today every builder seeds locally.
-  Once a project-signed stage-1 catalog exists, commit its digest and trust
-  root pins and drop the all-zero convention.
+**Stage 1** publishes as `bootstrap`. Toolchains resolve from `bootstrap`,
+then `seed`. The staged recipes build in `cps recipe order`. The first
+recipes take their compiler and C library from the seed through bootstrap
+requests for `build/base`. Everything after them uses what stage 1 has
+built. Packages whose bootstrap request found nothing come out with fewer
+features, such as Linux-PAM without logind.
+
+**Stage 2** publishes as `canopa`. Toolchains resolve from `canopa`, then
+`bootstrap`; the seed is not configured at all. The staged recipes build
+again, in the same order. Each package is now built only from source-built packages,
+and every bootstrap request is satisfied.
+
+**The check** rebuilds the staged recipes with toolchains from `canopa`
+alone, in the same order, and compares each output with its stage-2 build: the
+attested digests of every published manifest and payload must be
+identical. If every output is identical, `canopa` is a fixed point: it
+builds itself. A difference, listed in `.cache/check/logs/*.compare`, means
+that a package's content depends on which stage built its inputs, usually
+because a feature was detected differently. Fix the recipe, for example
+with an explicit feature flag, bump its revision, and run stage 2 with
+`--bump-stale` and the check again.
+
+A check of the whole staged set that passes writes
+`.cache/stage2/independent`. From then on, stages 1 and 2 and `--reseed`
+refuse to run, because rebuilding stage 1 would discard `canopa` and what
+`self` published to it. `--rebootstrap` starts over on purpose: it discards
+stage 1, stage 2 (`canopa` itself), and the check. `.cache/stage0` and
+`.cache/stage1` can be deleted.
+
+**`--stage self`** needs that mark. It builds new and changed recipes,
+every recipe unless some are named, with toolchains from `canopa` alone and
+publishes them to `canopa`, the way the distribution builds from then on.
+This is where the drafts outside the staged set are built for the first
+time. Bootstrap requests resolve to the package's earlier
+build in `canopa` itself, like Arch's `pam` and the `systemd-libs` already
+in its repository. A draft whose bootstrap request `canopa` cannot fill yet
+builds without it, as `library/libva` does before Mesa; once the package is
+published, the draft is stale and `--bump-stale` rebuilds it. Bootstrap requests resolve to the package's earlier
+build in `canopa` itself, like Arch's `pam` and the `systemd-libs` already
+in its repository. The recipes do not change. Building from scratch again
+means running stages 0 to 2 and the check on a new host.
+
+## What is left
+
+1. **CPS pin.** The recipes use `bootstrap=#true`, so they need a CPS
+   with bootstrap requests. `cps.pin` and `system/cps` move to that commit
+   with `tools/bump-cps.sh`; until then, run the tools with `CPS=` naming a
+   CPS build that has them.
+2. **Rust for CPS.** `system/cps` builds with `devel/rust`, and CPS needs
+   Rust 1.99, while the imported Rust draft is 1.97.1. Update the draft to
+   1.99 or later, and resolve its `TODO(import)` lines, before stage 1 can
+   build CPS.
+3. **Run** stage 1, stage 2, and the check on the build machine. The BLFS
+   drafts are unbuilt and will need fixes on the way; see
+   [the BLFS import](blfs-migration.md).
+4. **Official keys and a published seed.** Today every builder seeds
+   locally. Once a project-signed `canopa` catalog exists, commit its digest
+   and trust root pins and drop the all-zero convention.
+
+Not decided yet:
+
+- Rust could bootstrap from an earlier `devel/rust` with a bootstrap
+  request, as Arch does, instead of upstream's binary release. Upstream
+  supports building with the previous release, so this needs a recipe that
+  can tell which compiler it got.
 - Multiple architectures: recipes say `architecture="x86_64"`. An aarch64
   port needs either per-architecture recipes or a way to instantiate one
   recipe per architecture.
 - `system/canopa-trust` waits for the mirror's TUF root ceremony.
+
+## Where the tree came from
+
+The [LFS recipe migration](lfs-migration.md) maps the complete
+[final-system inventory](lfs-packages.tsv) to source recipes, including
+the compiler and its math dependencies, and the [BLFS import](blfs-migration.md)
+adds 592 drafts. Before the stages, the tree was a two-tier mix: the LFS
+recipes pinned `seed` next to `canopa`, requested seed bundles, selected
+Canopa packages with publisher-qualified requests, and broke five cycles
+with `cps://seed/` requests, which tied them to the seed forever. In that
+setup the source compiler, Binutils, Glibc, and math libraries had
+reproducible builds, and a Canopa-only installed image passed file,
+ELF-runtime, compiler, Python, cryptographic, D-Bus, and system-tool
+checks, and built a reproducible native C package with `build/base`
+without a seed publisher.

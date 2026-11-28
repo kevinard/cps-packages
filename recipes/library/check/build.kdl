@@ -1,0 +1,51 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/check 0.15.2-1 (BLFS 13.1-systemd,
+// batch network-xml). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/lfs/view/12.2-systemd/chapter08/check.html
+build architecture="x86_64" epoch=1596852716 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+    }
+    version "0.15.2-1" upstream-version="0.15.2"
+    manifest "package.kdl" sha256="4639e432da207acf0c9c92f3f05b518b77ce364f9253d628aa3070dda647e5e6"
+    manifest "devel-check.kdl" sha256="1c08de1a0af49d9804148450bca271f32e898d9b6018383dbf3dc69c06d6f498"
+    source "check-0.15.2.tar.gz" size=774985 sha256="a8de4e0bacfb4d76dd1c618ded263523b53b85d92a146d8835eb1a52932fa20a" {
+        url "https://github.com/libcheck/check/releases/download/0.15.2/check-0.15.2.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Book/source guidance: https://www.linuxfromscratch.org/lfs/view/12.2-systemd/chapter08/check.html
+    export LC_ALL=C.UTF-8
+    cd /sources
+    build=/build/check
+    mkdir -p "$build"
+    tar -xf check-0.15.2.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    # This older upstream release targets pre-C23 C semantics.
+    ./configure --prefix=/usr --disable-static CFLAGS='-O2 -std=gnu17'
+    make
+    run_test make check
+    make DESTDIR="$DESTDIR" docdir=/usr/share/doc/check-0.15.2 install
+    find "$DESTDIR" -name '*.la' -delete
+    if [[ -f $DESTDIR/usr/share/info/dir ]]; then unlink "$DESTDIR/usr/share/info/dir"; fi
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

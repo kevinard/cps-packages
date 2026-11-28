@@ -1,0 +1,58 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/usbutils 019-1 (BLFS 13.1-systemd,
+// batch device-archive-foundation). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/usbutils.html#usbutils
+build architecture="x86_64" epoch=1761134924 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/systemd"
+        package "system/hwdata"
+        package "library/libusb"
+    }
+    version "019-1" upstream-version="019"
+    manifest "package.kdl" sha256="d06fe627b92ca9eb9ff485445e0898bcb5b7563263c25a4ae968f2891a64fe00"
+    source "usbutils-019.tar.xz" size=121652 sha256="659f40c440e31ba865c52c818a33d3ba6a97349e3353f8b1985179cb2aa71ec5" {
+        url "https://kernel.org/pub/linux/utils/usb/usbutils/usbutils-019.tar.xz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/usbutils.html#usbutils
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/usbutils
+    mkdir -p "$build"
+    tar -xf /sources/usbutils-019.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload
+    ninja -C build
+    DESTDIR="$DESTDIR" ninja -C build install
+    # Test note from canopa-linux: No upstream executable suite is supplied according to the book; installed functional acceptance is separate.
+    install -Dm644 "LICENSES/MIT.txt" "$DESTDIR/usr/share/licenses/usbutils/LICENSES/MIT.txt"
+    install -Dm644 "LICENSES/LGPL-2.1-or-later.txt" "$DESTDIR/usr/share/licenses/usbutils/LICENSES/LGPL-2.1-or-later.txt"
+    install -Dm644 "LICENSES/GPL-2.0-only.txt" "$DESTDIR/usr/share/licenses/usbutils/LICENSES/GPL-2.0-only.txt"
+    install -Dm644 "LICENSES/GPL-3.0-only.txt" "$DESTDIR/usr/share/licenses/usbutils/LICENSES/GPL-3.0-only.txt"
+    install -Dm644 "LICENSES/CC0-1.0.txt" "$DESTDIR/usr/share/licenses/usbutils/LICENSES/CC0-1.0.txt"
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

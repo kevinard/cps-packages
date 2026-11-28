@@ -1,0 +1,124 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/glslc 2026.3-1 (BLFS 13.1-systemd,
+// batch gtk-toolkit-prerequisites). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/glslc.html#glslc
+build architecture="x86_64" epoch=1784214717 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "devel/cmake"
+        package "library/glslang"
+        package "devel/glslang"
+        package "devel/spirv-headers"
+        package "library/spirv-tools"
+        package "devel/spirv-tools"
+    }
+    version "2026.3-1" upstream-version="2026.3"
+    manifest "package.kdl" sha256="6f1e18234b07964ccaa9a0a138b371850c085825d76ff0ccdeb35511e3512233"
+    source "shaderc-2026.3.tar.gz" size=230772 sha256="ee493ccf1b3038b4ef2fe024664c5eb2dc4bcc1f6b05b33e3909de0e19c81024" {
+        url "https://github.com/google/shaderc/archive/v2026.3/shaderc-2026.3.tar.gz"
+    }
+    source "abseil-cpp-dbf88f932096c7f7714356e919f04749eb87c3e9.tar.gz" size=2399609 sha256="e82365b76d28bdb105593f5ffdc8efe8b00625951d168e00d12df35b0f3ce98c" {
+        url "https://codeload.github.com/abseil/abseil-cpp/tar.gz/dbf88f932096c7f7714356e919f04749eb87c3e9"
+    }
+    source "effcee-910ed15722d5d05c9d71ecf36c1a22243cb79b02.tar.gz" size=41344 sha256="f6852e768d212de5de7dc7f178a6cc21badaf1457b0ffaf2716d56f4696b40c6" {
+        url "https://github.com/google/effcee/archive/910ed15722d5d05c9d71ecf36c1a22243cb79b02/effcee-910ed15722d5d05c9d71ecf36c1a22243cb79b02.tar.gz"
+        url "https://codeload.github.com/google/effcee/tar.gz/910ed15722d5d05c9d71ecf36c1a22243cb79b02"
+    }
+    source "glslang-168d452a4f460d24b588fed08477a81c44ee27a1.tar.gz" size=4416644 sha256="c167b2474af06cbab93abae8249efaf88fb79a09f30488e2a24d399e4258ce7a" {
+        url "https://codeload.github.com/KhronosGroup/glslang/tar.gz/168d452a4f460d24b588fed08477a81c44ee27a1"
+    }
+    source "googletest-52eb8108c5bdec04579160ae17225d66034bd723.tar.gz" size=886690 sha256="745c55415660044610f7fcd3af7a6420d5de16a7dbb9ebfe2e131275676232be" {
+        url "https://codeload.github.com/google/googletest/tar.gz/52eb8108c5bdec04579160ae17225d66034bd723"
+    }
+    source "re2-927f5d53caf8111721e734cf24724686bb745f55.tar.gz" size=397888 sha256="8635bc46ac8d73974b4198229805287c8d620245f2081af155d7d96d4988a3a5" {
+        url "https://codeload.github.com/google/re2/tar.gz/927f5d53caf8111721e734cf24724686bb745f55"
+    }
+    source "SPIRV-Headers-29981f65241605e08b0ede4cfeb999fe3b723c6a.tar.gz" size=572275 sha256="232899f1ad4104fb5bc377b94596c7621575eee62ad9a9e8f929b63a7dd8a7ad" {
+        url "https://codeload.github.com/KhronosGroup/SPIRV-Headers/tar.gz/29981f65241605e08b0ede4cfeb999fe3b723c6a"
+    }
+    source "SPIRV-Tools-b707790a898e44038547df54580022fc1cf89c3d.tar.gz" size=3521745 sha256="05d8af89737bde57571c48dbd36714c9f520a69623e14de72c3be6b600e277d6" {
+        url "https://codeload.github.com/KhronosGroup/SPIRV-Tools/tar.gz/b707790a898e44038547df54580022fc1cf89c3d"
+    }
+    script """
+    set -o pipefail
+    mkdir -p /build/evidence
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_builder() { "$@"; }
+    # Ship the BLFS system-linked glslc and test the untouched upstream configuration privately.
+    export PATH=/usr/bin:/usr/sbin LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    ulimit -c 0
+    cd /sources
+    stage=/build/evidence
+    build=/build/glslc
+    mkdir -p "$build/original" "$build/system-linked"
+    for variant in original system-linked; do
+        tar -xf /sources/shaderc-2026.3.tar.gz -C "$build/$variant" --strip-components=1
+    done
+    unpack() {
+        local archive=$1 target="$build/original/third_party/$2"
+        mkdir -p "$target"
+        tar -xf "/sources/$archive" -C "$target" --strip-components=1
+    }
+    unpack abseil-cpp-dbf88f932096c7f7714356e919f04749eb87c3e9.tar.gz abseil_cpp
+    unpack effcee-910ed15722d5d05c9d71ecf36c1a22243cb79b02.tar.gz effcee
+    unpack glslang-168d452a4f460d24b588fed08477a81c44ee27a1.tar.gz glslang
+    unpack googletest-52eb8108c5bdec04579160ae17225d66034bd723.tar.gz googletest
+    unpack re2-927f5d53caf8111721e734cf24724686bb745f55.tar.gz re2
+    unpack SPIRV-Headers-29981f65241605e08b0ede4cfeb999fe3b723c6a.tar.gz spirv-headers
+    unpack SPIRV-Tools-b707790a898e44038547df54580022fc1cf89c3d.tar.gz spirv-tools
+
+    cd "$build/system-linked"
+    sed '/build-version/d' -i glslc/CMakeLists.txt
+    sed '/third_party/d' -i CMakeLists.txt
+    sed 's|SPIRV|glslang/&|' -i libshaderc_util/src/compiler.cc
+    printf '%s\\n' '"2026.3"' > glslc/src/build-version.inc
+    run_builder cmake -S . -B build -D CMAKE_INSTALL_PREFIX=/usr -D CMAKE_BUILD_TYPE=Release \\
+        -D SHADERC_SKIP_TESTS=ON -G Ninja
+    run_builder ninja -C build -j "$CPS_BUILD_JOBS" glslc/glslc
+    install -Dm755 build/glslc/glslc "$DESTDIR/usr/bin/glslc"
+
+    cd "$build/original"
+    run_builder cmake -S . -B build -D CMAKE_BUILD_TYPE=Release -D SHADERC_SKIP_INSTALL=ON -D CMAKE_SKIP_INSTALL_RULES=ON -G Ninja
+    run_builder ninja -C build -j "$CPS_BUILD_JOBS"
+    run_builder ctest --test-dir build --show-only=json-v1 > "$stage/ctest-declared-tests.json"
+    status=0
+    run_builder ctest --test-dir build --output-on-failure --no-tests=error -j2 \\
+        --output-junit "$build/ctest-junit.xml" > "$stage/tests-1.log" 2>&1 || status=$?
+    printf '%s\\n' "$status" > "$stage/upstream-exit-status.txt"
+    cp "$stage/tests-1.log" "$stage/tests.log"
+    cp "$build/ctest-junit.xml" build/Testing/Temporary/LastTest.log "$stage/"
+    tail -25 "$stage/tests.log"
+    test "$status" -eq 0
+    python3 - "$stage" <<'CTEST_RESULT'
+    from collections import Counter
+    import json, sys, xml.etree.ElementTree as ET
+    from pathlib import Path
+    folder = Path(sys.argv[1])
+    declared = [test['name'] for test in json.loads((folder / 'ctest-declared-tests.json').read_text())['tests']]
+    cases = ET.parse(folder / 'ctest-junit.xml').getroot().findall('.//testcase')
+    assert Counter(declared) == Counter(case.attrib['name'] for case in cases)
+    assert any(name.startswith('glslc') for name in declared) and any('shaderc' in name for name in declared)
+    assert all(case.find('failure') is None and case.find('error') is None for case in cases)
+    print(f'Original Shaderc CTest configuration recorded {len(cases)} targets.')
+    CTEST_RESULT
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/glslc/LICENSE"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

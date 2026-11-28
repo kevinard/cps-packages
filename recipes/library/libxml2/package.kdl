@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/libxml2" publisher="canopa" summary="XML parser, XPath and schema library with ICU support (library)" license="MIT" homepage="https://gitlab.gnome.org/GNOME/libxml2" {
+    require "library/pkgconf"
+    collect "usr/include/**"
+    collect "usr/lib/**"
+}

@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/libstatgrab" publisher="canopa" summary="Portable system statistics library and tools (library)" license="LGPL-2.1-or-later AND GPL-2.0-or-later" homepage="https://libstatgrab.org/" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/doc/**"
+    collect "usr/share/man/man3/**"
+}

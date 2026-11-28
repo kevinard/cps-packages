@@ -1,0 +1,16 @@
+schema-version 1 kind="package-manifest"
+package "library/mesa" publisher="canopa" summary="OpenGL, EGL, Gallium and Vulkan graphics drivers (library)" license="LicenseRef-mesa-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/mesa.html#mesa" {
+    require "library/vulkan-loader"
+    require "library/libpciaccess"
+    require "library/libxrandr"
+    require "library/libxdamage"
+    require "library/libxfixes"
+    require "library/libva"
+    require "library/spirv-llvm-translator"
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/doc/**"
+    collect "usr/share/drirc.d/**"
+    collect "usr/share/licenses/**"
+    collect "usr/share/vulkan/**"
+}

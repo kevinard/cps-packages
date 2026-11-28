@@ -1,0 +1,9 @@
+schema-version 1 kind="package-manifest"
+package "library/librsvg" publisher="canopa" summary="SVG loading and rendering library (library)" license="LGPL-2.1-or-later" homepage="https://gitlab.gnome.org/GNOME/librsvg" {
+    collect "usr/share/gir-1.0/**" facet="devel"
+    collect "usr/share/vala/vapi/**" facet="devel"
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/doc/**"
+    collect "usr/share/licenses/**"
+}

@@ -3,8 +3,8 @@ schema-version 1 kind="build-recipe"
 // here, so system/util-linux disables its kill.
 build architecture="x86_64" epoch=1789400270 {
     toolchain solver="sat-v2" {
-        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/seed-c"
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base" bootstrap=#true
     }
     version "9.12.0-2" upstream-version="9.12"
     manifest "coreutils.kdl" sha256="aa4aeabea48dee009223299f14f45a0d0c2cda90fb1ea977b73a8fcf2617f18f"

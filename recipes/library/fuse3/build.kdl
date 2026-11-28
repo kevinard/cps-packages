@@ -1,0 +1,102 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/fuse3 3.18.3-1 (BLFS 13.1-systemd,
+// batch storage-security). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/fuse.html#fuse3
+build architecture="x86_64" epoch=1788906756 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+    }
+    version "3.18.3-1" upstream-version="3.18.3"
+    manifest "package.kdl" sha256="27283b3df0a05e0284b234b851533cf20d56325bad77119c637384abcd0f4a40"
+    manifest "system-fuse3.kdl" sha256="2a89a75c15881ae37b76a9aa89d8e37fd7f777a385dbcff319b8754df3134163"
+    source "fuse-3.18.3.tar.gz" size=2579900 sha256="bcd19582c5e30f7fe45dd86a5540e998590aa01903afc7ebcbeea6c8ac5421ee" {
+        url "https://github.com/libfuse/libfuse/releases/download/fuse-3.18.3/fuse-3.18.3.tar.gz"
+        url "https://github.com/libfuse/libfuse/releases/download/fuse-3.18.2/fuse-3.18.2.tar.gz"
+    }
+    script """
+    set -o pipefail
+    mkdir -p /build/evidence
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/fuse.html#fuse3
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/fuse3
+    mkdir -p "$build"
+    tar -xf /sources/fuse-3.18.3.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    # Retain the book's single reviewed util installation edit. Its built-in
+    # systemd/udev FUSE support is already provided by the base system.
+    sed -i '/^udev/,$ s/^/#/' util/meson.build
+    meson setup build --prefix=/usr --sysconfdir=/etc --buildtype=release --wrap-mode=nodownload
+    ninja -j "$CPS_BUILD_JOBS" -C build
+    meson introspect --tests build > "/build/evidence/meson-declared-tests.json"
+    # This advisory release replaces the older book pytest driver with a native
+    # shell-case runner, invoked unfiltered by the original Meson target.
+    # Run that full target on the native LFS kernel after installation.
+    DESTDIR="$DESTDIR" ninja -j "$CPS_BUILD_JOBS" -C build install
+    chmod u+s "$DESTDIR/usr/bin/fusermount3"
+    install -dm755 "$DESTDIR/usr/share/doc/fuse-3.18.3"
+    cp -r doc/html/. "$DESTDIR/usr/share/doc/fuse-3.18.3/"
+    install -m644 doc/README.NFS doc/kernel.txt "$DESTDIR/usr/share/doc/fuse-3.18.3/"
+    install -dm755 "$DESTDIR/etc"
+    cat > "$DESTDIR/etc/fuse.conf" <<'FUSE'
+    # Set the maximum number of FUSE mounts allowed to non-root users.
+    # The default is 1000.
+    #mount_max = 1000
+    # Allow non-root users to specify the 'allow_other' or 'allow_root' options.
+    #user_allow_other
+    FUSE
+    cat > "/build/evidence/source-audit.py" <<'CANOPA_SOURCE_AUDIT'
+    #!/usr/bin/env python3
+    from pathlib import Path
+    import hashlib,json,subprocess,sys,tarfile
+    name,output=sys.argv[1:];root=Path('/sources/blfs-build')/name
+    settings={'fuse3':('fuse-3.18.3.tar.gz','bcd19582c5e30f7fe45dd86a5540e998590aa01903afc7ebcbeea6c8ac5421ee','util/meson.build',['sed','/^udev/,$ s/^/#/']), 'mitkrb':('krb5-1.22.3.tar.gz','fe90af8441ad9fa9b064b8e53077cefb782a96f8a68276b031dc54af1789ff0b','src/plugins/kdb/db2/libdb2/test/run.test',['sed','-e','/eq 0/{N;s/12 //}'])}
+    archive,digest,edited,command=settings[name]
+    archive=Path('/sources')/archive
+    assert hashlib.sha256(archive.read_bytes()).hexdigest()==digest
+    records=[];symlinks=[]
+    with tarfile.open(archive) as tar:
+     for m in tar:
+      parts=Path(m.name).parts[1:]
+      if not parts:continue
+      relative=Path(*parts);path=root/relative
+      if m.isfile():
+       expected=tar.extractfile(m).read()
+       if str(relative)==edited:expected=subprocess.check_output(command,input=expected)
+       assert path.is_file() and path.read_bytes()==expected, str(relative)
+       records.append({'path':str(relative),'sha256':hashlib.sha256(expected).hexdigest(),'book_edit':str(relative)==edited})
+      elif m.issym():
+       assert path.is_symlink() and str(path.readlink())==m.linkname,str(relative)
+       symlinks.append({'path':str(relative),'target':m.linkname})
+    assert records and sum(r['book_edit'] for r in records)==1
+    Path(output).write_text(json.dumps({'package':'system/'+name,'archive':archive.name,'archive_sha256':digest,'regular_files':records,'symlinks':symlinks,'review':'Every original release file byte and symlink target matches the locked source plus the one exact BLFS edit. Generated build/test files are outside the original input set.'},indent=2)+'\\n')
+    print(name+': all '+str(len(records))+' original release files and '+str(len(symlinks))+' symlinks verified.')
+    CANOPA_SOURCE_AUDIT
+    # Test note from canopa-linux: Full original Meson/native shell-case suite remains required on native LFS before publication evidence is sealed; no upstream passes claimed by this build alone.
+    install -Dm644 "LICENSE" "$DESTDIR/usr/share/licenses/fuse3/LICENSE"
+    install -Dm644 "GPL2.txt" "$DESTDIR/usr/share/licenses/fuse3/GPL2.txt"
+    install -Dm644 "LGPL2.txt" "$DESTDIR/usr/share/licenses/fuse3/LGPL2.txt"
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

@@ -1,0 +1,18 @@
+schema-version 1 kind="package-manifest"
+package "apps/graphviz" publisher="canopa" summary="Graph layout tools and Cairo/Pango rendering plugins (tools)" license="LicenseRef-graphviz-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/graphviz.html#graphviz" {
+    require "system/glibc"
+    require "devel/python"
+    require "system/bash"
+    require "apps/libpng-tools"
+    require "apps/fontconfig"
+    require "library/graphviz" version="={version}"
+    file "usr/bin/dot" mode="0755"
+    dir "usr/lib/graphviz" mode="0755"
+    trigger "graphviz-plugins" {
+        run "usr/bin/dot" "-c"
+        watch "usr/lib/graphviz/*.so*"
+        output "usr/lib/graphviz/config8"
+    }
+    collect "usr/bin/**"
+    collect "usr/share/man/man1/**"
+}

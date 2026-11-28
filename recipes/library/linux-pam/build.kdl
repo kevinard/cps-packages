@@ -1,0 +1,122 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/linux-pam 1.7.2-1 (BLFS 13.1-systemd,
+// batch pam-foundation). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/linux-pam.html#linux-pam
+build architecture="x86_64" epoch=1769083076 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/gdbm"
+        package "system/gdbm-tools"
+        package "library/libnsl"
+        package "library/libtirpc"
+        package "library/libxcrypt"
+        package "library/systemd" bootstrap=#true
+    }
+    version "1.7.2-1" upstream-version="1.7.2"
+    manifest "package.kdl" sha256="d878deaa7e592b7767e369b0ae1fef55a60287500a88ae6acc5c89f9b018d054"
+    manifest "system-linux-pam.kdl" sha256="371c92b67875c912fbddf0e2db926bff6b4805843d3bfe95991b6c57986613b8"
+    source "Linux-PAM-1.7.2.tar.xz" size=511724 sha256="3d86b6383fb5fd9eb9578d2cd47d92801191f4bf3f9bc61419bfefc8aa1e531a" {
+        url "https://github.com/linux-pam/linux-pam/releases/download/v1.7.2/Linux-PAM-1.7.2.tar.xz"
+    }
+    source "Linux-PAM-1.7.2-docs.tar.xz" size=511480 sha256="13c178da4dc258708468be33b86d8e5fa0883ee202a48b2e61823c30ff340f31" {
+        url "https://anduin.linuxfromscratch.org/BLFS/Linux-PAM/Linux-PAM-1.7.2-docs.tar.xz"
+    }
+    script """
+    set -o pipefail
+    mkdir -p /build/evidence
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Prepared BLFS13.1-systemd PAM foundation; activated only by its reviewed batch.
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/linux-pam
+    mkdir -p "$build"
+    tar -xf /sources/Linux-PAM-1.7.2.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    mkdir build
+    cd build
+    meson setup .. --prefix=/usr --buildtype=release -D docs=disabled -D docdir=/usr/share/doc/Linux-PAM-1.7.2
+    ninja
+    # The book requires a deny-all other policy before the first unprivileged suite.
+    # Existing policies are retained and restored even if a test fails.
+    # TODO(import): writes into the build root, which is read-only in CPS;
+    # provide this file from a package in the toolchain or point the build at it.
+    install -dm755 /etc/pam.d
+    policy=/etc/pam.d/other
+    saved="/build/evidence/pre-test-pam-other"
+    had_policy=no
+    if [[ -e "$policy" ]]; then
+        test ! -L "$policy"
+        cp -p "$policy" "$saved"
+        had_policy=yes
+    else
+        printf '%s\\n' 'auth required pam_deny.so' 'account required pam_deny.so' 'password required pam_deny.so' 'session required pam_deny.so' > "$policy"
+    fi
+    restore_test_policy() {
+        if [[ "$had_policy" = yes ]]; then cp -p "$saved" "$policy"; else rm -f "$policy"; fi
+    }
+    trap restore_test_policy EXIT
+    run_test ninja test
+    restore_test_policy
+    trap - EXIT
+    DESTDIR="$DESTDIR" ninja install
+    chmod 4755 "$DESTDIR/usr/sbin/unix_chkpwd"
+    tar -xf /sources/Linux-PAM-1.7.2-docs.tar.xz -C "$DESTDIR" --no-same-owner
+    install -dm755 "$DESTDIR/etc/pam.d"
+    cat > "$DESTDIR/etc/pam.d/system-account" <<'EOF'
+    # Begin /etc/pam.d/system-account
+    account required pam_unix.so
+    # End /etc/pam.d/system-account
+    EOF
+    cat > "$DESTDIR/etc/pam.d/system-session" <<'EOF'
+    # Begin /etc/pam.d/system-session
+    session required pam_unix.so
+    # Begin Systemd addition
+    session required pam_loginuid.so
+    session optional pam_systemd.so
+    # End Systemd addition
+    # End /etc/pam.d/system-session
+    EOF
+    cat > "$DESTDIR/etc/pam.d/other" <<'EOF'
+    # Begin /etc/pam.d/other
+    # Explicit application policies are required.
+    auth required pam_warn.so
+    auth required pam_deny.so
+    account required pam_warn.so
+    account required pam_deny.so
+    password required pam_warn.so
+    password required pam_deny.so
+    session required pam_warn.so
+    session required pam_deny.so
+    # End /etc/pam.d/other
+    EOF
+    # system-auth and system-password are supplied by the same transition's
+    # libcap-pam and libpwquality packages, which own their complete final policies.
+    cd ..
+
+    for license in License LICENSE LICENSES LICENSE.* LICENCE LICENCE.* COPYING COPYING.* Copyright COPYRIGHT COPYRIGHT.*; do
+     [[ -f "$license" ]] || continue
+     install -Dm644 "$license" "$DESTDIR/usr/share/licenses/${CANOPA_PKG#system/}/${license##*/}"
+    done
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    rm -rf "$DESTDIR/var"
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

@@ -1,0 +1,67 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/libxtst 1.2.5-1 (BLFS 13.1-systemd,
+// batch xorg-libraries). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7lib.html#xorg7-lib
+build architecture="x86_64" epoch=1722558474 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/libx11"
+        package "library/libxext"
+        package "library/libxi"
+        package "devel/util-macros"
+        package "devel/xorg-build-config"
+        package "devel/xorgproto"
+    }
+    version "1.2.5-1" upstream-version="1.2.5"
+    manifest "package.kdl" sha256="022520b74d3d4cb593d3cae947e7d667a355ca89e75c8a041543b1b4acb16cbe"
+    source "libXtst-1.2.5.tar.xz" size=291748 sha256="b50d4c25b97009a744706c1039c598f4d8e64910c9fde381994e1cae235d9242" {
+        url "https://www.x.org/pub/individual/lib/libXtst-1.2.5.tar.xz"
+    }
+    script """
+    set -o pipefail
+    mkdir -p /build/evidence
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    source /etc/profile.d/xorg.sh
+    cd /sources
+    build=/build/libxtst
+    mkdir -p "$build"
+    tar -xf /sources/libXtst-1.2.5.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    ./configure $XORG_CONFIG --docdir="$XORG_PREFIX/share/doc/libXtst-1.2.5"
+    make
+    status=0
+    run_test make check || status=$?
+    printf '%s\\n' "$status" > "/build/evidence/upstream-exit-status.txt"
+    find . -type f \\( -name test-suite.log -o -name '*.trs' -o -name '*.log' \\) -print0 | tar --null -T - -cJf "/build/evidence/automake-full-logs.tar.xz"
+    test "$status" -eq 0
+    make DESTDIR="$DESTDIR" install
+    # Test note from canopa-linux: The unchanged configured upstream check target completed; this release declares no executable suite.
+    cd "$build"
+    for license in LICENSE LICENSE.* LICENSE-* LICENCE LICENCE.* COPYING COPYING.* COPYING-* Copyright COPYRIGHT COPYRIGHT.* NOTICE NOTICE.*;do
+     [[ -f "$license" ]] || continue
+     install -Dm644 "$license" "$DESTDIR/usr/share/licenses/libxtst/${license##*/}"
+    done
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

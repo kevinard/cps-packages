@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "apps/aspell-dict-en" publisher="canopa" summary="English word lists and affixes for GNU Aspell" license="LicenseRef-SCOWL" homepage="https://wordlist.aspell.net/" {
+    require "library/aspell"
+    require "apps/aspell"
+    collect "usr/**"
+}

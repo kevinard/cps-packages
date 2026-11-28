@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/xf86-input-libinput" publisher="canopa" summary="Xorg xf86-input-libinput server/input/session component" license="LicenseRef-xf86-input-libinput-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7driver.html#xorg-libinput-driver" {
+    require "system/glibc"
+    collect "usr/**"
+}

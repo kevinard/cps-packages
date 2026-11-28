@@ -1,0 +1,71 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/fast-float 8.2.10-1 (BLFS 13.1-systemd,
+// batch numeric-device-runtime). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/fast_float.html#fast_float
+build architecture="x86_64" epoch=1781445167 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "devel/cmake"
+        package "devel/git"
+    }
+    version "8.2.10-1" upstream-version="8.2.10"
+    manifest "package.kdl" sha256="76579059e30fbea1f1007b7e0288cf4f79748be2aee570d2a2825b235e4b436c"
+    source "fast_float-8.2.10.tar.gz" size=140070 sha256="76f958dd97b1cf4d8862d1f0986a47d4bdfa8845252bae15ef0f40de3b95961f" {
+        url "https://github.com/fastfloat/fast_float/archive/v8.2.10/fast_float-8.2.10.tar.gz"
+    }
+    source "fastfloat-doctest-dfb11445b941.tar.gz" size=2189913 sha256="a31178827d624e0e7c31419f61a3b526cadf2f744c82bc532be9773fd673e090" {
+        url "https://github.com/lemire/doctest/archive/dfb11445b941a75813c26aa9184f08c6ce774615/fastfloat-doctest-dfb11445b941.tar.gz"
+    }
+    source "fastfloat-supplemental-088643e8d501.tar.gz" size=95332208 sha256="2aef82a0fdb139bc1378e13bace3ccd7539ff1334e4d080e70556f379ed30b05" {
+        url "https://github.com/fastfloat/supplemental_test_files/archive/088643e8d5010bd3d1540fe48685601b43b9a3e5/fastfloat-supplemental-088643e8d501.tar.gz"
+    }
+    script """
+    set -o pipefail
+    mkdir -p /build/evidence
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/fast_float.html#fast_float
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/fast-float
+    mkdir -p "$build"
+    tar -xf /sources/fast_float-8.2.10.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    cmake -S . -B build -G Ninja -D CMAKE_INSTALL_PREFIX=/usr -D CMAKE_BUILD_TYPE=Release
+    # Install the intended headers/exports before enabling test-only dependencies.
+    DESTDIR="$DESTDIR" ninja -j "$CPS_BUILD_JOBS" -C build install
+    private=/build/blfs-private/fast-float-test-inputs
+    test ! -e "$private"
+    mkdir -p "$private/doctest" "$private/supplemental"
+    tar -xf /sources/fastfloat-doctest-dfb11445b941.tar.gz -C "$private/doctest" --strip-components=1
+    tar -xf /sources/fastfloat-supplemental-088643e8d501.tar.gz -C "$private/supplemental" --strip-components=1
+    cmake -S . -B build -D FASTFLOAT_TEST=ON -D FETCHCONTENT_SOURCE_DIR_DOCTEST="$private/doctest" -D FETCHCONTENT_SOURCE_DIR_SUPPLEMENTAL_TEST_FILES="$private/supplemental" -D FETCHCONTENT_FULLY_DISCONNECTED=ON
+    ninja -j "$CPS_BUILD_JOBS" -C build
+    ctest --test-dir build --show-only=json-v1 > "/build/evidence/ctest-declared-tests.json"
+    run_test env CTEST_OUTPUT_ON_FAILURE=1 ninja -j "$CPS_BUILD_JOBS" -C build test
+    cp build/Testing/Temporary/LastTest.log "/build/evidence/ctest-LastTest.log"
+    install -Dm644 "LICENSE-APACHE" "$DESTDIR/usr/share/licenses/fast-float/LICENSE-APACHE"
+    install -Dm644 "LICENSE-BOOST" "$DESTDIR/usr/share/licenses/fast-float/LICENSE-BOOST"
+    install -Dm644 "LICENSE-MIT" "$DESTDIR/usr/share/licenses/fast-float/LICENSE-MIT"
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

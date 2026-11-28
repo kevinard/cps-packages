@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "devel/patchelf" publisher="canopa" summary="Modify ELF interpreters and runtime search paths" license="GPL-3.0-or-later" homepage="https://github.com/NixOS/patchelf" {
+    require "system/glibc"
+    collect "usr/**"
+}

@@ -1,16 +1,19 @@
 schema-version 1 kind="build-recipe"
 // Converted from Canopa LFS 13.1-systemd; redirected archives use the
 // byte-verified LFS source mirror. Security updates are recorded in the migration guide.
+// Built with Linux-PAM as BLFS rebuilds it (postlfs/shadow.html), with the
+// BLFS service policies; Linux-PAM, libcap-pam, and libpwquality own the
+// system-* policies that they include.
 build architecture="x86_64" epoch=1786191647 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "system/filesystem"
-        package "build/seed-kernel"
-        package "cps://canopa/library/libxcrypt"
+        package "build/base"
+        package "library/libxcrypt"
+        package "library/linux-pam"
     }
-    version "4.20.2-1" upstream-version="4.20.2"
-    manifest "package.kdl" sha256="cbb43ed739602f4f2afd49cec51725505475abcccca4fef5a13b516059bae24b"
+    version "4.20.2-2" upstream-version="4.20.2"
+    manifest "package.kdl" sha256="bf6c9f560d4c49a3c95a96fbb40ef57718e03cbbed3d998199caba3ab0b82312"
     source "shadow-4.20.2.tar.xz" size=2291052 sha256="b89f432b75ae55a2d852b446d0365484795fdf533ab97d550e325fa15594a224" {
         url "https://ftp.osuosl.org/pub/lfs/lfs-packages/13.1/shadow-4.20.2.tar.xz"
     }
@@ -30,6 +33,7 @@ build architecture="x86_64" epoch=1786191647 {
         -i etc/login.defs
     
     ./configure --prefix=/usr --sysconfdir=/etc   \\
+                --with-libpam       \\
                 --disable-static    \\
                 --with-{b,yes}crypt \\
                 --without-libbsd    \\
@@ -37,9 +41,73 @@ build architecture="x86_64" epoch=1786191647 {
                 --with-group-name-max-length=32
     
     make
+    grep -qx "#define USE_PAM 1" config.h
     
-    make DESTDIR="$DESTDIR" exec_prefix=/usr install
+    make DESTDIR="$DESTDIR" exec_prefix=/usr pamddir= install
     make DESTDIR="$DESTDIR" -C man install-man
+    
+    # PAM now controls these login.defs settings.
+    for FUNCTION in FAIL_DELAY FAILLOG_ENAB LASTLOG_ENAB MAIL_CHECK_ENAB \\
+                    OBSCURE_CHECKS_ENAB PORTTIME_CHECKS_ENAB QUOTAS_ENAB \\
+                    CONSOLE MOTD_FILE FTMP_FILE NOLOGINS_FILE ENV_HZ PASS_MIN_LEN \\
+                    SU_WHEEL_ONLY PASS_CHANGE_TRIES PASS_ALWAYS_WARN \\
+                    CHFN_AUTH ENCRYPT_METHOD ENVIRON_FILE
+    do
+        sed -i "s/^${FUNCTION}/# &/" "$DESTDIR/etc/login.defs"
+    done
+    install -d "$DESTDIR/etc/pam.d"
+    cat > "$DESTDIR/etc/pam.d/login" <<'EOF'
+    # Begin /etc/pam.d/login
+    auth      optional    pam_faildelay.so  delay=3000000
+    auth      requisite   pam_nologin.so
+    auth      include     system-auth
+    account   required    pam_access.so
+    account   include     system-account
+    session   required    pam_env.so
+    session   required    pam_limits.so
+    session   include     system-session
+    password  include     system-password
+    # End /etc/pam.d/login
+    EOF
+    cat > "$DESTDIR/etc/pam.d/passwd" <<'EOF'
+    # Begin /etc/pam.d/passwd
+    password  include     system-password
+    # End /etc/pam.d/passwd
+    EOF
+    cat > "$DESTDIR/etc/pam.d/su" <<'EOF'
+    # Begin /etc/pam.d/su
+    auth      sufficient  pam_rootok.so
+    auth      include     system-auth
+    account   include     system-account
+    session   required    pam_env.so
+    session   include     system-session
+    # End /etc/pam.d/su
+    EOF
+    cat > "$DESTDIR/etc/pam.d/chpasswd" <<'EOF'
+    # Begin /etc/pam.d/chpasswd
+    auth      sufficient  pam_rootok.so
+    auth      include     system-auth
+    account   include     system-account
+    password  include     system-password
+    # End /etc/pam.d/chpasswd
+    EOF
+    sed -e s/chpasswd/newusers/ "$DESTDIR/etc/pam.d/chpasswd" > "$DESTDIR/etc/pam.d/newusers"
+    cat > "$DESTDIR/etc/pam.d/chage" <<'EOF'
+    # Begin /etc/pam.d/chage
+    auth      sufficient  pam_rootok.so
+    auth      include     system-auth
+    account   include     system-account
+    # End /etc/pam.d/chage
+    EOF
+    for PROGRAM in chfn chgpasswd chsh groupadd groupdel \\
+                   groupmems groupmod useradd userdel usermod
+    do
+        sed "s/chage/$PROGRAM/" "$DESTDIR/etc/pam.d/chage" > "$DESTDIR/etc/pam.d/$PROGRAM"
+    done
+    # BLFS retires the access and limit files that PAM replaces.
+    for file in limits login.access; do
+        if [ -f "$DESTDIR/etc/$file" ]; then mv "$DESTDIR/etc/$file" "$DESTDIR/etc/$file.NOUSE"; fi
+    done
     
     mkdir -p "$DESTDIR/etc/default"
     cat > "$DESTDIR/etc/default/useradd" <<'EOF'

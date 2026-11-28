@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "devel/nasm" publisher="canopa" summary="Netwide x86 assembler and disassembler" license="BSD-2-Clause" homepage="https://www.nasm.us/" {
+    require "system/glibc"
+    collect "usr/**"
+}

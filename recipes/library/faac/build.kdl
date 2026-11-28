@@ -1,0 +1,51 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/faac 2.1-1 (BLFS 13.1-systemd,
+// batch media-codec-extensions). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/multimedia/faac.html#faac
+build architecture="x86_64" epoch=1787043341 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+    }
+    version "2.1-1" upstream-version="2.1"
+    manifest "package.kdl" sha256="bca0d59e9cfd75b2194be16331fbd7e35fa1a13aeeef984b34426b626baa1ae5"
+    manifest "apps-faac.kdl" sha256="139b76825c68c49501f9cd57f905e4acc87143870c74be3e9d2b130d56f7109c"
+    source "faac-2.1.tar.gz" size=156471 sha256="22235c2b043f95f1cd0d945431f3cd8ee542514077ff4cac148f09bddb4c1939" {
+        url "https://github.com/lfs-book/faac/archive/v2.1/faac-2.1.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/faac
+    mkdir -p "$build"
+    tar -xf /sources/faac-2.1.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    meson setup build --prefix=/usr --buildtype=release --default-library=shared --wrap-mode=nofallback
+    ninja -j "$CPS_BUILD_JOBS" -C build
+    # Test note from canopa-linux: The book gives no runnable upstream target; no upstream passes claimed. Installed public API and/or actual stream processing required.
+    DESTDIR="$DESTDIR" ninja -C build install
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/faac/COPYING"
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

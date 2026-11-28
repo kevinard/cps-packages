@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/exiv2" publisher="canopa" summary="Image metadata library and command-line tools (tools)" license="GPL-2.0-or-later AND BSD-3-Clause" homepage="https://exiv2.org/" {
+    require "system/glibc"
+    require "library/exiv2" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+}

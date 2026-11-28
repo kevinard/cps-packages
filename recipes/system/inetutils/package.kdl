@@ -3,6 +3,5 @@ package "system/inetutils" publisher="canopa" summary="inetutils tools" license=
     require "system/glibc"
     file "usr/bin/ping" mode="4755"
     file "usr/bin/ping6" mode="4755"
-    file "usr/bin/traceroute" mode="4755"
     collect "usr/**"
 }

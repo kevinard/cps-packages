@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "apps/librsvg-tools" publisher="canopa" summary="SVG loading and rendering library (tools)" license="LGPL-2.1-or-later" homepage="https://gitlab.gnome.org/GNOME/librsvg" {
+    require "library/librsvg" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+}

@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/btrfs-progs" publisher="canopa" summary="Btrfs filesystem administration, image, conversion, and recovery tools (library)" license="GPL-2.0-only AND LGPL-2.1-or-later" homepage="https://btrfs.readthedocs.io/" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/man/man5/**"
+}

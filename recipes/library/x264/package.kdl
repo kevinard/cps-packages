@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/x264" publisher="canopa" summary="H264 and AVC video encoder library" license="GPL-2.0-or-later" homepage="https://www.videolan.org/developers/x264.html" {
+    collect "usr/**"
+}

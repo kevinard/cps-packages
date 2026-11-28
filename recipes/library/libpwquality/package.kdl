@@ -1,0 +1,9 @@
+schema-version 1 kind="package-manifest"
+package "library/libpwquality" publisher="canopa" summary="Password quality C/Python APIs and PAM password policy (library)" license="BSD-3-Clause OR GPL-2.0-or-later" homepage="https://github.com/libpwquality/libpwquality" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+    collect "usr/share/locale/**"
+    collect "usr/share/man/man3/**"
+    collect "usr/share/man/man5/**"
+}

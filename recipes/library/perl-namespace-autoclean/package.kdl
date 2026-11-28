@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "library/perl-namespace-autoclean" publisher="canopa" summary="Perl namespace::autoclean module" license="Artistic-1.0-Perl OR GPL-1.0-or-later" homepage="https://github.com/moose/namespace-autoclean" {
+    require "devel/perl"
+    require "library/perl-b-hooks-endofscope"
+    require "library/perl-namespace-clean"
+    dir "usr/lib/perl5/5.44/core_perl" mode="0755"
+    collect "usr/**"
+}

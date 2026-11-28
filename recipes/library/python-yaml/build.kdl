@@ -1,0 +1,62 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/pyyaml 6.0.3-1 (BLFS 13.1-systemd,
+// batch python-compiler-support). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/python-modules.html#PyYAML
+build architecture="x86_64" epoch=1758834688 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/python-cython"
+        package "library/libyaml"
+        package "library/python-pytest"
+        package "library/python-setuptools"
+        package "library/python-wheel"
+    }
+    version "6.0.3-1" upstream-version="6.0.3"
+    manifest "package.kdl" sha256="3d4343145c7eccaaa72b3fad70c3cb3e9cd362e457b6ab7c7a2391d534c61a56"
+    source "pyyaml-6.0.3.tar.gz" size=130960 sha256="d76623373421df22fb4cf8817020cbb7ef15c725b9d5e45f17e189bfc384190f" {
+        url "https://files.pythonhosted.org/packages/source/P/PyYAML/pyyaml-6.0.3.tar.gz"
+    }
+    script """
+    set -o pipefail
+    mkdir -p /build/evidence
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Exact BLFS13.1 wheel build and complete original upstream target.
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    ulimit -c 0
+    cd /sources
+    build=/build/pyyaml
+    mkdir -p "$build"
+    tar -xf /sources/pyyaml-6.0.3.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" PyYAML
+    for notice in COPYING COPYING.* COPYING-* LICENSE LICENSE.* LICENSE-*;do
+     [[ ! -f "$notice" ]] || install -Dm644 "$notice" "$DESTDIR/usr/share/licenses/pyyaml/${notice##*/}"
+    done
+    # The book tests the installed distribution. Use the exact staged wheel payload.
+    # TODO(import): installs into the build root, which is read-only in CPS;
+    # build the bootstrap half as its own recipe or point the build at $DESTDIR.
+    cp -a "$DESTDIR"/. /
+    python3 -c 'import yaml; assert yaml.__with_libyaml__; from yaml import CLoader,CDumper; print(yaml.__version__)'
+    run_test python3 -m pytest --junitxml="$build/pytest-junit.xml"
+    cp pytest-junit.xml "/build/evidence/"
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

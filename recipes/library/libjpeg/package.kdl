@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/libjpeg" publisher="canopa" summary="JPEG codecs and TurboJPEG API (library)" license="BSD-3-Clause AND IJG AND Zlib" homepage="https://libjpeg-turbo.org/" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/doc/**"
+}

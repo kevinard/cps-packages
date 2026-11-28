@@ -1,0 +1,64 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/aalib 1.4rc5-1 (BLFS 13.1-systemd,
+// batch storage-security). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/aalib.html#aalib
+build architecture="x86_64" epoch=988299192 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/ncurses"
+        package "system/ncurses-tools"
+        package "library/slang"
+        package "devel/slang"
+    }
+    version "1.4rc5-1" upstream-version="1.4rc5"
+    manifest "package.kdl" sha256="f04f489439a5db7f40d04e05527823d3fc651cdfd51f20c499318a8a767b2ef0"
+    manifest "apps-aalib.kdl" sha256="1e44b48562024c35fd5e1713a956fe10f9edba244ad5fe982794a6ec6bea8fd4"
+    source "aalib-1.4rc5.tar.gz" size=391028 sha256="fbddda9230cf6ee2a4f5706b4b11e2190ae45f5eda1f0409dc4f99b35e0a70ee" {
+        url "https://downloads.sourceforge.net/aa-project/aalib-1.4rc5.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/aalib.html#aalib
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/aalib
+    mkdir -p "$build"
+    tar -xf /sources/aalib-1.4rc5.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    sed -i -e '/AM_PATH_AALIB,/s/AM_PATH_AALIB/[&]/' aalib.m4
+    sed -e 's/8x13bold/-*-luxi mono-bold-r-normal--13-120-*-*-m-*-*-*/' -i src/aax.c
+    sed 's/stdscr->_max\\([xy]\\) + 1/getmax\\1(stdscr)/' -i src/aacurses.c
+    sed -i '1i#include <stdlib.h>' src/aa{fire,info,lib,linuxkbd,savefont,test,regist}.c
+    sed -i '1i#include <string.h>' src/aa{kbdreg,moureg,test,regist}.c
+    sed -i '/X11_KBDDRIVER/a#include <X11/Xutil.h>' src/aaxkbd.c
+    sed -i '/rawmode_init/,/^}/s/return;/return 0;/' src/aalinuxkbd.c
+    autoconf
+    ./configure --prefix=/usr --infodir=/usr/share/info --mandir=/usr/share/man --with-ncurses=/usr --disable-static
+    make
+    make DESTDIR="$DESTDIR" install
+    # Test note from canopa-linux: The book supplies no test suite; installed noninteractive rendering/API acceptance is required.
+    install -Dm644 "COPYING" "$DESTDIR/usr/share/licenses/aalib/COPYING"
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

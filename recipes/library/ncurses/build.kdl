@@ -4,11 +4,9 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1767137046 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "system/filesystem"
-        package "build/seed-kernel"
-        // Preserve the seed ABI until this source replacement is published.
-        package "cps://seed/library/ncurses"
+        package "build/base" bootstrap=#true
+        package "library/ncurses" bootstrap=#true
     }
     version "6.6-3" upstream-version="6.6"
     manifest "package.kdl" sha256="0208fe481cab8e3eb3ad71afbd400da5871b96c47860076aa2b4789301b29844"

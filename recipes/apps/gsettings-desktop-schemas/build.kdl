@@ -1,0 +1,47 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/gsettings-desktop-schemas 50.1-1 (BLFS 13.1-systemd,
+// batch wayfire-plugins-extra). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/gnome/gsettings-desktop-schemas.html#gsettings-desktop-schemas
+build architecture="x86_64" epoch=1785542400 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/glib"
+        package "apps/glib"
+        package "library/pkgconf"
+    }
+    version "50.1-1" upstream-version="50.1"
+    manifest "package.kdl" sha256="40155ebeb619bb26f70a2b483ef5d1f012ebb4a1a4d97099f8a8a088bdcf3437"
+    script """
+    set -o pipefail
+    # BLFS 13.1-systemd GSettings desktop schemas with GLib introspection.
+    # TODO(import): needs an input that existed only in the canopa-linux VM
+    source /canopa/inputs/wayfire-plugins-build-common.sh
+    begin_release system/gsettings-desktop-schemas gsettings-desktop-schemas-50.1.tar.xz \\
+        0a2aa25082672585d16fcdab61c7b0e33f035fb87476505c794f29565afa485b "${BASH_SOURCE[0]}"
+    sed -i -r 's:"(/system):"/org/gnome\\1:g' schemas/*.in
+    prepare_builder_tree
+    build_meson -Dintrospection=true
+    require_no_meson_suite 'This package does not come with a test suite.'
+    stage_meson
+    glib-compile-schemas --strict --dry-run "$DESTDIR/usr/share/glib-2.0/schemas"
+    verify_source source-after.json --book-gsettings-transform
+    finish_release COPYING
+    glib-compile-schemas --strict /usr/share/glib-2.0/schemas
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

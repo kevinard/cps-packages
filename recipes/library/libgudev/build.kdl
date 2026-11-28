@@ -1,0 +1,67 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/libgudev 238-1 (BLFS 13.1-systemd,
+// batch device-data-foundation). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libgudev.html#libgudev
+build architecture="x86_64" epoch=1688482494 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/systemd"
+        package "library/glib"
+        package "apps/glib"
+    }
+    version "238-1" upstream-version="238"
+    manifest "package.kdl" sha256="6af84ba94daa5542e877566a3045488c1602a626d0285e2d579403d50317df60"
+    source "libgudev-238.tar.xz" size=30548 sha256="61266ab1afc9d73dbc60a8b2af73e99d2fdff47d99544d085760e4fa667b5dd1" {
+        url "https://download.gnome.org/sources/libgudev/238/libgudev-238.tar.xz"
+    }
+    script """
+    set -o pipefail
+    mkdir -p /build/evidence
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libgudev.html#libgudev
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/libgudev
+    mkdir -p "$build"
+    tar -xf /sources/libgudev-238.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    mkdir build
+    cd build
+    meson setup --prefix=/usr --buildtype=release ..
+    ninja
+    meson introspect --tests . > "/build/evidence/meson-declared-tests.json"
+    run_test ninja test
+    for kind in txt json; do
+     if test -f "meson-logs/testlog.$kind"; then cp "meson-logs/testlog.$kind" "/build/evidence/meson-testlog.$kind"; fi
+    done
+    # umockdev is optional and not present in this bootstrap; preserve its declaration.
+    # Test note from canopa-linux: The four original libgudev tests require optional umockdev, whose Vala toolchain is pending. No configured tests are silently claimed as passes; installed C/GI/sysfs checks are independent.
+    DESTDIR="$DESTDIR" ninja install
+    cd "$build"
+    cd "$build"
+    for license in LICENSE LICENSES LICENSE.* LICENCE LICENCE.* COPYING COPYING.* Copyright COPYRIGHT COPYRIGHT.* NOTICE NOTICE.*; do
+     [[ -f "$license" ]] || continue
+     install -Dm644 "$license" "$DESTDIR/usr/share/licenses/libgudev/${license##*/}"
+    done
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

@@ -1,0 +1,51 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/libaio 0.3.113-1 (BLFS 13.1-systemd,
+// batch system-libraries). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libaio.html#libaio
+build architecture="x86_64" epoch=1648481433 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+    }
+    version "0.3.113-1" upstream-version="0.3.113"
+    manifest "package.kdl" sha256="736bcb940a6e6ff860b72437e93abb3610f4c287dacdf1b8180259777f4c9529"
+    source "libaio-0.3.113.tar.gz" size=49980 sha256="2c44d1c5fd0d43752287c9ae1eb9c023f04ef848ea8d4aafa46e9aedb678200b" {
+        url "https://releases.pagure.org/libaio/libaio-0.3.113.tar.gz"
+        url "https://ftp.osuosl.org/pub/blfs/conglomeration/libaio/libaio-0.3.113.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Stage installation in a CPS prototype and retain upstream test outcomes.
+    export LC_ALL=C.UTF-8
+    cd /sources
+    build=/build/libaio
+    mkdir -p "$build"
+    tar -xf libaio-0.3.113.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    sed -i '/install.*libaio.a/s/^/#/' src/Makefile
+    case "$(uname -m)" in i?86) sed -e 's/off_t/off64_t/' -i harness/cases/23.t ;; esac
+    make
+    run_test make partcheck
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name "*.la" -delete
+    if [[ -f $DESTDIR/usr/share/info/dir ]]; then unlink "$DESTDIR/usr/share/info/dir"; fi
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

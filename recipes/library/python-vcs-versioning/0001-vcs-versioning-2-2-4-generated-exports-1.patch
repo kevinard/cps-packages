@@ -1,0 +1,21 @@
+Origin: canopa-linux, recorded with its build of system/vcs-versioning
+Upstream status: see the original patch header below.
+Purpose: BLFS 13.1-systemd package integration, as canopa-linux applied it.
+
+--- a/src/vcs_versioning/_dump_version.py
++++ b/src/vcs_versioning/_dump_version.py
+@@ -34,12 +34,12 @@
+ from __future__ import annotations
+ 
+ __all__ = [
++    "__commit_id__",
+     "__version__",
+     "__version_tuple__",
++    "commit_id",
+     "version",
+     "version_tuple",
+-    "__commit_id__",
+-    "commit_id",
+ ]
+ 
+ version: str

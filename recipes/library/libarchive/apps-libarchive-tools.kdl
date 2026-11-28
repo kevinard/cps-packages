@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/libarchive-tools" publisher="canopa" summary="Multi-format archive library and BSD archive tools (tools)" license="BSD-2-Clause AND BSD-3-Clause AND CC0-1.0" homepage="https://www.libarchive.org/" {
+    require "system/glibc"
+    require "library/libarchive" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/man1/**"
+}

@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "library/slang" publisher="canopa" summary="S-Lang interpreter, terminal library and modules (library)" license="GPL-2.0-or-later" homepage="https://www.jedsoft.org/slang/" {
+    dir "usr/share/slsh/local-packages" mode="0755"
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/doc/**"
+    collect "usr/share/slsh/**"
+}

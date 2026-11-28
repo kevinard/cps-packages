@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "library/iptables" publisher="canopa" summary="Legacy IPv4 and IPv6 firewall rule tools and libraries (library)" license="GPL-2.0-only" homepage="https://www.netfilter.org/projects/iptables/" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+    collect "usr/share/man/man3/**"
+    collect "usr/share/xtables/**"
+}

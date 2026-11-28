@@ -1,0 +1,85 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/xterm 411-1 (BLFS 13.1-systemd,
+// batch xorg-server-input-session). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/xterm.html#xterm2
+build architecture="x86_64" epoch=1787555901 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "system/font-cache-config"
+        package "library/fontconfig"
+        package "apps/fontconfig"
+        package "library/freetype"
+        package "library/libice"
+        package "library/libx11"
+        package "library/libxaw"
+        package "library/libxext"
+        package "library/libxft"
+        package "library/libxinerama"
+        package "library/libxmu"
+        package "library/libxpm"
+        package "apps/libxpm-tools"
+        package "library/libxt"
+        package "apps/luit"
+        package "library/ncurses"
+        package "system/ncurses-tools"
+        package "library/pcre2"
+        package "devel/pcre2-tools"
+        package "library/pkgconf"
+        package "devel/util-macros"
+        package "devel/xorg-build-config"
+        package "devel/xorgproto"
+    }
+    version "411-1" upstream-version="411"
+    manifest "package.kdl" sha256="62ded8020e7b506717333d345b6fedae4b050985cd7fb45515cfcd44a2d06449"
+    source "xterm-411.tgz" size=1633400 sha256="969be283670deadd66934865c4de6c5ab045e3a3facc2b228decf91a20d8c36c" {
+        url "https://invisible-mirror.net/archives/xterm/xterm-411.tgz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    as_builder() { "$@"; }
+    run_root_test() { "$@"; }
+    run_test() { "$@"; }
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    ulimit -c 0
+    source /etc/profile.d/xorg.sh
+    test "$XORG_PREFIX" = /usr
+    export PATH=/usr/bin:/usr/sbin
+    cd /sources
+    build=/build/xterm
+    mkdir -p "$build"
+    tar -xf /sources/xterm-411.tgz -C "$build" --strip-components=1
+    cd "$build"
+    sed -i '/v0/{n;s/new:/new:kb=^?:/}' termcap
+    printf '\\tkbs=\\\\177,\\n' >> terminfo
+    TERMINFO=/usr/share/terminfo as_builder ./configure $XORG_CONFIG --with-app-defaults=/etc/X11/app-defaults
+    as_builder make
+    # Test note from canopa-linux: This package does not come with a test suite. No executable upstream pass is claimed; native graphical session verification remains mandatory.
+    make DESTDIR="$DESTDIR" install
+    install -dm755 "$DESTDIR/usr/share/applications"
+    install -m644 ./*.desktop "$DESTDIR/usr/share/applications/"
+    cd "$build"
+    install -Dm644 'package/debian/copyright' "$DESTDIR/usr/share/licenses/xterm/package__debian__copyright"
+    install -Dm644 'COPYING' "$DESTDIR/usr/share/licenses/xterm/COPYING"
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

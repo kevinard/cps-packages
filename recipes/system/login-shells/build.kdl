@@ -1,0 +1,56 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/login-shells 13.1-1 (BLFS 13.1-systemd,
+// batch editors-shells). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/dash.html#dash
+build architecture="x86_64" epoch=1784327097 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "apps/dash"
+        package "apps/tcsh"
+        package "apps/zsh"
+    }
+    version "13.1-1" upstream-version="13.1"
+    manifest "package.kdl" sha256="c7dd201e7a0689c41f0e9028af49345bf3c6b39bcc911e5abce62b2cda566e73"
+    source "dash-0.5.13.5.tar.gz" size=261540 sha256="40090101a2a491f13e901d3d48e90414f26634628b9bfff35ff540363c227a7d" {
+        url "https://ftp.osuosl.org/pub/blfs/conglomeration/dash/dash-0.5.13.5.tar.gz"
+    }
+    source "tcsh-6.24.16.tar.gz" size=958396 sha256="4208cf4630fb64d91d81987f854f9570a5a0e8a001a92827def37d0ed8f37364" {
+        url "https://astron.com/pub/tcsh/tcsh-6.24.16.tar.gz"
+    }
+    source "zsh-5.9.2.tar.xz" size=3439480 sha256="36fa734374b44783582cec09bcd67822e2f992c779ec1624ab5596df078d2f81" {
+        url "https://www.zsh.org/pub/zsh-5.9.2.tar.xz"
+    }
+    script """
+    set -o pipefail
+    # Book Dash/Tcsh/Zsh login-shell registrations, packaged with one file owner.
+    cd /sources
+    install -dm755 "$DESTDIR/etc"
+    cat > "$DESTDIR/etc/shells" <<'EOF'
+    /bin/sh
+    /bin/bash
+    /usr/bin/sh
+    /usr/bin/bash
+    /bin/dash
+    /bin/tcsh
+    /bin/csh
+    /bin/zsh
+    EOF
+    # Test note from canopa-linux: BLFS login-shell configuration; no upstream suite. Each registration is verified against an executable installed shell in the final profile.
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

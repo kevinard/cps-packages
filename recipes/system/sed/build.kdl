@@ -3,8 +3,8 @@ schema-version 1 kind="build-recipe"
 // CPS already runs the tests as an unprivileged user; no su/chown is needed.
 build architecture="x86_64" epoch=1776822365 {
     toolchain solver="sat-v2" {
-        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/seed-kernel"
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base" bootstrap=#true
     }
     version "4.10.0-2" upstream-version="4.10"
     manifest "sed.kdl" sha256="cac4282def9ae9d4da81e6fc23571ed0e5159de81cc135a2cacbb694f6cb202b"

@@ -1,0 +1,51 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/icon-naming-utils 0.8.90-1 (BLFS 13.1-systemd,
+// batch content-tools-foundation). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/icon-naming-utils.html#icon-naming-utils
+build architecture="x86_64" epoch=1235187617 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/perl-xml-simple"
+    }
+    version "0.8.90-1" upstream-version="0.8.90"
+    manifest "package.kdl" sha256="ff69247d361915d6b2b660e3be47386b3b139018932d485c5d1464637195c384"
+    source "icon-naming-utils-0.8.90.tar.bz2" size=58836 sha256="b1378679df4485b4459f609a3304238b3e92d91e43744c47b70abbe690d883d5" {
+        url "https://tango.freedesktop.org/releases/icon-naming-utils-0.8.90.tar.bz2"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/icon-naming-utils
+    mkdir -p "$build"
+    tar -xf /sources/icon-naming-utils-0.8.90.tar.bz2 -C "$build" --strip-components=1
+    cd "$build"
+    ./configure --prefix=/usr
+    make
+    # Test note from canopa-linux: The book supplies no test suite command, and the release contains no executable upstream suite. No upstream passes claimed; installed acceptance required.
+    make DESTDIR="$DESTDIR" install
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/icon-naming-utils/COPYING"
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

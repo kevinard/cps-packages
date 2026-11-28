@@ -1,0 +1,68 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/libfyaml 0.9.6-1 (BLFS 13.1-systemd,
+// batch core-utilities). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libfyaml.html#libfyaml
+build architecture="x86_64" epoch=1773582546 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/check"
+        package "devel/check"
+        package "library/libyaml"
+    }
+    version "0.9.6-1" upstream-version="0.9.6"
+    manifest "package.kdl" sha256="52d5cee758bd905cf6a8a09c8be66487c579edfaec8b2996c0b8ee1f1c917323"
+    manifest "apps-libfyaml-tools.kdl" sha256="e023c5d89154bc2726028d6c7dc41d4bb70c358b904543728af3c5318ef2bf79"
+    source "libfyaml-0.9.6.tar.gz" size=1146628 sha256="a59cc3331e2eb903ec36933ad52a45888041cac31e44f553a00511131242c483" {
+        url "https://github.com/pantoniou/libfyaml/releases/download/v0.9.6/libfyaml-0.9.6.tar.gz"
+    }
+    source "BLAKE3-1.4.1-LICENSE" size=18691 sha256="6a94bedb8b707ed97f6e310d0d015ab14e0683ffa0a612b02958581b9cc9fc0e" {
+        url "https://raw.githubusercontent.com/BLAKE3-team/BLAKE3/1.4.1/LICENSE"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Instructions: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libfyaml.html#libfyaml
+    # Follow book commands with staged installation and retained upstream outcomes.
+    export LC_ALL=C.UTF-8
+    cd /sources
+    build=/build/libfyaml
+    mkdir -p "$build"
+    tar -xf libfyaml-0.9.6.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    # The complete upstream Check suite calls private symbols. HAVE_STATIC makes
+    # the upstream test target link the internal archive; a shared-only build cannot.
+    ./configure --prefix=/usr --enable-static --without-libclang
+    make
+    run_test make check
+    make DESTDIR="$DESTDIR" install
+    # Retain original notices for the bundled xxHash and BLAKE3 implementations.
+    install -Dm644 src/xxhash/xxhash.h "$DESTDIR/usr/share/licenses/libfyaml/xxhash.h"
+    install -Dm644 /sources/BLAKE3-1.4.1-LICENSE "$DESTDIR/usr/share/licenses/libfyaml/BLAKE3-LICENSE"
+    for license in LICENSE LICENSE.txt LICENCE COPYING COPYING.txt COPYING.* COPYRIGHT Copyright NOTICE; do
+        [[ -f "$license" ]] || continue
+        install -Dm644 "$license" "$DESTDIR/usr/share/licenses/libfyaml/${license##*/}"
+    done
+    # Build the archive for upstream private-symbol tests; retain only shared runtime libraries.
+    find "$DESTDIR" -name '*.a' -delete
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

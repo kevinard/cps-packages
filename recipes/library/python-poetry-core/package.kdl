@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/python-poetry-core" publisher="canopa" summary="Poetry PEP 517 build backend and package metadata core" license="MIT AND BSD-3-Clause AND (Apache-2.0 OR BSD-2-Clause)" homepage="https://github.com/python-poetry/poetry-core" {
+    require "library/python"
+    require "devel/python"
+    collect "usr/**"
+}

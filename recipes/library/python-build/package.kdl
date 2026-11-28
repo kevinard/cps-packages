@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "library/python-build" publisher="canopa" summary="Python package build frontend" license="MIT" homepage="https://build.pypa.io/" {
+    require "library/python"
+    require "devel/python"
+    require "library/python-packaging"
+    require "library/python-pyproject-hooks"
+    collect "usr/**"
+}

@@ -1,0 +1,180 @@
+# Bringing the BLFS packages into this tree
+
+[canopa-linux](https://github.com/kevinard/canopa-linux) builds the BLFS
+13.1-systemd book by hand in a VM, on top of its LFS system. For each
+package it records the build commands, a reviewed file list, the build
+requirements, a source lock with SHA-256 digests, upstream test results, and
+the ELF dependencies of what it published. All 593 packages of its BLFS
+inventory are imported here as recipe drafts. The canopa-linux state used is
+its working tree of 2026-11-27: `blfs/` is not committed there yet, so the
+inventory is identified by its digest,
+`b23ad8d9d2167ffe05a17c114351098d826a38ac69b69a237b9c56a15898d048`
+(`blfs/13.1-systemd.tsv`).
+
+**None of these recipes has been built in this tree.** They have passed the
+offline checks only: every manifest and source pin was checked against the
+local source cache, `cps recipe order` finds a build order for the whole
+tree, `tools/lint.sh` passes, every script parses with `bash -n`, and every
+patch applies without fuzz. The
+first build run is where they get validated, as the LFS import was. Build
+them from the first BLFS batch up, fix what fails, and replace the header
+comment `Not built in this tree yet` once a recipe has built reproducibly.
+
+[The inventory](blfs-packages.tsv) maps every canopa-linux package to its
+recipe, the packages the recipe produces, and its version here.
+
+## How the recipes were made
+
+`tools/import-blfs.py CANOPA_LINUX` wrote them from canopa-linux's records.
+It never replaces a recipe that does not carry its `Imported from
+canopa-linux` header, even with `--force`, so curated recipes are safe. Use
+it to import packages that canopa-linux adds later, then curate the result
+by hand. Never regenerate a recipe after curating it.
+
+- **Names.** canopa-linux names everything `system/NAME`. Here a package
+  that ships shared libraries is `library/NAME`; Perl modules are
+  `library/perl-NAME` and Python modules `library/python-NAME`, like the
+  LFS ones. A library that also installs programs is split as the LFS import
+  did: `library/NAME` keeps the libraries, headers, data, and documentation;
+  a tools package keeps `usr/bin`, `usr/libexec`, sections 1 and 8 of the
+  manual, systemd units, sysusers.d, tmpfiles.d, and shell completions. The
+  tools package is `CATEGORY/NAME`, or `CATEGORY/NAME-tools` when the name
+  starts with `lib`. The categories of programs and tools are listed in the
+  importer; anything unlisted is `apps/`. 439 recipes are libraries, 93
+  apps, 34 devel, 27 system; together they publish 715 packages.
+- **Templates.** Collect patterns are derived from canopa-linux's reviewed
+  file list, in merged-`/usr` paths, and are disjoint between the packages
+  of one recipe. `etc/` files that canopa-linux preserved are collected with
+  `preserve=#true`. Setuid files, files owned by an account, empty
+  directories, triggers with an explicit handler file, and tmpfiles and
+  sysusers declarations become explicit actions. Static archives,
+  `gtk-doc`, GIR, and Vala API files get facets. Requirements that only
+  name a linked library are dropped, since publication generates them.
+- **Toolchain.** Every recipe requests [`build/blfs`](../recipes/build/blfs),
+  which is `build/base` plus Autotools, gettext, Texinfo, groff, and `file`.
+  It also requests the build requirements canopa-linux recorded for the
+  package and the providers of every library its published package linked.
+- **Scripts.** The script keeps canopa-linux's recorded commands. Its VM
+  staging, checksum checks, log recording, and the wrappers that ran steps
+  as an unprivileged `builder` user become plain commands. The pure
+  evidence helpers that existed only in the VM (input guards, declaration
+  captures) are dropped. Build trees move from `/sources/blfs-build` to
+  `/build`, test inputs that canopa-linux unpacked next to its sources move
+  to `/build/blfs-*`, and its notes go to `/build/evidence`. A merged-`/usr`
+  normalization runs at the end. Font packages delete the indexes that the
+  `xorg-font-indexes` trigger of `apps/mkfontscale` generates.
+- **Sources.** Each source is pinned to the bytes canopa-linux verified,
+  with every HTTPS URL its source lock records. Book and canopa-linux
+  patches are checked in, numbered, with an origin header. Small generated
+  inputs, such as extracted license notices, are checked in as well.
+  Patches that a script verified but never applied, such as MIT Kerberos's
+  1.22.2 fixes that 1.22.3 already contains, are left out. `epoch` is the
+  newest member time of the main archive.
+
+Every checked-in patch was dry-run against its archive with `--fuzz=0`.
+canopa-linux applied three with fuzz: the GLib, NSS, and GPT fdisk patches
+were rebased onto the released sources after the import, and their headers
+say so. Rerunning the importer would bring back the originals.
+
+## Building them
+
+Most sources download from their URLs. Seven inputs that canopa-linux
+generated have no URL: its locked Python test wheels and fixtures
+(`python-bootstrap-test-artifacts-20261117.tar.xz`, `python-text-…`,
+`python-locale-…`, `python-build-test-backends-…`,
+`python-bootstrap-regression-fixtures-…`) and the vendored crates of its
+Rust tools (`blfs-rust-tools-vendor-20261118.tar.gz`). Together they are
+235 MB. Copy canopa-linux's `.work/blfs/sources` (3.5 GB, every source of
+the import, and of the LFS updates below) to the build machine and point the
+build at it:
+
+```sh
+CANOPA_DISTFILES=/path/to/canopa-linux-sources tools/build.sh --keep-going
+```
+
+This runs the [stages](bootstrap.md#running-the-stages), which build only
+the drafts that the LFS tree and CPS need, three times each: in stage 1,
+in stage 2, and in the check. `tools/build.sh --stage self` then builds the
+other drafts once, from `canopa` alone. Remove a draft's "Not built in this
+tree yet" line once it builds reproducibly.
+
+Until the generated inputs are published somewhere, the 34 recipes that
+need them build only on a machine that has that directory. LLVM, Rust,
+Mesa, and Boost with their full test targets may need more time than the
+four hours `tools/bootstrap-worker.kdl` grants; set `CPS_WORKER_CONFIG`.
+
+## What needs work before or during the first build
+
+The importer marks every command it could not translate with a
+`TODO(import)` comment line above it. 44 recipes have one:
+
+- **Inputs that existed only in the VM** (`/canopa/inputs`, `/canopa/bootstrap`):
+  license-notice installers, a Rust bootstrap configuration, private test
+  frameworks, Xvfb test drivers, and build helpers. `apps/glib-networking`,
+  `apps/gsettings-desktop-schemas`, `apps/mkfontscale`,
+  `apps/wayfire-plugins-extra`, `apps/xwayland`, `devel/cargo-c`,
+  `devel/cbindgen`, `devel/docbook-xml`, `devel/docbook-xsl`, `devel/libclc`,
+  `devel/rust`, `devel/rust-bindgen`, `library/at-spi2-core`, `library/boost`,
+  `library/glibmm`, `library/graphene`, `library/libei`, `library/libepoxy`,
+  `library/libjxl`, `library/libva`, `library/libwacom`, `library/libxkbcommon`,
+  `library/mesa`, `library/python-cairo`, `library/python-dbus`,
+  `library/python-gobject`, `library/python-meson-python`,
+  `library/python-pyparsing`, `library/upower`, `library/wayfire`,
+  `system/font-cache-config`.
+- **Bootstrap installs into the build root**, which is read-only here
+  (`cp -a "$DESTDIR"/. /`): `library/glib` (GLib and GObject Introspection
+  build each other), `library/at-spi2-core`, `library/cracklib`,
+  `library/python-cython`, `library/python-dbus`,
+  `library/python-meson-python`, `library/python-yaml`.
+- **Other writes to the build root's `/etc`, `/usr`, or `/var`:**
+  `library/cracklib`, `library/linux-pam` (a deny-all PAM policy for its
+  tests), `library/llvm` (`/etc/clang`), `system/ca-certificates`,
+  `system/openssh`, `system/stunnel`.
+- **Accounts and ownership changed on the build host** (`useradd`,
+  `chown`): `apps/xauth`, `devel/cargo-c`, `devel/cbindgen`, `devel/libclc`,
+  `devel/rust-bindgen`, `library/libjxl`, `library/libva`, `library/libxcb`,
+  `library/mesa`, `library/openldap`, `system/openssh`, `system/stunnel`.
+  The manifests already name the owners; the build needs none of these.
+- **Privileges the sandbox does not grant** (`mount`, `/proc/sys`):
+  `devel/rust`, `system/ca-certificates`.
+- **Another package's build tree:** `library/libjxl` (the pyparsing test
+  environment) and `library/spirv-llvm-translator` (LLVM's test tools).
+
+Five packages were still in progress in canopa-linux and have no published
+build to take library dependencies from: `library/python-typogrify`,
+`devel/gi-docgen`, `library/librsvg`, `library/libvpx`, `devel/glslc`.
+
+canopa-linux built some packages twice to close book cycles. A recipe here
+is built once per [stage](bootstrap.md), so the importer broke each cycle
+at the dependency that pointed later in canopa-linux's build order. A build
+dependency became a bootstrap request, and a run-time one was dropped:
+
+| Recipe | Dependency | Kind |
+| --- | --- | --- |
+| `library/libva` | `library/mesa` | build, now a bootstrap request (canopa-linux rebuilt libva after Mesa) |
+| `system/blfs-shell-config` | `devel/xorg-build-config` | build, now a bootstrap request |
+| `library/p11-kit` | `system/make-ca` | run time |
+| `library/freetype` | `library/harfbuzz` | run time |
+| `apps/cantarell-fonts`, `apps/dejavu-fonts` | `system/font-cache-config` | run time |
+| `apps/mkfontscale` | `apps/encodings` | run time |
+| `library/libxkbcommon` | `system/xkeyboard-config` | run time |
+
+Images that need the run-time half install the dropped package explicitly.
+Stage 1 builds libva without Mesa, and stage 2 builds it with stage 1's
+Mesa, as canopa-linux's rebuild did. Linux-PAM also takes an earlier
+`library/systemd` through a bootstrap request, because systemd is built
+with Linux-PAM ([build cycles](bootstrap.md#build-cycles)).
+
+Packages that link only libsystemd or libudev request `library/systemd`,
+the client libraries that the systemd recipe splits out, instead of
+`system/systemd`. A package that canopa-linux recorded as needing systemd
+itself keeps `system/systemd`.
+
+## Overlap with the LFS recipes
+
+canopa-linux's `system/libseccomp` is this tree's curated
+`library/libseccomp`, so it was not imported; BLFS packages that need it
+request that recipe. Two commands exist in both an LFS and a BLFS package:
+`traceroute` (Inetutils and BLFS Traceroute) and `mkpasswd` (Expect and
+Whois). canopa-linux's LFS continuation builds Inetutils without
+`traceroute` and Expect without `mkpasswd`, and so does this tree.

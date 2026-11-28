@@ -1,0 +1,103 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/libvpx 1.16.0-1 (BLFS 13.1-systemd,
+// batch gtk-toolkit-prerequisites). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/multimedia/libvpx.html#libvpx
+build architecture="x86_64" epoch=1767888100 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "devel/nasm"
+        package "apps/which"
+    }
+    version "1.16.0-1" upstream-version="1.16.0"
+    manifest "package.kdl" sha256="afde5c84a42045b1b2350210463e046a9d2ac7307459fa22e4165cc1dde7bbf9"
+    manifest "apps-libvpx-tools.kdl" sha256="3416a91d15390184fbf1c71c1f42fa806273c1cdd94437d55edbcf1e04313ef2"
+    source "libvpx-1.16.0.tar.gz" size=5635379 sha256="7a479a3c66b9f5d5542a4c6a1b7d3768a983b1e5c14c60a9396edc9b649e015c" {
+        url "https://github.com/webmproject/libvpx/archive/v1.16.0/libvpx-1.16.0.tar.gz"
+    }
+    source "0001-libvpx-1-16-0-security-fix-1.patch" size=4008 sha256="da1fa90fe558c04b4f96a8a054cef6292a7eace404bb33470ee83c53e57aed3c"
+    source "libvpx-1.16.0-original-test-data.tar.zst" size=848138827 sha256="cf5c2dfb466804528310ec3faca4677391fc28f360c898cfccadf8430c6fa7dd" {
+        url "https://storage.googleapis.com/downloads.webmproject.org/test_data/libvpx/"
+    }
+    script """
+    set -o pipefail
+    mkdir -p /build/evidence
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_builder() { "$@"; }
+    # BLFS release plus its book patch, using the complete checked test corpus.
+    export PATH=/usr/bin:/usr/sbin LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    ulimit -c 0
+    cd /sources
+    release=libvpx-1.16.0.tar.gz
+    book_patch=0001-libvpx-1-16-0-security-fix-1.patch
+    fixtures=libvpx-1.16.0-original-test-data.tar.zst
+    stage=/build/evidence
+    build=/build/libvpx
+    mkdir -p "$build/source" "$build/build" "$build/gtest-results"
+    tar -xf "/sources/$release" -C "$build/source" --strip-components=1
+    tar -xf "/sources/$fixtures" -C "$build"
+    cd "$build/source"
+    find . -type f -exec touch {} +
+    patch --batch --fuzz=0 --no-backup-if-mismatch -Np1 -i "/sources/$book_patch" > "$stage/book-patch.log"
+    sed -i 's/cp -p/cp/' build/make/Makefile
+    # Expanded fixture timestamps must satisfy the upstream testdata dependencies.
+    touch -r test/test-data.sha1 "$build/test-data"/*
+    cd "$build/build"
+    run_builder ../source/configure --prefix=/usr --enable-shared --disable-static --enable-unit-tests --as=nasm
+    run_builder make
+    cp config.log "$stage/configure.log"
+    run_builder make -n testdata LIBVPX_TEST_DATA_PATH="$build/test-data" > "$stage/testdata-dry-run.log"
+    if grep -Fq '[DOWNLOAD]' "$stage/testdata-dry-run.log"; then
+        printf '%s\\n' 'The configured target needs additional upstream fixture data.' >&2
+        exit 1
+    fi
+
+    status=0
+    run_builder env LD_LIBRARY_PATH=. GTEST_OUTPUT="xml:$build/gtest-results/" \\
+        make test LIBVPX_TEST_DATA_PATH="$build/test-data" > "$stage/tests-1.log" 2>&1 || status=$?
+    printf '%s\\n' "$status" > "$stage/upstream-exit-status.txt"
+    cp "$stage/tests-1.log" "$stage/tests.log"
+    tar -C "$build/gtest-results" -czf "$stage/gtest-results.tar.gz" .
+    tail -25 "$stage/tests.log"
+    test "$status" -eq 0
+    python3 - "$build/gtest-results" "$stage/gtest-result.json" <<'GTEST_RESULT'
+    from pathlib import Path
+    import json, sys, xml.etree.ElementTree as ET
+    folder = Path(sys.argv[1])
+    files = sorted(folder.glob('*.xml'))
+    assert len(files) == 10, files
+    summary = []
+    for file in files:
+        root = ET.parse(file).getroot()
+        counts = {name: int(root.attrib.get(name, '0')) for name in ('tests', 'failures', 'errors', 'disabled', 'skipped')}
+        assert counts['tests'] > 0 and counts['failures'] == counts['errors'] == 0, counts
+        summary.append({'file': file.name, **counts})
+    Path(sys.argv[2]).write_text(json.dumps({'shards': summary}, indent=2) + '\\n')
+    print('All ten original libvpx gtest shards produced complete XML results.')
+    GTEST_RESULT
+
+    make install DESTDIR="$DESTDIR"
+    cd "$build/source"
+    for notice in LICENSE PATENTS AUTHORS; do
+        install -Dm644 "$notice" "$DESTDIR/usr/share/licenses/libvpx/$notice"
+    done
+    find "$DESTDIR" -name '*.la' -delete
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

@@ -1,0 +1,74 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/libpwquality 1.4.5-1 (BLFS 13.1-systemd,
+// batch pam-foundation). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/libpwquality.html#libpwquality
+build architecture="x86_64" epoch=1668766967 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/cracklib"
+        package "system/cracklib"
+        package "library/linux-pam"
+        package "system/linux-pam"
+        package "library/zlib"
+    }
+    version "1.4.5-1" upstream-version="1.4.5"
+    manifest "package.kdl" sha256="4d4ff65793b94f2183185f69c83d14f1b3ac6e724a6c954acc53c38f9218bff4"
+    manifest "system-libpwquality-tools.kdl" sha256="88c0e57cdbe7119e8ca61b72731c71b29e31a87e4edb3ebb93774c44dc69a779"
+    source "libpwquality-1.4.5.tar.bz2" size=433961 sha256="6fcf18b75d305d99d04d2e42982ed5b787a081af2842220ed63287a2d6a10988" {
+        url "https://github.com/libpwquality/libpwquality/releases/download/libpwquality-1.4.5/libpwquality-1.4.5.tar.bz2"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Prepared BLFS13.1-systemd PAM foundation; activated only by its reviewed batch.
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/libpwquality
+    mkdir -p "$build"
+    tar -xf /sources/libpwquality-1.4.5.tar.bz2 -C "$build" --strip-components=1
+    cd "$build"
+    ./configure --prefix=/usr --disable-static --with-securedir=/usr/lib/security --disable-python-bindings
+    make
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD/python"
+    make DESTDIR="$DESTDIR" install
+    pip3 install --no-index --find-links dist --no-user --root "$DESTDIR" --no-compile pwquality
+    install -dm755 "$DESTDIR/etc/pam.d"
+    cat > "$DESTDIR/etc/pam.d/system-password" <<'EOF'
+    # Begin /etc/pam.d/system-password
+    password required pam_pwquality.so authtok_type=UNIX retry=1 difok=1 \\
+     minlen=8 dcredit=0 ucredit=0 lcredit=0 ocredit=0 minclass=1 \\
+     maxrepeat=0 maxsequence=0 maxclassrepeat=0 gecoscheck=0 \\
+     dictcheck=1 usercheck=1 enforcing=1 badwords="" \\
+     dictpath=/usr/lib/cracklib/pw_dict
+    password required pam_unix.so yescrypt shadow try_first_pass
+    # End /etc/pam.d/system-password
+    EOF
+    # Test note from canopa-linux: BLFS states that libpwquality has no upstream test suite. Installed C/Python quality and generation APIs, dictionary rejection, pwscore/pwmake and PAM-module loading must pass acceptance.
+
+    for license in License LICENSE LICENSES LICENSE.* LICENCE LICENCE.* COPYING COPYING.* Copyright COPYRIGHT COPYRIGHT.*; do
+     [[ -f "$license" ]] || continue
+     install -Dm644 "$license" "$DESTDIR/usr/share/licenses/${CANOPA_PKG#system/}/${license##*/}"
+    done
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    rm -rf "$DESTDIR/var"
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

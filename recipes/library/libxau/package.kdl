@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "library/libxau" publisher="canopa" summary="X Window System authorization file library" license="MIT" homepage="https://www.x.org/" {
+    require "devel/xorgproto"
+    collect "usr/**"
+}

@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "apps/tiff" publisher="canopa" summary="TIFF image library and conversion tools (tools)" license="libtiff AND BSD-2-Clause" homepage="https://libtiff.gitlab.io/libtiff/" {
+    require "system/glibc"
+    require "library/tiff" version="={version}"
+    collect "usr/bin/**"
+}

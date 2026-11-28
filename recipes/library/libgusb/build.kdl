@@ -1,0 +1,84 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/libgusb 0.4.9-1 (BLFS 13.1-systemd,
+// batch device-development-foundation). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libgusb.html#libgusb
+build architecture="x86_64" epoch=1713795441 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/glib"
+        package "apps/glib"
+        package "system/hwdata"
+        package "library/json-glib"
+        package "apps/json-glib"
+        package "library/libusb"
+        package "library/python-packaging"
+        package "library/umockdev"
+        package "devel/umockdev"
+        package "library/vala"
+        package "devel/vala"
+    }
+    version "0.4.9-1" upstream-version="0.4.9"
+    manifest "package.kdl" sha256="8860ccf1302cb1215cebcac88691c159bb3bc698e54d88cbc9528f2ed23c64f3"
+    manifest "apps-libgusb-tools.kdl" sha256="860893ad08380cdd5213763905ebd513cc840587539b9617aaf1ab3608af35de"
+    source "libgusb-0.4.9.tar.xz" size=51672 sha256="9df5ef301d6a4b361002aa52cce1165a87a89744055879bdbab31e7e86f1e846" {
+        url "https://github.com/hughsie/libgusb/releases/download/0.4.9/libgusb-0.4.9.tar.xz"
+    }
+    script """
+    set -o pipefail
+    mkdir -p /build/evidence
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_root_test() { "$@"; }
+    run_test() { "$@"; }
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    ulimit -c 0
+    cd /sources
+    build=/build/libgusb
+    mkdir -p "$build"
+    tar -xf /sources/libgusb-0.4.9.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    mkdir build &&
+    cd    build &&
+
+    meson setup ..            \\
+          --prefix=/usr       \\
+          --buildtype=release \\
+          -D docs=false       &&
+    ninja
+    sed -e 's/pkg_resources/packaging.version/'  \\
+        -e 's/parse_version/parse/g'             \\
+        -i ../contrib/generate-version-script.py &&
+    meson introspect --tests > "/build/evidence/meson-declared-tests.json"
+    run_test ninja test
+    cp meson-logs/testlog.txt meson-logs/testlog.json "/build/evidence/"
+    DESTDIR="$DESTDIR" ninja install
+    cd "$build"
+    python3 -B - libgusb "$build" "$DESTDIR" <<'NOTICES'
+    from pathlib import Path
+    import hashlib,json,shutil,sys
+    name,folder,payload=sys.argv[1:];root=Path(folder);payload=Path(payload)
+    for row in json.loads(Path('/canopa/inputs/device-development-license-review.json').read_text())[name]:
+     p=root/row['path'];assert hashlib.sha256(p.read_bytes()).hexdigest()==row['sha256'];dest=payload/'usr/share/licenses'/name/row['path'];dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(p,dest);dest.chmod(0o644)
+    NOTICES
+    find "$DESTDIR" -name '*.la' -delete
+    find "$DESTDIR" -type d -name __pycache__ -prune -exec rm -rf {} +
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

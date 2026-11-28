@@ -1,0 +1,48 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/libunistring 1.4.2-1 (BLFS 13.1-systemd,
+// batch first-batch). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+build architecture="x86_64" epoch=1771888317 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+    }
+    version "1.4.2-1" upstream-version="1.4.2"
+    manifest "package.kdl" sha256="8c28f18569da7cffc46b9c26b32ef9c775293528259b91549572313a4a2c86e6"
+    source "libunistring-1.4.2.tar.xz" size=2786084 sha256="5b46e74377ed7409c5b75e7a96f95377b095623b689d8522620927964a41499c" {
+        url "https://ftpmirror.gnu.org/libunistring/libunistring-1.4.2.tar.xz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Install and post-install edits use a CPS prototype. No static/libtool archives.
+    export LC_ALL=C.UTF-8
+    cd /sources
+    build=/build/libunistring
+    mkdir -p "$build"
+    tar -xf libunistring-1.4.2.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    ./configure --prefix=/usr --disable-static --docdir=/usr/share/doc/libunistring-1.4.2
+    make
+    run_test make check
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

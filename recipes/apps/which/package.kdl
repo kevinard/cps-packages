@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/which" publisher="canopa" summary="Locate executable files in PATH" license="GPL-3.0-or-later" homepage="https://savannah.gnu.org/projects/which/" {
+    require "system/glibc"
+    collect "usr/**"
+}

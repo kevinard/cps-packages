@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "system/cpio" publisher="canopa" summary="CPIO archives and tape control tools" license="GPL-3.0-or-later" homepage="https://www.gnu.org/software/cpio/" {
+    require "system/glibc"
+    require "system/tar"
+    dir "usr/share/man/man8" mode="0755"
+    collect "usr/**"
+}

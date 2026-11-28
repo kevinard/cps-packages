@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/qpdf" publisher="canopa" summary="PDF transformation library and command tools (tools)" license="Apache-2.0" homepage="https://qpdf.sourceforge.io/" {
+    require "system/glibc"
+    require "library/qpdf" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+}

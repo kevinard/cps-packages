@@ -1,0 +1,13 @@
+schema-version 1 kind="package-manifest"
+package "system/keyutils" publisher="canopa" summary="Linux kernel keyring management library and commands (tools)" license="GPL-2.0-or-later AND LGPL-2.0-or-later" homepage="https://git.kernel.org/pub/scm/linux/kernel/git/dhowells/keyutils.git/" {
+    require "system/glibc"
+    require "system/bash"
+    require "system/coreutils"
+    require "library/keyutils" version="={version}"
+    dir "etc/keyutils" mode="0755"
+    dir "etc/request-key.d" mode="0755"
+    collect "usr/bin/**"
+    collect "usr/share/man/man1/**"
+    collect "usr/share/man/man8/**"
+    collect "etc/**" preserve=#true
+}

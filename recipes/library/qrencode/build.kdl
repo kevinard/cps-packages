@@ -1,0 +1,63 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/qrencode 4.1.1-1 (BLFS 13.1-systemd,
+// batch core-utilities). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libqrencode.html#qrencode
+build architecture="x86_64" epoch=1601271720 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/libpng"
+        package "apps/libpng-tools"
+    }
+    version "4.1.1-1" upstream-version="4.1.1"
+    manifest "package.kdl" sha256="6bbc11b4b49164753f07509f1e49898afb622a8fc3067791faaf899485701a88"
+    manifest "apps-qrencode.kdl" sha256="a5873703d2d3f07cb8c069dee9fa583ba8726ec4b76e95820a418540eb236d42"
+    source "libqrencode-4.1.1.tar.gz" size=190419 sha256="5385bc1b8c2f20f3b91d258bf8ccc8cf62023935df2d2676b5b67049f31a049c" {
+        url "https://github.com/fukuchi/libqrencode/archive/v4.1.1/libqrencode-4.1.1.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Instructions: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libqrencode.html#qrencode
+    # Follow book commands with staged installation and retained upstream outcomes.
+    export LC_ALL=C.UTF-8
+    cd /sources
+    build=/build/qrencode
+    mkdir -p "$build"
+    tar -xf libqrencode-4.1.1.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    sh autogen.sh
+    ./configure --prefix=/usr --with-tests
+    make
+    make DESTDIR="$DESTDIR" install
+    for license in LICENSE LICENSE.txt LICENCE COPYING COPYING.txt COPYING.* COPYRIGHT Copyright NOTICE; do
+        [[ -f "$license" ]] || continue
+        install -Dm644 "$license" "$DESTDIR/usr/share/licenses/qrencode/${license##*/}"
+    done
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+    # The book requires the full test target after installation.
+    staged_root=$DESTDIR
+    staged_name=$CANOPA_PKG
+    export PKG=$staged_root CANOPA_PKG=$staged_name
+    run_test make check
+    unset PKG CANOPA_PKG
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

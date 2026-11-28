@@ -1,0 +1,11 @@
+schema-version 1 kind="package-manifest"
+package "apps/fftw" publisher="canopa" summary="Fast Fourier transforms in double, float and long double precision (tools)" license="GPL-2.0-or-later" homepage="https://www.fftw.org/" {
+    require "system/glibc"
+    require "system/bash"
+    require "system/coreutils"
+    require "system/grep"
+    require "system/sed"
+    require "library/fftw" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+}

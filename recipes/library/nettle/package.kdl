@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/nettle" publisher="canopa" summary="Low-level cryptographic library and tools (library)" license="LGPL-3.0-or-later OR GPL-2.0-or-later" homepage="https://www.lysator.liu.se/~nisse/nettle/" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/**"
+}

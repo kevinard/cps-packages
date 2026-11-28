@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "library/gmmlib" publisher="canopa" summary="Intel graphics memory management library" license="MIT" homepage="https://github.com/intel/gmmlib" {
+    dir "usr/include/igdgmm/GmmLib/GlobalInfo" mode="0755"
+    dir "usr/include/igdgmm/GmmLib/Resource" mode="0755"
+    dir "usr/include/igdgmm/GmmLib/Resource/Linux" mode="0755"
+    dir "usr/include/igdgmm/GmmLib/Scripts" mode="0755"
+    collect "usr/**"
+}

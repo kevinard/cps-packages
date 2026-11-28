@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "system/lsb-tools" publisher="canopa" summary="Linux Standard Base release reporting and header parsing" license="MIT" homepage="https://github.com/lfs-book/LSB-Tools" {
+    require "library/python"
+    require "devel/python"
+    collect "usr/**"
+}

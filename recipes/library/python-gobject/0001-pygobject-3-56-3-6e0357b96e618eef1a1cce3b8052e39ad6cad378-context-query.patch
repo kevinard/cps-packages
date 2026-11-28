@@ -1,0 +1,29 @@
+Origin: https://gitlab.gnome.org/GNOME/pygobject/-/commit/6e0357b96e618eef1a1cce3b8052e39ad6cad378
+Upstream status: see the original patch header below.
+Purpose: BLFS 13.1-systemd package integration, as canopa-linux applied it.
+
+From 6e0357b96e618eef1a1cce3b8052e39ad6cad378 Mon Sep 17 00:00:00 2001
+From: Arjan <gaphor@gmail.com>
+Date: Sat, 8 Aug 2026 15:46:22 +0200
+Subject: [PATCH] context query timeout may be less than 0
+
+---
+ tests/test_glib.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/tests/test_glib.py b/tests/test_glib.py
+index 1b12e6c0403d9ee5e16e8240ae8a74e8e5c097c6..970b86ce76b7ce552399666f4732e72df38fb94e 100644
+--- a/tests/test_glib.py
++++ b/tests/test_glib.py
+@@ -164,7 +164,7 @@ https://my.org/q?x=1&y=2
+ 
+         timeout_msec, fds = context.query(0)
+ 
+-        assert timeout_msec == 0
++        assert timeout_msec <= 0
+         assert len(fds) == 1
+ 
+     @unittest.skipIf(os.name == "nt", "hangs")
+-- 
+2.56.1
+

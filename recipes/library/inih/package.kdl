@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/inih" publisher="canopa" summary="INI configuration file parser" license="BSD-3-Clause" homepage="https://github.com/benhoyt/inih" {
+    collect "usr/**"
+}

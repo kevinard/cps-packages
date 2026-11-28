@@ -1,0 +1,57 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/libxslt 1.1.45-1 (BLFS 13.1-systemd,
+// batch perl-final). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libxslt.html#libxslt
+build architecture="x86_64" epoch=1764486005 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/libgcrypt"
+        package "apps/libgcrypt-tools"
+        package "library/libxml2"
+        package "devel/libxml2-tools"
+    }
+    version "1.1.45-1" upstream-version="1.1.45"
+    manifest "package.kdl" sha256="a1949481a9b5429b7ebbd475874b7c400ba5c7b8a1219404b222aea6b33edf3f"
+    manifest "devel-libxslt-tools.kdl" sha256="715e0c409f7d20e5534cade7a6a61a0195828b01d61a7a4cc36a26bd76ce2ef6"
+    source "libxslt-1.1.45.tar.xz" size=1519992 sha256="9acfe68419c4d06a45c550321b3212762d92f41465062ca4ea19e632ee5d216e" {
+        url "https://download.gnome.org/sources/libxslt/1.1/libxslt-1.1.45.tar.xz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libxslt.html#libxslt
+    export LC_ALL=C.UTF-8 PERL_MM_USE_DEFAULT=1 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/libxslt
+    mkdir -p "$build"
+    tar -xf libxslt-1.1.45.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    ./configure --prefix=/usr --disable-static --without-python --docdir=/usr/share/doc/libxslt-1.1.45
+    make
+    run_test make check
+    make DESTDIR="$DESTDIR" install
+    for license in LICENSE LICENSE.* LICENCE COPYING COPYRIGHT Copyright ARTISTIC; do
+        [[ -f "$license" ]] || continue
+        install -Dm644 "$license" "$DESTDIR/usr/share/licenses/libxslt/${license##*/}"
+    done
+    rm -f "$DESTDIR/usr/lib/libxslt.la" "$DESTDIR/usr/lib/libexslt.la"
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

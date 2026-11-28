@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/bdftopcf" publisher="canopa" summary="Xorg bdftopcf application/font collection member" license="LicenseRef-bdftopcf-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7legacy.html#xorg7-legacy" {
+    require "system/glibc"
+    collect "usr/**"
+}

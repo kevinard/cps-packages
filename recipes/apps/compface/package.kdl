@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/compface" publisher="canopa" summary="48x48monochrome bitmap compression and X-Face tools" license="LicenseRef-Compface" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/compface.html" {
+    require "system/glibc"
+    require "devel/perl"
+    collect "usr/lib/*.a" facet="devel"
+    collect "usr/**"
+}

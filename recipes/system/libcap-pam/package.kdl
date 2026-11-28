@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "system/libcap-pam" publisher="canopa" summary="Linux PAM POSIX capability module and authentication policy" license="BSD-3-Clause OR LGPL-2.0-or-later" homepage="https://sites.google.com/site/fullycapable/" {
+    require "library/linux-pam"
+    require "system/linux-pam"
+    collect "usr/**"
+    collect "etc/**" preserve=#true
+}

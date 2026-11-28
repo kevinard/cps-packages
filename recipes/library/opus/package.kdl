@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/opus" publisher="canopa" summary="Opus audio encoding and decoding library" license="BSD-3-Clause" homepage="https://opus-codec.org/" {
+    collect "usr/**"
+}

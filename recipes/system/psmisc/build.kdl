@@ -4,11 +4,10 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1709463484 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "system/filesystem"
-        package "build/seed-kernel"
-        package "cps://canopa/library/ncurses"
-        package "cps://canopa/devel/dejagnu"
+        package "build/base"
+        package "library/ncurses"
+        package "devel/dejagnu"
     }
     version "23.7-2" upstream-version="23.7"
     manifest "package.kdl" sha256="8c11a8a174bc40d75cee9fa3eab252b7976e57beaa5646c6c51ee2317c41777c"

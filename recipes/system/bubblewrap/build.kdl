@@ -4,12 +4,11 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1791980460 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "system/filesystem"
-        package "build/seed-kernel"
-        package "cps://canopa/devel/meson"
-        package "cps://canopa/devel/ninja"
-        package "cps://canopa/library/libcap"
+        package "build/base"
+        package "devel/meson"
+        package "devel/ninja"
+        package "library/libcap"
     }
     version "0.13.1-1" upstream-version="0.13.1"
     manifest "bubblewrap.kdl" sha256="8e06554c6f01fd382b8605104f687246958dceef449941471b59685d2a34a493"

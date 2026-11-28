@@ -1,0 +1,76 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/polkit 128-3 (BLFS 13.1-systemd,
+// batch polkit-foundation). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/polkit.html#polkit
+build architecture="x86_64" epoch=1792077750 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/duktape"
+        package "library/expat"
+        package "system/expat-tools"
+        package "library/glib"
+        package "apps/glib"
+        package "system/libcap-pam"
+        package "library/libpwquality"
+        package "system/libpwquality-tools"
+        package "library/libxslt"
+        package "devel/libxslt-tools"
+        package "library/linux-pam"
+        package "system/linux-pam"
+        package "library/systemd"
+        package "system/systemd"
+    }
+    version "128-1" upstream-version="128"
+    manifest "package.kdl" sha256="ba33b2407f4c6271a839e32b7f75eb9d6a76760857ae02be6abf2e09ebfcfde7"
+    manifest "system-polkit.kdl" sha256="c1e05f78f170b56345db7625832d02283a4c2838ab6ccae8999427e767c4ee79"
+    source "polkit-128.tar.gz" size=512196 sha256="6edb06bf1448e49e428f9597a97af6a05d62146dd0b58f86eeaebcee3f5ecfaa" {
+        url "https://github.com/polkit-org/polkit/archive/128/polkit-128.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # BLFS13.1-systemd Polkit, updated to128 for sa-13.1-072.
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    printf '%s\\n' '6edb06bf1448e49e428f9597a97af6a05d62146dd0b58f86eeaebcee3f5ecfaa  polkit-128.tar.gz' | sha256sum --check
+    if ! getent group polkitd >/dev/null; then groupadd -g27 polkitd; fi
+    if ! getent passwd polkitd >/dev/null; then useradd -c 'PolicyKit Daemon Owner' -d /etc/polkit-1 -u27 -g polkitd -s /bin/false polkitd; fi
+    test "$(id -u polkitd):$(id -g polkitd)" = 27:27
+    build=/build/polkit
+    mkdir -p "$build"
+    tar -xf /sources/polkit-128.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    # Build-only Python tools are isolated and never enter the CPS payload.
+    export PATH=/home/builder/canopa-polkit-test-venv/bin:/usr/bin:/usr/sbin
+    python3 -c 'import dbus,dbusmock,gi; assert dbus.__version__ == "1.5.1" and gi.__version__ == "3.56.3"'
+    meson setup build --prefix=/usr --buildtype=release \\
+     -D man=true -D session_tracking=logind -D tests=true \\
+     -D authfw=pam -D pam_prefix=/etc/pam.d -D introspection=true -D polkitd_uid=27 -D os_type=lfs
+    ninja -C build
+    DESTDIR="$DESTDIR" ninja -C build install
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/polkit/COPYING"
+    # Keep the book's fixed account attributes in every independently composed image.
+    cat > "$DESTDIR/usr/lib/sysusers.d/polkit.conf" <<'EOF'
+    g polkitd 27
+    u! polkitd 27:27 "PolicyKit Daemon Owner" /etc/polkit-1 /bin/false
+    EOF
+    # Test note from canopa-linux: The unchanged complete ninja test target is deferred to native boot with the system D-Bus daemon and PAM-enabled Systemd active. Private source-built dbus-python1.5.1, dbusmock0.38.1 and PyGObject3.56.3 provide test-only prerequisites; no bootstrap module is counted as a final book package. Signing/sealing requires native upstream and service/PAM/account acceptance.
+    find "$DESTDIR" -name '*.la' -delete
+    rm -rf "$DESTDIR/var"
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

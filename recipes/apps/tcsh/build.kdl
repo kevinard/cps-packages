@@ -1,0 +1,89 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/tcsh 6.24.16-1 (BLFS 13.1-systemd,
+// batch editors-shells). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/tcsh.html#tcsh
+build architecture="x86_64" epoch=1752046894 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/libxcrypt"
+        package "library/ncurses"
+        package "system/ncurses-tools"
+    }
+    version "6.24.16-1" upstream-version="6.24.16"
+    manifest "package.kdl" sha256="3de1a7a90f6ac35461da7300fd3373f09285e9304adb94c8541bbdc4f5437304"
+    source "tcsh-6.24.16.tar.gz" size=958396 sha256="4208cf4630fb64d91d81987f854f9570a5a0e8a001a92827def37d0ed8f37364" {
+        url "https://astron.com/pub/tcsh/tcsh-6.24.16.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Stage the book installation in a CPS prototype and retain upstream test outcomes.
+    export LC_ALL=C.UTF-8
+    cd /sources
+    build=/build/tcsh
+    mkdir -p "$build"
+    tar -xf /sources/tcsh-6.24.16.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    ./configure --prefix=/usr
+    make
+    run_test make check
+    make DESTDIR="$DESTDIR" install install.man
+    ln -s tcsh "$DESTDIR/usr/bin/csh"
+    ln -s tcsh.1 "$DESTDIR/usr/share/man/man1/csh.1"
+    install -dm755 "$DESTDIR/usr/share/doc/tcsh-6.24.16"
+    # The book's personal prompt example is shipped as a documented example.
+    cat > "$DESTDIR/usr/share/doc/tcsh-6.24.16/cshrc.example" <<'EOF'
+    # Original at:
+    # https://www.cs.umd.edu/~srhuang/teaching/code_snippets/prompt_color.tcsh.html
+
+    # Modified by the BLFS Development Team.
+
+    # Add these lines to your ~/.cshrc (or to /etc/csh.cshrc).
+
+    # Colors!
+    set     red="%{\\033[1;31m%}"
+    set   green="%{\\033[0;32m%}"
+    set  yellow="%{\\033[1;33m%}"
+    set    blue="%{\\033[1;34m%}"
+    set magenta="%{\\033[1;35m%}"
+    set    cyan="%{\\033[1;36m%}"
+    set   white="%{\\033[0;37m%}"
+    set     end="%{\\033[0m%}" # This is needed at the end...
+
+    # Setting the actual prompt.  Two separate versions for you to try, pick
+    # whichever one you like better, and change the colors as you want.
+    # Just don't mess with the ${end} guy in either line...  Comment out or
+    # delete the prompt you don't use.
+
+    set prompt="${green}%n${blue}@%m ${white}%~ ${green}%%${end} "
+    set prompt="[${green}%n${blue}@%m ${white}%~ ]${end} "
+
+    # This was not in the original URL above
+    # Provides coloured ls
+    alias ls ls --color=always
+
+    # Clean up after ourselves...
+    unset red green yellow blue magenta cyan yellow white end
+    EOF
+    # /etc/shells is supplied by the shared system/login-shells package.
+    if [[ -f $DESTDIR/usr/share/info/dir ]]; then unlink "$DESTDIR/usr/share/info/dir"; fi
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

@@ -1,0 +1,58 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/libvorbis 1.3.7-1 (BLFS 13.1-systemd,
+// batch audio-processing-foundation). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/multimedia/libvorbis.html#libvorbis
+build architecture="x86_64" epoch=1593843770 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/libogg"
+    }
+    version "1.3.7-1" upstream-version="1.3.7"
+    manifest "package.kdl" sha256="f18362da200f1aafc847010ba08c3ba4454b310b206e126d222df2fd9158b6c7"
+    source "libvorbis-1.3.7.tar.xz" size=1203792 sha256="b33cc4934322bcbf6efcbacf49e3ca01aadbea4114ec9589d1b1e9d20f72954b" {
+        url "https://downloads.xiph.org/releases/vorbis/libvorbis-1.3.7.tar.xz"
+    }
+    script """
+    set -o pipefail
+    mkdir -p /build/evidence
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/multimedia/libvorbis.html#libvorbis
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/libvorbis
+    mkdir -p "$build"
+    tar -xf /sources/libvorbis-1.3.7.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    ./configure --prefix=/usr --disable-static
+    make
+    run_test make check
+    find . -type f \\( -name test-suite.log -o -name '*.trs' \\) -print0 | tar --null -T - -cJf "/build/evidence/automake-full-logs.tar.xz"
+    make DESTDIR="$DESTDIR" install
+    install -m644 doc/Vorbis* "$DESTDIR/usr/share/doc/libvorbis-1.3.7/"
+    cd "$build"
+    for license in LICENSE LICENSES LICENSE.* LICENCE LICENCE.* COPYING COPYING.* Copyright COPYRIGHT COPYRIGHT.* NOTICE NOTICE.*; do
+     [[ -f "$license" ]] || continue
+     install -Dm644 "$license" "$DESTDIR/usr/share/licenses/libvorbis/${license##*/}"
+    done
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

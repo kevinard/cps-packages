@@ -1,0 +1,63 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/xbitmaps 1.1.4-1 (BLFS 13.1-systemd,
+// batch xorg-utility-foundation). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/xbitmaps.html#xbitmaps
+build architecture="x86_64" epoch=1777147028 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "devel/util-macros"
+        package "devel/xorg-build-config"
+    }
+    version "1.1.4-1" upstream-version="1.1.4"
+    manifest "package.kdl" sha256="908eb534c2f14d19c4e59ba5e2197cd68f15f93df4d4943a9eb212699c657e36"
+    source "xbitmaps-1.1.4.tar.xz" size=114616 sha256="895722f136e21e728c52f2d99fd2dae95018b9ddad1bac1f29d61bcd6593721d" {
+        url "https://www.x.org/pub/individual/data/xbitmaps-1.1.4.tar.xz"
+    }
+    script """
+    set -o pipefail
+    mkdir -p /build/evidence
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    source /etc/profile.d/xorg.sh
+    cd /sources
+    build=/build/xbitmaps
+    mkdir -p "$build"
+    tar -xf /sources/xbitmaps-1.1.4.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    ./configure $XORG_CONFIG
+    make
+    status=0
+    run_test make check || status=$?
+    printf '%s\\n' "$status" > "/build/evidence/upstream-exit-status.txt"
+    find . -type f \\( -name test-suite.log -o -name '*.trs' -o -name '*.log' \\) -print0 | tar --null -T - -cJf "/build/evidence/automake-full-logs.tar.xz"
+    test "$status" -eq 0
+    make DESTDIR="$DESTDIR" install
+    # Test note from canopa-linux: The unchanged upstream configured check target declares no executable suite. Installed APIs/data are accepted independently; no upstream executable pass claimed.
+    cd "$build"
+    for license in LICENSE LICENSE.* LICENSE-* LICENCE LICENCE.* COPYING COPYING.* COPYING-* Copyright COPYRIGHT COPYRIGHT.* NOTICE NOTICE.*;do
+     [[ -f "$license" ]] || continue
+     install -Dm644 "$license" "$DESTDIR/usr/share/licenses/xbitmaps/${license##*/}"
+    done
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

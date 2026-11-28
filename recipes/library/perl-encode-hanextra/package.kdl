@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/perl-encode-hanextra" publisher="canopa" summary="Perl Encode::HanExtra module" license="MIT" homepage="https://metacpan.org/release/Encode-HanExtra" {
+    require "devel/perl"
+    dir "usr/lib/perl5/5.44/core_perl" mode="0755"
+    collect "usr/**"
+}

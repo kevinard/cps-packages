@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/libspiro" publisher="canopa" summary="Spiro spline to Bezier conversion library" license="GPL-3.0-or-later" homepage="https://github.com/fontforge/libspiro" {
+    collect "usr/**"
+}

@@ -1,0 +1,51 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/highway 1.4.0-1 (BLFS 13.1-systemd,
+// batch extended-libraries). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/highway.html#highway
+build architecture="x86_64" epoch=1776874645 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+    }
+    version "1.4.0-1" upstream-version="1.4.0"
+    manifest "package.kdl" sha256="ce74f7e1e48ae8fd2a75fb0f1309822282889c9d600afc9b3da441684b6aab9e"
+    source "highway-1.4.0.tar.gz" size=3691240 sha256="e72241ac9524bb653ae52ced768b508045d4438726a303f10181a38f764a453c" {
+        url "https://github.com/google/highway/archive/1.4.0/highway-1.4.0.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Stage installation in a CPS prototype and retain upstream test outcomes.
+    export LC_ALL=C.UTF-8
+    cd /sources
+    build=/build/highway
+    mkdir -p "$build"
+    tar -xf highway-1.4.0.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    mkdir build
+    cd build
+    cmake -D CMAKE_INSTALL_PREFIX=/usr -D CMAKE_BUILD_TYPE=Release -D BUILD_TESTING=OFF -D BUILD_SHARED_LIBS=ON -G Ninja ..
+    ninja -j "$CPS_BUILD_JOBS"
+    # Test note from canopa-linux: BLFS disables the suite because it requires gtest, which is not in BLFS. Installed public SIMD APIs are checked separately.
+    DESTDIR="$DESTDIR" ninja install
+    find "$DESTDIR" -name "*.la" -delete
+    if [[ -f $DESTDIR/usr/share/info/dir ]]; then unlink "$DESTDIR/usr/share/info/dir"; fi
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

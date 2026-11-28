@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "apps/libei-tools" publisher="canopa" summary="libei from BLFS 13.1-systemd (tools)" license="NOASSERTION" homepage="https://www.linuxfromscratch.org/blfs/" {
+    require "system/glibc"
+    require "library/libei" version="={version}"
+    collect "usr/bin/**"
+}

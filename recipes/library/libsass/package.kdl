@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/libsass" publisher="canopa" summary="Sass stylesheet compiler library and C API" license="MIT" homepage="https://github.com/sass/libsass" {
+    collect "usr/**"
+}

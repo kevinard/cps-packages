@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/luit" publisher="canopa" summary="Xorg luit server/input/session component" license="LicenseRef-luit-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/luit.html#luit" {
+    require "system/glibc"
+    collect "usr/**"
+}

@@ -1,0 +1,115 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/pytz 2026.2-1 (BLFS 13.1-systemd,
+// batch python-locale-foundation). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/python-dependencies.html#pytz
+build architecture="x86_64" epoch=1777858509 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/python-pytest"
+    }
+    version "2026.2-1" upstream-version="2026.2"
+    manifest "package.kdl" sha256="c63804698bfb475ac03139d99f111470fc96c9b7cd839ae0397a003d7c9e924b"
+    source "pytz-2026.2.tar.gz" size=320861 sha256="0e60b47b29f21574376f218fe21abc009894a2321ea16c6754f3cad6eb7cdd6a" {
+        url "https://files.pythonhosted.org/packages/source/p/pytz/pytz-2026.2.tar.gz"
+    }
+    source "python-locale-test-artifacts-20261117.tar.xz" size=539472 sha256="f3960ccc8c78505bf9009b6923ccae23c2b8e94f8cced321a8ee748d14535e57"
+    script """
+    set -o pipefail
+    mkdir -p /build/evidence
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    cd /sources
+    build=/build/pytz
+    mkdir -p "$build"
+    tar -xf /sources/pytz-2026.2.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" pytz
+    for license in LICENSE LICENSE.* LICENSES LICENCE COPYING COPYING.* NOTICE NOTICE.* Copyright COPYRIGHT; do
+     [[ -e "$license" ]] || continue
+     if [[ -d "$license" ]]; then
+      install -dm755 "$DESTDIR/usr/share/licenses/pytz"
+      cp -r --no-preserve=ownership "$license" "$DESTDIR/usr/share/licenses/pytz/"
+     else
+      install -Dm644 "$license" "$DESTDIR/usr/share/licenses/pytz/${license##*/}"
+     fi
+    done
+    testdeps=/build/blfs-testdeps/python-locale-f3960ccc8c78505b
+    if [[ ! -d "$testdeps" ]]; then
+     mkdir -p "$testdeps"
+     tar -xf /sources/python-locale-test-artifacts-20261117.tar.xz -C "$testdeps" --strip-components=1
+    fi
+    python3 - "$testdeps" <<'CHECK'
+    import hashlib,json,pathlib,sys
+    root=pathlib.Path(sys.argv[1])
+    for e in json.loads((root/'file-index.json').read_text()):
+     p=root/e['path'];assert p.is_file() and hashlib.sha256(p.read_bytes()).hexdigest()==e['sha256'],e['path']
+    CHECK
+    python3 -m venv --system-site-packages "$build/testenv"
+    mkdir -p "$build/test-home" "$build/canopa-hooks"
+    run_test "$build/testenv/bin/python3" -m pip install --no-index --no-deps --no-build-isolation --require-hashes --find-links "$testdeps/wheels" -r "$testdeps/requirements.txt"
+    run_test "$build/testenv/bin/python3" -m pip install --no-index --no-deps --no-compile --ignore-installed dist/*.whl
+    cat > "$build/canopa-hooks/canopa_pytest_record.py" <<'PLUGIN'
+    "\"\"Record the unfiltered final collection and outcomes without changing test behavior."\"\"
+    from pathlib import Path
+    import json,os
+    import pytest
+
+    def pytest_collection_finish(session):
+        ids=[item.nodeid for item in session.items]
+        Path(os.environ['CANOPA_TEST_DECLARATIONS']).write_text(json.dumps(ids,indent=2)+'\\n')
+        for item in session.items:
+            item.user_properties.append(('canopa_nodeid',item.nodeid))
+
+    @pytest.hookimpl(hookwrapper=True)
+    def pytest_runtest_makereport(item,call):
+        outcome=yield
+        report=outcome.get_result()
+        with Path(os.environ['CANOPA_TEST_EVENTS']).open('a') as f:
+            f.write(json.dumps({'nodeid':item.nodeid,'when':report.when,'outcome':report.outcome,'wasxfail':getattr(report,'wasxfail',None)})+'\\n')
+    PLUGIN
+    cat > "$build/canopa-hooks/review_pytest_result.py" <<'REVIEW'
+    from pathlib import Path
+    import collections,json,sys,xml.etree.ElementTree as ET
+    package,version,rawstatus,expected_json,root=sys.argv[1:];status=int(rawstatus);root=Path(root);expected=set(json.loads(expected_json))
+    declared=json.loads((root/'pytest-declared-tests.json').read_text());cases=ET.parse(root/'pytest-junit.xml').getroot().findall('.//testcase');events=[json.loads(l) for l in (root/'pytest-events.jsonl').read_text().splitlines()]
+    actual=[];failed=[];errors=[];skipped=[];xfailed=[]
+    for case in cases:
+     props={p.get('name'):p.get('value') for p in case.findall('./properties/property')};nodeid=props.get('canopa_nodeid');assert nodeid,ET.tostring(case,encoding='unicode');actual.append(nodeid)
+     if case.find('failure') is not None:failed.append(nodeid)
+     if case.find('error') is not None:errors.append(nodeid)
+     skip=case.find('skipped')
+     if skip is not None:
+      (xfailed if skip.get('type')=='pytest.xfail' else skipped).append({'nodeid':nodeid,'message':skip.get('message'),'text':skip.text})
+    assert declared and len(declared)==len(set(declared));assert collections.Counter(actual)==collections.Counter(declared),(set(declared)-set(actual),set(actual)-set(declared));assert not errors,errors
+    xpasses=[r['nodeid'] for r in events if r['when']=='call' and r['wasxfail'] and r['outcome']=='passed']
+    result={'package':package,'version':version,'upstream_exit_status':status,'book_failure_exit_status':1,'book_expected_failures':sorted(expected),'failed_tests':sorted(failed),'unexpected_results':sorted(set(failed)-expected),'unexpected_passes':xpasses,'reviewed_upstream_xpass':[],'counts':{'TOTAL':len(cases),'PASS':len(cases)-len(failed)-len(errors)-len(skipped)-len(xfailed)-len(xpasses),'FAIL':len(failed),'ERROR':len(errors),'SKIP':len(skipped),'XFAIL':len(xfailed),'XPASS':len(xpasses)},'declaration_count':len(declared),'actual_count':len(actual),'skips':skipped,'expected_xfails':xfailed,'collection_identity_check':'Every collected node ID occurs exactly once in JUnit XML. Diagnostic plugin records identities/outcomes only.'}
+    (root/'pytest-result.json').write_text(json.dumps(result,indent=2)+'\\n')
+    assert not result['unexpected_results'] and not xpasses,result
+    assert (status==0 and not failed) or (status==1 and failed and set(failed)<=expected),result
+    print('Full configured pytest target accounted for:',json.dumps(result['counts']),'; raw upstream exit status',status)
+    REVIEW
+    status=0
+    run_test env HOME="$build/test-home" TZ=UTC PATH="$build/testenv/bin:/usr/bin:/usr/sbin" VIRTUAL_ENV="$build/testenv" PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONPATH="$build/canopa-hooks" CANOPA_TEST_DECLARATIONS="$build/pytest-declared-tests.json" CANOPA_TEST_EVENTS="$build/pytest-events.jsonl" "$build/testenv/bin/python3" -m pytest -p canopa_pytest_record --junitxml="$build/pytest-junit.xml" || status=$?
+    python3 "$build/canopa-hooks/review_pytest_result.py" system/pytz 2026.2-1 "$status" '[]' "$build"
+    install -m644 "$build"/pytest-{declared-tests.json,events.jsonl,junit.xml,result.json} "/build/evidence/"
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

@@ -1,0 +1,10 @@
+schema-version 1 kind="package-manifest"
+package "devel/icu" publisher="canopa" summary="Unicode and internationalization libraries (tools)" license="Unicode-3.0 AND LicenseRef-ICU-ThirdParty" homepage="https://icu.unicode.org/" {
+    require "system/glibc"
+    require "system/bash"
+    require "system/coreutils"
+    require "system/sed"
+    require "library/icu" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+}

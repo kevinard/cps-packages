@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "devel/sassc" publisher="canopa" summary="Sass stylesheet command-line compiler" license="MIT" homepage="https://github.com/sass/sassc" {
+    require "system/glibc"
+    collect "usr/**"
+}

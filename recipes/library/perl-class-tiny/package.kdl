@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/perl-class-tiny" publisher="canopa" summary="Perl Class::Tiny module" license="Apache-2.0" homepage="https://github.com/dagolden/Class-Tiny" {
+    require "devel/perl"
+    dir "usr/lib/perl5/5.44/core_perl" mode="0755"
+    collect "usr/**"
+}

@@ -1,0 +1,17 @@
+schema-version 1 kind="package-manifest"
+package "system/openssh" publisher="canopa" summary="SSH clients, file transfer tools, and server" license="SSH-OpenSSH AND BSD-2-Clause AND BSD-3-Clause AND ISC AND MIT" homepage="https://www.openssh.com/" {
+    require "system/glibc"
+    require "system/bash"
+    require "system/coreutils"
+    require "system/grep"
+    require "system/sed"
+    require "system/systemd"
+    file "usr/libexec/ssh-keysign" mode="4711"
+    dir "etc/default" mode="0755"
+    sysusers "openssh.conf"
+    tmpfiles "openssh.conf"
+    collect "etc/ssh/moduli"
+    collect "usr/**"
+    collect "etc/ssh/ssh_config" preserve=#true
+    collect "etc/ssh/sshd_config" preserve=#true
+}

@@ -1,0 +1,81 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/gi-docgen 2026.1-1 (BLFS 13.1-systemd,
+// batch gtk-toolkit-prerequisites). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/python-modules.html#gi-docgen
+build architecture="x86_64" epoch=1769190986 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/graphviz"
+        package "apps/graphviz"
+        package "library/python-jinja2"
+        package "library/python-markdown"
+        package "library/python-markupsafe"
+        package "library/python-packaging"
+        package "library/python-pygments"
+        package "library/python-pytest"
+        package "library/python-setuptools"
+        package "library/python-typogrify"
+    }
+    version "2026.1-1" upstream-version="2026.1"
+    manifest "package.kdl" sha256="75adaa0cea0f9b66b51589e9510452de921049e3c26cf02206f70df6ead95c75"
+    source "gi_docgen-2026.1.tar.gz" size=2533823 sha256="65ac3c4f2b4255d1c616fb8eae55139b6ca10071545ca2272759ffd2ccf2c7b5" {
+        url "https://files.pythonhosted.org/packages/source/g/gi-docgen/gi_docgen-2026.1.tar.gz"
+    }
+    script """
+    set -o pipefail
+    mkdir -p /build/evidence
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_builder() { "$@"; }
+    export PATH=/usr/bin:/usr/sbin LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    export PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    ulimit -c 0
+    cd /sources
+    stage=/build/evidence
+    build=/build/gi-docgen
+    mkdir -p "$build"
+    tar -xf /sources/gi_docgen-2026.1.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    run_builder pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+
+    status=0
+    run_builder env PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python3 -m pytest \\
+        --junitxml="$build/pytest-junit.xml" > "$stage/tests-1.log" 2>&1 || status=$?
+    cp "$stage/tests-1.log" "$stage/tests.log"
+    tail -25 "$stage/tests.log"
+    test ! -f "$build/pytest-junit.xml" || cp "$build/pytest-junit.xml" "$stage/"
+    test "$status" -eq 0
+    python3 - "$stage/pytest-junit.xml" <<'PYTEST_RESULT'
+    import sys
+    import xml.etree.ElementTree as ET
+    root = ET.parse(sys.argv[1]).getroot()
+    cases = root.findall('.//testcase')
+    assert cases and all(case.find('failure') is None and case.find('error') is None for case in cases)
+    assert any(case.find('skipped') is None for case in cases)
+    print(f'Original pytest target recorded {len(cases)} cases.')
+    PYTEST_RESULT
+
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" gi-docgen
+    for license in LICENSES/*.txt; do
+        install -Dm644 "$license" "$DESTDIR/usr/share/licenses/gi-docgen/$license"
+    done
+    find "$DESTDIR" -type d -name __pycache__ -prune -exec rm -rf {} +
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/libassuan" publisher="canopa" summary="GnuPG interprocess communication library" license="LGPL-2.1-or-later AND GPL-3.0-or-later" homepage="https://www.gnupg.org/software/libassuan/" {
+    collect "usr/**"
+}

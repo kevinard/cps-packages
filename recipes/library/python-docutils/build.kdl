@@ -1,0 +1,48 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/docutils 0.23-1 (BLFS 13.1-systemd,
+// batch documentation-glib). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/python-modules.html#docutils
+build architecture="x86_64" epoch=1779902443 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+    }
+    version "0.23-1" upstream-version="0.23"
+    manifest "package.kdl" sha256="6cb78a83a515c89318155b595c2a2be44814addc72af8c1fb045b7da6d429c9e"
+    source "docutils-0.23.tar.gz" size=2303823 sha256="746f5060322511280a1e50eb76846ed6bf2342984b2ac04dc42caa1a8d78799e" {
+        url "https://files.pythonhosted.org/packages/source/d/docutils/docutils-0.23.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/python-modules.html#docutils
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/docutils
+    mkdir -p "$build"
+    tar -xf /sources/docutils-0.23.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+    pip3 install --root "$DESTDIR" --no-index --find-links dist --no-user --no-compile docutils
+    run_test python3 test/alltests.py
+    install -Dm644 COPYING.rst "$DESTDIR/usr/share/licenses/docutils/COPYING.rst"
+    cp -a licenses "$DESTDIR/usr/share/licenses/docutils/"
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

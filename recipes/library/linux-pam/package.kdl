@@ -1,0 +1,17 @@
+schema-version 1 kind="package-manifest"
+package "library/linux-pam" publisher="canopa" summary="Pluggable Authentication Modules and generic account/session policy (library)" license="BSD-3-Clause AND GPL-2.0-or-later" homepage="https://github.com/linux-pam/linux-pam" {
+    dir "etc/security" mode="0755"
+    dir "etc/security/limits.d" mode="0755"
+    dir "etc/security/namespace.d" mode="0755"
+    collect "usr/include/**"
+    collect "usr/lib/*"
+    collect "usr/lib/pkgconfig/**"
+    collect "usr/lib/security/**"
+    collect "usr/share/doc/**"
+    collect "usr/share/licenses/**"
+    collect "usr/share/locale/**"
+    collect "usr/share/man/man3/**"
+    collect "usr/share/man/man5/**"
+    collect "usr/share/pam/**"
+    collect "etc/**" preserve=#true
+}

@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/libsigc2" publisher="canopa" summary="Typesafe signal and callback library, ABI2" license="LicenseRef-libsigc2-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libsigc.html#libsigc" {
+    collect "usr/**"
+}

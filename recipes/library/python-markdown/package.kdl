@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/python-markdown" publisher="canopa" summary="Markdown text to HTML processor" license="BSD-3-Clause" homepage="https://python-markdown.github.io/" {
+    require "library/python"
+    require "devel/python"
+    collect "usr/**"
+}

@@ -1,0 +1,14 @@
+schema-version 1 kind="package-manifest"
+package "devel/gi-docgen" publisher="canopa" summary="Documentation generator for GObject introspection libraries" license="GPL-3.0-or-later AND Apache-2.0 AND CC0-1.0" homepage="https://gitlab.gnome.org/GNOME/gi-docgen" {
+    require "library/python"
+    require "devel/python"
+    require "library/python-markdown"
+    require "library/python-markupsafe"
+    require "library/python-pygments"
+    require "library/python-jinja2"
+    require "library/python-packaging"
+    require "library/python-typogrify"
+    require "library/graphviz"
+    require "apps/graphviz"
+    collect "usr/**"
+}

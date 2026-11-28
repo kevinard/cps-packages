@@ -1,0 +1,9 @@
+schema-version 1 kind="package-manifest"
+package "apps/libpaper-tools" publisher="canopa" summary="Paper size library and tools (tools)" license="LGPL-2.1-or-later" homepage="https://github.com/rrthomas/libpaper" {
+    require "system/glibc"
+    require "library/libpaper" version="={version}"
+    collect "etc/*"
+    collect "usr/bin/**"
+    collect "usr/share/man/man1/**"
+    collect "etc/profile.d/**" preserve=#true
+}

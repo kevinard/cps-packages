@@ -4,14 +4,13 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1784117078 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "system/filesystem"
-        package "build/seed-kernel"
-        package "cps://canopa/system/coreutils"
-        package "cps://canopa/library/zlib"
-        package "cps://canopa/library/bzip2"
-        package "cps://canopa/library/gdbm"
-        package "cps://canopa/library/libxcrypt"
+        package "build/base" bootstrap=#true
+        package "system/coreutils"
+        package "library/zlib"
+        package "library/bzip2"
+        package "library/gdbm"
+        package "library/libxcrypt"
     }
     version "5.44.0-1" upstream-version="5.44.0"
     manifest "package.kdl" sha256="d4b876224fd1cb7734b1b5499dda778ad8b033dbd7b9d312dbea8ab02942fad2"

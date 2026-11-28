@@ -1,0 +1,64 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/vulkan-headers 1.4.357.0-1 (BLFS 13.1-systemd,
+// batch shader-loader-foundation). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/vulkan-headers.html#vulkan-headers
+build architecture="x86_64" epoch=1784251673 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "devel/cmake"
+    }
+    version "1.4.357.0-1" upstream-version="1.4.357.0"
+    manifest "package.kdl" sha256="0df19f5638e6b7ca7f5d8213e0f485512b1bdfbb88847f4625219ffc912821cb"
+    source "Vulkan-Headers-vulkan-sdk-1.4.357.0.tar.gz" size=3376379 sha256="e87dce08116151f6b6d7de6b6faf41498e87e6cf848ff16fa3bd5402190ad4a3" {
+        url "https://github.com/KhronosGroup/Vulkan-Headers/archive/vulkan-sdk-1.4.357.0/Vulkan-Headers-vulkan-sdk-1.4.357.0.tar.gz"
+    }
+    script """
+    set -o pipefail
+    mkdir -p /build/evidence
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    export CTEST_PARALLEL_LEVEL=2 CTEST_OUTPUT_ON_FAILURE=1 LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    ulimit -c 0
+    cd /sources
+    build=/build/vulkan-headers
+    mkdir -p "$build"
+    tar -xf /sources/Vulkan-Headers-vulkan-sdk-1.4.357.0.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    mkdir build &&
+    cd    build &&
+
+    cmake -D CMAKE_INSTALL_PREFIX=/usr -G Ninja .. &&
+    ninja
+    ctest --show-only=json-v1 > "/build/evidence/ctest-declared-tests.json"
+    run_test ninja test
+    cp Testing/Temporary/LastTest.log "/build/evidence/"
+    DESTDIR="$DESTDIR" ninja install
+    cd "$build"
+    python3 -B - vulkan-headers "$build" "$DESTDIR" <<'NOTICES'
+    from pathlib import Path
+    import hashlib,json,shutil,sys
+    name,folder,payload=sys.argv[1:];root=Path(folder);payload=Path(payload)
+    for row in json.loads(Path('/canopa/inputs/shader-loader-original-license-review.json').read_text())[name]:
+     p=root/row['path'];assert hashlib.sha256(p.read_bytes()).hexdigest()==row['sha256'];dest=payload/'usr/share/licenses'/name/row['path'];dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(p,dest);dest.chmod(0o644)
+    NOTICES
+    find "$DESTDIR" -name '*.la' -delete
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

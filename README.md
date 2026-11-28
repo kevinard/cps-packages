@@ -13,8 +13,12 @@ Packages never ship files under `/var`.
 Source recipes cover all 82 final-system entries from the Canopa LFS build.
 The [migration guide](docs/lfs-migration.md) records the package splits,
 source updates, and test scope. `build/base` provides a Canopa-only C/C++
-toolchain; the [bootstrap roadmap](docs/bootstrap.md) tracks the remaining
-self-hosting work.
+toolchain. The tree builds in [stages](docs/bootstrap.md), from a host seed
+to a `canopa` repository that rebuilds itself.
+
+The 593 packages of the Canopa BLFS build are imported as 592 recipe drafts
+that have not been built yet. The [BLFS import guide](docs/blfs-migration.md)
+says how they were made, how to build them, and what each needs first.
 
 ## Layout
 
@@ -23,7 +27,7 @@ self-hosting work.
 | `recipes/CATEGORY/NAME/` | One recipe: `build.kdl`, its manifest templates, and checked-in sources such as patches and config fragments. The directory is the name of the package it produces. |
 | `stage0/` | The bootstrap seed: a script that copies this host's toolchain into a local repository. **Untrusted**; see [stage0/README.md](stage0/README.md). |
 | `tools/` | The build, pin, and check scripts. |
-| `docs/` | [Bootstrap roadmap](docs/bootstrap.md), [LFS recipe migration](docs/lfs-migration.md), [accounts that own packaged files](docs/accounts.md), and [CPS on other distributions](docs/foreign-distros.md). |
+| `docs/` | [Bootstrap stages](docs/bootstrap.md), [LFS recipe migration](docs/lfs-migration.md), [BLFS import](docs/blfs-migration.md), [accounts that own packaged files](docs/accounts.md), and [CPS on other distributions](docs/foreign-distros.md). |
 | `cps.pin` | The exact CPS commit this tree is written for. |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Recipe conventions and policy. |
 | `.cache/` | Everything a build produces. Git-ignored. |
@@ -38,7 +42,7 @@ Why one directory per recipe: a recipe and the files it pins by digest
 makes the review and the `git log` of a package one path. Why a separate
 `stage0/`: the seed is not a recipe. It is the one input that is not built
 from pinned sources, and keeping it out of `recipes/` makes it obvious that
-nothing published may depend on it once stage 1 exists.
+nothing published may depend on it once the stages have run.
 
 ## Quickstart
 
@@ -46,8 +50,8 @@ On an x86_64 Arch Linux host, as an ordinary user, with Rust, `git`,
 `openssl`, `curl`, and Bubblewrap with unprivileged user namespaces:
 
 ```sh
-tools/build.sh --keep-going        # cps, seed, then every recipe in build order
-tools/image.sh                     # install what was published into a scratch image and verify it
+tools/build.sh --keep-going        # cps, seed, stage 1, stage 2, then the check
+tools/image.sh                     # install stage 2 into a scratch image and verify it
 tools/check.sh                     # what CI checks: pins, build order, lint
 ```
 
@@ -57,27 +61,37 @@ tools/check.sh                     # what CI checks: pins, build order, lint
    (from `CPS_SOURCE`, a checkout or URL, or the URL in `cps.pin`).
 2. `stage0/seed.sh` copies the host's gcc, binutils, glibc, and tools into
    seed packages and publishes them under publisher `seed`.
-3. It creates throwaway keys in `.cache/keys/` on first run: the seed key,
-   the `canopa` release key, and a builder key.
-4. It stages `recipes/` in `.cache/work/recipes`, and for each recipe in
-   `cps recipe order` order sets the toolchain pins to the local seed and
-   canopa catalogs with `cps recipe repin`, fetches sources, runs
-   `cps build --check-reproducible` with a signed attestation, approves the
-   recipe digest in the local publish policy, and runs `cps publish bundle`.
+3. It creates throwaway keys in `.cache/keys/` on first run: one per
+   publisher (`seed`, `bootstrap`, `canopa`) and a builder key.
+4. For each stage, it stages `recipes/` with the stage's publishers, and
+   for each recipe in `cps recipe order` order pins the toolchain to the
+   stage's catalogs with `cps recipe repin`, fetches sources, runs
+   `cps build --check-reproducible` with a signed attestation, checks that
+   the attestation used this stage's packages, approves the recipe digest
+   in the stage's publish policy, and runs `cps publish bundle`. Stage 1
+   publishes as `bootstrap` from the seed, stage 2 as `canopa` from stage 1,
+   and the check rebuilds from `canopa` alone and compares the outputs. The
+   stages build only what the tree needs to become independent; the BLFS
+   drafts outside it wait for `tools/build.sh --stage self`.
+
+See [docs/bootstrap.md](docs/bootstrap.md) for what each stage reads, how
+recipes break build cycles with bootstrap requests, and `--stage self`, the
+mode for after the check.
 
 Rerunning it skips published recipes whose source pins, templates, recipe,
-and seed catalog are unchanged. Their exact Canopa toolchain catalog pins
+and previous-stage catalog are unchanged. Their exact toolchain catalog pins
 stay frozen with that build, so adding an unrelated package does not change
-an existing version's attestation. Bump a recipe's revision to rebuild it
-against an updated Canopa dependency. The bootstrap worker configuration
+an existing version's attestation. A recipe whose toolchain used a package
+of its stage that was since republished is stale; the driver fails it, or
+with `--bump-stale` bumps its revision in `recipes/` and rebuilds it. The bootstrap worker configuration
 in `tools/bootstrap-worker.kdl` allows long compiler/libc builds and their
 diagnostic logs; set `CPS_WORKER_CONFIG` to use different worker limits.
 Name recipes to build only those, as
-in `tools/build.sh library/sqlite`.
+in `tools/build.sh --stage 2 library/sqlite`.
 
-Committed recipes pin the seed by the all-zero digest: the seed is built on
-each machine and signed with that machine's key, so its catalog digest is
-not knowable in advance. Everything else (manifests, sources) is pinned for
+Committed recipes pin `canopa` by the all-zero digest: each stage's catalog
+is built on each machine and signed with that machine's key, so its digest
+is not knowable in advance. Everything else (manifests, sources) is pinned for
 real, and `tools/check.sh` fails when a pin is stale.
 
 ## Day-to-day
@@ -85,8 +99,11 @@ real, and `tools/check.sh` fails when a pin is stale.
 ```sh
 $EDITOR recipes/library/sqlite/build.kdl    # new version, URL, source name
 tools/update-pins.sh recipes/library/sqlite # download, then repin like updpkgsums
-tools/build.sh library/sqlite
+tools/build.sh library/sqlite              # its closure through the stages and the check
 tools/check.sh
 ```
+
+Once the check has passed for the whole staged set, build with
+`tools/build.sh --stage self` instead.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the rules every recipe follows.

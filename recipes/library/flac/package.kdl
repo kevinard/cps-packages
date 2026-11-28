@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "library/flac" publisher="canopa" summary="Lossless FLAC audio codecs and command tools (library)" license="BSD-3-Clause AND GPL-2.0-or-later AND LGPL-2.1-or-later AND GFDL-1.3-no-invariants-or-later" homepage="https://xiph.org/flac/" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/aclocal/**"
+    collect "usr/share/doc/**"
+    collect "usr/share/licenses/**"
+}

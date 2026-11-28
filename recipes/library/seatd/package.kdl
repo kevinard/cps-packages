@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/seatd" publisher="canopa" summary="Libseat seat access abstraction with logind and noop backends" license="MIT" homepage="https://git.sr.ht/~kennylevinsen/seatd" {
+    collect "usr/**"
+}

@@ -1,0 +1,58 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/liboauth 1.0.3-1 (BLFS 13.1-systemd,
+// batch security-tools). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/liboauth.html#liboauth
+build architecture="x86_64" epoch=1397762495 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/curl"
+        package "apps/curl"
+        package "library/openssl"
+        package "system/openssl"
+    }
+    version "1.0.3-1" upstream-version="1.0.3"
+    manifest "package.kdl" sha256="a1c88a632cca8c404a601e3eb207ec289f8bd7bd634c61d5867d5ff4b4c4202d"
+    source "liboauth-1.0.3.tar.gz" size=504950 sha256="0df60157b052f0e774ade8a8bac59d6e8d4b464058cc55f9208d72e41156811f" {
+        url "https://downloads.sourceforge.net/liboauth/liboauth-1.0.3.tar.gz"
+    }
+    source "0001-liboauth-1-0-3-openssl-1-1-0-3.patch" size=5090 sha256="a6d5cb0863b959ba6b5dc61f8c57404b73386b3f5626ed45232ca6d3f84bca01"
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/liboauth.html#liboauth
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/liboauth
+    mkdir -p "$build"
+    tar -xf /sources/liboauth-1.0.3.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    patch --batch --forward --fuzz=0 -p1 -i /sources/0001-liboauth-1-0-3-openssl-1-1-0-3.patch
+    ./configure --prefix=/usr --disable-static
+    make
+    run_test make check
+    make DESTDIR="$DESTDIR" install
+    for license in LICENSE LICENSE.* LICENCE COPYING COPYING.* Copyright COPYRIGHT; do
+     [[ -f "$license" ]] || continue
+     install -Dm644 "$license" "$DESTDIR/usr/share/licenses/liboauth/${license##*/}"
+    done
+    find "$DESTDIR" -name '*.la' -delete
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

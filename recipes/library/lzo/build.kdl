@@ -1,0 +1,51 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/lzo 2.10-1 (BLFS 13.1-systemd,
+// batch first-batch). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+build architecture="x86_64" epoch=1488398054 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+    }
+    version "2.10-1" upstream-version="2.10"
+    manifest "package.kdl" sha256="fff977945de2330bb035ee8138473d4780e674a83c50dc0911633f377fc9c786"
+    source "lzo-2.10.tar.gz" size=600622 sha256="c0f892943208266f9b6543b3ae308fab6284c5c90e627931446fb49b4221a072" {
+        url "https://www.oberhumer.com/opensource/lzo/download/lzo-2.10.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Installation uses a CPS prototype; machine state is excluded.
+    export LC_ALL=C.UTF-8
+    cd /sources
+    build=/build/lzo
+    mkdir -p "$build"
+    tar -xf lzo-2.10.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    ./configure --prefix=/usr --enable-shared --disable-static --docdir=/usr/share/doc/lzo-2.10
+    make
+    run_test make check
+    run_test make test
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    if [[ -f $DESTDIR/usr/share/info/dir ]]; then
+        unlink "$DESTDIR/usr/share/info/dir"
+    fi
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

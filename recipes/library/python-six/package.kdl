@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/python-six" publisher="canopa" summary="Python compatibility utilities" license="MIT" homepage="https://github.com/benjaminp/six" {
+    require "library/python"
+    require "devel/python"
+    collect "usr/**"
+}

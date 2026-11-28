@@ -3,8 +3,8 @@ schema-version 1 kind="build-recipe"
 // URL is Debian's byte-identical copy of the upstream release archive.
 build architecture="x86_64" epoch=1782864000 {
     toolchain solver="sat-v2" {
-        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/seed-c"
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
     }
     version "2.6.1-2" upstream-version="2.6.1"
     manifest "libseccomp.kdl" sha256="fac03a5b4d73c887bc2bfe43e364ff34ddc5cda132f7605b426473a2ec2bf392"

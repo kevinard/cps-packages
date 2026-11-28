@@ -4,10 +4,9 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1751291999 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "system/filesystem"
-        package "build/seed-kernel"
-        package "cps://canopa/library/ncurses"
+        package "build/base" bootstrap=#true
+        package "library/ncurses"
     }
     version "8.3-1" upstream-version="8.3"
     manifest "package.kdl" sha256="bc098f15b4b7fd5f669974a90a82ad1a0a85160643817e534977330979694fcb"

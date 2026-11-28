@@ -1,0 +1,54 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/sassc 3.6.2-1 (BLFS 13.1-systemd,
+// batch content-tools-foundation). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/sassc.html#sassc
+build architecture="x86_64" epoch=1603761680 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/libsass"
+    }
+    version "3.6.2-1" upstream-version="3.6.2"
+    manifest "package.kdl" sha256="53d600ac5e2eb81ec4395ac17f19e9b4a57740f6e29ea76879d4a2b32e18919f"
+    source "sassc-3.6.2.tar.gz" size=26637 sha256="608dc9002b45a91d11ed59e352469ecc05e4f58fc1259fc9a9f5b8f0f8348a03" {
+        url "https://github.com/sass/sassc/archive/3.6.2/sassc-3.6.2.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/sassc
+    mkdir -p "$build"
+    tar -xf /sources/sassc-3.6.2.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    # Release archives lack Git tags and VERSION; use the upstream supported version variable.
+    export SASSC_VERSION=3.6.2
+    autoreconf -fi
+    ./configure --prefix=/usr
+    make
+    # Test note from canopa-linux: Book does not prescribe a test target; no bundled self-contained executable suite. No upstream passes claimed; installed CLI compilation and negative syntax acceptance required.
+    make DESTDIR="$DESTDIR" install
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/sassc/LICENSE"
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

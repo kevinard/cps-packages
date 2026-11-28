@@ -1,0 +1,110 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/stunnel 5.82-1 (BLFS 13.1-systemd,
+// batch security-services). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/stunnel.html#stunnel
+build architecture="x86_64" epoch=1789663219 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/systemd"
+        package "library/libnsl"
+        package "library/openssl"
+        package "system/openssl"
+    }
+    version "5.82-1" upstream-version="5.82"
+    manifest "package.kdl" sha256="c3790ef2efc882326af8401fda39a241e23f7324d21b2d01f26a3c42db0f7428"
+    source "stunnel-5.82.tar.gz" size=963237 sha256="8e7438ccd6b3a2ab05182d0846e112a56a7f557ecdee40de07bf67820008bef7" {
+        url "https://www.stunnel.org/downloads/stunnel-5.82.tar.gz"
+    }
+    source "stunnel-test-tools-20261117.tar.xz" size=5712828 sha256="14029e440ea94c7749d1d2526a00f413af53bd296d907b0d230cbbfadad5b281" {
+        url "https://pypi.org/"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/stunnel.html#stunnel
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/stunnel
+    mkdir -p "$build"
+    tar -xf /sources/stunnel-5.82.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    ./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var
+    make
+    # The maintained release uses Python/Cryptography tests. Keep its binary test
+    # wheels in a private venv, outside the system site-packages and package payload.
+    mkdir test-inputs
+    tar -xf /sources/stunnel-test-tools-20261117.tar.xz -C test-inputs
+    python3 -m venv test-venv
+    test-venv/bin/python -m pip install --no-index --find-links test-inputs/stunnel-test-tools/wheels --require-hashes -r test-inputs/stunnel-test-tools/requirements.txt
+    run_test env PATH="$build/test-venv/bin:/usr/bin:/usr/sbin" make check
+    make DESTDIR="$DESTDIR" docdir=/usr/share/doc/stunnel-5.82 install
+    install -Dm644 tools/stunnel.service "$DESTDIR/usr/lib/systemd/system/stunnel.service"
+    printf '%s\\n' 'disable stunnel.service' > stunnel.preset
+    install -Dm644 stunnel.preset "$DESTDIR/usr/lib/systemd/system-preset/90-canopa-stunnel.preset"
+    install -dm755 "$DESTDIR/etc/stunnel" "$DESTDIR/usr/lib/sysusers.d" "$DESTDIR/usr/lib/tmpfiles.d"
+    cat > "$DESTDIR/usr/lib/sysusers.d/stunnel.conf" <<'EOF'
+    g stunnel 51
+    u stunnel 51:51 "stunnel Daemon" /var/lib/stunnel /bin/false
+    EOF
+    cat > "$DESTDIR/usr/lib/tmpfiles.d/stunnel.conf" <<'EOF'
+    d /var/lib/stunnel 0750 stunnel stunnel -
+    d /var/lib/stunnel/run 0750 stunnel stunnel -
+    EOF
+    cat > "$DESTDIR/etc/stunnel/stunnel.conf" <<'EOF'
+    ; Canopa BLFS stunnel configuration. Service sections are configured per host.
+    pid = /run/stunnel.pid
+    chroot = /var/lib/stunnel
+    client = no
+    setuid = stunnel
+    setgid = stunnel
+    cert = /etc/stunnel/stunnel.pem
+    ; Install a host-specific certificate before enabling configured services.
+    ;[https]
+    ;accept = 443
+    ;connect = 80
+    EOF
+    # Certificates are host secrets: installed probes generate disposable ones.
+    rm -rf "$DESTDIR/var"
+
+    for license in LICENSE LICENSES LICENSE.* LICENCE LICENCE.* COPYING COPYING.* Copyright COPYRIGHT COPYRIGHT.*; do
+     [[ -f "$license" ]] || continue
+     install -Dm644 "$license" "$DESTDIR/usr/share/licenses/stunnel/${license##*/}"
+    done
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    if ! getent group stunnel >/dev/null; then
+     test -z "$(getent group 51)"
+     groupadd -g 51 stunnel
+    fi
+    if ! getent passwd stunnel >/dev/null; then
+     test -z "$(getent passwd 51)"
+     useradd -c "stunnel Daemon" -d /var/lib/stunnel -g stunnel -s /bin/false -u 51 stunnel
+    fi
+    test "$(id -u stunnel):$(id -g stunnel)" = 51:51
+    # TODO(import): writes into the build root, which is read-only in CPS;
+    # provide this file from a package in the toolchain or point the build at it.
+    install -dm750 -o stunnel -g stunnel /var/lib/stunnel/run
+    # TODO(import): changes accounts or ownership on the build host; CPS builds
+    # run unprivileged, and manifests name owners (docs/accounts.md).
+    chown stunnel:stunnel /var/lib/stunnel
+    chmod 0750 /var/lib/stunnel
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

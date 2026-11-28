@@ -1,0 +1,52 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/libstatgrab 0.92.1-1 (BLFS 13.1-systemd,
+// batch extended-libraries). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libstatgrab.html#libstatgrab
+build architecture="x86_64" epoch=1627484582 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/ncurses"
+        package "system/ncurses-tools"
+    }
+    version "0.92.1-1" upstream-version="0.92.1"
+    manifest "package.kdl" sha256="2a38779160181f9ec80196217476818f055730f1b5796b160e286bc3ab749c5f"
+    manifest "apps-libstatgrab-tools.kdl" sha256="dff467cd508979d6595af59075fe614a117e1d0571c19d509284b260c87e9d36"
+    source "libstatgrab-0.92.1.tar.gz" size=817531 sha256="5688aa4a685547d7174a8a373ea9d8ee927e766e3cc302bdee34523c2c5d6c11" {
+        url "https://www.mirrorservice.org/sites/ftp.i-scream.org/pub/i-scream/libstatgrab/libstatgrab-0.92.1.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Stage installation in a CPS prototype and retain upstream test outcomes.
+    export LC_ALL=C.UTF-8
+    cd /sources
+    build=/build/libstatgrab
+    mkdir -p "$build"
+    tar -xf libstatgrab-0.92.1.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    ./configure --prefix=/usr --disable-static --docdir=/usr/share/doc/libstatgrab-0.92.1
+    make
+    run_test make check
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name "*.la" -delete
+    if [[ -f $DESTDIR/usr/share/info/dir ]]; then unlink "$DESTDIR/usr/share/info/dir"; fi
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

@@ -1,0 +1,51 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/joe 4.6-1 (BLFS 13.1-systemd,
+// batch editors-shells). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/joe.html#joe
+build architecture="x86_64" epoch=1515601807 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/ncurses"
+        package "system/ncurses-tools"
+    }
+    version "4.6-1" upstream-version="4.6"
+    manifest "package.kdl" sha256="53810bb4084f7e58874f92e3697a759900b69c55344cbfb16ed271c74bc6c736"
+    source "joe-4.6.tar.gz" size=1895046 sha256="495a0a61f26404070fe8a719d80406dc7f337623788e445b92a9f6de512ab9de" {
+        url "https://downloads.sourceforge.net/joe-editor/joe-4.6.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Stage the book installation in a CPS prototype and retain upstream test outcomes.
+    export LC_ALL=C.UTF-8
+    cd /sources
+    build=/build/joe
+    mkdir -p "$build"
+    tar -xf /sources/joe-4.6.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    ./configure --prefix=/usr --sysconfdir=/etc --docdir=/usr/share/doc/joe-4.6
+    make
+    # Test note from canopa-linux: BLFS: this package does not come with a test suite. Installed editor and file-stringification utility are checked separately.
+    make DESTDIR="$DESTDIR" install
+    install -m755 joe/util/{stringify,termidx,uniproc} "$DESTDIR/usr/bin"
+    if [[ -f $DESTDIR/usr/share/info/dir ]]; then unlink "$DESTDIR/usr/share/info/dir"; fi
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

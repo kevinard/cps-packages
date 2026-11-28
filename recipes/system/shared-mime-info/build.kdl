@@ -1,0 +1,64 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/shared-mime-info 2.5.1-1 (BLFS 13.1-systemd,
+// batch documentation-glib). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/shared-mime-info.html#shared-mime-info
+build architecture="x86_64" epoch=1782745487 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "devel/docbook-xml"
+        package "devel/docbook-xsl"
+        package "library/glib"
+        package "apps/glib"
+        package "library/libxml2"
+        package "devel/libxml2-tools"
+    }
+    version "2.5.1-1" upstream-version="2.5.1"
+    manifest "package.kdl" sha256="eaec96c05162f9e2f6d8e90fefc5f208b9f70112d26bba9ef3276e02d5782b22"
+    source "shared-mime-info-2.5.1.tar.gz" size=8873027 sha256="ea248ea157b7fa0165f4fe282c84919fa84c3f175553642f229c8f1ab7539128" {
+        url "https://gitlab.freedesktop.org/xdg/shared-mime-info/-/archive/2.5.1/shared-mime-info-2.5.1.tar.gz"
+    }
+    source "xdgmime-a3d6162494270676fdfeb923cb0900517c4bd72f.tar.gz" size=55601 sha256="6686d8ac9d47a48cbd22d35fb175f7d483df67078a477006a925806ad9aa07f5" {
+        url "https://gitlab.freedesktop.org/xdg/xdgmime/-/archive/a3d6162494270676fdfeb923cb0900517c4bd72f/xdgmime-a3d6162494270676fdfeb923cb0900517c4bd72f.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/shared-mime-info.html#shared-mime-info
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/shared-mime-info
+    mkdir -p "$build"
+    tar -xf /sources/shared-mime-info-2.5.1.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    # Use the exact reviewed upstream xdgmime snapshot rather than an unpinned wrap-git master.
+    install -dm755 subprojects/xdgmime
+    tar -xf /sources/xdgmime-a3d6162494270676fdfeb923cb0900517c4bd72f.tar.gz -C subprojects/xdgmime --strip-components=1
+    # Upstream explicitly requires update-mimedb=false for DESTDIR installations.
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload -Dupdate-mimedb=false -Dbuild-tests=true -Dbuild-spec=false
+    ninja -C build -j "$CPS_BUILD_JOBS"
+    run_test ninja -C build test
+    DESTDIR="$DESTDIR" ninja -C build install
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/shared-mime-info/COPYING"
+    install -Dm644 subprojects/xdgmime/src/xdgmime.h "$DESTDIR/usr/share/licenses/shared-mime-info/xdgmime.h"
+
+    update-mime-database /usr/share/mime
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

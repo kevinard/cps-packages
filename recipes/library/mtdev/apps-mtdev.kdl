@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "apps/mtdev" publisher="canopa" summary="Multitouch protocol translation library (tools)" license="MIT" homepage="https://bitmath.org/code/mtdev/" {
+    require "system/glibc"
+    require "library/mtdev" version="={version}"
+    collect "usr/bin/**"
+}

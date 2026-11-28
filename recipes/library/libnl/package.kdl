@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/libnl" publisher="canopa" summary="Netlink protocol library suite (library)" license="LGPL-2.1-only" homepage="https://www.infradead.org/~tgr/libnl/" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/doc/**"
+    collect "etc/**" preserve=#true
+}

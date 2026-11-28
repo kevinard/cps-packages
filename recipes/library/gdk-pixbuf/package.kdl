@@ -1,0 +1,12 @@
+schema-version 1 kind="package-manifest"
+package "library/gdk-pixbuf" publisher="canopa" summary="gdk-pixbuf graphics and layout library (library)" license="LicenseRef-gdk-pixbuf-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/gdk-pixbuf.html#gdk-pixbuf" {
+    dir "usr/lib/gdk-pixbuf-2.0" mode="0755"
+    dir "usr/lib/gdk-pixbuf-2.0/2.10.0" mode="0755"
+    dir "usr/lib/gdk-pixbuf-2.0/2.10.0/loaders" mode="0755"
+    collect "usr/share/gir-1.0/**" facet="devel"
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/installed-tests/**"
+    collect "usr/share/licenses/**"
+    collect "usr/share/locale/**"
+}

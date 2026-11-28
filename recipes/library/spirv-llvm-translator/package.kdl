@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "library/spirv-llvm-translator" publisher="canopa" summary="Matching LLVM22 bitcode and SPIR-V translation library and tool (library)" license="LicenseRef-spirv-llvm-translator-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/spirv-llvm-translator.html#spirv-llvm-translator" {
+    require "library/spirv-tools"
+    require "library/libxml2"
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/**"
+}

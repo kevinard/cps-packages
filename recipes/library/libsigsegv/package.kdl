@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/libsigsegv" publisher="canopa" summary="User-space memory fault handling library" license="GPL-2.0-or-later" homepage="https://www.gnu.org/software/libsigsegv/" {
+    collect "usr/**"
+}

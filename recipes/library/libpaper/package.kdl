@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/libpaper" publisher="canopa" summary="Paper size library and tools (library)" license="LGPL-2.1-or-later" homepage="https://github.com/rrthomas/libpaper" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/doc/**"
+    collect "usr/share/man/man5/**"
+}

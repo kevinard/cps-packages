@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "library/curl" publisher="canopa" summary="URL transfer library and command line tools with TLS and HTTP/2 (library)" license="curl" homepage="https://curl.se/" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/aclocal/**"
+    collect "usr/share/doc/**"
+    collect "usr/share/man/man3/**"
+}

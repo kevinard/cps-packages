@@ -4,11 +4,10 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1785631185 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "system/filesystem"
-        package "build/seed-kernel"
-        package "cps://canopa/devel/meson"
-        package "cps://canopa/devel/ninja"
+        package "build/base" bootstrap=#true
+        package "devel/meson"
+        package "devel/ninja"
     }
     version "3.0.5-1" upstream-version="3.0.5"
     manifest "package.kdl" sha256="f93cfcbcee47b62e22149a85d07904f15a21b7cfe168d2c9b706462092af293c"

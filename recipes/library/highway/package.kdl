@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/highway" publisher="canopa" summary="Portable SIMD library" license="(Apache-2.0 OR BSD-3-Clause) AND CC0-1.0" homepage="https://github.com/google/highway" {
+    collect "usr/**"
+}

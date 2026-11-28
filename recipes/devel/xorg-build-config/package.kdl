@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "devel/xorg-build-config" publisher="canopa" summary="BLFS Xorg build environment for the standard usr prefix" license="MIT" homepage="https://www.linuxfromscratch.org/blfs/" {
+    collect "usr/**"
+    collect "etc/**" preserve=#true
+}

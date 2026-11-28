@@ -1,0 +1,59 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/cython 3.2.9-1 (BLFS 13.1-systemd,
+// batch python-compiler-support). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/python-modules.html#cython
+build architecture="x86_64" epoch=1784868566 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/python-pytest"
+        package "library/python-setuptools"
+        package "library/python-wheel"
+    }
+    version "3.2.9-1" upstream-version="3.2.9"
+    manifest "package.kdl" sha256="9d942d2853fd484838630a18f4efc53dd4f73ec6e8213b73b4efba32ee16f69f"
+    source "cython-3.2.9.tar.gz" size=3293493 sha256="d249c9022ab13286b17bd66f30609e800c5f95efeecb06168990c7a66cecde6c" {
+        url "https://github.com/cython/cython/releases/download/3.2.9/cython-3.2.9.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Exact BLFS13.1 wheel build and complete original upstream target.
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    ulimit -c 0
+    cd /sources
+    build=/build/cython
+    mkdir -p "$build"
+    tar -xf /sources/cython-3.2.9.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" Cython
+    for notice in COPYING COPYING.* COPYING-* LICENSE LICENSE.* LICENSE-*;do
+     [[ ! -f "$notice" ]] || install -Dm644 "$notice" "$DESTDIR/usr/share/licenses/cython/${notice##*/}"
+    done
+    # The book tests the installed distribution. Use the exact staged wheel payload.
+    # TODO(import): installs into the build root, which is read-only in CPS;
+    # build the bootstrap half as its own recipe or point the build at $DESTDIR.
+    cp -a "$DESTDIR"/. /
+    # Every default category is retained. Two complete shards bound resource use;
+    # no selector, exclusion, no-* switch or source/test modification is used.
+    run_test python3 runtests.py -j2
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

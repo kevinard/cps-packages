@@ -1,0 +1,49 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/libsigsegv 2.15-1 (BLFS 13.1-systemd,
+// batch system-libraries). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libsigsegv.html#libsigsegv
+build architecture="x86_64" epoch=1745858198 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+    }
+    version "2.15-1" upstream-version="2.15"
+    manifest "package.kdl" sha256="11704e6795de55ebca3a9773b0ea585566d4f35bc183730ff884caa43212aad0"
+    source "libsigsegv-2.15.tar.gz" size=494383 sha256="036855660225cb3817a190fc00e6764ce7836051bacb48d35e26444b8c1729d9" {
+        url "https://ftpmirror.gnu.org/libsigsegv/libsigsegv-2.15.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Stage installation in a CPS prototype and retain upstream test outcomes.
+    export LC_ALL=C.UTF-8
+    cd /sources
+    build=/build/libsigsegv
+    mkdir -p "$build"
+    tar -xf libsigsegv-2.15.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    ./configure --prefix=/usr --enable-shared --disable-static
+    make
+    run_test make check
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name "*.la" -delete
+    if [[ -f $DESTDIR/usr/share/info/dir ]]; then unlink "$DESTDIR/usr/share/info/dir"; fi
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

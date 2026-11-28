@@ -2,8 +2,8 @@ schema-version 1 kind="build-recipe"
 // Based on canopa-linux's LFS 13.1-systemd section 8.62 build.
 build architecture="x86_64" epoch=1744167227 {
     toolchain solver="sat-v2" {
-        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/seed-kernel"
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base" bootstrap=#true
     }
     version "3.12.0-2" upstream-version="3.12"
     manifest "diffutils.kdl" sha256="7c256ceef07ac1441462c76ade3411b4a6e682fa41ef4e88f610cd909dd72e8a"

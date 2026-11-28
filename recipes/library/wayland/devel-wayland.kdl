@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "devel/wayland" publisher="canopa" summary="Wayland client and server protocol libraries (tools)" license="MIT" homepage="https://wayland.freedesktop.org/" {
+    require "system/glibc"
+    require "library/wayland" version="={version}"
+    collect "usr/bin/**"
+}

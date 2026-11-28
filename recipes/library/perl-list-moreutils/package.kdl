@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "library/perl-list-moreutils" publisher="canopa" summary="Perl List::MoreUtils module" license="Apache-2.0" homepage="https://metacpan.org/release/List-MoreUtils" {
+    require "devel/perl"
+    require "library/perl-exporter-tiny"
+    require "library/perl-list-moreutils-xs"
+    dir "usr/lib/perl5/5.44/core_perl" mode="0755"
+    collect "usr/**"
+}

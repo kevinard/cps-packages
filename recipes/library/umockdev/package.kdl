@@ -1,0 +1,10 @@
+schema-version 1 kind="package-manifest"
+package "library/umockdev" publisher="canopa" summary="Private userspace Linux device fixture library and tools (library)" license="LicenseRef-umockdev-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/umockdev.html#umockdev" {
+    require "library/vala"
+    require "library/libgudev"
+    collect "usr/share/gir-1.0/**" facet="devel"
+    collect "usr/share/vala/vapi/**" facet="devel"
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/**"
+}

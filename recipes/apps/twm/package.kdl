@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "apps/twm" publisher="canopa" summary="Xorg twm server/input/session component" license="LicenseRef-twm-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/twm.html#twm" {
+    require "system/glibc"
+    collect "etc/**"
+    collect "usr/**"
+}

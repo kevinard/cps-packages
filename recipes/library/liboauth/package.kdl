@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/liboauth" publisher="canopa" summary="OAuth signing and URL encoding library" license="MIT" homepage="https://liboauth.sourceforge.net/" {
+    collect "usr/**"
+}

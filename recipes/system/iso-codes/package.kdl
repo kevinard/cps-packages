@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "system/iso-codes" publisher="canopa" summary="ISO language, territory, script and currency names and translations" license="LGPL-2.1-or-later AND FSFAP" homepage="https://salsa.debian.org/iso-codes-team/iso-codes" {
+    dir "usr/share/licenses/iso-codes/LICENSES" mode="0775"
+    collect "usr/**"
+}

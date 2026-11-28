@@ -4,10 +4,9 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1623898533 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "system/filesystem"
-        package "build/seed-kernel"
-        package "cps://canopa/devel/expect"
+        package "build/base" bootstrap=#true
+        package "devel/expect"
     }
     version "1.6.3-1" upstream-version="1.6.3"
     manifest "package.kdl" sha256="61d9a03df61eaa62d052d1632cdbc3abdea902da8d6349c95181f350eeca0fa9"

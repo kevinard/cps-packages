@@ -1,0 +1,9 @@
+schema-version 1 kind="package-manifest"
+package "system/linux-pam" publisher="canopa" summary="Pluggable Authentication Modules and generic account/session policy (tools)" license="BSD-3-Clause AND GPL-2.0-or-later" homepage="https://github.com/linux-pam/linux-pam" {
+    require "system/glibc"
+    require "library/linux-pam" version="={version}"
+    file "usr/bin/unix_chkpwd" mode="4755"
+    collect "usr/bin/**"
+    collect "usr/lib/systemd/**"
+    collect "usr/share/man/man8/**"
+}

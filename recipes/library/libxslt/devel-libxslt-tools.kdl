@@ -1,0 +1,11 @@
+schema-version 1 kind="package-manifest"
+package "devel/libxslt-tools" publisher="canopa" summary="libxslt module (tools)" license="MIT" homepage="https://gitlab.gnome.org/GNOME/libxslt" {
+    require "system/glibc"
+    require "system/bash"
+    require "system/coreutils"
+    require "system/grep"
+    require "system/sed"
+    require "library/libxslt" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/man1/**"
+}

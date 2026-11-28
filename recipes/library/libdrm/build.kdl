@@ -1,0 +1,69 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/libdrm 2.4.134-1 (BLFS 13.1-systemd,
+// batch graphics-library-foundation). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/libdrm.html#libdrm
+build architecture="x86_64" epoch=1780044604 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/cairo"
+        package "apps/cairo"
+        package "library/libpciaccess"
+        package "devel/xorg-build-config"
+    }
+    version "2.4.134-1" upstream-version="2.4.134"
+    manifest "package.kdl" sha256="ff5b0f5675a646cac4963a92f27d0c1fd6aed13038bc38e524e28d1d46eaf223"
+    source "libdrm-2.4.134.tar.xz" size=437244 sha256="ac5e74d157830eb8bee44c6a6bf3ad49774ef0dd2a72bdad74a8f20308b52a95" {
+        url "https://dri.freedesktop.org/libdrm/libdrm-2.4.134.tar.xz"
+    }
+    script """
+    set -o pipefail
+    mkdir -p /build/evidence
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/libdrm
+    mkdir -p "$build"
+    tar -xf /sources/libdrm-2.4.134.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    mkdir build
+    cd build
+    source /etc/profile.d/xorg.sh
+    meson setup --prefix="$XORG_PREFIX" --buildtype=release -D udev=true -D valgrind=disabled ..
+    ninja -j "$CPS_BUILD_JOBS"
+    meson introspect --tests > "/build/evidence/meson-declared-tests.json"
+    meson introspect --buildoptions > "/build/evidence/meson-build-options.json"
+    status=0
+    run_test ninja test || status=$?
+    printf '%s
+    ' "$status" > "/build/evidence/upstream-exit-status.txt"
+    for log in meson-logs/testlog.txt meson-logs/testlog.json;do
+     [[ ! -f "$log" ]] || cp "$log" "/build/evidence/"
+    done
+    test "$status" -eq 0
+    DESTDIR="$DESTDIR" ninja install
+    cd "$build"
+    install -Dm644 /sources/libdrm-2.4.134.tar.xz "$DESTDIR/usr/share/licenses/libdrm/libdrm-2.4.134.tar.xz"
+    install -Dm644 meson.build "$DESTDIR/usr/share/licenses/libdrm/meson.build"
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

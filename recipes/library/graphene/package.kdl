@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/graphene" publisher="canopa" summary="graphene from BLFS 13.1-systemd" license="NOASSERTION" homepage="https://www.linuxfromscratch.org/blfs/" {
+    require "system/glibc"
+    collect "usr/share/gir-1.0/**" facet="devel"
+    collect "usr/**"
+}

@@ -1,0 +1,85 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/sharutils 4.15.2-1 (BLFS 13.1-systemd,
+// batch content-tools-foundation). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/sharutils.html#sharutils
+build architecture="x86_64" epoch=1433000241 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+    }
+    version "4.15.2-1" upstream-version="4.15.2"
+    manifest "package.kdl" sha256="eb6528041b207aab55f761020a5e32f27e85fbecf31c24f0a2e27b3eba836233"
+    source "sharutils-4.15.2.tar.xz" size=1122476 sha256="2b05cff7de5d7b646dc1669bc36c35fdac02ac6ae4b6c19cb3340d87ec553a9a" {
+        url "https://ftpmirror.gnu.org/sharutils/sharutils-4.15.2.tar.xz"
+        url "https://ftp.osuosl.org/pub/blfs/conglomeration/sharutils/sharutils-4.15.2.tar.xz"
+    }
+    source "0001-sharutils-4-15-2-consolidated-1.patch" size=16573 sha256="19be18266df39225737e617c1aaf29ffe1a9f10fdf1e2d85b74404a36a91d8de"
+    script """
+    set -o pipefail
+    mkdir -p /build/evidence
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/sharutils
+    mkdir -p "$build"
+    tar -xf /sources/sharutils-4.15.2.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    patch --batch --forward --fuzz=0 -p1 -i /sources/0001-sharutils-4-15-2-consolidated-1.patch
+    autoreconf -fiv
+    ./configure --prefix=/usr --disable-dependency-tracking
+    make
+    cat > "$build/guard-original-test-sources.py" <<'ORIGINAL_TEST_GUARD'
+    from pathlib import Path
+    import argparse,hashlib,json,os,tarfile
+    p=argparse.ArgumentParser();p.add_argument('archive');p.add_argument('build');p.add_argument('output');p.add_argument('--after',action='store_true');p.add_argument('--book-autoreconf',action='store_true');a=p.parse_args();root=Path(a.build);records=[]
+    with tarfile.open(a.archive) as t:
+     for m in t.getmembers():
+      parts=Path(m.name).parts[1:]
+      if not parts or parts[0] not in {'tests','test','unitTests','test-driver'}:continue
+      rel=Path(*parts);current=root/rel
+      if m.isfile():
+       expected=hashlib.sha256(t.extractfile(m).read()).hexdigest();actual=hashlib.sha256(current.read_bytes()).hexdigest()
+       if a.book_autoreconf and str(rel) in {'test-driver','tests/Makefile.in'}:
+        records.append({'path':str(rel),'kind':'book_regenerated_helper','original_release_sha256':expected,'sha256':actual,'reason':'The exact book autoreconf -fiv command regenerates Automake build/test harness files; original test assertions and fixtures remain guarded.'})
+       else:
+        assert actual==expected,(str(rel),actual,expected)
+        records.append({'path':str(rel),'kind':'file','sha256':expected})
+      elif m.issym():
+       assert current.is_symlink() and os.readlink(current)==m.linkname,str(rel)
+       records.append({'path':str(rel),'kind':'symlink','target':m.linkname})
+    assert records
+    if a.after:
+     baseline=json.loads((Path(a.output).parent/'test-source-guard-before.json').read_text());assert records==baseline['original_release_test_inputs'],'Source/test inputs changed during the original complete target'
+    record={'phase':'after complete upstream target' if a.after else 'before complete upstream target','original_release_test_inputs':records,'regular_files':sum(e['kind']=='file' for e in records),'symlinks':sum(e['kind']=='symlink' for e in records),'all_match_locked_original_release':True}
+    out=Path(a.output);assert not out.exists(),out;out.write_text(json.dumps(record,indent=2)+'\\n');print('Original release test-source guard:',record['regular_files'],'files and',record['symlinks'],'symlinks match.')
+    ORIGINAL_TEST_GUARD
+    python3 "$build/guard-original-test-sources.py" /sources/sharutils-4.15.2.tar.xz "$build" "/build/evidence/test-source-guard-before.json" --book-autoreconf
+    run_test make check
+    python3 "$build/guard-original-test-sources.py" /sources/sharutils-4.15.2.tar.xz "$build" "/build/evidence/test-source-guard-after.json" --after --book-autoreconf
+    make DESTDIR="$DESTDIR" install
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/sharutils/COPYING"
+    install -Dm644 libopts/COPYING.gplv3 "$DESTDIR/usr/share/licenses/sharutils/libopts/COPYING.gplv3"
+    install -Dm644 libopts/COPYING.lgplv3 "$DESTDIR/usr/share/licenses/sharutils/libopts/COPYING.lgplv3"
+    install -Dm644 libopts/COPYING.mbsd "$DESTDIR/usr/share/licenses/sharutils/libopts/COPYING.mbsd"
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

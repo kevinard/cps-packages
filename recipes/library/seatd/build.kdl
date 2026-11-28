@@ -1,0 +1,57 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/seatd 0.9.3-1 (BLFS 13.1-systemd,
+// batch numeric-device-runtime). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/seatd.html#seatd
+build architecture="x86_64" epoch=1772312673 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/systemd"
+        package "system/systemd"
+    }
+    version "0.9.3-1" upstream-version="0.9.3"
+    manifest "package.kdl" sha256="995486b90b782cb081ab10a895e6ec6f86722d6b818567b453672c8fb88bdb4a"
+    source "seatd-0.9.3.tar.gz" size=42086 sha256="302564d54d8e28191fadfd734f2675ecb0c9e0615a58011b89ef15dfa4dbaa96" {
+        url "https://github.com/kennylevinsen/seatd/archive/0.9.3/seatd-0.9.3.tar.gz"
+    }
+    script """
+    set -o pipefail
+    mkdir -p /build/evidence
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/seatd.html#seatd
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/seatd
+    mkdir -p "$build"
+    tar -xf /sources/seatd-0.9.3.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload -D server=disabled -D libseat-seatd=disabled
+    ninja -j "$CPS_BUILD_JOBS" -C build
+    meson introspect --tests build > "/build/evidence/meson-declared-tests.json"
+    run_test ninja -j "$CPS_BUILD_JOBS" -C build test
+    cp build/meson-logs/testlog.json "/build/evidence/meson-testlog.json"
+    cp build/meson-logs/testlog.txt "/build/evidence/meson-testlog.txt"
+    DESTDIR="$DESTDIR" ninja -j "$CPS_BUILD_JOBS" -C build install
+    install -Dm644 "LICENSE" "$DESTDIR/usr/share/licenses/seatd/LICENSE"
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

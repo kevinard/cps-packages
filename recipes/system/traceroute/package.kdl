@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "system/traceroute" publisher="canopa" summary="IPv4 and IPv6 network route tracing" license="GPL-2.0-or-later AND LGPL-2.1-or-later" homepage="https://traceroute.sourceforge.net/" {
+    require "system/glibc"
+    collect "usr/**"
+}

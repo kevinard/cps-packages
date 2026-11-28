@@ -1,0 +1,67 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/libcap-pam 2.78-1 (BLFS 13.1-systemd,
+// batch pam-foundation). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/libcap.html#libcap-pam
+build architecture="x86_64" epoch=1775412577 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/libcap"
+        package "system/libcap-tools"
+        package "library/linux-pam"
+        package "system/linux-pam"
+    }
+    version "2.78-1" upstream-version="2.78"
+    manifest "package.kdl" sha256="3ff2d95c88f224b1caa969c0d6c8a0540ee8e6f43acd043937bb12907cfa2e01"
+    source "libcap-2.78.tar.xz" size=201040 sha256="0d621e562fd932ccf67b9660fb018e468a683d7b827541df27813228c996bb11" {
+        url "https://www.kernel.org/pub/linux/libs/security/linux-privs/libcap2/libcap-2.78.tar.xz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Prepared BLFS13.1-systemd PAM foundation; activated only by its reviewed batch.
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/libcap-pam
+    mkdir -p "$build"
+    tar -xf /sources/libcap-2.78.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    make -C pam_cap
+    install -Dm644 pam_cap/License "$DESTDIR/usr/share/licenses/libcap-pam/pam_cap-License"
+    install -Dm755 pam_cap/pam_cap.so "$DESTDIR/usr/lib/security/pam_cap.so"
+    install -Dm644 pam_cap/capability.conf "$DESTDIR/etc/security/capability.conf"
+    install -dm755 "$DESTDIR/etc/pam.d"
+    cat > "$DESTDIR/etc/pam.d/system-auth" <<'EOF'
+    # Begin /etc/pam.d/system-auth
+    auth optional pam_cap.so
+    auth required pam_unix.so
+    # End /etc/pam.d/system-auth
+    EOF
+    # Test note from canopa-linux: The BLFS libcap PAM-module section supplies no upstream test suite. Installed PAM module loading and default capability policy must be accepted with the complete native PAM transition.
+
+    for license in License LICENSE LICENSES LICENSE.* LICENCE LICENCE.* COPYING COPYING.* Copyright COPYRIGHT COPYRIGHT.*; do
+     [[ -f "$license" ]] || continue
+     install -Dm644 "$license" "$DESTDIR/usr/share/licenses/${CANOPA_PKG#system/}/${license##*/}"
+    done
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    rm -rf "$DESTDIR/var"
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

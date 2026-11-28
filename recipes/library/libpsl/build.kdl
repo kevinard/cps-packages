@@ -1,0 +1,52 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/libpsl 0.23.3-1 (BLFS 13.1-systemd,
+// batch first-batch). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+build architecture="x86_64" epoch=1786727303 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/libidn2"
+        package "apps/libidn2-tools"
+        package "library/libunistring"
+    }
+    version "0.23.3-1" upstream-version="0.23.3"
+    manifest "package.kdl" sha256="7abc85c2f8e31e4c68c47f4a324afa908eea97135c8b94e2c63568def7b306f7"
+    manifest "apps-libpsl-tools.kdl" sha256="2f138c93905893ac4e43beb1f26096290392fd0a88ddec0f3cbb6073e0692628"
+    source "libpsl-0.23.3.tar.gz" size=7830615 sha256="93941f85a1e7bd593fa94f299233cb5dfc91cd144fd9a78a6ceb75001c5b03be" {
+        url "https://github.com/rockdaboot/libpsl/releases/download/0.23.3/libpsl-0.23.3.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Install and post-install edits use a CPS prototype. No static/libtool archives.
+    export LC_ALL=C.UTF-8
+    cd /sources
+    build=/build/libpsl
+    mkdir -p "$build"
+    tar -xf libpsl-0.23.3.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    meson setup build --prefix=/usr --buildtype=release
+    ninja -C build
+    run_test ninja -C build test
+    DESTDIR="$DESTDIR" ninja -C build install
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

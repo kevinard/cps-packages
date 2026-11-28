@@ -1,0 +1,9 @@
+schema-version 1 kind="package-manifest"
+package "library/gnutls" publisher="canopa" summary="TLS protocol library and command-line tools (library)" license="LGPL-2.1-or-later AND GPL-3.0-or-later" homepage="https://www.gnutls.org/" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/doc/**"
+    collect "usr/share/info/**"
+    collect "usr/share/locale/**"
+    collect "usr/share/man/man3/**"
+}

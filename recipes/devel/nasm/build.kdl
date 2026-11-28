@@ -1,0 +1,51 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/nasm 3.02-1 (BLFS 13.1-systemd,
+// batch graphics-runtime). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/nasm.html#nasm
+build architecture="x86_64" epoch=1782704677 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/zlib"
+    }
+    version "3.02-1" upstream-version="3.02"
+    manifest "package.kdl" sha256="f1a9387504d3cf8b0fde61b2a086ac8f9aebda1cfc0fab681880f45f98bdc767"
+    source "nasm-3.02.tar.xz" size=1531636 sha256="87336eba53b4acfe917424ab5d500d2b0054d9f5148d35c2273ccf2cfb712f0d" {
+        url "https://www.nasm.us/pub/nasm/releasebuilds/3.02/nasm-3.02.tar.xz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Instructions: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/nasm.html#nasm
+    # Retain upstream outcomes and install through a CPS prototype.
+    export LC_ALL=C.UTF-8
+    cd /sources
+    build=/build/nasm
+    mkdir -p "$build"
+    tar -xf nasm-3.02.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    ./configure --prefix=/usr
+    make
+    # Test note from canopa-linux: The BLFS book states that NASM has no test suite. Installed assembly/link/disassembly acceptance is required. Optional prebuilt documentation is not selected.
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

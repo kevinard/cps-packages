@@ -1,0 +1,13 @@
+schema-version 1 kind="package-manifest"
+package "library/apr" publisher="canopa" summary="Apache portable runtime" license="Apache-2.0" homepage="https://apr.apache.org/" {
+    require "system/glibc"
+    require "system/bash"
+    require "library/binutils"
+    require "devel/binutils"
+    require "system/coreutils"
+    require "devel/gcc"
+    require "system/gcc-libs"
+    require "system/grep"
+    require "system/sed"
+    collect "usr/**"
+}

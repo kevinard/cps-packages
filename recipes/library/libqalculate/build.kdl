@@ -1,0 +1,67 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/libqalculate 5.12.0-1 (BLFS 13.1-systemd,
+// batch core-utilities). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libqalculate.html#libqalculate
+build architecture="x86_64" epoch=1783881285 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/curl"
+        package "apps/curl"
+        package "library/gmp"
+        package "library/gmpxx"
+        package "library/icu"
+        package "devel/icu"
+        package "library/libxml2"
+        package "devel/libxml2-tools"
+        package "library/mpfr"
+        package "library/ncurses"
+        package "system/ncurses-tools"
+        package "library/readline"
+    }
+    version "5.12.0-1" upstream-version="5.12.0"
+    manifest "package.kdl" sha256="4e288a190679bb5d82844ca451c167378ba15637460284eb9313a1c19c145792"
+    manifest "apps-libqalculate-tools.kdl" sha256="7813216e6c25c3c26af76760c387f03519eb976f79bf5942b75caf6380924fe0"
+    source "libqalculate-5.12.0.tar.gz" size=3597692 sha256="f3dfdcf97d5a9e3a5bc0ebe66afd184721b606276eee3ba0ada8c92a5e71d44c" {
+        url "https://github.com/Qalculate/libqalculate/releases/download/v5.12.0/libqalculate-5.12.0.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Instructions: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libqalculate.html#libqalculate
+    # Follow book commands with staged installation and retained upstream outcomes.
+    export LC_ALL=C.UTF-8
+    cd /sources
+    build=/build/libqalculate
+    mkdir -p "$build"
+    tar -xf libqalculate-5.12.0.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    ./configure --prefix=/usr --disable-static --docdir=/usr/share/doc/libqalculate-5.12.0
+    make
+    run_test make check
+    make DESTDIR="$DESTDIR" install
+    for license in LICENSE LICENSE.txt LICENCE COPYING COPYING.txt COPYING.* COPYRIGHT Copyright NOTICE; do
+        [[ -f "$license" ]] || continue
+        install -Dm644 "$license" "$DESTDIR/usr/share/licenses/libqalculate/${license##*/}"
+    done
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

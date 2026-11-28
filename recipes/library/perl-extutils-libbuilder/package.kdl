@@ -1,0 +1,13 @@
+schema-version 1 kind="package-manifest"
+package "library/perl-extutils-libbuilder" publisher="canopa" summary="Perl ExtUtils::LibBuilder module" license="Artistic-1.0-Perl OR GPL-1.0-or-later" homepage="https://metacpan.org/release/ExtUtils-LibBuilder" {
+    require "devel/perl"
+    require "library/perl-module-build"
+    require "system/bash"
+    require "system/coreutils"
+    require "devel/gcc"
+    require "system/gcc-libs"
+    require "library/binutils"
+    require "devel/binutils"
+    require "devel/make"
+    collect "usr/**"
+}

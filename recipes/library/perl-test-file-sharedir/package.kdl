@@ -1,0 +1,11 @@
+schema-version 1 kind="package-manifest"
+package "library/perl-test-file-sharedir" publisher="canopa" summary="Perl Test::File::ShareDir module" license="Artistic-1.0-Perl OR GPL-1.0-or-later" homepage="https://github.com/kentnl/Test-File-ShareDir" {
+    require "devel/perl"
+    require "library/perl-class-tiny"
+    require "library/perl-file-copy-recursive"
+    require "library/perl-file-sharedir"
+    require "library/perl-path-tiny"
+    require "library/perl-scope-guard"
+    dir "usr/lib/perl5/5.44/core_perl" mode="0755"
+    collect "usr/**"
+}

@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/ed" publisher="canopa" summary="Line-oriented text editor" license="GPL-3.0-or-later" homepage="https://www.gnu.org/software/ed/" {
+    require "system/glibc"
+    require "system/sed"
+    require "system/bash"
+    collect "usr/**"
+}

@@ -1,0 +1,50 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/traceroute 2.1.6-1 (BLFS 13.1-systemd,
+// batch system-network-utilities). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/basicnet/traceroute.html#traceroute
+build architecture="x86_64" epoch=1726264028 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+    }
+    version "2.1.6-1" upstream-version="2.1.6"
+    manifest "package.kdl" sha256="3b995430482f9144597a2c982b89b74788957ff70ef7472df0425b31fef73ffa"
+    source "traceroute-2.1.6.tar.gz" size=75537 sha256="9ccef9cdb9d7a98ff7fbf93f79ebd0e48881664b525c4b232a0fcec7dcb9db5e" {
+        url "https://downloads.sourceforge.net/traceroute/traceroute-2.1.6.tar.gz"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/traceroute
+    mkdir -p "$build"
+    tar -xf /sources/traceroute-2.1.6.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    make
+    # Test note from canopa-linux: The book states no upstream test suite. Installed IPv4/IPv6 loopback UDP/ICMP/TCP route probes are required; traffic remains on loopback.
+    make prefix=/usr DESTDIR="$DESTDIR" install
+    ln -svf traceroute "$DESTDIR/usr/bin/traceroute6"
+    ln -svf traceroute.8 "$DESTDIR/usr/share/man/man8/traceroute6.8"
+    rm -fv "$DESTDIR/usr/share/man/man1/traceroute.1"
+    install -Dm644 COPYING.LIB "$DESTDIR/usr/share/licenses/traceroute/COPYING.LIB"
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/traceroute/COPYING"
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

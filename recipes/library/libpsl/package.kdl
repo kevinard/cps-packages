@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "library/libpsl" publisher="canopa" summary="Public Suffix List library and query tool (library)" license="MIT" homepage="https://github.com/rockdaboot/libpsl" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+}

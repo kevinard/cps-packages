@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "library/libva" publisher="canopa" summary="VA-API library with Mesa GLX, X11, DRM and Wayland support" license="LicenseRef-libva-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/multimedia/libva.html#libva" {
+    require "system/glibc"
+    collect "usr/**"
+}

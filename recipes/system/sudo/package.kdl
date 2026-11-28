@@ -1,0 +1,10 @@
+schema-version 1 kind="package-manifest"
+package "system/sudo" publisher="canopa" summary="Controlled execution of commands as another user with PAM authentication" license="ISC AND BSD-3-Clause" homepage="https://www.sudo.ws/" {
+    require "system/glibc"
+    require "system/bash"
+    require "system/coreutils"
+    file "usr/bin/sudo" mode="4755"
+    tmpfiles "sudo.conf"
+    collect "usr/**"
+    collect "etc/**" preserve=#true
+}

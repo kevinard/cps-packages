@@ -1,0 +1,51 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/libgpg-error 1.61-1 (BLFS 13.1-systemd,
+// batch library-foundation). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libgpg-error.html
+build architecture="x86_64" epoch=1778142246 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+    }
+    version "1.61-1" upstream-version="1.61"
+    manifest "package.kdl" sha256="578e8c91727882781d961fe6243a90426d2d0436924e483600f7d77a8a00bd2b"
+    manifest "apps-libgpg-error-tools.kdl" sha256="daeaf13cbdd12bc499a2e8dab3dcb21ddf01217fc1b24dfffbbab774d73902aa"
+    source "libgpg-error-1.61.tar.bz2" size=1124751 sha256="7a85413f2bc354f4f8aa832b718af122e48965e9e0eb9012ee659c13c6385c93" {
+        url "https://www.gnupg.org/ftp/gcrypt/libgpg-error/libgpg-error-1.61.tar.bz2"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Stage installation in a CPS prototype; retain upstream test output.
+    export LC_ALL=C.UTF-8
+    cd /sources
+    build=/build/libgpg-error
+    mkdir -p "$build"
+    tar -xf libgpg-error-1.61.tar.bz2 -C "$build" --strip-components=1
+    cd "$build"
+    ./configure --prefix=/usr --sysconfdir=/etc
+    make
+    run_test make check
+    make DESTDIR="$DESTDIR" install
+    install -v -m644 -D README "$DESTDIR/usr/share/doc/libgpg-error-1.61/README"
+    find "$DESTDIR" -name "*.la" -delete
+    if [[ -f $DESTDIR/usr/share/info/dir ]]; then unlink "$DESTDIR/usr/share/info/dir"; fi
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

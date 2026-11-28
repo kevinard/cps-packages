@@ -4,10 +4,9 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1785888000 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "system/filesystem"
-        package "build/seed-kernel"
-        package "cps://canopa/system/glibc"
+        package "build/base"
+        package "system/glibc"
     }
     version "2026c-1" upstream-version="2026c"
     manifest "package.kdl" sha256="93f302929453f8fefa39a8b606eeac0a190c79ac656180d3cec1850eb0513f0a"

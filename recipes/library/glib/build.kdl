@@ -1,0 +1,88 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/glib 2.90.1-1 (BLFS 13.1-systemd,
+// batch documentation-glib). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/glib2.html#glib2
+build architecture="x86_64" epoch=1791301006 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/python-docutils"
+        package "library/libelf"
+        package "library/libffi"
+        package "library/libxslt"
+        package "devel/libxslt-tools"
+        package "library/pcre2"
+        package "devel/pcre2-tools"
+        package "system/util-linux"
+        package "library/zlib"
+    }
+    version "2.90.1-1" upstream-version="2.90.1"
+    manifest "package.kdl" sha256="4b93c7d694bf79379ffa99be1d2aaf980eb2cb6ca577744692bebbaaf59a63a1"
+    manifest "apps-glib.kdl" sha256="95fa6259cf4542723de0ceb62bbd3a459011418b1b6205323049ff83a3211499"
+    source "glib-2.90.1.tar.xz" size=5871112 sha256="93c941aa17d5eb1d53fe838365f29a8b4e539c222a256d974ec8f30fc413e396" {
+        url "https://download.gnome.org/sources/glib/2.90/glib-2.90.1.tar.xz"
+    }
+    source "gobject-introspection-1.86.0.tar.xz" size=1083172 sha256="920d1a3fcedeadc32acff95c2e203b319039dd4b4a08dd1a2dfd283d19c0b9ae" {
+        url "https://download.gnome.org/sources/gobject-introspection/1.86/gobject-introspection-1.86.0.tar.xz"
+    }
+    source "0001-glib-skip-warnings-1.patch" size=3181 sha256="9d87a23db7c721b1321f71762909b15a6f202daa4444aa29e554a6b203d12897"
+    source "0002-gobject-introspection-1-86-0-setuptools84-test-mock-1.patch" size=1264 sha256="a458389db5767da832f153120df136d9a3e5921daeaeb19b6741572e85c926d1"
+    script """
+    set -o pipefail
+    mkdir -p /build/evidence
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/glib2.html#glib2
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/glib
+    mkdir -p "$build"
+    tar -xf /sources/glib-2.90.1.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    patch --batch --forward --fuzz=0 -p1 -i /sources/0001-glib-skip-warnings-1.patch
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload -Dintrospection=disabled -Dglib_debug=disabled -Dman-pages=enabled -Dsysprof=disabled
+    ninja -C build -j "$CPS_BUILD_JOBS"
+    DESTDIR="$DESTDIR" ninja -C build install
+    # The book requires an installed minimal GLib before GI, then installed GI before final GLib.
+    # Both bootstrap payloads belong to this same staged final package; preserve their logs.
+    # TODO(import): installs into the build root, which is read-only in CPS;
+    # build the bootstrap half as its own recipe or point the build at $DESTDIR.
+    cp -a "$DESTDIR"/. /
+    tar -xf /sources/gobject-introspection-1.86.0.tar.xz -C build
+    patch -d build/gobject-introspection-1.86.0 --batch --forward --fuzz=0 -p1 -i /sources/0002-gobject-introspection-1-86-0-setuptools84-test-mock-1.patch
+    meson setup build/gobject-introspection-1.86.0 build/gi-build --prefix=/usr --buildtype=release --wrap-mode=nodownload
+    ninja -C build/gi-build -j "$CPS_BUILD_JOBS"
+    DESTDIR="$DESTDIR" ninja -C build/gi-build install
+    # TODO(import): installs into the build root, which is read-only in CPS;
+    # build the bootstrap half as its own recipe or point the build at $DESTDIR.
+    cp -a "$DESTDIR"/. /
+    meson configure build -Dintrospection=enabled
+    ninja -C build -j "$CPS_BUILD_JOBS"
+    DESTDIR="$DESTDIR" ninja -C build install
+    # TODO(import): installs into the build root, which is read-only in CPS;
+    # build the bootstrap half as its own recipe or point the build at $DESTDIR.
+    cp -a "$DESTDIR"/. /
+    unset GLIB_LOG_LEVEL
+    run_test ninja -C build/gi-build test
+    printf '%s\\n' 'Full GLib target is deferred until shared-mime-info and desktop-file-utils are installed, as explicitly required by the BLFS dependency cycle.' >> "/build/evidence/tests.log"
+    install -dm755 "$DESTDIR/usr/share/licenses/glib" "$DESTDIR/usr/lib/gio/modules" "$DESTDIR/usr/share/glib-2.0/schemas"
+    cp -a LICENSES "$DESTDIR/usr/share/licenses/glib/"
+    install -m644 build/gobject-introspection-1.86.0/COPYING* "$DESTDIR/usr/share/licenses/glib/"
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

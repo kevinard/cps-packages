@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/rnnoise" publisher="canopa" summary="Recurrent neural network audio noise suppression" license="BSD-3-Clause" homepage="https://jmvalin.ca/demo/rnnoise/" {
+    collect "usr/**"
+}

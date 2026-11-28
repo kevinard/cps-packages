@@ -1,0 +1,76 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/libclc 22.1.8-1 (BLFS 13.1-systemd,
+// batch rust-graphics-inputs-foundation). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libclc.html#libclc
+build architecture="x86_64" epoch=1781562833 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "devel/cmake"
+        package "library/llvm"
+        package "devel/llvm"
+        package "library/spirv-llvm-translator"
+        package "devel/spirv-llvm-translator"
+    }
+    version "22.1.8-1" upstream-version="22.1.8"
+    manifest "package.kdl" sha256="faf5154401605334951b97b1ca446ba75859ae38ded61ebfaa5bdee8aa1a3a5b"
+    source "llvm-project-22.1.8.src.tar.xz" size=167061596 sha256="922f1817a0df7b1489272d18134ee0087a8b068828f87ac63b9861b1a9965888" {
+        url "https://github.com/llvm/llvm-project/releases/download/llvmorg-22.1.8/llvm-project-22.1.8.src.tar.xz"
+    }
+    script """
+    set -o pipefail
+    mkdir -p /build/evidence
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_builder() { "$@"; }
+    run_test() { "$@"; }
+    # BLFS13.1 original sources; compilation and complete original suites as builder.
+    export CTEST_PARALLEL_LEVEL=2 CTEST_OUTPUT_ON_FAILURE=1 LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    export PATH=/opt/rustc/bin:/usr/bin:/usr/sbin
+    ulimit -c 0
+    cd /sources
+
+    name=libclc
+    build=/build/libclc
+    mkdir -p "$build"
+    tar -xf /sources/llvm-project-22.1.8.src.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    # Separate original monorepo tree; use exact book default all-target configuration.
+    run_builder cmake -S libclc -B libclc/build -D CMAKE_INSTALL_PREFIX=/usr -D CMAKE_BUILD_TYPE=Release -G Ninja
+    cd libclc/build
+    run_builder ninja -j "$CPS_BUILD_JOBS"
+    run_builder ctest --show-only=json-v1 > "/build/evidence/ctest-declared-tests.json"
+    status=0
+    run_test ninja test || status=$?
+    printf '%s\\n' "$status" > "/build/evidence/upstream-exit-status.txt"
+    [[ ! -f Testing/Temporary/LastTest.log ]] || cp Testing/Temporary/LastTest.log "/build/evidence/"
+    test "$status" -eq 0
+    DESTDIR="$DESTDIR" ninja install
+    cp CMakeCache.txt "/build/evidence/build-CMakeCache.txt"
+
+    cd "$build"
+    # TODO(import): needs an input that existed only in the canopa-linux VM
+    python3 -B /canopa/inputs/preserve-rust-tools-mesa-original-licenses.py "$name" "$build" "$DESTDIR"
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    # TODO(import): changes accounts or ownership on the build host; CPS builds
+    # run unprivileged, and manifests name owners (docs/accounts.md).
+    chown -hR 0:0 "$DESTDIR"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

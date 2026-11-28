@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "devel/libevent-tools" publisher="canopa" summary="Asynchronous event, buffer, HTTP and DNS libraries (tools)" license="BSD-3-Clause AND ISC AND MIT" homepage="https://libevent.org/" {
+    require "system/glibc"
+    require "devel/python"
+    require "library/libevent" version="={version}"
+    collect "usr/bin/**"
+}

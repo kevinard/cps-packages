@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "system/hwdata" publisher="canopa" summary="PCI, USB, PNP and IEEE hardware identifier databases" license="GPL-2.0-or-later OR XFree86-1.0" homepage="https://github.com/vcrhonek/hwdata" {
+    collect "usr/**"
+}

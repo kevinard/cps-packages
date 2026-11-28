@@ -1,0 +1,85 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/libxkbcommon 1.13.2-1 (BLFS 13.1-systemd,
+// batch xorg-server-input-session). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libxkbcommon.html#libxkbcommon
+build architecture="x86_64" epoch=1780130044 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/icu"
+        package "devel/icu"
+        package "library/libxcb"
+        package "library/libxml2"
+        package "devel/libxml2-tools"
+        package "library/pkgconf"
+        package "devel/util-macros"
+        package "library/wayland"
+        package "devel/wayland"
+        package "devel/wayland-protocols"
+        package "devel/xorg-build-config"
+        package "devel/xorgproto"
+    }
+    version "1.13.2-1" upstream-version="1.13.2"
+    manifest "package.kdl" sha256="d25005166204ee930c6483df4b38dfc46b0c14d55c2acb8e2d3671acd88fb3b7"
+    manifest "apps-libxkbcommon-tools.kdl" sha256="43d9ff4ba04898942f22173c44834ccef0faf383d13d246dd4ae3714883a0e39"
+    source "libxkbcommon-1.13.2.tar.gz" size=1243421 sha256="e5d5eff0ea09d82c44a96aec75c719b6969fdc602da82e6b1c9aa74cac5fd488" {
+        url "https://github.com/lfs-book/libxkbcommon/archive/v1.13.2/libxkbcommon-1.13.2.tar.gz"
+    }
+    source "0001-libxkbcommon-1-13-2-upstream-fix-1.patch" size=2043 sha256="dc9322ee6e1b71bcf50c8a130a327f845c9621f7998723a5af5d084edf42d3cb"
+    script """
+    set -o pipefail
+    mkdir -p /build/evidence
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    as_builder() { "$@"; }
+    run_root_test() { "$@"; }
+    run_test() { "$@"; }
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    ulimit -c 0
+    source /etc/profile.d/xorg.sh
+    test "$XORG_PREFIX" = /usr
+    export PATH=/usr/bin:/usr/sbin
+    cd /sources
+    build=/build/libxkbcommon
+    mkdir -p "$build"
+    tar -xf /sources/libxkbcommon-1.13.2.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    patch -Np1 --fuzz=0 --batch -i /sources/0001-libxkbcommon-1-13-2-upstream-fix-1.patch
+    as_builder mkdir build
+    cd build
+    as_builder meson setup .. --prefix=/usr --buildtype=release -D enable-docs=false
+    as_builder ninja -j "$CPS_BUILD_JOBS"
+    meson introspect --tests > "/build/evidence/meson-declared-tests.json"
+    status=0
+    # TODO(import): needs an input that existed only in the canopa-linux VM
+    run_test /bin/bash /canopa/inputs/run-original-suite-with-xvfb.sh ninja test || status=$?
+    for log in meson-logs/testlog.txt meson-logs/testlog.json;do
+     [[ ! -f "$log" ]] || cp "$log" "/build/evidence/"
+    done
+    printf '%s\\n' "$status" > "/build/evidence/upstream-exit-status.txt"
+    test "$status" -eq 0
+    DESTDIR="$DESTDIR" ninja install
+    cd "$build"
+    find build -maxdepth 1 -type d -name 'canopa-xvfb-fixture.*' -print0 | tar --null -T - -czf "/build/evidence/xvfb-suite-fixtures.tar.gz"
+    install -Dm644 'LICENSE' "$DESTDIR/usr/share/licenses/libxkbcommon/LICENSE"
+    install -Dm644 'doc/license.md' "$DESTDIR/usr/share/licenses/libxkbcommon/doc__license.md"
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

@@ -5,8 +5,8 @@ schema-version 1 kind="build-recipe"
 // tools/build.sh skips it. The version revision follows the root's version.
 build architecture="x86_64" epoch=1794268800 {
     toolchain solver="sat-v2" {
-        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/seed-c"
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
     }
     version "1.0.0-1" upstream-version="tuf-root-1"
     manifest "canopa-trust.kdl" sha256="c96a211013cd1ec1de63b79caaed9b052c5f150ae268054750d38285b7a5a0a2"

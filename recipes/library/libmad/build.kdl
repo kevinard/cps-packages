@@ -1,0 +1,71 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/libmad 0.15.1b-1 (BLFS 13.1-systemd,
+// batch media-codec-extensions). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/multimedia/libmad.html#libmad
+build architecture="x86_64" epoch=1076986545 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+    }
+    version "0.15.1b-1" upstream-version="0.15.1b"
+    manifest "package.kdl" sha256="3acf911eb5f1b2a75477a6713af48380cd84218575b0dab21653233d9babafc6"
+    source "libmad-0.15.1b.tar.gz" size=502379 sha256="bbfac3ed6bfbc2823d3775ebb931087371e142bb0e9bb1bee51a76a6e0078690" {
+        url "https://downloads.sourceforge.net/mad/libmad-0.15.1b.tar.gz"
+        url "https://ftp.osuosl.org/pub/blfs/conglomeration/libmad/libmad-0.15.1b.tar.gz"
+    }
+    source "0001-libmad-0-15-1b-fixes-1.patch" size=3273 sha256="57e31beebfb16021a34337d02a96b5bbb6650278261e570e64e1ffa11308303d"
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/libmad
+    mkdir -p "$build"
+    tar -xf /sources/libmad-0.15.1b.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    patch --batch --forward --fuzz=0 -p1 -i /sources/0001-libmad-0-15-1b-fixes-1.patch
+    sed "s@AM_CONFIG_HEADER@AC_CONFIG_HEADERS@g" -i configure.ac
+    touch NEWS AUTHORS ChangeLog
+    autoreconf -fi
+    ./configure --prefix=/usr --disable-static
+    make
+    # Test note from canopa-linux: The book gives no runnable upstream target; no upstream passes claimed. Installed public API and/or actual stream processing required.
+    make DESTDIR="$DESTDIR" install
+    install -dm755 "$DESTDIR/usr/lib/pkgconfig"
+    cat > "$DESTDIR/usr/lib/pkgconfig/mad.pc" <<'PC'
+    prefix=/usr
+    exec_prefix=${prefix}
+    libdir=${exec_prefix}/lib
+    includedir=${prefix}/include
+
+    Name: mad
+    Description: MPEG audio decoder
+    Requires:
+    Version: 0.15.1b
+    Libs: -L${libdir} -lmad
+    Cflags: -I${includedir}
+    PC
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/libmad/COPYING"
+    install -Dm644 COPYRIGHT "$DESTDIR/usr/share/licenses/libmad/COPYRIGHT"
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

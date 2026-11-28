@@ -4,13 +4,12 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1785020400 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "system/filesystem"
-        package "build/seed-kernel"
-        package "cps://canopa/system/gawk"
-        package "cps://canopa/library/zlib"
-        package "cps://canopa/library/zstd"
-        package "cps://canopa/devel/dejagnu"
+        package "build/base" bootstrap=#true
+        package "system/gawk"
+        package "library/zlib"
+        package "library/zstd"
+        package "devel/dejagnu"
     }
     version "2.47-3" upstream-version="2.47"
     option FULL_TESTS "0"

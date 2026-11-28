@@ -1,0 +1,79 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/c-ares 1.34.9-1 (BLFS 13.1-systemd,
+// batch network-library-foundation). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/basicnet/c-ares.html#c-ares
+build architecture="x86_64" epoch=1792463539 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "devel/cmake"
+    }
+    version "1.34.9-1" upstream-version="1.34.9"
+    manifest "package.kdl" sha256="e5edb356fc1c2162bfd4f384a05c90dd56d4b727ff42d6bf1f883573dea84ad2"
+    manifest "apps-c-ares.kdl" sha256="9102277ea5b6afe761b71f0470e27273a5c707b2f8666975c1cd87826ab66342"
+    source "c-ares-1.34.9.tar.gz" size=1083895 sha256="9364b70a12eb59a06830fb488d9357f90100dff0d98b23ea3593a183d43e6f2f" {
+        url "https://github.com/c-ares/c-ares/releases/download/v1.34.9/c-ares-1.34.9.tar.gz"
+    }
+    source "googletest-1.17.0.tar.gz" size=885595 sha256="65fab701d9829d38cb77c14acdc431d2108bfdbf8979e40eb8ae567edf10b27c" {
+        url "https://codeload.github.com/google/googletest/tar.gz/refs/tags/v1.17.0"
+    }
+    script """
+    set -o pipefail
+    mkdir -p /build/evidence
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/basicnet/c-ares.html#c-ares
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/c-ares
+    mkdir -p "$build"
+    tar -xf /sources/c-ares-1.34.9.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    # The advisory source has an optional suite, beyond the book's no-suite note.
+    # Build the pinned GoogleTest dependency in a private prefix, without downloads.
+    tools=/home/builder/canopa-network-test-tools
+    test ! -e "$tools"
+    test ! -e /home/builder/canopa-network-googletest
+    install -dm755 /home/builder/canopa-network-googletest
+    tar -xf /sources/googletest-1.17.0.tar.gz -C /home/builder/canopa-network-googletest --strip-components=1
+    cmake -S /home/builder/canopa-network-googletest -B /home/builder/canopa-network-googletest/build -D CMAKE_INSTALL_PREFIX="$tools" -D CMAKE_BUILD_TYPE=Release -D BUILD_SHARED_LIBS=OFF -D INSTALL_GTEST=ON
+    cmake --build /home/builder/canopa-network-googletest/build -j2
+    cmake --install /home/builder/canopa-network-googletest/build
+    find "$tools" -type f -exec sha256sum {} + > "/build/evidence/private-googletest-guards.txt"
+    mkdir build
+    cd build
+    cmake -D CMAKE_INSTALL_PREFIX=/usr -D CMAKE_PREFIX_PATH="$tools" -D CARES_BUILD_TESTS=ON ..
+    make
+    ctest --show-only=json-v1 > "/build/evidence/ctest-declared.json"
+    ./bin/arestest --gtest_list_tests > "/build/evidence/gtest-declared-tests.txt"
+    status=0
+    run_test env GTEST_OUTPUT="xml:$build/arestest-results.xml" ctest --output-on-failure --output-junit "$build/ctest-results.xml" || status=$?
+    cp Testing/Temporary/LastTest.log "/build/evidence/ctest-full.log"
+    cp "$build/ctest-results.xml" "$build/arestest-results.xml" "/build/evidence/"
+    test "$status" -eq 0
+    make DESTDIR="$DESTDIR" install
+    cd "$build"
+    for license in LICENSE LICENSES LICENSE.* LICENCE LICENCE.* COPYING COPYING.* Copyright COPYRIGHT COPYRIGHT.* NOTICE NOTICE.*; do
+     [[ -f "$license" ]] || continue
+     install -Dm644 "$license" "$DESTDIR/usr/share/licenses/c-ares/${license##*/}"
+    done
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

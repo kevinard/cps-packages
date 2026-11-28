@@ -4,9 +4,8 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1745150987 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "system/filesystem"
-        package "build/seed-kernel"
+        package "build/base" bootstrap=#true
     }
     version "3.3-1" upstream-version="3.3"
     manifest "package.kdl" sha256="c89b956b271c63ab5055e1013d20e8f3e1ad193a176304299b3a9dab7b25bb58"

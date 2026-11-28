@@ -1,0 +1,14 @@
+schema-version 1 kind="package-manifest"
+package "library/upower" publisher="canopa" summary="upower from BLFS 13.1-systemd (library)" license="NOASSERTION" homepage="https://www.linuxfromscratch.org/blfs/" {
+    collect "usr/share/gir-1.0/**" facet="devel"
+    collect "usr/include/**"
+    collect "usr/lib/*"
+    collect "usr/lib/girepository-1.0/**"
+    collect "usr/lib/pkgconfig/**"
+    collect "usr/lib/udev/**"
+    collect "usr/share/dbus-1/**"
+    collect "usr/share/installed-tests/**"
+    collect "usr/share/licenses/**"
+    collect "usr/share/locale/**"
+    collect "usr/share/polkit-1/**"
+}

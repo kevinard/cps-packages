@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/talloc" publisher="canopa" summary="Hierarchical memory pool library" license="LGPL-3.0-or-later" homepage="https://talloc.samba.org/" {
+    collect "usr/**"
+}

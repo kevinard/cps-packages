@@ -1,0 +1,50 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/giflib 6.1.3-1 (BLFS 13.1-systemd,
+// batch extended-libraries). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/giflib.html#giflib
+build architecture="x86_64" epoch=1776014247 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+    }
+    version "6.1.3-1" upstream-version="6.1.3"
+    manifest "package.kdl" sha256="371eedce4ffb215b982799a14af3db793981bc37f33e7e988f7155c087782573"
+    manifest "apps-giflib.kdl" sha256="7ca9edb5bcc161934dc40faaa628f73339788289a3d53f996bcf0ceeb9a1c988"
+    source "giflib-6.1.3.tar.gz" size=470579 sha256="b65b66b99f0424b93525f987386f22fc5efb9da2bfc92ad4a532249aaffbab0e" {
+        url "https://sourceforge.net/projects/giflib/files/giflib-6.1.3.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Stage installation in a CPS prototype and retain upstream test outcomes.
+    export LC_ALL=C.UTF-8
+    cd /sources
+    build=/build/giflib
+    mkdir -p "$build"
+    tar -xf giflib-6.1.3.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    make
+    run_test make check
+    make DESTDIR="$DESTDIR" PREFIX=/usr DOCDIR=/usr/share/doc/giflib-6.1.3 install
+    unlink "$DESTDIR/usr/lib/libgif.a"
+    find "$DESTDIR" -name "*.la" -delete
+    if [[ -f $DESTDIR/usr/share/info/dir ]]; then unlink "$DESTDIR/usr/share/info/dir"; fi
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

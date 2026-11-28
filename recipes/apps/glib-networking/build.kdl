@@ -1,0 +1,51 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/glib-networking 2.80.1-1 (BLFS 13.1-systemd,
+// batch wayfire-plugins-extra). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/basicnet/glib-networking.html#glib-networking
+build architecture="x86_64" epoch=1785542400 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "system/ca-certificates"
+        package "library/glib"
+        package "apps/glib"
+        package "library/gnutls"
+        package "apps/gnutls"
+        package "apps/gsettings-desktop-schemas"
+        package "system/make-ca"
+        package "library/pkgconf"
+    }
+    version "2.80.1-1" upstream-version="2.80.1"
+    manifest "package.kdl" sha256="e54f8a4ca5d4aa7843d5bbfa020b7c80548f20f07bc1cd1052498eb207394d29"
+    script """
+    set -o pipefail
+    # BLFS 13.1-systemd GLib Networking with GnuTLS and GNOME proxy settings.
+    # TODO(import): needs an input that existed only in the canopa-linux VM
+    source /canopa/inputs/wayfire-plugins-build-common.sh
+    begin_release system/glib-networking glib-networking-2.80.1.tar.xz \\
+        b80e2874157cd55071f1b6710fa0b911d5ac5de106a9ee2a4c9c7bee61782f8e "${BASH_SOURCE[0]}"
+    pkg-config --exact-version=50.1 gsettings-desktop-schemas
+    prepare_builder_tree
+    build_meson -Dlibproxy=disabled
+    require_meson_suite
+    stage_meson
+    verify_source source-after.json
+    finish_release COPYING LICENSE_EXCEPTION
+    gio-querymodules /usr/lib/gio/modules
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "library/perl-test-differences" publisher="canopa" summary="Perl Test::Differences module" license="Artistic-1.0-Perl OR GPL-1.0-or-later" homepage="https://metacpan.org/release/Test-Differences" {
+    require "devel/perl"
+    require "library/perl-capture-tiny"
+    require "library/perl-text-diff"
+    dir "usr/lib/perl5/5.44/core_perl" mode="0755"
+    collect "usr/**"
+}

@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "apps/xcursor-themes" publisher="canopa" summary="Xorg xcursor-themes application/font collection member" license="LicenseRef-xcursor-themes-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/xcursor-themes.html#xcursor-themes" {
+    collect "usr/**"
+}

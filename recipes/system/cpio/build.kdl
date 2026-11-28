@@ -1,0 +1,59 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/cpio 2.15-1 (BLFS 13.1-systemd,
+// batch first-batch). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+build architecture="x86_64" epoch=1705233429 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+    }
+    version "2.15-1" upstream-version="2.15"
+    manifest "package.kdl" sha256="f52117736d27c0e931412f51163bc02eea615a166fffd8e91dca37be617fc44e"
+    source "cpio-2.15.tar.bz2" size=1651320 sha256="937610b97c329a1ec9268553fb780037bcfff0dcffe9725ebc4fd9c1aa9075db" {
+        url "https://ftpmirror.gnu.org/cpio/cpio-2.15.tar.bz2"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Installation uses a CPS prototype; machine state is excluded.
+    export LC_ALL=C.UTF-8
+    cd /sources
+    build=/build/cpio
+    mkdir -p "$build"
+    tar -xf cpio-2.15.tar.bz2 -C "$build" --strip-components=1
+    cd "$build"
+    # BLFS workaround for GCC >= 15 function-pointer prototype checks.
+    sed -e "/^extern int (\\*xstat)/s/()/(const char * restrict,  struct stat * restrict)/" -i src/extern.h
+    sed -e "/^int (\\*xstat)/s/()/(const char * restrict,  struct stat * restrict)/" -i src/global.c
+    ./configure --prefix=/usr --enable-mt --with-rmt=/usr/libexec/rmt
+    make
+    makeinfo --html -o doc/html doc/cpio.texi
+    makeinfo --html --no-split -o doc/cpio.html doc/cpio.texi
+    makeinfo --plaintext -o doc/cpio.txt doc/cpio.texi
+    run_test make check
+    make DESTDIR="$DESTDIR" install
+    install -d -m755 "$DESTDIR/usr/share/doc/cpio-2.15/html"
+    install -m644 doc/html/* "$DESTDIR/usr/share/doc/cpio-2.15/html"
+    install -m644 doc/cpio.{html,txt} "$DESTDIR/usr/share/doc/cpio-2.15"
+    find "$DESTDIR" -name '*.la' -delete
+    if [[ -f $DESTDIR/usr/share/info/dir ]]; then
+        unlink "$DESTDIR/usr/share/info/dir"
+    fi
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

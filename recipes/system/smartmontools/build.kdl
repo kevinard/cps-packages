@@ -1,0 +1,60 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/smartmontools 7.5-1 (BLFS 13.1-systemd,
+// batch security-tools). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/smartmontools.html#smartmontools
+build architecture="x86_64" epoch=1745999025 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/systemd"
+    }
+    version "7.5-1" upstream-version="7.5"
+    manifest "package.kdl" sha256="b394a1eaf4da4926029e09e191367cd94ed7c01d54b5dac5845c94094040b613"
+    source "smartmontools-7.5.tar.gz" size=1122317 sha256="690b83ca331378da9ea0d9d61008c4b22dde391387b9bbad7f29387f2595f76e" {
+        url "https://downloads.sourceforge.net/smartmontools/smartmontools-7.5.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/smartmontools.html#smartmontools
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/smartmontools
+    mkdir -p "$build"
+    tar -xf /sources/smartmontools-7.5.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    ./configure --prefix=/usr --sysconfdir=/etc --docdir=/usr/share/doc/smartmontools-7.5
+    make
+    make DESTDIR="$DESTDIR" install
+    install -dm755 "$DESTDIR/usr/lib/systemd/system-preset"
+    printf '%s\\n' 'disable smartd.service' > "$DESTDIR/usr/lib/systemd/system-preset/90-canopa-smartd.preset"
+    # /var is runtime state. Its directories are created by the service at runtime.
+    if [[ -d "$DESTDIR/var" ]]; then
+     test -z "$(find "$DESTDIR/var" -type f -print -quit)"
+     rm -rf "$DESTDIR/var"
+    fi
+    # Test note from canopa-linux: This package does not come with a test suite (BLFS13.1). Installed read-only CLI and configuration checks are recorded separately.
+    for license in LICENSE LICENSE.* LICENCE COPYING COPYING.* Copyright COPYRIGHT; do
+     [[ -f "$license" ]] || continue
+     install -Dm644 "$license" "$DESTDIR/usr/share/licenses/smartmontools/${license##*/}"
+    done
+    find "$DESTDIR" -name '*.la' -delete
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

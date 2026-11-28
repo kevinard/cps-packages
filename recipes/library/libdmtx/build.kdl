@@ -1,0 +1,113 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/libdmtx 0.7.8-1 (BLFS 13.1-systemd,
+// batch content-tools-foundation). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/kde/libdmtx.html#libdmtx
+build architecture="x86_64" epoch=1743111890 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "devel/cmake"
+    }
+    version "0.7.8-1" upstream-version="0.7.8"
+    manifest "package.kdl" sha256="38c59972e2980afb20de0c647247937acb951c330f4ed5cd655f77a21420d2d4"
+    source "libdmtx-0.7.8.tar.gz" size=795008 sha256="2394bf1d1d693a5a4ca3cfcc1bb28a4d878bdb831ea9ca8f3d5c995d274bdc39" {
+        url "https://github.com/dmtx/libdmtx/archive/v0.7.8/libdmtx-0.7.8.tar.gz"
+    }
+    script """
+    set -o pipefail
+    mkdir -p /build/evidence
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/libdmtx
+    mkdir -p "$build"
+    tar -xf /sources/libdmtx-0.7.8.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    sed -i 's/3.5/3.10/' CMakeLists.txt
+    # Match the release Autoconf header/function checks in the CMake build.
+    # Without these, dmtxTimeAdd uses the generic one-second clock precision.
+    python3 - <<'CLOCK_FEATURES'
+    from pathlib import Path
+    p=Path('CMakeLists.txt');s=p.read_text();needle='project(DMTX VERSION 0.7.8 LANGUAGES C)'
+    assert s.count(needle)==1
+    checks="\"\"
+
+    include(CheckIncludeFile)
+    include(CheckSymbolExists)
+    check_include_file(sys/time.h HAVE_SYS_TIME_H)
+    check_symbol_exists(gettimeofday sys/time.h HAVE_GETTIMEOFDAY)
+    if(HAVE_SYS_TIME_H AND HAVE_GETTIMEOFDAY)
+      add_compile_definitions(HAVE_SYS_TIME_H=1 HAVE_GETTIMEOFDAY=1)
+    endif()
+    "\"\"
+    p.write_text(s.replace(needle,needle+checks))
+    CLOCK_FEATURES
+    cmake -S . -B build -D CMAKE_INSTALL_PREFIX=/usr -D BUILD_TESTING=ON
+    make -C build
+    cat > "$build/guard-original-test-sources.py" <<'ORIGINAL_TEST_GUARD'
+    from pathlib import Path
+    import argparse,hashlib,json,os,tarfile
+    p=argparse.ArgumentParser();p.add_argument('archive');p.add_argument('build');p.add_argument('output');p.add_argument('--after',action='store_true');p.add_argument('--book-autoreconf',action='store_true');a=p.parse_args();root=Path(a.build);records=[]
+    with tarfile.open(a.archive) as t:
+     for m in t.getmembers():
+      parts=Path(m.name).parts[1:]
+      if not parts or parts[0] not in {'tests','test','unitTests','test-driver'}:continue
+      rel=Path(*parts);current=root/rel
+      if m.isfile():
+       expected=hashlib.sha256(t.extractfile(m).read()).hexdigest();actual=hashlib.sha256(current.read_bytes()).hexdigest()
+       if a.book_autoreconf and str(rel) in {'test-driver','tests/Makefile.in'}:
+        records.append({'path':str(rel),'kind':'book_regenerated_helper','original_release_sha256':expected,'sha256':actual,'reason':'The exact book autoreconf -fiv command regenerates Automake build/test harness files; original test assertions and fixtures remain guarded.'})
+       else:
+        assert actual==expected,(str(rel),actual,expected)
+        records.append({'path':str(rel),'kind':'file','sha256':expected})
+      elif m.issym():
+       assert current.is_symlink() and os.readlink(current)==m.linkname,str(rel)
+       records.append({'path':str(rel),'kind':'symlink','target':m.linkname})
+    assert records
+    if a.after:
+     baseline=json.loads((Path(a.output).parent/'test-source-guard-before.json').read_text());assert records==baseline['original_release_test_inputs'],'Source/test inputs changed during the original complete target'
+    record={'phase':'after complete upstream target' if a.after else 'before complete upstream target','original_release_test_inputs':records,'regular_files':sum(e['kind']=='file' for e in records),'symlinks':sum(e['kind']=='symlink' for e in records),'all_match_locked_original_release':True}
+    out=Path(a.output);assert not out.exists(),out;out.write_text(json.dumps(record,indent=2)+'\\n');print('Original release test-source guard:',record['regular_files'],'files and',record['symlinks'],'symlinks match.')
+    ORIGINAL_TEST_GUARD
+    python3 "$build/guard-original-test-sources.py" /sources/libdmtx-0.7.8.tar.gz "$build" "/build/evidence/test-source-guard-before.json"
+    ctest --test-dir build --show-only=json-v1 > "$build/ctest-declared-tests.json"
+    run_test env CTEST_OUTPUT_ON_FAILURE=1 CTEST_PARALLEL_LEVEL=2 ctest --test-dir build --output-on-failure -j2
+    cat > "$build/review_ctest_result.py" <<'REVIEW_CTEST'
+    from pathlib import Path
+    from collections import Counter
+    import json,re,sys
+    root,raw,output=sys.argv[1:];root=Path(root);declared=json.loads((root/'ctest-declared-tests.json').read_text())['tests'];names=[e['name'] for e in declared];assert names and len(set(names))==len(names)
+    text=Path(raw).read_text(errors='replace');rows=re.findall(r'^\\s*\\d+/\\d+\\s+Test\\s+#\\d+:\\s+(\\S+)\\s+\\.{2,}\\s+(Passed|\\*\\*\\*Failed|\\*\\*\\*Not Run|\\*\\*\\*Timeout|Skipped)',text,re.M)
+    assert Counter(n for n,s in rows)==Counter(names),(names,rows)
+    assert all(s=='Passed' for n,s in rows),rows
+    assert re.search(r'^100% tests passed(?:, 0 tests failed)? out of '+str(len(names))+r'[ \\t]*$',text,re.M)
+    record={'declared_tests':names,'completed_tests':[{'name':n,'result':s} for n,s in rows],'counts':{'TOTAL':len(rows),'PASS':len(rows),'FAIL':0,'SKIP':0},'scope':'Exact multiset equality of the unfiltered configured CTest target and completed printed target records. All declared drivers pass.'}
+    Path(output).write_text(json.dumps(record,indent=2)+'\\n');print(json.dumps(record,indent=2))
+    REVIEW_CTEST
+    python3 "$build/review_ctest_result.py" "$build" "/build/evidence/tests-1.log" "/build/evidence/ctest-result.json"
+    install -m644 "$build/ctest-declared-tests.json" "/build/evidence/"
+    python3 "$build/guard-original-test-sources.py" /sources/libdmtx-0.7.8.tar.gz "$build" "/build/evidence/test-source-guard-after.json" --after
+    make -C build DESTDIR="$DESTDIR" install
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/libdmtx/LICENSE"
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

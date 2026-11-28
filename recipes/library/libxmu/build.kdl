@@ -1,0 +1,68 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/libxmu 1.3.1-1 (BLFS 13.1-systemd,
+// batch xorg-libraries). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7lib.html#xorg7-lib
+build architecture="x86_64" epoch=1769653118 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/glib"
+        package "apps/glib"
+        package "library/libx11"
+        package "library/libxext"
+        package "library/libxt"
+        package "devel/util-macros"
+        package "devel/xorg-build-config"
+        package "devel/xorgproto"
+    }
+    version "1.3.1-1" upstream-version="1.3.1"
+    manifest "package.kdl" sha256="79e7dd37cca40aaed7b96997bd5e3afb69d2210cbf1f7606111d75f84c09d2fb"
+    source "libXmu-1.3.1.tar.xz" size=374032 sha256="81a99e94c4501e81c427cbaa4a11748b584933e94b7a156830c3621256857bc4" {
+        url "https://www.x.org/pub/individual/lib/libXmu-1.3.1.tar.xz"
+    }
+    script """
+    set -o pipefail
+    mkdir -p /build/evidence
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    source /etc/profile.d/xorg.sh
+    cd /sources
+    build=/build/libxmu
+    mkdir -p "$build"
+    tar -xf /sources/libXmu-1.3.1.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    ./configure $XORG_CONFIG --docdir="$XORG_PREFIX/share/doc/libXmu-1.3.1"
+    make
+    status=0
+    run_test make check || status=$?
+    printf '%s\\n' "$status" > "/build/evidence/upstream-exit-status.txt"
+    find . -type f \\( -name test-suite.log -o -name '*.trs' -o -name '*.log' \\) -print0 | tar --null -T - -cJf "/build/evidence/automake-full-logs.tar.xz"
+    test "$status" -eq 0
+    make DESTDIR="$DESTDIR" install
+    cd "$build"
+    for license in LICENSE LICENSE.* LICENSE-* LICENCE LICENCE.* COPYING COPYING.* COPYING-* Copyright COPYRIGHT COPYRIGHT.* NOTICE NOTICE.*;do
+     [[ -f "$license" ]] || continue
+     install -Dm644 "$license" "$DESTDIR/usr/share/licenses/libxmu/${license##*/}"
+    done
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

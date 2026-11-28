@@ -1,0 +1,68 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/libsndfile 1.2.2-1 (BLFS 13.1-systemd,
+// batch audio-processing-foundation). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/multimedia/libsndfile.html#libsndfile
+build architecture="x86_64" epoch=1691918536 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/flac"
+        package "apps/flac"
+        package "library/libogg"
+        package "library/libvorbis"
+        package "library/opus"
+        package "library/speex"
+        package "apps/speex"
+    }
+    version "1.2.2-1" upstream-version="1.2.2"
+    manifest "package.kdl" sha256="903a6dc2d06673df145ca292d8944cee06a8cbd1f8b34efb33ba4fd142193fff"
+    manifest "apps-libsndfile-tools.kdl" sha256="73e66b87edc5266faea88801778b99d3eb4525a54a57e61bcd86ea142ccb0b05"
+    source "libsndfile-1.2.2.tar.xz" size=730760 sha256="3799ca9924d3125038880367bf1468e53a1b7e3686a934f098b7e1d286cdb80e" {
+        url "https://github.com/libsndfile/libsndfile/releases/download/1.2.2/libsndfile-1.2.2.tar.xz"
+    }
+    script """
+    set -o pipefail
+    mkdir -p /build/evidence
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/multimedia/libsndfile.html#libsndfile
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/libsndfile
+    mkdir -p "$build"
+    tar -xf /sources/libsndfile-1.2.2.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    sed -i '/typedef enum/,/bool ;/d' src/ALAC/alac_{en,de}coder.c
+    ./configure --prefix=/usr --docdir=/usr/share/doc/libsndfile-1.2.2
+    make
+    # Exact book exception: recent Opus fails these legacy quality expectations.
+    sed '/ogg_opus/,+1s/HAVE_[A-Z_]*/0/' -i tests/lossy_comp_test.c
+    cp tests/lossy_comp_test.c "/build/evidence/book-adjusted-lossy-comp-test.c"
+    run_test make check
+    find . -type f \\( -name test-suite.log -o -name '*.trs' -o -path './tests/*.log' \\) -print0 | tar --null -T - -cJf "/build/evidence/automake-full-logs.tar.xz"
+    make DESTDIR="$DESTDIR" install
+    cd "$build"
+    for license in LICENSE LICENSES LICENSE.* LICENCE LICENCE.* COPYING COPYING.* Copyright COPYRIGHT COPYRIGHT.* NOTICE NOTICE.*; do
+     [[ -f "$license" ]] || continue
+     install -Dm644 "$license" "$DESTDIR/usr/share/licenses/libsndfile/${license##*/}"
+    done
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

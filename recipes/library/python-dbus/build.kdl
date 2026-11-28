@@ -1,0 +1,92 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/dbus-python 1.4.0-1 (BLFS 13.1-systemd,
+// batch desktop-accessibility-foundation). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/python-modules.html#dbus-python
+build architecture="x86_64" epoch=1741890405 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/dbus"
+        package "system/dbus"
+        package "library/glib"
+        package "apps/glib"
+        package "library/python-meson-python"
+        package "devel/patchelf"
+        package "library/pkgconf"
+        package "library/python-gobject"
+    }
+    version "1.4.0-1" upstream-version="1.4.0"
+    manifest "package.kdl" sha256="8c2da1a19afc5ac5b3d61d87d33ab24d6a9273e6d46a99fcecffc49afc29f414"
+    source "dbus-python-1.4.0.tar.xz" size=168268 sha256="c36b28f10ffcc8f1f798aca973bcc132f91f33eb9b6b8904381b4077766043d5" {
+        url "https://dbus.freedesktop.org/releases/dbus-python/dbus-python-1.4.0.tar.xz"
+    }
+    source "0001-dbus-python-1-4-0-9b862b9fa6953aedc608813bc722f19f536d4fb5-python315-weakref.patch" size=5067 sha256="463be3221dc8fc6828d89aad92324f21e824ebdd69f080cc3833a9d1a1c3e932"
+    script """
+    set -o pipefail
+    mkdir -p /build/evidence
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_build() { "$@"; }
+    run_test() { "$@"; }
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    ulimit -c 0
+    cd /sources
+    weakref_patch=0001-dbus-python-1-4-0-9b862b9fa6953aedc608813bc722f19f536d4fb5-python315-weakref.patch
+    build=/build/dbus-python
+    mkdir -p "$build"
+    tar -xf /sources/dbus-python-1.4.0.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    patch_evidence="/build/evidence/python315-weakref-patch.log"
+    patch --batch --fuzz=0 --no-backup-if-mismatch -Np1 -i "/sources/$weakref_patch" > "$patch_evidence"
+    # TODO(import): needs an input that existed only in the canopa-linux VM
+    export CANOPA_DESKTOP_TEST_PREFIX=/canopa/bootstrap/desktop-accessibility-tests
+    # TODO(import): needs an input that existed only in the canopa-linux VM
+    private_python=$(python3 -c 'import sysconfig; print(sysconfig.get_path("purelib", vars={"base":"/canopa/bootstrap/desktop-accessibility-tests/python","platbase":"/canopa/bootstrap/desktop-accessibility-tests/python"}))')
+    # TODO(import): needs an input that existed only in the canopa-linux VM
+    export PYTHONPATH="/canopa/inputs:$private_python${PYTHONPATH:+:$PYTHONPATH}"
+    export PYTEST_PLUGINS=desktop_original_pytest_observer
+    export CANOPA_ORIGINAL_PYTEST_EVIDENCE="$build/original-pytest-observations"
+    run_build mkdir -p "$CANOPA_ORIGINAL_PYTEST_EVIDENCE"
+    run_build pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" dbus-python
+    # The printed tests exercise the installed distribution; expose precisely this stage.
+    # TODO(import): installs into the build root, which is read-only in CPS;
+    # build the bootstrap half as its own recipe or point the build at $DESTDIR.
+    cp -a "$DESTDIR"/. /
+    status=0
+    run_test env DBUS_TOP_SRCDIR="$PWD" PYTHON=python3 dbus-run-session test/run-test.sh || status=$?
+    printf '%s\\n' "$status" > "/build/evidence/upstream-exit-status.txt"
+    if test -d "$CANOPA_ORIGINAL_PYTEST_EVIDENCE"; then
+     tar -C "$CANOPA_ORIGINAL_PYTEST_EVIDENCE" -czf "/build/evidence/original-pytest-observations.tar.gz" .
+    fi
+    test "$status" -eq 0
+    cd "$build"
+    printf '%s\\n' \\
+     '9dad637926bd1da1f9d7f94caa39fe8ddfcf4b8b4d303443e16286a094c61a19  dbus_bindings/conn-internal.h' \\
+     '86faf3395e4c2cc84802bb1c6ddfcb098a91ca2b2c663a9f84cd6472435acfd9  dbus_bindings/conn.c' \\
+     'df098ff850d35a708c4af1ffec7dca881b2d2283cd847f0c916f13bfa6d2a202  dbus_bindings/server.c' \\
+     | sha256sum -c - >> "$patch_evidence"
+    patch --batch --fuzz=0 --no-backup-if-mismatch -Rp1 -i "/sources/$weakref_patch" >> "$patch_evidence"
+    # TODO(import): needs an input that existed only in the canopa-linux VM
+    python3 -B /canopa/inputs/install-desktop-original-notices.py dbus-python "$build" "$DESTDIR" "/build/evidence/installed-notices.json"
+    find "$DESTDIR" -name '*.la' -delete
+    find "$DESTDIR" -type d -name __pycache__ -prune -exec rm -rf {} +
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

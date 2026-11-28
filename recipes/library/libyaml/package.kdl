@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/libyaml" publisher="canopa" summary="YAML parser and emitter library" license="MIT" homepage="https://pyyaml.org/wiki/LibYAML" {
+    collect "usr/**"
+}

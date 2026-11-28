@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/python-pyproject-metadata" publisher="canopa" summary="Standards-based Python project metadata validation" license="MIT" homepage="https://github.com/pypa/pyproject-metadata" {
+    require "library/python"
+    require "devel/python"
+    require "library/python-packaging"
+    collect "usr/**"
+}

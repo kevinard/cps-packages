@@ -1,0 +1,14 @@
+schema-version 1 kind="package-manifest"
+package "apps/sharutils" publisher="canopa" summary="Portable shell archives and UU/Base64 encoding tools" license="GPL-3.0-or-later AND LGPL-3.0-or-later AND BSD-3-Clause" homepage="https://www.gnu.org/software/sharutils/" {
+    require "system/glibc"
+    require "system/bash"
+    require "system/coreutils"
+    require "system/sed"
+    require "system/grep"
+    require "system/gzip"
+    require "library/bzip2"
+    require "system/bzip2"
+    require "library/xz"
+    require "system/xz"
+    collect "usr/**"
+}

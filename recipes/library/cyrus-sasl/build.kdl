@@ -1,0 +1,78 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/cyrus-sasl 2.1.28-1 (BLFS 13.1-systemd,
+// batch authentication). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/cyrus-sasl.html#cyrus-sasl
+build architecture="x86_64" epoch=1645222630 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/libxcrypt"
+        package "library/lmdb"
+        package "apps/lmdb"
+        package "library/openssl"
+        package "system/openssl"
+    }
+    version "2.1.28-1" upstream-version="2.1.28"
+    manifest "package.kdl" sha256="296d221b66ad1411c6bfdd085e65f279022703e42861834a8157cb894a795802"
+    manifest "system-cyrus-sasl.kdl" sha256="952e84601f83f2fec412b20c924ce795a2d150499fcf0d1173bad130cc82abe2"
+    source "cyrus-sasl-2.1.28.tar.gz" size=4034803 sha256="7ccfc6abd01ed67c1a0924b353e526f1b766b21f42d4562ee635a8ebfc5bb38c" {
+        url "https://github.com/cyrusimap/cyrus-sasl/releases/download/cyrus-sasl-2.1.28/cyrus-sasl-2.1.28.tar.gz"
+    }
+    source "0001-cyrus-sasl-2-1-28-gcc15-fixes-1.patch" size=24555 sha256="e0b9039f14dc4c17f7b36210d7e9c0cf31317afe940b4f0d48a0ec2351be1928"
+    source "blfs-systemd-units-20251204.tar.xz" size=10760 sha256="5d53c011c69219d62cf9abd796010064e0d27877ee41a606adf1e22465c9ebe0" {
+        url "https://www.linuxfromscratch.org/blfs/downloads/13.1-systemd/blfs-systemd-units-20251204.tar.xz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Stage installation in a CPS prototype and retain upstream test outcomes.
+    export LC_ALL=C.UTF-8
+    cd /sources
+    build=/build/cyrus-sasl
+    mkdir -p "$build"
+    tar -xf cyrus-sasl-2.1.28.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    patch --batch --forward --fuzz=0 -p1 -i /sources/0001-cyrus-sasl-2-1-28-gcc15-fixes-1.patch
+    autoreconf -fiv
+    sed '/saslint/a #include <time.h>' -i lib/saslutil.c
+    sed '/plugin_common/a #include <time.h>' -i plugins/cram.c
+    ./configure --prefix=/usr --sysconfdir=/etc --enable-auth-sasldb --with-dblib=lmdb --with-dbpath=/var/lib/sasl/sasldb2 --with-sphinx-build=no --with-saslauthd=/var/run/saslauthd
+    make
+    # Test note from canopa-linux: BLFS: no upstream suite for the selected non-GSSAPI configuration. SASL mechanism discovery and an isolated sasldb round trip are checked separately.
+    make DESTDIR="$DESTDIR" install
+    install -dm755 "$DESTDIR/usr/share/doc/cyrus-sasl-2.1.28/html"
+    install -m644 saslauthd/LDAP_SASLAUTHD "$DESTDIR/usr/share/doc/cyrus-sasl-2.1.28"
+    install -m644 doc/legacy/*.html "$DESTDIR/usr/share/doc/cyrus-sasl-2.1.28/html"
+    mkdir units
+    tar -xf /sources/blfs-systemd-units-20251204.tar.xz -C units --strip-components=1
+    # Install the book's unit files directly: its Make target runs tmpfiles
+    # against the active root even when DESTDIR is set.
+    install -Dm644 units/blfs/default/saslauthd "$DESTDIR/etc/default/saslauthd"
+    install -Dm644 units/blfs/tmpfiles/saslauthd.conf "$DESTDIR/usr/lib/tmpfiles.d/saslauthd.conf"
+    install -Dm644 units/blfs/units/saslauthd.service "$DESTDIR/usr/lib/systemd/system/saslauthd.service"
+    install -dm755 "$DESTDIR/usr/lib/tmpfiles.d"
+    printf '%s\\n' 'd /var/lib/sasl 0700 root root -' 'd /run/saslauthd 0755 root root -' > "$DESTDIR/usr/lib/tmpfiles.d/cyrus-sasl.conf"
+    rm -rf "$DESTDIR/var"
+    # Services are packaged for disposable integration tests; leave them disabled.
+    if [[ -d $DESTDIR/etc/systemd/system ]]; then find "$DESTDIR/etc/systemd/system" -type l -delete; fi
+    find "$DESTDIR" -name "*.la" -delete
+    if [[ -f $DESTDIR/usr/share/info/dir ]]; then unlink "$DESTDIR/usr/share/info/dir"; fi
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

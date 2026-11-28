@@ -1,0 +1,56 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/libnl 3.12.0-1 (BLFS 13.1-systemd,
+// batch library-foundation). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/basicnet/libnl.html
+build architecture="x86_64" epoch=1764882696 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+    }
+    version "3.12.0-1" upstream-version="3.12.0"
+    manifest "package.kdl" sha256="ebbc0ee804122c6d80ef26d2247e3718c96edf899b3215200599d48dd1c0caa3"
+    manifest "system-libnl-tools.kdl" sha256="e9790324cc487fd6b3031429341e7592deda6843f771cb1647ab0996cba9616f"
+    source "libnl-3.12.0.tar.gz" size=1191546 sha256="fc51ca7196f1a3f5fdf6ffd3864b50f4f9c02333be28be4eeca057e103c0dd18" {
+        url "https://github.com/thom311/libnl/releases/download/libnl3_12_0/libnl-3.12.0.tar.gz"
+    }
+    source "libnl-doc-3.12.0.tar.gz" size=4443189 sha256="a4f9813fe769cd82a67e0be94296a9eafe14e0c3ca1dd198331e3ee6db25c1a1" {
+        url "https://github.com/thom311/libnl/releases/download/libnl3_12_0/libnl-doc-3.12.0.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Stage installation in a CPS prototype; retain upstream test output.
+    export LC_ALL=C.UTF-8
+    cd /sources
+    build=/build/libnl
+    mkdir -p "$build"
+    tar -xf libnl-3.12.0.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    ./configure --prefix=/usr --sysconfdir=/etc --disable-static
+    make
+    run_test make check
+    make DESTDIR="$DESTDIR" install
+    mkdir -vp "$DESTDIR/usr/share/doc/libnl-3.12.0"
+    tar -xf /sources/libnl-doc-3.12.0.tar.gz --strip-components=1 --no-same-owner \\
+        -C "$DESTDIR/usr/share/doc/libnl-3.12.0"
+    find "$DESTDIR" -name "*.la" -delete
+    if [[ -f $DESTDIR/usr/share/info/dir ]]; then unlink "$DESTDIR/usr/share/info/dir"; fi
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

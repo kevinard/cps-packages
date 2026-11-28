@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/libsndfile" publisher="canopa" summary="Audio file format library and conversion tools (library)" license="LGPL-2.1-or-later" homepage="https://libsndfile.github.io/libsndfile/" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/doc/**"
+    collect "usr/share/licenses/**"
+}

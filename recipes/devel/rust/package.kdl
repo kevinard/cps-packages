@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "devel/rust" publisher="canopa" summary="Source-built Rust1.97 compiler, Cargo and standard library using shared system LLVM22" license="LicenseRef-rust-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/rust.html#rust" {
+    require "system/bash"
+    collect "etc/*"
+    collect "opt/**"
+    collect "usr/**"
+    collect "etc/profile.d/**" preserve=#true
+}

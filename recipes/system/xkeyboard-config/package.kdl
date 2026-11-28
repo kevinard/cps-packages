@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "system/xkeyboard-config" publisher="canopa" summary="Xorg xkeyboard-config server/input/session component" license="LicenseRef-xkeyboard-config-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/xkeyboard-config.html#xkeyboard-config" {
+    collect "usr/**"
+}

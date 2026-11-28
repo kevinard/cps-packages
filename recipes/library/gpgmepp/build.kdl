@@ -1,0 +1,62 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/gpgmepp 2.1.0-1 (BLFS 13.1-systemd,
+// batch security-services). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/gpgmepp.html#gpgmepp
+build architecture="x86_64" epoch=1779098691 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "devel/cmake"
+        package "library/gpgme"
+        package "devel/gpgme"
+        package "library/libgpg-error"
+        package "apps/libgpg-error-tools"
+    }
+    version "2.1.0-1" upstream-version="2.1.0"
+    manifest "package.kdl" sha256="17528fb4b5475ef048b095b79b79b856f963c26c91aad463ee88b520eaff48e0"
+    source "gpgmepp-2.1.0.tar.xz" size=123124 sha256="57f804468f0204504b172c6b139cb05124b4263be7ad514932c7c4c5062a16e2" {
+        url "https://www.gnupg.org/ftp/gcrypt/gpgmepp/gpgmepp-2.1.0.tar.xz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/gpgmepp.html#gpgmepp
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/gpgmepp
+    mkdir -p "$build"
+    tar -xf /sources/gpgmepp-2.1.0.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    mkdir build
+    cd build
+    cmake -D CMAKE_INSTALL_PREFIX=/usr -D BUILD_TESTING=ON ..
+    make
+    run_test ctest --output-on-failure
+    make DESTDIR="$DESTDIR" install
+    cd ..
+
+    for license in LICENSE LICENSES LICENSE.* LICENCE LICENCE.* COPYING COPYING.* Copyright COPYRIGHT COPYRIGHT.*; do
+     [[ -f "$license" ]] || continue
+     install -Dm644 "$license" "$DESTDIR/usr/share/licenses/gpgmepp/${license##*/}"
+    done
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

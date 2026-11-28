@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/libpciaccess" publisher="canopa" summary="Xorg libpciaccess library collection member" license="LicenseRef-Xorg-Notices" homepage="https://www.x.org/" {
+    collect "usr/**"
+}

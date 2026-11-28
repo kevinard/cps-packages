@@ -1,0 +1,70 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/ntfs-3g 2026.7.7-1 (BLFS 13.1-systemd,
+// batch numeric-device-runtime). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/ntfs-3g.html#ntfs-3g
+build architecture="x86_64" epoch=1783440640 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "system/util-linux"
+    }
+    version "2026.7.7-1" upstream-version="2026.7.7"
+    manifest "package.kdl" sha256="8e2bf09368f4605cef285ad918f15ad15288c3f4025a4d331a277f800b547fb5"
+    manifest "system-ntfs-3g.kdl" sha256="0824022cec6f7602397b037d601d9f368c220593afdd07ef39d70f66acc1a344"
+    source "ntfs-3g-2026.7.7.tar.gz" size=904838 sha256="7742bfe3399a7b2f677fea8aa193dc21d38112d77ae8beb0fb66aaf550f72c1d" {
+        url "https://github.com/tuxera/ntfs-3g/archive/2026.7.7/ntfs-3g-2026.7.7.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/ntfs-3g.html#ntfs-3g
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/ntfs-3g
+    mkdir -p "$build"
+    tar -xf /sources/ntfs-3g-2026.7.7.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    ./autogen.sh
+    ./configure --prefix=/usr --disable-static --with-fuse=internal --docdir=/usr/share/doc/ntfs-3g-2026.7.7
+    make
+    make DESTDIR="$DESTDIR" install
+    # Normalize the upstream root directories into the merged-/usr layout.
+    for directory in bin sbin; do
+     if [[ -d "$DESTDIR/$directory" ]]; then
+      install -dm755 "$DESTDIR/usr/$directory"
+      for file in "$DESTDIR/$directory/"*; do
+       test ! -e "$DESTDIR/usr/$directory/${file##*/}"
+       test ! -L "$DESTDIR/usr/$directory/${file##*/}"
+       mv "$file" "$DESTDIR/usr/$directory/"
+      done
+      rmdir "$DESTDIR/$directory"
+     fi
+    done
+    install -d "$DESTDIR/usr/sbin"
+    ln -svf ../bin/ntfs-3g "$DESTDIR/usr/sbin/mount.ntfs"
+    ln -svf ntfs-3g.8 "$DESTDIR/usr/share/man/man8/mount.ntfs.8"
+    # Test note from canopa-linux: The book prescribes no upstream test target. Installed functional and applicable native integration acceptance are recorded separately; no upstream test passes are claimed.
+    install -Dm644 "COPYING" "$DESTDIR/usr/share/licenses/ntfs-3g/COPYING"
+    install -Dm644 "COPYING.LIB" "$DESTDIR/usr/share/licenses/ntfs-3g/COPYING.LIB"
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

@@ -1,0 +1,17 @@
+Origin: canopa-linux, recorded with its build of system/pyxdg
+Upstream status: see the original patch header below.
+Purpose: BLFS 13.1-systemd package integration, as canopa-linux applied it.
+
+--- a/test/test_mime.py
++++ b/test/test_mime.py
+@@ -154,7 +154,9 @@
+         self.check_mimetype(text_python, 'text', 'x-python')
+         text_plain = Mime.lookup('text/plain')
+         app_executable = Mime.lookup('application/x-executable')
+-        self.assertEqual(text_python.inherits_from(), set([text_plain, app_executable]))
++        text_cython = Mime.lookup('text/x-cython')
++        self.assertEqual(text_python.inherits_from(), set([text_cython, app_executable]))
++        self.assertEqual(text_cython.inherits_from(), set([text_plain]))
+     
+     def test_is_text(self):
+         assert Mime._is_text(b'abcdef \n')

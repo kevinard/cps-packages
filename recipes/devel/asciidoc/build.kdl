@@ -1,0 +1,55 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/asciidoc 10.2.1-1 (BLFS 13.1-systemd,
+// batch python-text-foundation). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/python-modules.html#asciidoc
+build architecture="x86_64" epoch=1721185966 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/python-pytest"
+    }
+    version "10.2.1-1" upstream-version="10.2.1"
+    manifest "package.kdl" sha256="7d9b1db4c7ccb0583d1895dfe3bd60f717e17f2119593cf6fd82d996b119f502"
+    source "asciidoc-10.2.1.tar.gz" size=230179 sha256="d9f13c285981b3c7eb660d02ca0a2779981e88d48105de81bb40445e60dddb83" {
+        url "https://files.pythonhosted.org/packages/source/a/asciidoc/asciidoc-10.2.1.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    cd /sources
+    build=/build/asciidoc
+    mkdir -p "$build"
+    tar -xf /sources/asciidoc-10.2.1.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" asciidoc
+    for license in LICENSE LICENSE.* LICENSES LICENCE COPYING COPYING.* NOTICE NOTICE.* Copyright COPYRIGHT; do
+     [[ -e "$license" ]] || continue
+     if [[ -d "$license" ]]; then
+      install -dm755 "$DESTDIR/usr/share/licenses/asciidoc"
+      cp -r --no-preserve=ownership "$license" "$DESTDIR/usr/share/licenses/asciidoc/"
+     else
+      install -Dm644 "$license" "$DESTDIR/usr/share/licenses/asciidoc/${license##*/}"
+     fi
+    done
+    # Test note from canopa-linux: This package does not come with a test suite.
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

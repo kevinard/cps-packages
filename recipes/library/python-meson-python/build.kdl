@@ -1,0 +1,95 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/meson-python 0.20.0-1 (BLFS 13.1-systemd,
+// batch desktop-accessibility-foundation). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/python-dependencies.html#meson_python
+build architecture="x86_64" epoch=1781118907 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/python-cython"
+        package "devel/git"
+        package "library/python-packaging"
+        package "devel/patchelf"
+        package "library/pkgconf"
+        package "library/python-pyproject-metadata"
+        package "library/python-pytest"
+        package "library/python-build"
+        package "library/python-wheel"
+    }
+    version "0.20.0-1" upstream-version="0.20.0"
+    manifest "package.kdl" sha256="5a25154fee19a2b7a408197596b6465c3a2675ad726afb24a1867db497cd2f4b"
+    source "meson_python-0.20.0.tar.gz" size=102641 sha256="6d9726ae6cd37e22f210c74b364b30180a68c20442e97ff09f3c566a414af738" {
+        url "https://files.pythonhosted.org/packages/8b/f0/d794d7ed8a843a8a8947768f3b329d1e8601222dc95d930f4a5f9706cd6c/meson_python-0.20.0.tar.gz"
+        url "https://files.pythonhosted.org/packages/source/m/meson_python/meson_python-0.20.0.tar.gz"
+    }
+    source "0001-meson-python-0-20-0-865aa6138ab5522b3bee540b64d78ca87c4cec2a-abi3-multiarch.patch" size=1329 sha256="4185d1496e6a4379863e1329862f6e66f6cca59ef6c483959cb59e562024123e"
+    script """
+    set -o pipefail
+    mkdir -p /build/evidence
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_build() { "$@"; }
+    run_test() { "$@"; }
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    ulimit -c 0
+    cd /sources
+    abi_patch=0001-meson-python-0-20-0-865aa6138ab5522b3bee540b64d78ca87c4cec2a-abi3-multiarch.patch
+    build=/build/meson-python
+    mkdir -p "$build"
+    tar -xf /sources/meson_python-0.20.0.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    patch_evidence="/build/evidence/python315-abi3-multiarch-patch.log"
+    patch --batch --fuzz=0 --no-backup-if-mismatch -Np1 -i "/sources/$abi_patch" > "$patch_evidence"
+    # TODO(import): needs an input that existed only in the canopa-linux VM
+    export CANOPA_DESKTOP_TEST_PREFIX=/canopa/bootstrap/desktop-accessibility-tests
+    # TODO(import): needs an input that existed only in the canopa-linux VM
+    private_python=$(python3 -c 'import sysconfig; print(sysconfig.get_path("purelib", vars={"base":"/canopa/bootstrap/desktop-accessibility-tests/python","platbase":"/canopa/bootstrap/desktop-accessibility-tests/python"}))')
+    # TODO(import): needs an input that existed only in the canopa-linux VM
+    export PYTHONPATH="/canopa/inputs:$private_python${PYTHONPATH:+:$PYTHONPATH}"
+    export PYTEST_PLUGINS=desktop_original_pytest_observer
+    export CANOPA_ORIGINAL_PYTEST_EVIDENCE="$build/original-pytest-observations"
+    run_build mkdir -p "$CANOPA_ORIGINAL_PYTEST_EVIDENCE"
+    run_build pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" meson_python
+    # The printed tests exercise the installed distribution; expose precisely this stage.
+    # TODO(import): installs into the build root, which is read-only in CPS;
+    # build the bootstrap half as its own recipe or point the build at $DESTDIR.
+    cp -a "$DESTDIR"/. /
+    run_build python3 -m venv --system-site-packages testenv
+    run_build testenv/bin/pip3 install --no-index --no-deps --no-build-isolation --group=test --find-links "$CANOPA_DESKTOP_TEST_PREFIX/wheels"
+    status=0
+    run_test env HOME= testenv/bin/python -m pytest --junitxml="$build/pytest-junit.xml" || status=$?
+    printf '%s\\n' "$status" > "/build/evidence/upstream-exit-status.txt"
+    cp "$build/pytest-declared.json" "$build/pytest-junit.xml" "/build/evidence/"
+    if test -d "$CANOPA_ORIGINAL_PYTEST_EVIDENCE"; then
+     tar -C "$CANOPA_ORIGINAL_PYTEST_EVIDENCE" -czf "/build/evidence/original-pytest-observations.tar.gz" .
+    fi
+    test "$status" -eq 0
+    cd "$build"
+    # Verify the tested implementation, then restore the release tree for the original-input guard.
+    printf '%s\\n' '3c97232ac5a40270b86321d31a903e0b5eccd37fca655d8ff6706070f9a7f2b8  mesonpy/__init__.py' \\
+     | sha256sum -c - >> "$patch_evidence"
+    patch --batch --fuzz=0 --no-backup-if-mismatch -Rp1 -i "/sources/$abi_patch" >> "$patch_evidence"
+    # TODO(import): needs an input that existed only in the canopa-linux VM
+    python3 -B /canopa/inputs/install-desktop-original-notices.py meson_python "$build" "$DESTDIR" "/build/evidence/installed-notices.json"
+    find "$DESTDIR" -name '*.la' -delete
+    find "$DESTDIR" -type d -name __pycache__ -prune -exec rm -rf {} +
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

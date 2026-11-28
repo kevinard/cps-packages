@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "devel/spirv-headers" publisher="canopa" summary="SPIR-V headers, grammar and registry data" license="MIT" homepage="https://github.com/KhronosGroup/SPIRV-Headers" {
+    collect "usr/**"
+}

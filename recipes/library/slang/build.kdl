@@ -1,0 +1,54 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/slang 2.3.3-1 (BLFS 13.1-systemd,
+// batch network-xml). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/slang.html#slang
+build architecture="x86_64" epoch=1659695607 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/libpng"
+        package "apps/libpng-tools"
+        package "library/readline"
+        package "library/zlib"
+    }
+    version "2.3.3-1" upstream-version="2.3.3"
+    manifest "package.kdl" sha256="b8ac6f34d7c014f34ed23bd31833e0886f85c32e7a3c7f54e930d1217c429e4f"
+    manifest "devel-slang.kdl" sha256="10945468ad3d5a0e2f51e999b2f3feb0beda14e8df70481354c7aed93c9d717b"
+    source "slang-2.3.3.tar.bz2" size=1646311 sha256="f9145054ae131973c61208ea82486d5dd10e3c5cdad23b7c4a0617743c8f5a18" {
+        url "https://www.jedsoft.org/releases/slang/slang-2.3.3.tar.bz2"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Book/source guidance: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/slang.html#slang
+    export LC_ALL=C.UTF-8
+    cd /sources
+    build=/build/slang
+    mkdir -p "$build"
+    tar -xf slang-2.3.3.tar.bz2 -C "$build" --strip-components=1
+    cd "$build"
+    ./configure --prefix=/usr --sysconfdir=/etc --with-readline=gnu
+    make RPATH=
+    run_test env LC_ALL=C make check
+    make DESTDIR="$DESTDIR" install_doc_dir=/usr/share/doc/slang-2.3.3 SLSH_DOC_DIR=/usr/share/doc/slang-2.3.3/slsh RPATH= install
+    find "$DESTDIR" -name '*.la' -delete
+    if [[ -f $DESTDIR/usr/share/info/dir ]]; then unlink "$DESTDIR/usr/share/info/dir"; fi
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

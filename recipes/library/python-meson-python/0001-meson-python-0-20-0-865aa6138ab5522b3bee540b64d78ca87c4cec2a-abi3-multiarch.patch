@@ -1,0 +1,29 @@
+Origin: https://github.com/mesonbuild/meson-python/commit/865aa6138ab5522b3bee540b64d78ca87c4cec2a.patch
+Upstream status: see the original patch header below.
+Purpose: BLFS 13.1-systemd package integration, as canopa-linux applied it.
+
+From 865aa6138ab5522b3bee540b64d78ca87c4cec2a Mon Sep 17 00:00:00 2001
+From: Daniele Nicolodi <daniele@grinta.net>
+Date: Fri, 7 Aug 2026 21:19:20 +0200
+Subject: [PATCH] BUG: adjust regexp to extract ABI from extension filename
+
+Allow stable ABI extension filenames to include a multiarch tuple.
+
+Fixes #875.
+---
+ mesonpy/__init__.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/mesonpy/__init__.py b/mesonpy/__init__.py
+index 4a16b7645..a12a9fb6a 100644
+--- a/mesonpy/__init__.py
++++ b/mesonpy/__init__.py
+@@ -99,7 +99,7 @@ class InvalidLicenseExpression(Exception):  # type: ignore[no-redef]
+ _MESON_ARGS_KEYS = ['dist', 'setup', 'compile', 'install']
+ 
+ _SUFFIXES = importlib.machinery.all_suffixes()
+-_EXTENSION_SUFFIX_REGEX = re.compile(r'^[^.]+\.(?:(?P<abi>[^.]+)\.)?(?:so|pyd|dll)$')
++_EXTENSION_SUFFIX_REGEX = re.compile(r'^[^.]+\.(?:(?P<abi>[^.-]+)(?:-[^.]+)?\.)?(?:so|pyd|dll)$')
+ assert all(re.match(_EXTENSION_SUFFIX_REGEX, f'foo{x}') for x in importlib.machinery.EXTENSION_SUFFIXES)
+ 
+ # Map Meson installation path placeholders to wheel installation paths.

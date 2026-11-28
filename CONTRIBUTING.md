@@ -20,11 +20,18 @@ and [concepts](https://github.com/kevinard/cps/blob/main/docs/concepts.md).
   | --- | --- | --- |
   | `system/` | The base OS: layout, runtime, init, kernel, core tools, CPS | `system/filesystem`, `system/systemd`, `system/cps` |
   | `library/` | Shared libraries other packages link against | `library/sqlite`, `library/libseccomp` |
-  | `devel/` | Compilers, build systems, and other development tools | `devel/gcc`, `devel/meson` (stage 1) |
-  | `build/` | Toolchain bundles that recipes request and no image installs | `build/seed-c` (stage 0), `build/base` (stage 1) |
+  | `devel/` | Compilers, build systems, and other development tools | `devel/gcc`, `devel/meson` |
+  | `build/` | Toolchain bundles that recipes request and no image installs | `build/base`, `build/blfs` |
   | `apps/` | Everything else that users install | |
 
-- Every package is published by `canopa`. Only stage 0 uses `seed`.
+- Every package template names publisher `canopa`, and every toolchain pins
+  `canopa` alone. Requests name no publisher: `tools/build.sh` sets each
+  stage's publishers in its staged copy ([docs/bootstrap.md](docs/bootstrap.md)).
+- A toolchain request is ordered: the recipe builds after the one that
+  produces the package. When that would close a cycle, mark the request
+  `bootstrap=#true` so it takes an earlier build, and make the recipe build
+  without the package too, as stage 1 may not have it. `tools/check.sh`
+  reports a cycle with each step.
 - A recipe carries the package version in its `version` node, with the
   upstream version in `upstream-version`, and its templates omit `version`. The
   revision after the `-` starts at 1 and increases with every published
@@ -49,8 +56,8 @@ and SHA-256. Do not edit digests by hand:
   --local-sources --sources .cache/distfiles`, the equivalent of
   `updpkgsums`.
 - Toolchain pins in committed recipes are the all-zero digest until an
-  official seed or stage-1 toolchain catalog is published; `tools/build.sh`
-  sets them in its staged copy for local builds. Never commit pins of a
+  official `canopa` catalog is published; `tools/build.sh` sets them in its
+  staged copy for each stage. Never commit pins of a
   catalog signed with a local throwaway key.
 - `tools/check.sh` runs `cps recipe repin --check`, which fails when a
   pin no longer matches the file it pins.

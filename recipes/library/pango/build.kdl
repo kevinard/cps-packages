@@ -1,0 +1,98 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/pango 1.58.2-1 (BLFS 13.1-systemd,
+// batch graphics-library-foundation). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/pango.html#pango
+build architecture="x86_64" epoch=1785953077 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/cairo"
+        package "apps/cairo"
+        package "apps/cantarell-fonts"
+        package "apps/dejavu-fonts"
+        package "library/python-docutils"
+        package "system/font-cache-config"
+        package "library/fontconfig"
+        package "apps/fontconfig"
+        package "library/freetype"
+        package "library/fribidi"
+        package "apps/fribidi"
+        package "library/glib"
+        package "apps/glib"
+        package "library/harfbuzz"
+        package "apps/harfbuzz"
+        package "library/libx11"
+        package "library/libxft"
+        package "library/libxrender"
+    }
+    version "1.58.2-1" upstream-version="1.58.2"
+    manifest "package.kdl" sha256="1039b32a384c00053207d1437a30d334cb459ba511d9943fea1ad91ec8a446cc"
+    manifest "apps-pango.kdl" sha256="c3195db277f10c1f605ed2f3ba62109cd1aeaae253b3cb67e4c53d2d4a277a82"
+    source "pango-1.58.2.tar.xz" size=1918112 sha256="342385b6ca3b7c73455d7c80a13b7dbe4489e00bc3bd4c5bd6ed4dce421e374a" {
+        url "https://download.gnome.org/sources/pango/1.58/pango-1.58.2.tar.xz"
+    }
+    script """
+    set -o pipefail
+    mkdir -p /build/evidence
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/pango
+    mkdir -p "$build"
+    tar -xf /sources/pango-1.58.2.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    mkdir build
+    cd build
+    meson setup --prefix=/usr --buildtype=release --wrap-mode=nofallback -D introspection=enabled ..
+    ninja -j "$CPS_BUILD_JOBS"
+    meson configure -D man-pages=true
+    ninja -j "$CPS_BUILD_JOBS"
+    meson introspect --tests > "/build/evidence/meson-declared-tests.json"
+    meson introspect --buildoptions > "/build/evidence/meson-build-options.json"
+    status=0
+    run_test ninja test || status=$?
+    printf '%s
+    ' "$status" > "/build/evidence/upstream-exit-status.txt"
+    for log in meson-logs/testlog.txt meson-logs/testlog.json;do
+     [[ ! -f "$log" ]] || cp "$log" "/build/evidence/"
+    done
+    python3 - "$status" "/build/evidence/testlog.json" <<'ACCEPT_PANGO'
+    import json,re,sys
+    status=int(sys.argv[1]);rows=[json.loads(line) for line in open(sys.argv[2]) if line.strip()]
+    failed=[];unexpected=[]
+    for row in rows:
+     name=re.split(r' / |:',row['name'])[-1]
+     if row['result']=='FAIL':failed.append(name)
+     elif row['result'] not in ['OK','SKIP','EXPECTEDFAIL']:unexpected.append((name,row['result']))
+    assert not unexpected,unexpected
+    assert (status==0 and not failed) or (status==1 and failed and set(failed)<={'test-font-data','test-font'}),(status,failed)
+    print('Original complete Pango target retained; only BLFS-documented missing-font-data failures may be accepted:',failed)
+    ACCEPT_PANGO
+    DESTDIR="$DESTDIR" ninja install
+    cd "$build"
+    for license in COPYING COPYING.* COPYING-* LICENSE LICENSE.* LICENSE-*;do
+     [[ -f "$license" ]] || continue
+     install -Dm644 "$license" "$DESTDIR/usr/share/licenses/pango/${license##*/}"
+    done
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

@@ -1,0 +1,73 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/perl-list-someutils-xs 0.59-1 (BLFS 13.1-systemd,
+// batch perl-network). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/perl-deps.html#perl-list-someutils-xs
+build architecture="x86_64" epoch=1782138350 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/perl-test-leaktrace"
+        package "library/perl-test-warnings"
+    }
+    version "0.59-1" upstream-version="0.59"
+    manifest "package.kdl" sha256="384288bcccad92a8d5af0f0e66e54a28811cebee2631398460db3202e1f9092a"
+    source "List-SomeUtils-XS-0.59.tar.gz" size=169762 sha256="1da2d21762f40b58cbc8f3ba5239e849e5c73c4dbe0a5f3c4510118e65a2eae4" {
+        url "https://cpan.metacpan.org/authors/id/D/DR/DROLSKY/List-SomeUtils-XS-0.59.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Instructions: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/perl-deps.html#perl-list-someutils-xs
+    # Keep verbose upstream outcomes and stage final per-module installation records.
+    export LC_ALL=C.UTF-8 PERL_MM_USE_DEFAULT=1
+    cd /sources
+    build=/build/perl-list-someutils-xs
+    mkdir -p "$build"
+    tar -xf List-SomeUtils-XS-0.59.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    # Keep site manuals distinct from dual-life modules in the Perl core.
+    perl Makefile.PL MAN3EXT=3pm
+    make
+    run_test make test TEST_VERBOSE=1
+    # Read previous installation records only from this fresh staging tree.
+    make DESTDIR="$DESTDIR" SITEARCHEXP="$DESTDIR$(perl -MConfig -e 'print $Config{sitearchexp}')" install
+    for license in LICENSE LICENCE COPYING COPYRIGHT Copyright COPYRIGHT.*; do
+        [[ -f "$license" ]] || continue
+        install -Dm644 "$license" "$DESTDIR/usr/share/licenses/perl-list-someutils-xs/${license##*/}"
+    done
+    find "$DESTDIR" -name perllocal.pod -delete
+    # MakeMaker records DESTDIR in .packlist entries. Retain per-module records
+    # with final installed paths; verify each entry against the staged payload.
+    python3 - "$DESTDIR" <<'PYPACKLIST'
+    from pathlib import Path
+    import sys
+    root=Path(sys.argv[1]);prefix=str(root)
+    for path in root.rglob('.packlist'):
+        lines=[]
+        for line in path.read_text().splitlines():
+            if line.startswith(prefix+'/'):line=line[len(prefix):]
+            assert line.startswith('/') and prefix not in line,line
+            target=root/line.lstrip('/')
+            assert target.is_file() or target.is_symlink(),line
+            lines.append(line)
+        path.write_text('\\n'.join(lines)+'\\n')
+    PYPACKLIST
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

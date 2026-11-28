@@ -1,0 +1,56 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/efibootmgr 18-1 (BLFS 13.1-systemd,
+// batch security-services). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/efibootmgr.html#efibootmgr
+build architecture="x86_64" epoch=1657230472 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/efivar"
+        package "system/efivar"
+        package "library/popt"
+    }
+    version "18-1" upstream-version="18"
+    manifest "package.kdl" sha256="6db34773a581c81c4a52b906d9b77bd1ccbbe9101830a178e6ea34ab00f56249"
+    source "efibootmgr-18.tar.gz" size=45220 sha256="442867d12f8525034a404fc8af3036dba8e1fc970998af2486c3b940dfad0874" {
+        url "https://github.com/rhboot/efibootmgr/archive/18/efibootmgr-18.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/efibootmgr.html#efibootmgr
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/efibootmgr
+    mkdir -p "$build"
+    tar -xf /sources/efibootmgr-18.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    make EFIDIR=LFS EFI_LOADER=grubx64.efi
+    make DESTDIR="$DESTDIR" install EFIDIR=LFS
+    # Test note from canopa-linux: BLFS13.1 states this package has no test suite. Installed acceptance checks the CLI, documentation and read-only firmware listing when available; no firmware variable is changed.
+
+    for license in LICENSE LICENSES LICENSE.* LICENCE LICENCE.* COPYING COPYING.* Copyright COPYRIGHT COPYRIGHT.*; do
+     [[ -f "$license" ]] || continue
+     install -Dm644 "$license" "$DESTDIR/usr/share/licenses/efibootmgr/${license##*/}"
+    done
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

@@ -1,0 +1,113 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/spirv-llvm-translator 22.1.8-1 (BLFS 13.1-systemd,
+// batch shader-loader-foundation). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/spirv-llvm-translator.html#spirv-llvm-translator
+build architecture="x86_64" epoch=1793288785 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "devel/cmake"
+        package "library/libxml2"
+        package "devel/libxml2-tools"
+        package "library/llvm"
+        package "devel/llvm"
+        package "library/spirv-tools"
+        package "devel/spirv-tools"
+    }
+    version "22.1.8-1" upstream-version="22.1.8"
+    manifest "package.kdl" sha256="5b1649b8591596f4eb15ff7f6dc152f1679f2af4eba69d59b67bb9421c6ed1d2"
+    manifest "devel-spirv-llvm-translator.kdl" sha256="2c13d1c42886e191e342ff7b9d2934d5023fc7bb7dc36087f4ba5874fffdb13f"
+    source "SPIRV-LLVM-Translator-22.1.8.tar.gz" size=1906917 sha256="6ad43809ee24a1ada3865020f16b448a56042bbadcbd58218b5ca27d843b7813" {
+        url "https://codeload.github.com/KhronosGroup/SPIRV-LLVM-Translator/tar.gz/a2c6155836cfb24e4d6a3fe704fb60122422e5b4"
+    }
+    source "SPIRV-Headers-cb42dec3830d3ac67fa449ecdc0c0f73d5e74498.tar.gz" size=595175 sha256="117010e525fe36b1ce006e0e58a6e0a3b415aabc9179d912b92737f41f3f994f" {
+        url "https://codeload.github.com/KhronosGroup/SPIRV-Headers/tar.gz/cb42dec3830d3ac67fa449ecdc0c0f73d5e74498"
+    }
+    script """
+    set -o pipefail
+    mkdir -p /build/evidence
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    export CTEST_PARALLEL_LEVEL=2 CTEST_OUTPUT_ON_FAILURE=1 LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    ulimit -c 0
+    cd /sources
+    headers_revision=cb42dec3830d3ac67fa449ecdc0c0f73d5e74498
+    headers_archive=SPIRV-Headers-$headers_revision.tar.gz
+    build=/build/spirv-llvm-translator
+    mkdir -p "$build"
+    tar -xf /sources/SPIRV-LLVM-Translator-22.1.8.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    test "$(cat spirv-headers-tag.conf)" = "$headers_revision"
+    headers_dir=$build/private-spirv-headers
+    mkdir "$headers_dir"
+    tar -xf "/sources/$headers_archive" -C "$headers_dir" --strip-components=1
+    mkdir build &&
+    cd    build &&
+
+    # TODO(import): needs an input that existed only in the canopa-linux VM
+    cmake -D CMAKE_INSTALL_PREFIX=/usr                   \\
+          -D CMAKE_BUILD_TYPE=Release                    \\
+          -D BUILD_SHARED_LIBS=ON                        \\
+          -D CMAKE_SKIP_INSTALL_RPATH=ON                 \\
+          -D "LLVM_EXTERNAL_SPIRV_HEADERS_SOURCE_DIR=$headers_dir" \\
+          -D LLVM_SPIRV_INCLUDE_TESTS=ON \\
+          -D LLVM_EXTERNAL_LIT=/build/llvm/llvm/build/bin/llvm-lit \\
+          -G Ninja ..                                    &&
+    ninja
+    # The book omits a suite, but this original release supplies an optional
+    # complete lit target. Run it with original matching LLVM private test tools.
+    # TODO(import): needs an input that existed only in the canopa-linux VM
+    llvm_tools=/build/llvm/llvm/build/bin
+    [[ -x "$llvm_tools/count" && -x "$llvm_tools/not" ]]
+    test "$("$llvm_tools/llvm-config" --version)" = "$(llvm-config --version)"
+    python3 -B - "$llvm_tools" "/build/evidence" <<'LIT_TOOLS'
+    from pathlib import Path
+    import hashlib, json, sys
+
+    tools, evidence = map(Path, sys.argv[1:])
+    generated = Path('test/lit.site.cfg.py')
+    original = generated.read_text()
+    installed = 'config.llvm_tools_dir = "/usr/bin"'
+    assert original.count(installed) == 1
+    configured = original.replace(installed, 'config.llvm_tools_dir = ' + json.dumps(str(tools)), 1)
+    (evidence/'lit-tools-site-before.py').write_text(original)
+    (evidence/'lit-tools-site-after.py').write_text(configured)
+    generated.write_text(configured)
+    digests = {name: hashlib.sha256((tools/name).read_bytes()).hexdigest() for name in ('count', 'not')}
+    (evidence/'lit-tools-private-llvm.json').write_text(json.dumps(digests, indent=2)+'\\n')
+    LIT_TOOLS
+    "$llvm_tools/llvm-lit" --show-tests test > "/build/evidence/lit-declared-tests.txt"
+    status=0
+    run_test env "LIT_OPTS=--output=$build/llvm-spirv-test-results.json" ninja -k0 -j "$CPS_BUILD_JOBS" check-llvm-spirv || status=$?
+    printf '%s\\n' "$status" > "/build/evidence/lit-tools-exit-status.txt"
+    cp "$build/llvm-spirv-test-results.json" "/build/evidence/"
+    test "$status" -eq 0
+    DESTDIR="$DESTDIR" ninja install
+    cd "$build"
+    python3 -B - spirv-llvm-translator "$build" "$DESTDIR" <<'NOTICES'
+    from pathlib import Path
+    import hashlib,json,shutil,sys
+    name,folder,payload=sys.argv[1:];root=Path(folder);payload=Path(payload)
+    for row in json.loads(Path('/canopa/inputs/shader-loader-original-license-review.json').read_text())[name]:
+     p=root/row['path'];assert hashlib.sha256(p.read_bytes()).hexdigest()==row['sha256'];dest=payload/'usr/share/licenses'/name/row['path'];dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(p,dest);dest.chmod(0o644)
+    NOTICES
+    find "$DESTDIR" -name '*.la' -delete
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

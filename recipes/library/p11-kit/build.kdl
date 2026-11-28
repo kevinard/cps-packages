@@ -1,0 +1,60 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/p11-kit 0.26.5-1 (BLFS 13.1-systemd,
+// batch first-batch). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+build architecture="x86_64" epoch=1786010937 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/libffi"
+        package "library/libtasn1"
+        package "apps/libtasn1-tools"
+    }
+    version "0.26.5-1" upstream-version="0.26.5"
+    manifest "package.kdl" sha256="7131eedf05263c60ed0bb963269e72a4c92c9b1b6da70c523196d528bedc1389"
+    manifest "system-p11-kit.kdl" sha256="3716ebabbc755f8f9461c10122b233c7c78198a720f1e8ed3497db1d51ca36c6"
+    source "p11-kit-0.26.5.tar.xz" size=1082584 sha256="f2cc09111e44bf3fea58f023180b33acea90aa82d042d6fbb623fbc5ba033bb7" {
+        url "https://github.com/p11-glue/p11-kit/releases/download/0.26.5/p11-kit-0.26.5.tar.xz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Install and post-install edits use a CPS prototype. No static/libtool archives.
+    export LC_ALL=C.UTF-8
+    cd /sources
+    build=/build/p11-kit
+    mkdir -p "$build"
+    tar -xf p11-kit-0.26.5.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    sed '20,$ d' -i trust/trust-extract-compat
+    cat >> trust/trust-extract-compat <<'EOF'
+    # Copy existing anchor modifications and rebuild the compatibility stores.
+    /usr/libexec/make-ca/copy-trust-modifications
+    /usr/sbin/make-ca -r
+    EOF
+    meson setup p11-build --prefix=/usr --buildtype=release -Dtrust_paths=/etc/pki/anchors
+    ninja -C p11-build
+    run_test ninja -C p11-build test
+    DESTDIR="$DESTDIR" ninja -C p11-build install
+    ln -s /usr/libexec/p11-kit/trust-extract-compat "$DESTDIR/usr/bin/update-ca-certificates"
+    ln -s ./pkcs11/p11-kit-trust.so "$DESTDIR/usr/lib/libnssckbi.so"
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

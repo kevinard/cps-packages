@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/libnsl" publisher="canopa" summary="Network information service library" license="LGPL-2.1-or-later" homepage="https://github.com/thkukuk/libnsl" {
+    collect "usr/**"
+}

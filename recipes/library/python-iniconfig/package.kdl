@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/python-iniconfig" publisher="canopa" summary="Python INI format configuration parser" license="MIT" homepage="https://github.com/pytest-dev/iniconfig" {
+    require "library/python"
+    require "devel/python"
+    collect "usr/**"
+}

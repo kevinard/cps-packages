@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/joe" publisher="canopa" summary="JOE terminal text editor and utilities" license="GPL-2.0-or-later" homepage="https://joe-editor.sourceforge.io/" {
+    require "system/glibc"
+    require "system/bash"
+    collect "usr/**"
+    collect "etc/**" preserve=#true
+}

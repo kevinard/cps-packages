@@ -1,0 +1,14 @@
+schema-version 1 kind="package-manifest"
+package "library/llvm" publisher="canopa" summary="LLVM22 shared compiler infrastructure, Clang and compiler-rt (library)" license="LicenseRef-llvm-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/llvm.html#llvm" {
+    require "library/python"
+    dir "usr/include/clang/Basic/Target" mode="0755"
+    dir "usr/include/clang/Basic/Target/MSP430" mode="0755"
+    collect "usr/lib/*.a" facet="devel"
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/clang/**"
+    collect "usr/share/licenses/**"
+    collect "usr/share/opt-viewer/**"
+    collect "usr/share/scan-build/**"
+    collect "usr/share/scan-view/**"
+}

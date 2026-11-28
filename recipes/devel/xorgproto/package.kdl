@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "devel/xorgproto" publisher="canopa" summary="X Window System core and extension protocol headers" license="LicenseRef-Xorgproto-Notices" homepage="https://www.x.org/" {
+    collect "usr/**"
+}

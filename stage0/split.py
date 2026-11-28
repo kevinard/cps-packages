@@ -30,7 +30,7 @@ OWNERS = {
     "gperf": "devel/gperf", "bc": "devel/bc", "m4": "devel/m4",
     "bison": "devel/bison", "flex": "devel/flex", "cpio": "system/cpio",
     "kmod": "system/kmod", "util-linux": "system/util-linux",
-    "util-linux-libs": "system/util-linux", "rust": "build/seed-rust-files",
+    "util-linux-libs": "system/util-linux",
 }
 MODULES = {
     "mesonbuild": "devel/meson", "packaging": "library/python-packaging",
@@ -57,7 +57,7 @@ def main():
             owners[path.lstrip("/")] = owner
     merged = args.work / "split-root"
     memberships = {}
-    for layer in ("seed-c", "elf-runtime", "seed-rust", "seed-meson", "seed-kernel"):
+    for layer in ("seed-c", "elf-runtime", "seed-meson", "seed-kernel"):
         tree = args.work / layer
         for source in sorted(tree.rglob("*")):
             if source.is_dir() and not source.is_symlink():
@@ -87,12 +87,9 @@ def main():
     sh.symlink_to("bash")
     memberships["usr/bin/sh"] = "seed-c"
     components = {}
-    layer_packages = {name: set() for name in ("seed-c", "seed-rust", "seed-meson", "seed-kernel")}
     for path, layer in memberships.items():
         owner = owners.get(path, "")
-        if path.startswith("usr/lib/rustlib/") or path in ("usr/bin/rustc", "usr/bin/cargo"):
-            name = "build/seed-rust-files"
-        elif "/site-packages/" in path:
+        if "/site-packages/" in path:
             module = path.split("/site-packages/", 1)[1].split("/", 1)[0]
             name = MODULES.get(module, OWNERS.get(owner, "build/seed-python-extras"))
         elif path.startswith("usr/lib/python"):
@@ -107,9 +104,7 @@ def main():
             name = OWNERS.get(owner, "build/seed-extra-libraries")
         if layer == "elf-runtime":
             name = "system/gcc-libs" if "libgcc_s" in path else "system/glibc"
-            layer = "seed-c"
         components.setdefault(name, []).append(path)
-        layer_packages[layer].add(name)
     fs = args.work / "components/system-filesystem"
     fs.mkdir(parents=True)
     for path, target in {"bin": "usr/bin", "sbin": "usr/bin", "lib": "usr/lib",
@@ -145,14 +140,12 @@ def main():
             else:
                 source.rename(target)
         publish(name, tree, ["system/filesystem"])
-    for layer, names in layer_packages.items():
-        tree = args.work / ("bundle-" + layer)
-        tree.mkdir()
-        requires = names | ({"build/seed-c"} if layer != "seed-c" else {"system/filesystem"})
-        publish("build/" + layer, tree, requires)
-    tree = args.work / "bundle-elf-runtime"
+    # build/base stands in for the source-built bundle of the same name
+    # until stage 1 has built it. It requires every component, so stage 1
+    # recipes see the whole seed through their bootstrap request for it.
+    tree = args.work / "bundle-base"
     tree.mkdir()
-    publish("system/elf-runtime", tree, ["system/glibc", "system/gcc-libs"])
+    publish("build/base", tree, set(components) | {"system/filesystem"})
 
 
 if __name__ == "__main__":

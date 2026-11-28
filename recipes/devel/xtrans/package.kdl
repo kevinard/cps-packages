@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "devel/xtrans" publisher="canopa" summary="Xorg xtrans library collection member" license="LicenseRef-Xorg-Notices" homepage="https://www.x.org/" {
+    require "devel/util-macros"
+    require "devel/xorg-build-config"
+    collect "usr/**"
+}

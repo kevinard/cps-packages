@@ -1,0 +1,10 @@
+schema-version 1 kind="package-manifest"
+package "library/wayfire" publisher="canopa" summary="wayfire from BLFS 13.1-systemd (library)" license="NOASSERTION" homepage="https://www.linuxfromscratch.org/blfs/" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+    collect "usr/share/locale/**"
+    collect "usr/share/wayfire/**"
+    collect "usr/share/wayland-sessions/**"
+    collect "usr/share/xdg-desktop-portal/**"
+}

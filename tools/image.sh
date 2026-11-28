@@ -23,8 +23,8 @@ if [[ ${1:-} == --root ]]; then
     shift 2
 fi
 cps=$(cps_binary)
-repo=$cache/repo
-[[ -f $repo/current ]] || die 'nothing is published yet; run tools/build.sh'
+repo=$cache/stage2/repo
+[[ -f $repo/current ]] || die 'nothing is published in canopa yet; run tools/build.sh'
 packages=("$@")
 if ((${#packages[@]} == 0)); then
     while IFS= read -r -d '' stamp; do
@@ -33,7 +33,7 @@ if ((${#packages[@]} == 0)); then
             package_name=$(sed -n '2s/^package "\([^"]*\)".*/\1/p' "$manifest")
             [[ $package_name == build/* ]] || packages+=("$package_name")
         done < <(find "$bundle/manifests" -name '*.kdl' -print0)
-    done < <(find "$cache/bundles" -maxdepth 1 -name '*.published' -print0 | sort -z)
+    done < <(find "$cache/stage2/bundles" -maxdepth 1 -name '*.published' -print0 | sort -z)
 fi
 ((${#packages[@]})) || die 'no packages to install'
 as_root=(unshare --map-root-user --map-auto)

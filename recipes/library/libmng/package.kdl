@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/libmng" publisher="canopa" summary="Multiple-image Network Graphics image library" license="Libpng" homepage="https://libmng.sourceforge.net/" {
+    collect "usr/**"
+}

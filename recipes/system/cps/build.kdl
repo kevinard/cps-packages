@@ -1,18 +1,18 @@
 schema-version 1 kind="build-recipe"
-// CPS from the commit in cps.pin. The toolchain takes SQLite and libseccomp
-// from canopa, so this recipe builds after them and pins both catalogs.
-build architecture="x86_64" epoch=1795384437 {
+// CPS from the commit in cps.pin, compiled with the Rust of devel/rust and
+// linked with SQLite and libseccomp, so this recipe builds after them.
+build architecture="x86_64" epoch=1795818253 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/seed-rust"
-        package "cps://canopa/library/sqlite"
-        package "cps://canopa/library/libseccomp"
+        package "build/base"
+        package "devel/rust"
+        package "library/sqlite"
+        package "library/libseccomp"
     }
-    version "0.1.0-9" upstream-version="0.1.0+git.782ca161d5"
+    version "0.1.0-10" upstream-version="0.1.0+git.b0cf8476df"
     manifest "cps.kdl" sha256="d476ef6a171ea1b529916b0f6eca6d11375d68312e3257a3cbd8bcbd63744095"
-    source "cps.tar.gz" size=1065235 sha256="576c6666becc04e09feb2c5312136702d0e109337ffb3def112fa8d033110653"
-    source "cps-vendor.tar.gz" size=55669502 sha256="8e20e60367bfaa217d0ce74a050a64c942e50ab5b18a7fca7c36e29044f8d6b8"
+    source "cps.tar.gz" size=1094588 sha256="90e87dc5f4c1fae6de0f1285c6a1b341c03ada79c288951f87327afcf0bd9ef9"
+    source "cps-vendor.tar.gz" size=55670473 sha256="68ea3c3bf2879182629ffb5f3c038005e7a7dcace42d23358b5775bbccad561d"
     script """
     tar -xzf "$CPS_SOURCES/cps.tar.gz"
     tar -xzf "$CPS_SOURCES/cps-vendor.tar.gz"

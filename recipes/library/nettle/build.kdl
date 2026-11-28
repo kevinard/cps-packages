@@ -1,0 +1,55 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/nettle 4.0-1 (BLFS 13.1-systemd,
+// batch library-foundation). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/nettle.html
+build architecture="x86_64" epoch=1770319125 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/gmp"
+        package "library/gmpxx"
+    }
+    version "4.0-1" upstream-version="4.0"
+    manifest "package.kdl" sha256="183b3ba2a93c953e5ba89ed03060bb4359612c56c17ab7f39540b981031605c0"
+    manifest "apps-nettle.kdl" sha256="354903f5969336eb45ebc03ed3e2a13df1ff4555a745f13b4d5d8bcbd79cf3ad"
+    source "nettle-4.0.tar.gz" size=2630735 sha256="3addbc00da01846b232fb3bc453538ea5468da43033f21bb345cb1e9073f5094" {
+        url "https://ftpmirror.gnu.org/nettle/nettle-4.0.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Stage installation in a CPS prototype; retain upstream test output.
+    export LC_ALL=C.UTF-8
+    cd /sources
+    build=/build/nettle
+    mkdir -p "$build"
+    tar -xf nettle-4.0.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    ./configure --prefix=/usr --disable-static
+    make
+    run_test make check
+    make DESTDIR="$DESTDIR" install
+    chmod -v 755 "$DESTDIR"/usr/lib/lib{hogweed,nettle}.so
+    install -v -m755 -d "$DESTDIR/usr/share/doc/nettle-4.0"
+    install -v -m644 nettle.{html,pdf} "$DESTDIR/usr/share/doc/nettle-4.0"
+    find "$DESTDIR" -name "*.la" -delete
+    if [[ -f $DESTDIR/usr/share/info/dir ]]; then unlink "$DESTDIR/usr/share/info/dir"; fi
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

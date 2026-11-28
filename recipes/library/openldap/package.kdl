@@ -1,0 +1,10 @@
+schema-version 1 kind="package-manifest"
+package "library/openldap" publisher="canopa" summary="LDAP directory clients, libraries and modular server (library)" license="OLDAP-2.8" homepage="https://www.openldap.org/" {
+    collect "usr/include/**"
+    collect "usr/lib/*"
+    collect "usr/lib/openldap/**"
+    collect "usr/lib/pkgconfig/**"
+    collect "usr/share/doc/**"
+    collect "usr/share/man/man3/**"
+    collect "usr/share/man/man5/**"
+}

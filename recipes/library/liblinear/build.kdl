@@ -1,0 +1,50 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/liblinear 250-1 (BLFS 13.1-systemd,
+// batch extended-libraries). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/liblinear.html#liblinear
+build architecture="x86_64" epoch=1766110301 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+    }
+    version "250-1" upstream-version="250"
+    manifest "package.kdl" sha256="449bd5a87765e4e756efb5bbeb4ce855a24d1846383d063d61d9caffc8e80f40"
+    source "liblinear-250.tar.gz" size=73776 sha256="c875bab4d5ae53a5b48a91081c66f39a0bd2524f49e934dcdaed90284dd605e4" {
+        url "https://github.com/cjlin1/liblinear/archive/v250/liblinear-250.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Stage installation in a CPS prototype and retain upstream test outcomes.
+    export LC_ALL=C.UTF-8
+    cd /sources
+    build=/build/liblinear
+    mkdir -p "$build"
+    tar -xf liblinear-250.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    make lib
+    # Test note from canopa-linux: BLFS: this package does not come with a test suite.
+    install -Dm644 linear.h "$DESTDIR/usr/include/linear.h"
+    install -Dm755 liblinear.so.6 "$DESTDIR/usr/lib/liblinear.so.6"
+    ln -s liblinear.so.6 "$DESTDIR/usr/lib/liblinear.so"
+    find "$DESTDIR" -name "*.la" -delete
+    if [[ -f $DESTDIR/usr/share/info/dir ]]; then unlink "$DESTDIR/usr/share/info/dir"; fi
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

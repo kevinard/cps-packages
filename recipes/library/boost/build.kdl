@@ -1,0 +1,58 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/boost 1.92.0-1 (BLFS 13.1-systemd,
+// batch wayfire-plugins-extra). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/boost.html#boost
+build architecture="x86_64" epoch=1785542400 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/bzip2"
+        package "library/icu"
+        package "devel/icu"
+        package "library/openssl"
+        package "system/openssl"
+        package "apps/which"
+        package "library/xz"
+        package "library/zlib"
+        package "library/zstd"
+    }
+    version "1.92.0-1" upstream-version="1.92.0"
+    manifest "package.kdl" sha256="3bee865717a0f4585b49530809cd0e2f7b4fc2213a7d3fe136d380b01e534aa1"
+    script """
+    set -o pipefail
+    # BLFS 13.1-systemd Boost with the original Boost.Build target.
+    # TODO(import): needs an input that existed only in the canopa-linux VM
+    source /canopa/inputs/wayfire-plugins-build-common.sh
+    begin_release system/boost boost-1.92.0-b2-nodocs.tar.xz \\
+        ea7b982002cc9dfbe59b0b217b206f470dc75f3de0bb2973d844118934d82411 "${BASH_SOURCE[0]}"
+    # The book's i386-only transform does not apply to this x86_64 build.
+    test "$(uname -m)" = x86_64
+    prepare_builder_tree
+    as_builder ./bootstrap.sh --prefix=/usr --with-python=python3
+    as_builder ./b2 -j2 stage threading=multi link=shared
+    (
+        cd tools/build/test
+        run_original env "B2=$build_tree/b2" python3 test_all.py --not-parallel --slow
+    )
+    grep -Eq '^[[:space:]]*PASS: [1-9][0-9]*[[:space:]]*$' "$evidence/tests-1.log"
+    grep -Eq '^[[:space:]]*FAIL: 0[[:space:]]*$' "$evidence/tests-1.log"
+    ./b2 -j2 install threading=multi link=shared --prefix="$DESTDIR/usr" --libdir="$DESTDIR/usr/lib"
+    verify_source source-after.json
+    finish_release LICENSE_1_0.txt
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

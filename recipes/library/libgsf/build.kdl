@@ -1,0 +1,67 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/libgsf 1.14.58-1 (BLFS 13.1-systemd,
+// batch utility-library-extensions). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libgsf.html#libgsf
+build architecture="x86_64" epoch=1777588957 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/bzip2"
+        package "library/gdk-pixbuf"
+        package "apps/gdk-pixbuf"
+        package "library/glib"
+        package "apps/glib"
+        package "library/libxml2"
+        package "devel/libxml2-tools"
+        package "library/zlib"
+    }
+    version "1.14.58-1" upstream-version="1.14.58"
+    manifest "package.kdl" sha256="0d77b7f290038a5ba4b9f7144c86f8a360202add4b96517fe04264fb60829439"
+    manifest "apps-libgsf-tools.kdl" sha256="2a37ba2fb8d4c9a06183fad4e3c82abe2ffc963616187d3de7bfc2f1a4f729cd"
+    source "libgsf-1.14.58.tar.xz" size=718972 sha256="06e07ea12b7a52b9e316faddfecb640b1717a4875c59f0efb3b0cec1e2ccf35a" {
+        url "https://download.gnome.org/sources/libgsf/1.14/libgsf-1.14.58.tar.xz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    ulimit -c 0
+    cd /sources
+    build=/build/libgsf
+    mkdir -p "$build"
+    tar -xf /sources/libgsf-1.14.58.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    ./configure --prefix=/usr --disable-static &&
+    make
+    DESTDIR="$DESTDIR" make install
+    # Test note from canopa-linux: This package does not come with a working test suite. No upstream executable pass claimed; original source files remain guarded and independent installed acceptance is mandatory.
+    cd "$build"
+    python3 -B - libgsf "$build" "$DESTDIR" <<'NOTICES'
+    from pathlib import Path
+    import hashlib,json,shutil,sys
+    name,folder,payload=sys.argv[1:];root=Path(folder);payload=Path(payload)
+    for row in json.loads(Path('/canopa/inputs/utility-library-extension-license-review.json').read_text())[name]:
+     p=root/row['path'];assert hashlib.sha256(p.read_bytes()).hexdigest()==row['sha256'];dest=payload/'usr/share/licenses'/name/row['path'];dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(p,dest);dest.chmod(0o644)
+    NOTICES
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

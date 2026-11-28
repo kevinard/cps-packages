@@ -1,0 +1,61 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/xev 1.2.7-1 (BLFS 13.1-systemd,
+// batch xorg-app-font-foundation). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7app.html#xorg7-app
+build architecture="x86_64" epoch=1779155912 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/libx11"
+        package "library/libxrandr"
+        package "library/pkgconf"
+        package "devel/util-macros"
+        package "devel/xorg-build-config"
+        package "devel/xorgproto"
+    }
+    version "1.2.7-1" upstream-version="1.2.7"
+    manifest "package.kdl" sha256="d4fac92b75d3c0d71159f9f62026b50c719e8422aabb0cd974cd0bb4912f8878"
+    source "xev-1.2.7.tar.xz" size=136784 sha256="95167895924de58e34b1013b2b0c8476e90d0888c6c39e7ae9bc35e3a19dba04" {
+        url "https://www.x.org/pub/individual/app/xev-1.2.7.tar.xz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    source /etc/profile.d/xorg.sh
+    test "$XORG_PREFIX" = /usr
+    cd /sources
+    build=/build/xev
+    mkdir -p "$build"
+    tar -xf /sources/xev-1.2.7.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    bash -c "cd '$build' && ./configure $XORG_CONFIG && make"
+    # Test note from canopa-linux: No executable test declaration in original Automake build definitions. Empty make check targets are not executed or counted as passed suites.
+    make DESTDIR="$DESTDIR" install
+    # Keep package-generated indexes outside static payload ownership for the CPS aggregate trigger.
+    # The xorg-font-indexes trigger of apps/mkfontscale generates the font
+    # indexes, so the package does not ship the ones its install made.
+    find "$DESTDIR/usr/share/fonts" \\( -name fonts.dir -o -name fonts.scale -o -name encodings.dir \\) -delete
+    install -Dm644 'COPYING' "$DESTDIR/usr/share/licenses/xev/COPYING"
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "system/wireless-tools" publisher="canopa" summary="Wireless Extensions command-line tools and iwlib (tools)" license="GPL-2.0-only" homepage="https://hewlettpackard.github.io/wireless-tools/" {
+    require "system/glibc"
+    require "library/wireless-tools" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/man8/**"
+}

@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/python-vcs-versioning" publisher="canopa" summary="Version discovery from Git and Mercurial working trees" license="MIT" homepage="https://github.com/pypa/setuptools-scm" {
+    require "library/python"
+    require "devel/python"
+    require "library/python-packaging"
+    collect "usr/**"
+}

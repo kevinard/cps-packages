@@ -4,11 +4,10 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1772473014 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "system/filesystem"
-        package "build/seed-kernel"
-        package "cps://canopa/devel/perl"
-        package "cps://canopa/library/ncurses"
+        package "build/base"
+        package "devel/perl"
+        package "library/ncurses"
     }
     version "7.3-1" upstream-version="7.3"
     manifest "package.kdl" sha256="31bbc4433aeb417fbb6d5646baff6263f8e99386a47f59fa1aba9029b7bbffb4"

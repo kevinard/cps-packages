@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "library/perl-exception-class" publisher="canopa" summary="Perl Exception::Class module" license="Artistic-1.0-Perl OR GPL-1.0-or-later" homepage="https://metacpan.org/release/Exception-Class" {
+    require "devel/perl"
+    require "library/perl-class-data-inheritable"
+    require "library/perl-devel-stacktrace"
+    dir "usr/lib/perl5/5.44/core_perl" mode="0755"
+    collect "usr/**"
+}

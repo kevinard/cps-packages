@@ -1,0 +1,9 @@
+schema-version 1 kind="package-manifest"
+package "library/libxslt" publisher="canopa" summary="libxslt module (library)" license="MIT" homepage="https://gitlab.gnome.org/GNOME/libxslt" {
+    collect "usr/share/gtk-doc/**" facet="doc"
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/doc/**"
+    collect "usr/share/licenses/**"
+    collect "usr/share/man/man3/**"
+}

@@ -6,6 +6,8 @@
 #     recipe that still waits for a pin), and one of their manifests
 #     produces the package CATEGORY/NAME
 #   - every manifest is published by "canopa"
+#   - a toolchain pins "canopa" alone and names no publisher in a request:
+#     tools/build.sh sets each stage's publishers (docs/bootstrap.md)
 #   - no manifest ships or collects anything under /var
 #   - every owner and group a manifest names is in docs/accounts.md
 #   - a concrete recipe or manifest has no @PLACEHOLDER@ left
@@ -40,6 +42,11 @@ while IFS= read -r -d '' file; do
                 done
             done || true)
             grep -Fxq "$dir" <<< "$produced" || fail "$file: no manifest produces package $dir"
+            pins=$(sed -n 's/^        publisher "\([^"]*\)" catalog-sha256=.*/\1/p' "$file")
+            [[ $pins == canopa ]] || fail "$file: the toolchain pins publishers $(tr '\n' ' ' <<< "$pins")instead of canopa alone"
+            if grep -nE '^        package "cps://' "$file"; then
+                fail "$file: a toolchain request names a publisher; use an ordinary or a bootstrap=#true request"
+            fi
             ;;
         package-manifest)
             grep -q '^package "[^"]*" publisher="canopa"' "$file" || fail "$file: publisher must be canopa"
@@ -53,7 +60,10 @@ while IFS= read -r -d '' file; do
             ;;
         *) continue ;;
     esac
-    if [[ $file != *.in ]] && grep -nE '="?@[A-Z][A-Z0-9_]*@|^ *@[A-Z][A-Z0-9_]*@ *$' "$file"; then
+    # Placeholders are pins and properties. A script body may use @NAME@
+    # itself, as configure substitutions do, so it is not checked.
+    if [[ $file != *.in ]] && awk '/^    script """/ { body = 1 } !body { print FNR ": " $0 } /^    """/ { body = 0 }' "$file" \
+        | grep -E '="?@[A-Z][A-Z0-9_]*@|^[0-9]+: *@[A-Z][A-Z0-9_]*@ *$'; then
         fail "$file: a concrete file has a template placeholder"
     fi
 done < <(find recipes -type f \( -name '*.kdl' -o -name '*.kdl.in' \) -print0 | sort -z)

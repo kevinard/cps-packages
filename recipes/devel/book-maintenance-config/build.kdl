@@ -1,0 +1,62 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/book-maintenance-config 13.1-1 (BLFS 13.1-systemd,
+// batch library-policy-guidance). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/introduction/la-files.html#la-files
+build architecture="x86_64" epoch=1788395264 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+    }
+    version "13.1-1" upstream-version="13.1"
+    manifest "package.kdl" sha256="595b6c1d3c62c0022c13e50dcf30a79b01faeeaff1afd2e1ed093e2a94c1f2b8"
+    source "blfs-book-13.1-systemd-html.tar.xz" size=971352 sha256="7d4ad7b67133c2c1c18f41ba2d89a1803dc554ffb18c6833a0068104bd445dab" {
+        url "https://www.linuxfromscratch.org/blfs/downloads/13.1-systemd/blfs-book-13.1-systemd-html.tar.xz"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/book-maintenance-config
+    mkdir -p "$build"
+    tar -xf /sources/blfs-book-13.1-systemd-html.tar.xz -C "$build" introduction/la-files.html introduction/libraries.html introduction/position.html mit.html
+    python3 -B - "$build/introduction/la-files.html" "$DESTDIR/usr/sbin/remove-la-files.sh" <<'EXTRACT'
+    from html.parser import HTMLParser
+    from pathlib import Path
+    import hashlib,sys
+    class Pre(HTMLParser):
+     def __init__(self):super().__init__();self.level=0;self.current=[];self.blocks=[]
+     def handle_starttag(self,tag,attrs):
+      if tag=='pre' and dict(attrs).get('class')=='root':self.level=1;self.current=[]
+      elif self.level:self.level+=1
+     def handle_endtag(self,tag):
+      if self.level:
+       self.level-=1
+       if not self.level:self.blocks.append(''.join(self.current))
+     def handle_data(self,data):
+      if self.level:self.current.append(data)
+    p=Pre();p.feed(Path(sys.argv[1]).read_text());assert len(p.blocks)==1
+    command=p.blocks[0];assert command.startswith('cat > /usr/sbin/remove-la-files.sh << "EOF"\\n');helper=command.split('\\n',1)[1].split('\\nEOF',1)[0]+'\\n'
+    assert hashlib.sha256(helper.encode()).hexdigest()=='ae3f6356efbf264514fb2973b413136bd825e1063b14b857be108fbe5066bfef'
+    target=Path(sys.argv[2]);target.parent.mkdir(parents=True,exist_ok=True);target.write_text(helper);target.chmod(0o755)
+    EXTRACT
+    install -dm755 "$DESTDIR/usr/share/doc/book-maintenance-config" "$DESTDIR/usr/share/licenses/book-maintenance-config"
+    install -m644 "$build"/introduction/*.html "$DESTDIR/usr/share/doc/book-maintenance-config/"
+    install -m644 "$build/mit.html" "$DESTDIR/usr/share/licenses/book-maintenance-config/"
+    # Test note from canopa-linux: Original source-bound book instruction script; no upstream executable suite. Exact source hash, root refusal, cleanup/archive/pc rewrite/ImageMagick exclusion and actual dynamic/static linking require installed/native/composed acceptance. No software-section credit.
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

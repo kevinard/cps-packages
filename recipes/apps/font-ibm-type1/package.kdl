@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "apps/font-ibm-type1" publisher="canopa" summary="Xorg font-ibm-type1 application/font collection member" license="LicenseRef-font-ibm-type1-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7font.html#xorg7-font" {
+    require "apps/mkfontscale"
+    require "system/font-cache-config"
+    collect "usr/**"
+}

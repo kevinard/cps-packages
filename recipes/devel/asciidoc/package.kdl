@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "devel/asciidoc" publisher="canopa" summary="AsciiDoc document processor" license="GPL-2.0-or-later" homepage="https://github.com/asciidoc/asciidoc-py3" {
+    require "library/python"
+    require "devel/python"
+    collect "usr/**"
+}

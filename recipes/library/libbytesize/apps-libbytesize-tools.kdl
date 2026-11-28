@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "apps/libbytesize-tools" publisher="canopa" summary="Byte-size parsing, arithmetic and Python bindings (tools)" license="LGPL-2.1-or-later" homepage="https://github.com/storaged-project/libbytesize" {
+    require "system/glibc"
+    require "devel/python"
+    require "library/libbytesize" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+}

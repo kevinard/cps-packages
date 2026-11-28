@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/xauth" publisher="canopa" summary="Xorg xauth application/font collection member" license="LicenseRef-xauth-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7app.html#xorg7-app" {
+    require "system/glibc"
+    collect "usr/**"
+}

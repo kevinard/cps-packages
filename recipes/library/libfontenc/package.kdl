@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "library/libfontenc" publisher="canopa" summary="Xorg libfontenc library collection member" license="LicenseRef-Xorg-Notices" homepage="https://www.x.org/" {
+    require "devel/xorgproto"
+    collect "usr/**"
+}

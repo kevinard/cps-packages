@@ -1,0 +1,69 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/apr-util 1.6.5-1 (BLFS 13.1-systemd,
+// batch core-utilities). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/apr-util.html#apr-util
+build architecture="x86_64" epoch=1786114502 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/apr"
+        package "library/expat"
+        package "system/expat-tools"
+        package "library/gdbm"
+        package "system/gdbm-tools"
+        package "library/libxcrypt"
+        package "library/openssl"
+        package "system/openssl"
+        package "library/sqlite"
+        package "apps/sqlite"
+        package "library/unixodbc"
+        package "apps/unixodbc"
+        package "system/util-linux"
+    }
+    version "1.6.5-1" upstream-version="1.6.5"
+    manifest "package.kdl" sha256="234d2b8166de870dd35afd3fcb1c228dc11f5e1e4ee3e40f4177c8a6d9476c80"
+    source "apr-util-1.6.5.tar.bz2" size=442045 sha256="96de1dd6f6a0476d2d2e7964926d8c1ddc3bb0e210e1b1812d3ba5a454a392e2" {
+        url "https://archive.apache.org/dist/apr/apr-util-1.6.5.tar.bz2"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Instructions: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/apr-util.html#apr-util
+    # Follow book commands with staged installation and retained upstream outcomes.
+    export LC_ALL=C.UTF-8
+    cd /sources
+    build=/build/apr-util
+    mkdir -p "$build"
+    tar -xf apr-util-1.6.5.tar.bz2 -C "$build" --strip-components=1
+    cd "$build"
+    # Select the supported OpenSSL >=3 API branch; OpenSSL 4 removed ENGINE symbols.
+    ./configure --prefix=/usr --with-apr=/usr --with-gdbm=/usr --with-openssl=/usr --with-crypto
+    make CPPFLAGS=-DOPENSSL_API_COMPAT=0x30000000L
+    run_test make CPPFLAGS=-DOPENSSL_API_COMPAT=0x30000000L test
+    run_test bash -c 'cd test && LD_LIBRARY_PATH="../crypto/.libs:../dbm/.libs:../dbd/.libs:../ldap/.libs" ./testall -v'
+    make CPPFLAGS=-DOPENSSL_API_COMPAT=0x30000000L DESTDIR="$DESTDIR" install
+    for license in LICENSE LICENSE.txt LICENCE COPYING COPYING.txt COPYING.* COPYRIGHT Copyright NOTICE; do
+        [[ -f "$license" ]] || continue
+        install -Dm644 "$license" "$DESTDIR/usr/share/licenses/apr-util/${license##*/}"
+    done
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

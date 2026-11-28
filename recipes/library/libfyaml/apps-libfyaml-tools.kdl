@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/libfyaml-tools" publisher="canopa" summary="YAML parser, emitter and document library (tools)" license="MIT AND BSD-2-Clause AND CC0-1.0" homepage="https://github.com/pantoniou/libfyaml" {
+    require "system/glibc"
+    require "library/libfyaml" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/man1/**"
+}

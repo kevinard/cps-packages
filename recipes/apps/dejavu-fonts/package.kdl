@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "apps/dejavu-fonts" publisher="canopa" summary="dejavu-fonts font guidance support" license="LicenseRef-dejavu-fonts-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/TTF-and-OTF-fonts.html" {
+    collect "usr/**"
+}

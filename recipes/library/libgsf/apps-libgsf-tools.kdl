@@ -1,0 +1,9 @@
+schema-version 1 kind="package-manifest"
+package "apps/libgsf-tools" publisher="canopa" summary="GNOME structured ZIP and OLE file input/output library and tools (tools)" license="LicenseRef-libgsf-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libgsf.html#libgsf" {
+    require "system/glibc"
+    require "devel/gcc"
+    require "system/gcc-libs"
+    require "library/libgsf" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+}

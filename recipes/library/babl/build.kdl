@@ -1,0 +1,68 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/babl 0.1.128-1 (BLFS 13.1-systemd,
+// batch graphics-build-support). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/babl.html#babl
+build architecture="x86_64" epoch=1786127299 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/glib"
+        package "apps/glib"
+        package "library/lcms2"
+    }
+    version "0.1.128-1" upstream-version="0.1.128"
+    manifest "package.kdl" sha256="0ba95ff7709a027c34a735bfeca612328e6d74e9d4ef16a7504d225bbadbe74c"
+    manifest "apps-babl.kdl" sha256="a70c8dea21fecaf995c06c1d072659013573bcae1a636aabf347c4a819ef8923"
+    source "babl-0.1.128.tar.xz" size=332976 sha256="e676507b421d414d49db8627415dc1eadbd787536baa7d6fe94a1f1971cbe73e" {
+        url "https://download.gimp.org/pub/babl/0.1/babl-0.1.128.tar.xz"
+    }
+    script """
+    set -o pipefail
+    mkdir -p /build/evidence
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Reviewed original BLFS13.1 source, configuration and full upstream target.
+    export CTEST_PARALLEL_LEVEL=1 LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    ulimit -c 0
+    cd /sources
+    build=/build/babl
+    mkdir -p "$build"
+    tar -xf /sources/babl-0.1.128.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    mkdir bld
+    cd bld
+    meson setup --prefix=/usr --buildtype=release ..
+    ninja -j "$CPS_BUILD_JOBS"
+    meson introspect --tests > "/build/evidence/meson-declared-tests.json"
+    meson introspect --buildoptions > "/build/evidence/meson-build-options.json"
+    run_test ninja test
+    cp meson-logs/testlog.txt meson-logs/testlog.json "/build/evidence/"
+    DESTDIR="$DESTDIR" ninja install
+    install -dm755 "$DESTDIR/usr/share/gtk-doc/html/babl/graphics"
+    install -m644 ../docs/*.{css,html} "$DESTDIR/usr/share/gtk-doc/html/babl/"
+    install -m644 ../docs/graphics/*.{html,svg} "$DESTDIR/usr/share/gtk-doc/html/babl/graphics/"
+    cd "$build"
+    for notice in COPYING COPYING.* COPYING-* LICENSE LICENSE.* LICENSE-*;do
+     [[ ! -f "$notice" ]] || install -Dm644 "$notice" "$DESTDIR/usr/share/licenses/babl/${notice##*/}"
+    done
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

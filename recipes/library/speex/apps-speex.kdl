@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/speex" publisher="canopa" summary="Speech audio codec library and tools (tools)" license="BSD-3-Clause" homepage="https://www.speex.org/" {
+    require "system/glibc"
+    require "library/speex" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+}

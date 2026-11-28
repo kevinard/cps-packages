@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "library/freetype" publisher="canopa" summary="Font rasterization and outline rendering library" license="FTL OR GPL-2.0-only" homepage="https://freetype.org/" {
+    require "system/glibc"
+    collect "usr/**"
+}

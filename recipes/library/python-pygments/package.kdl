@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/python-pygments" publisher="canopa" summary="Python syntax highlighting library and command" license="BSD-2-Clause" homepage="https://pygments.org/" {
+    require "library/python"
+    require "devel/python"
+    collect "usr/**"
+}

@@ -1,0 +1,47 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/lsb-tools 0.12-1 (BLFS 13.1-systemd,
+// batch system-network-utilities). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/lsb-tools.html#lsb-tools
+build architecture="x86_64" epoch=1707077169 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+    }
+    version "0.12-1" upstream-version="0.12"
+    manifest "package.kdl" sha256="996d3f53bbba0fefa66e7506fabc582d2479485b0b1aeb78765fa347108f00d0"
+    source "LSB-Tools-0.12.tar.gz" size=20104 sha256="4ba19cd5d351e26765727cb0c4af91ae8922eb03b6e0d1f4245366f38442ec02" {
+        url "https://github.com/lfs-book/LSB-Tools/releases/download/v0.12/LSB-Tools-0.12.tar.gz"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/lsb-tools
+    mkdir -p "$build"
+    tar -xf /sources/LSB-Tools-0.12.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    make
+    # Test note from canopa-linux: The book gives no test target; release Makefile has only build/install/clean targets. Installed /etc/lsb-release reporting and Python APIs are required. The three systemd-inapplicable /usr/sbin entry points are removed exactly as the book prescribes.
+    make DESTDIR="$DESTDIR" install
+    rm "$DESTDIR/usr/sbin/lsbinstall" "$DESTDIR/usr/sbin/install_initd" "$DESTDIR/usr/sbin/remove_initd"
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/lsb-tools/LICENSE"
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

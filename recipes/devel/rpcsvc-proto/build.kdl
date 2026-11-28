@@ -1,0 +1,49 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/rpcsvc-proto 1.4.4-1 (BLFS 13.1-systemd,
+// batch library-foundation). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/basicnet/rpcsvc-proto.html
+build architecture="x86_64" epoch=1683707304 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+    }
+    version "1.4.4-1" upstream-version="1.4.4"
+    manifest "package.kdl" sha256="342fe0af8f44f1b03a298dec4e106a034b37fdc9c58373a543755752586f7ad6"
+    source "rpcsvc-proto-1.4.4.tar.xz" size=168648 sha256="81c3aa27edb5d8a18ef027081ebb984234d5b5860c65bd99d4ac8f03145a558b" {
+        url "https://github.com/thkukuk/rpcsvc-proto/releases/download/v1.4.4/rpcsvc-proto-1.4.4.tar.xz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Stage installation in a CPS prototype; retain upstream test output.
+    export LC_ALL=C.UTF-8
+    cd /sources
+    build=/build/rpcsvc-proto
+    mkdir -p "$build"
+    tar -xf rpcsvc-proto-1.4.4.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    ./configure --sysconfdir=/etc
+    make
+    # Test note from canopa-linux: BLFS: this package does not come with a test suite.
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name "*.la" -delete
+    if [[ -f $DESTDIR/usr/share/info/dir ]]; then unlink "$DESTDIR/usr/share/info/dir"; fi
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

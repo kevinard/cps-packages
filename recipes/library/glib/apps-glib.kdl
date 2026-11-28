@@ -1,0 +1,33 @@
+schema-version 1 kind="package-manifest"
+package "apps/glib" publisher="canopa" summary="GLib, GObject, GIO and GObject Introspection (tools)" license="LGPL-2.1-or-later AND LGPL-2.0-or-later AND GPL-2.0-or-later AND MIT AND Apache-2.0 AND AFL-2.0 AND MPL-1.1" homepage="https://gitlab.gnome.org/GNOME/glib" {
+    require "system/glibc"
+    require "devel/python"
+    require "devel/pkgconf"
+    require "devel/gcc"
+    require "system/gcc-libs"
+    require "system/bash"
+    require "system/coreutils"
+    require "system/grep"
+    require "system/sed"
+    require "devel/gettext"
+    require "library/glib" version="={version}"
+    file "usr/bin/glib-compile-schemas" mode="0755"
+    dir "usr/share/glib-2.0/schemas" mode="0755"
+    trigger "schemas" {
+        run "usr/bin/glib-compile-schemas" "usr/share/glib-2.0/schemas"
+        watch "usr/share/glib-2.0/schemas/*.xml"
+        watch "usr/share/glib-2.0/schemas/*.override"
+        output "usr/share/glib-2.0/schemas/gschemas.compiled"
+    }
+    file "usr/bin/gio-querymodules" mode="0755"
+    dir "usr/lib/gio/modules" mode="0755"
+    trigger "gio-modules" {
+        run "usr/bin/gio-querymodules" "usr/lib/gio/modules"
+        watch "usr/lib/gio/modules/*.so"
+        output "usr/lib/gio/modules/giomodule.cache"
+    }
+    collect "usr/bin/**"
+    collect "usr/libexec/**"
+    collect "usr/share/bash-completion/**"
+    collect "usr/share/man/**"
+}

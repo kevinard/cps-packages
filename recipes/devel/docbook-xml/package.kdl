@@ -1,0 +1,15 @@
+schema-version 1 kind="package-manifest"
+package "devel/docbook-xml" publisher="canopa" summary="DocBook XML 4.5 DTD and offline catalog registrations" license="LicenseRef-OASIS-DocBook" homepage="https://docbook.org/" {
+    require "library/libxml2"
+    require "devel/libxml2-tools"
+    require "system/bash"
+    file "usr/libexec/canopa/xml-catalog" mode="0755"
+    dir "usr/share/xml" mode="0755"
+    trigger "xml-catalog" {
+        run "usr/libexec/canopa/xml-catalog"
+        watch "usr/share/xml/catalog.d/*.xml"
+        output "usr/share/xml/catalog"
+    }
+    collect "usr/**"
+    collect "etc/**" preserve=#true
+}

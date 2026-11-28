@@ -1,0 +1,49 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/libtirpc 1.3.7-1 (BLFS 13.1-systemd,
+// batch network-xml). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/basicnet/libtirpc.html#libtirpc
+build architecture="x86_64" epoch=1756134749 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+    }
+    version "1.3.7-1" upstream-version="1.3.7"
+    manifest "package.kdl" sha256="7f33999466f0142ada53d5b5f56b93f09a213e840a361878f00438f206ae3636"
+    source "libtirpc-1.3.7.tar.bz2" size=569442 sha256="b47d3ac19d3549e54a05d0019a6c400674da716123858cfdb6d3bdd70a66c702" {
+        url "https://downloads.sourceforge.net/libtirpc/libtirpc-1.3.7.tar.bz2"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Book/source guidance: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/basicnet/libtirpc.html#libtirpc
+    export LC_ALL=C.UTF-8
+    cd /sources
+    build=/build/libtirpc
+    mkdir -p "$build"
+    tar -xf libtirpc-1.3.7.tar.bz2 -C "$build" --strip-components=1
+    cd "$build"
+    ./configure --prefix=/usr --sysconfdir=/etc --disable-static --disable-gssapi
+    make
+    # Test note from canopa-linux: BLFS: this package does not come with a test suite. The installed XDR API is tested separately.
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    if [[ -f $DESTDIR/usr/share/info/dir ]]; then unlink "$DESTDIR/usr/share/info/dir"; fi
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

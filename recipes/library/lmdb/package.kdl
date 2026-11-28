@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "library/lmdb" publisher="canopa" summary="Lightning memory-mapped database library and tools (library)" license="OLDAP-2.8" homepage="https://www.openldap.org/software/repo.html" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+}

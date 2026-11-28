@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/libssh2" publisher="canopa" summary="SSH2 client protocol library" license="BSD-3-Clause" homepage="https://www.libssh2.org/" {
+    collect "usr/**"
+}

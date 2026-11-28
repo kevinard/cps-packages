@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/pixman" publisher="canopa" summary="Pixel manipulation and image compositing library" license="MIT" homepage="https://www.pixman.org/" {
+    collect "usr/**"
+}

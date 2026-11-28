@@ -1,0 +1,56 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/libpng 1.6.59-1 (BLFS 13.1-systemd,
+// batch general-libraries). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libpng.html#libpng
+build architecture="x86_64" epoch=1790629090 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/zlib"
+    }
+    version "1.6.59-1" upstream-version="1.6.59"
+    manifest "package.kdl" sha256="68a65282a964898080432f72926a09b39ef50ba581e5dde6201414b20e75ecad"
+    manifest "apps-libpng-tools.kdl" sha256="8657de11b411ca1394d99b310b3018aafe1bab5d6e4ca3aee7e222a6a4316214"
+    source "libpng-1.6.59.tar.xz" size=1074540 sha256="d80dd2a38a37f803cb9b6ac7b14bd6e74ddc3b654780a8380bdf93523fdb4389" {
+        url "https://downloads.sourceforge.net/libpng/libpng-1.6.59.tar.xz"
+    }
+    source "libpng-1.6.58-apng.patch.gz" size=10671 sha256="eee7dea22ed502868017971c86c63c4ed1e6085de0baebfdcc3d3322f00f3eb0" {
+        url "https://downloads.sourceforge.net/sourceforge/libpng-apng/libpng-1.6.58-apng.patch.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Stage installation in a CPS prototype and retain upstream test outcomes.
+    export LC_ALL=C.UTF-8
+    cd /sources
+    build=/build/libpng
+    mkdir -p "$build"
+    tar -xf libpng-1.6.59.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    zcat /sources/libpng-1.6.58-apng.patch.gz | patch -p1
+    ./configure --prefix=/usr --disable-static
+    make
+    run_test make check
+    make DESTDIR="$DESTDIR" install
+    install -Dm644 README libpng-manual.txt -t "$DESTDIR/usr/share/doc/libpng-1.6.59"
+    find "$DESTDIR" -name "*.la" -delete
+    if [[ -f $DESTDIR/usr/share/info/dir ]]; then unlink "$DESTDIR/usr/share/info/dir"; fi
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

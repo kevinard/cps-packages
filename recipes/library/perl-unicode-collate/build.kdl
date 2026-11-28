@@ -1,0 +1,72 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/perl-unicode-collate 1.31-2 (BLFS 13.1-systemd,
+// batch perl-data). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/perl-modules.html#perl-unicode-collate
+build architecture="x86_64" epoch=1629544132 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+    }
+    version "1.31-1" upstream-version="1.31"
+    manifest "package.kdl" sha256="a5b606bced1249ac9a893aadb392659322a46b4ca1061f7e8892efb8c690ac86"
+    source "Unicode-Collate-1.31.tar.gz" size=926842 sha256="b75dd07bbc252937b1b87064bf79ccd0a1b7ee993b8cf0e80f47406c3205639f" {
+        url "https://www.cpan.org/authors/id/S/SA/SADAHIRO/Unicode-Collate-1.31.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Instructions: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/perl-modules.html#perl-unicode-collate
+    # Preserve upstream TAP output and final per-module installation records.
+    export LC_ALL=C.UTF-8 PERL_MM_USE_DEFAULT=1
+    cd /sources
+    build=/build/perl-unicode-collate-2
+    mkdir -p "$build"
+    tar -xf Unicode-Collate-1.31.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    # Keep separately installed site manuals distinct from the Perl core manuals.
+    perl Makefile.PL MAN3EXT=3pm
+    make
+    run_test make test TEST_VERBOSE=1
+    # Read any prior site record only from this fresh staging tree.
+    # ExtUtils::Install otherwise merges the live old .packlist, retaining stale manuals.
+    make DESTDIR="$DESTDIR" SITEARCHEXP="$DESTDIR$(perl -MConfig -e 'print $Config{sitearchexp}')" install
+    for license in LICENSE LICENCE COPYING COPYRIGHT Copyright COPYRIGHT.*; do
+        [[ -f "$license" ]] || continue
+        install -Dm644 "$license" "$DESTDIR/usr/share/licenses/perl-unicode-collate/${license##*/}"
+    done
+    find "$DESTDIR" -name perllocal.pod -delete
+    # MakeMaker records DESTDIR in .packlist entries. Retain per-module records
+    # with final installed paths; verify each entry against the staged payload.
+    python3 - "$DESTDIR" <<'PYPACKLIST'
+    from pathlib import Path
+    import sys
+    root=Path(sys.argv[1]);prefix=str(root)
+    for path in root.rglob('.packlist'):
+        lines=[]
+        for line in path.read_text().splitlines():
+            if line.startswith(prefix+'/'):line=line[len(prefix):]
+            assert line.startswith('/') and prefix not in line,line
+            target=root/line.lstrip('/')
+            assert target.is_file() or target.is_symlink(),line
+            lines.append(line)
+        path.write_text('\\n'.join(lines)+'\\n')
+    PYPACKLIST
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

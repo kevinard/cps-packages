@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/perl-sgmlspm" publisher="canopa" summary="Perl SGMLSpm module" license="GPL-2.0-only" homepage="https://metacpan.org/release/SGMLSpm" {
+    require "devel/perl"
+    dir "usr/lib/perl5/5.44/core_perl" mode="0755"
+    collect "usr/**"
+}

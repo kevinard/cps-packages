@@ -1,0 +1,68 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/perl-class-tiny 1.008-2 (BLFS 13.1-systemd,
+// batch perl-foundation). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/perl-deps.html#perl-class-tiny
+build architecture="x86_64" epoch=1599228296 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+    }
+    version "1.008-1" upstream-version="1.008"
+    manifest "package.kdl" sha256="7832dc1bd5c8d7a9b284effbd250ccf12db5da6f8f4b1083ebfc75887f9a36dc"
+    source "Class-Tiny-1.008.tar.gz" size=24657 sha256="ee058a63912fa1fcb9a72498f56ca421a2056dc7f9f4b67837446d6421815615" {
+        url "https://cpan.metacpan.org/authors/id/D/DA/DAGOLDEN/Class-Tiny-1.008.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Instructions: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/perl-deps.html#perl-class-tiny
+    # Preserve upstream TAP output; stage installation through CPS.
+    export LC_ALL=C.UTF-8 PERL_MM_USE_DEFAULT=1
+    cd /sources
+    build=/build/perl-class-tiny-2
+    mkdir -p "$build"
+    tar -xf Class-Tiny-1.008.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    perl Makefile.PL
+    make
+    run_test make test
+    make DESTDIR="$DESTDIR" install
+    # perllocal.pod is a generated machine installation journal shared by every
+    # MakeMaker invocation, rather than a module-owned file. Keep the upstream
+    # source/build/test evidence in the stage and avoid a shared file owner.
+    find "$DESTDIR" -name perllocal.pod -delete
+    # MakeMaker records DESTDIR in .packlist entries. Retain per-module records
+    # with final installed paths; verify each entry against the staged payload.
+    python3 - "$DESTDIR" <<'PYPACKLIST'
+    from pathlib import Path
+    import sys
+    root=Path(sys.argv[1]);prefix=str(root)
+    for path in root.rglob('.packlist'):
+        lines=[]
+        for line in path.read_text().splitlines():
+            if line.startswith(prefix+'/'):line=line[len(prefix):]
+            assert line.startswith('/') and prefix not in line,line
+            target=root/line.lstrip('/')
+            assert target.is_file() or target.is_symlink(),line
+            lines.append(line)
+        path.write_text('\\n'.join(lines)+'\\n')
+    PYPACKLIST
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

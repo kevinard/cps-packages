@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/xvid" publisher="canopa" summary="MPEG4 ASP video encoder and decoder library" license="GPL-2.0-or-later" homepage="https://www.xvid.com/" {
+    collect "usr/**"
+}

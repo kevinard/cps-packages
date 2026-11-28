@@ -3,8 +3,8 @@ schema-version 1 kind="build-recipe"
 // and tmpfiles rules for the /var skeleton. No package ships files in /var.
 build architecture="x86_64" epoch=1794268800 {
     toolchain solver="sat-v2" {
-        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/seed-c"
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base" bootstrap=#true
     }
     version "1.0.0-2" upstream-version="1.0.0"
     manifest "filesystem.kdl" sha256="821898e8f220640107320b2bcffee144401904fe7d79474d0363f8286ec3abef"

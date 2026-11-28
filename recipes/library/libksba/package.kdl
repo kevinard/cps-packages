@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/libksba" publisher="canopa" summary="X.509 and CMS library" license="LGPL-3.0-or-later AND GPL-3.0-or-later AND GPL-2.0-or-later" homepage="https://www.gnupg.org/software/libksba/" {
+    collect "usr/**"
+}

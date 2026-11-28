@@ -1,0 +1,60 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/fftw 3.3.11-2 (BLFS 13.1-systemd,
+// batch general-libraries). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/fftw.html#fftw
+build architecture="x86_64" epoch=1776508688 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+    }
+    version "3.3.11-1" upstream-version="3.3.11"
+    manifest "package.kdl" sha256="d2f21440056bcec57cf4d04a867140f818812f674eda4bcae8249b0b9add44f9"
+    manifest "apps-fftw.kdl" sha256="54ef4a0985ef0fecd966a53aadd7dc5d66c1e27a7a7f3bfbc2dad9b242b48f82"
+    source "fftw-3.3.11.tar.gz" size=4310712 sha256="5630c24cdeb33b131612f7eb4b1a9934234754f9f388ff8617458d0be6f239a1" {
+        url "https://www.fftw.org/fftw-3.3.11.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Stage installation in a CPS prototype and retain upstream test outcomes.
+    export LC_ALL=C.UTF-8
+    cd /sources
+    build=/build/fftw
+    mkdir -p "$build"
+    tar -xf fftw-3.3.11.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    for precision in double float long-double; do
+        options=(--prefix=/usr --enable-shared --disable-static --enable-threads)
+        if [[ $precision == long-double ]]; then
+            options+=(--enable-long-double)
+        else
+            options+=(--enable-sse2 --enable-avx --enable-avx2)
+            if [[ $precision == float ]]; then options+=(--enable-float); fi
+        fi
+        ./configure "${options[@]}"
+        make
+        run_test make check
+        make DESTDIR="$DESTDIR" install
+        if [[ $precision != long-double ]]; then make clean; fi
+    done
+    find "$DESTDIR" -name "*.la" -delete
+    if [[ -f $DESTDIR/usr/share/info/dir ]]; then unlink "$DESTDIR/usr/share/info/dir"; fi
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

@@ -1,0 +1,17 @@
+schema-version 1 kind="package-manifest"
+package "system/make-ca" publisher="canopa" summary="Generate system trust stores from Mozilla certificate data" license="MIT OR GPL-3.0-or-later" homepage="https://github.com/lfs-book/make-ca" {
+    require "system/bash"
+    require "library/p11-kit"
+    require "system/p11-kit"
+    require "library/openssl"
+    require "system/openssl"
+    require "system/coreutils"
+    require "system/gawk"
+    require "system/grep"
+    require "system/sed"
+    require "system/findutils"
+    dir "etc/ssl" mode="0755"
+    dir "etc/ssl/local" mode="0755"
+    collect "etc/**"
+    collect "usr/**"
+}

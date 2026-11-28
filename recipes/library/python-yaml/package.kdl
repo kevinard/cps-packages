@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/python-yaml" publisher="canopa" summary="LibYAML-backed Python YAML loaders and emitters" license="LicenseRef-pyyaml-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/python-modules.html#PyYAML" {
+    require "library/python"
+    require "devel/python"
+    collect "usr/**"
+}

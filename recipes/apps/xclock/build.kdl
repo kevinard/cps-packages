@@ -1,0 +1,68 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/xclock 1.2.1-1 (BLFS 13.1-systemd,
+// batch xorg-server-input-session). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/xclock.html#xclock
+build architecture="x86_64" epoch=1784391268 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/libx11"
+        package "library/libxaw"
+        package "library/libxft"
+        package "library/libxkbfile"
+        package "library/libxmu"
+        package "library/libxrender"
+        package "library/libxt"
+        package "library/pkgconf"
+        package "devel/util-macros"
+        package "devel/xorg-build-config"
+        package "devel/xorgproto"
+    }
+    version "1.2.1-1" upstream-version="1.2.1"
+    manifest "package.kdl" sha256="531357f264aecfeb2633d42e5b5430d92d8970ad6ef04d09b063aec0d093c8d3"
+    source "xclock-1.2.1.tar.xz" size=180196 sha256="e326cac20f7ad2af5412b9c4b70b1c3d392e08cd3cc6246e0a77b7c3935a4851" {
+        url "https://www.x.org/pub/individual/app/xclock-1.2.1.tar.xz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    as_builder() { "$@"; }
+    run_root_test() { "$@"; }
+    run_test() { "$@"; }
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    ulimit -c 0
+    source /etc/profile.d/xorg.sh
+    test "$XORG_PREFIX" = /usr
+    export PATH=/usr/bin:/usr/sbin
+    cd /sources
+    build=/build/xclock
+    mkdir -p "$build"
+    tar -xf /sources/xclock-1.2.1.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    as_builder ./configure $XORG_CONFIG
+    as_builder make
+    # Test note from canopa-linux: This package does not come with a test suite. No executable upstream pass is claimed; native graphical session verification remains mandatory.
+    make DESTDIR="$DESTDIR" install
+    cd "$build"
+    install -Dm644 'COPYING' "$DESTDIR/usr/share/licenses/xclock/COPYING"
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

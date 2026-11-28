@@ -1,0 +1,53 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/fmt 12.2.0-1 (BLFS 13.1-systemd,
+// batch general-libraries). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/fmt.html#fmt
+build architecture="x86_64" epoch=1781586335 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+    }
+    version "12.2.0-1" upstream-version="12.2.0"
+    manifest "package.kdl" sha256="e97f423ce0bd2a824ee9dae18f563ae658153f17c461fc8481d96f0d8f9fa6f7"
+    source "fmt-12.2.0.tar.gz" size=738355 sha256="8b852bb5aa6e7d8564f9e81394055395dd1d1936d38dfd3a17792a02bebd7af0" {
+        url "https://github.com/fmtlib/fmt/archive/12.2.0/fmt-12.2.0.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Stage installation in a CPS prototype and retain upstream test outcomes.
+    export LC_ALL=C.UTF-8
+    cd /sources
+    build=/build/fmt
+    mkdir -p "$build"
+    tar -xf fmt-12.2.0.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    mkdir build
+    cd build
+    cmake -D CMAKE_INSTALL_PREFIX=/usr -D CMAKE_INSTALL_LIBDIR=/usr/lib -D BUILD_SHARED_LIBS=ON -D FMT_TEST=OFF -G Ninja ..
+    ninja -j "$CPS_BUILD_JOBS"
+    cmake -D FMT_TEST=ON ..
+    ninja -j "$CPS_BUILD_JOBS"
+    run_test ninja test
+    DESTDIR="$DESTDIR" ninja install
+    find "$DESTDIR" -name "*.la" -delete
+    if [[ -f $DESTDIR/usr/share/info/dir ]]; then unlink "$DESTDIR/usr/share/info/dir"; fi
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

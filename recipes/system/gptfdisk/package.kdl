@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "system/gptfdisk" publisher="canopa" summary="GPT partition creation, recovery, and backup tools" license="GPL-2.0-or-later" homepage="https://www.rodsbooks.com/gdisk/" {
+    require "system/glibc"
+    collect "usr/**"
+}

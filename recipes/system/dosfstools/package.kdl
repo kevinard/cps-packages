@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "system/dosfstools" publisher="canopa" summary="Create, check, and label FAT filesystems" license="GPL-3.0-or-later" homepage="https://github.com/dosfstools/dosfstools" {
+    require "system/glibc"
+    collect "usr/**"
+}

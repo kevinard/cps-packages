@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "library/perl-xml-libxml-simple" publisher="canopa" summary="Perl XML::LibXML::Simple module" license="Artistic-1.0-Perl OR GPL-1.0-or-later" homepage="https://metacpan.org/release/XML-LibXML-Simple" {
+    require "devel/perl"
+    require "library/perl-test-simple"
+    require "library/perl-xml-libxml"
+    dir "usr/lib/perl5/5.44/core_perl" mode="0755"
+    collect "usr/**"
+}

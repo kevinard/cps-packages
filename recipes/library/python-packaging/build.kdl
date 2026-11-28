@@ -4,11 +4,10 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1785787087 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "system/filesystem"
-        package "build/seed-kernel"
-        package "cps://canopa/devel/python"
-        package "cps://canopa/library/python-flit-core"
+        package "build/base" bootstrap=#true
+        package "devel/python"
+        package "library/python-flit-core"
     }
     version "26.3-1" upstream-version="26.3"
     manifest "package.kdl" sha256="da1fcac05a4e410c2db6ff6d3451b748ef266a283d49016b3f44b5cb29676ec8"

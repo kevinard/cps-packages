@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/json-c" publisher="canopa" summary="JSON manipulation library in C" license="MIT" homepage="https://github.com/json-c/json-c" {
+    collect "usr/**"
+}

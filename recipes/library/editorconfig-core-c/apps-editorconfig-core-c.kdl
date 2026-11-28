@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "apps/editorconfig-core-c" publisher="canopa" summary="EditorConfig settings parser and command line tool (tools)" license="BSD-2-Clause AND BSD-3-Clause" homepage="https://editorconfig.org/" {
+    require "system/glibc"
+    require "library/editorconfig-core-c" version="={version}"
+    collect "usr/bin/**"
+}

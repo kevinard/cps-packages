@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/nghttp2" publisher="canopa" summary="HTTP/2 protocol library" license="MIT" homepage="https://nghttp2.org/" {
+    collect "usr/**"
+}

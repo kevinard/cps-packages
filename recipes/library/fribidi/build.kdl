@@ -1,0 +1,52 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/fribidi 1.0.18-1 (BLFS 13.1-systemd,
+// batch extended-libraries). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/fribidi.html#fribidi
+build architecture="x86_64" epoch=1793312259 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+    }
+    version "1.0.18-1" upstream-version="1.0.18"
+    manifest "package.kdl" sha256="ac6ec434ff1ce46893a49dff82d2791feb17ba829f848067d3a0e7e990dacdb5"
+    manifest "apps-fribidi.kdl" sha256="374caaa36ec7eab4671f15e6101d4aca1285eabfccfcec7c3844bbd3095931c6"
+    source "fribidi-1.0.18.tar.xz" size=1222656 sha256="1de5e8073d035388b71d0b2d452b1da1f8caeea8a7702997b401fe1b6250727f" {
+        url "https://github.com/fribidi/fribidi/releases/download/v1.0.18/fribidi-1.0.18.tar.xz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Stage installation in a CPS prototype and retain upstream test outcomes.
+    export LC_ALL=C.UTF-8
+    cd /sources
+    build=/build/fribidi
+    mkdir -p "$build"
+    tar -xf fribidi-1.0.18.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    mkdir build
+    cd build
+    meson setup --prefix=/usr --buildtype=release ..
+    ninja -j "$CPS_BUILD_JOBS"
+    run_test ninja test
+    DESTDIR="$DESTDIR" ninja install
+    find "$DESTDIR" -name "*.la" -delete
+    if [[ -f $DESTDIR/usr/share/info/dir ]]; then unlink "$DESTDIR/usr/share/info/dir"; fi
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

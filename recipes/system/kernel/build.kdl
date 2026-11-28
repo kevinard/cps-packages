@@ -3,8 +3,12 @@ schema-version 1 kind="build-recipe"
 // Modules are installed under /usr/lib/modules with their depmod indexes.
 build architecture="x86_64" epoch=1793361987 {
     toolchain solver="sat-v2" {
-        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/seed-kernel"
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "system/cpio"
+        package "system/kmod"
+        package "library/libelf"
+        package "library/openssl"
     }
     version "6.12.115-2" upstream-version="6.12.115"
     manifest "kernel.kdl" sha256="f7259d86ef53d85f40e136b88b58870fe5829e7bd6878baa3d8188f6d0f45631"

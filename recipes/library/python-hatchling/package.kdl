@@ -1,0 +1,11 @@
+schema-version 1 kind="package-manifest"
+package "library/python-hatchling" publisher="canopa" summary="Extensible Python packaging build backend" license="MIT" homepage="https://hatch.pypa.io/latest/" {
+    require "library/python"
+    require "devel/python"
+    require "library/python-packaging"
+    require "library/python-pathspec"
+    require "library/python-pluggy"
+    require "library/python-tomlkit"
+    require "library/python-trove-classifiers"
+    collect "usr/**"
+}

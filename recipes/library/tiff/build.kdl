@@ -1,0 +1,60 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/tiff 4.7.2-1 (BLFS 13.1-systemd,
+// batch graphics-runtime). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/tiff.html#tiff
+build architecture="x86_64" epoch=1782568942 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "devel/cmake"
+        package "library/libjpeg"
+        package "apps/libjpeg-tools"
+        package "library/xz"
+        package "library/zlib"
+        package "library/zstd"
+    }
+    version "4.7.2-1" upstream-version="4.7.2"
+    manifest "package.kdl" sha256="a933106efae4fcbc71f72a7e58f7d0a62fc9f74ba1b666a4df8a8da8b4f5505b"
+    manifest "apps-tiff.kdl" sha256="176d43e965a591c4bb90ebd0d5cb83ec92f5f8537e3f798a6b2e1bf0dd7de2be"
+    source "tiff-4.7.2.tar.gz" size=4083368 sha256="672bd7d10aee4606171afb864f3570b83340f6a33e2c186dc0512f7145ffdf6a" {
+        url "https://download.osgeo.org/libtiff/tiff-4.7.2.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Instructions: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/tiff.html#tiff
+    # Retain upstream outcomes and install through a CPS prototype.
+    export LC_ALL=C.UTF-8
+    cd /sources
+    build=/build/tiff
+    mkdir -p "$build"
+    tar -xf tiff-4.7.2.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    mkdir tiff-build
+    cd tiff-build
+    cmake -D CMAKE_INSTALL_PREFIX=/usr -D CMAKE_BUILD_TYPE=Release -W no-author -G Ninja ..
+    ninja -j "$CPS_BUILD_JOBS"
+    run_test ninja test
+    DESTDIR="$DESTDIR" ninja install
+    if [[ -d "$DESTDIR/usr/share/doc/tiff" ]]; then mv "$DESTDIR/usr/share/doc/tiff" "$DESTDIR/usr/share/doc/tiff-4.7.2"; fi
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

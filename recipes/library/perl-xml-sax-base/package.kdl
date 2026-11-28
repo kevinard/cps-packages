@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/perl-xml-sax-base" publisher="canopa" summary="Perl XML::SAX::Base module" license="Artistic-1.0-Perl OR GPL-1.0-or-later" homepage="https://metacpan.org/release/XML-SAX-Base" {
+    require "devel/perl"
+    dir "usr/lib/perl5/5.44/core_perl" mode="0755"
+    collect "usr/**"
+}

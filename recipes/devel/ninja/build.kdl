@@ -4,10 +4,9 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1763655980 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "system/filesystem"
-        package "build/seed-kernel"
-        package "cps://seed/devel/python"
+        package "build/base" bootstrap=#true
+        package "devel/python"
     }
     version "1.13.2-1" upstream-version="1.13.2"
     manifest "package.kdl" sha256="821b1fa6c4bf8f557786821905882df1c094cbd0469d26446957e900bb91e679"

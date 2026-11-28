@@ -1,0 +1,26 @@
+Origin: canopa-linux, recorded with its build of system/glib
+Upstream status: see the original patch header below.
+Purpose: BLFS 13.1-systemd package integration, as canopa-linux applied it.
+
+--- a/tests/scanner/test_ccompiler.py
++++ b/tests/scanner/test_ccompiler.py
+@@ -82,7 +82,8 @@
+         except ImportError as e:
+             raise unittest.SkipTest(e)
+ 
+-        with patch.object(distutils.ccompiler.CCompiler, 'spawn') as spawn:
++        with patch.object(distutils.ccompiler.CCompiler,
++                          'call' if hasattr(distutils.ccompiler.CCompiler, 'call') else 'spawn') as spawn:
+             with Environ(environ):
+                 cc = CCompiler(compiler_name=compiler_name)
+                 # Avoid check if target is newer from source.
+@@ -103,7 +104,8 @@
+         except ImportError as e:
+             raise unittest.SkipTest(e)
+ 
+-        with patch.object(distutils.ccompiler.CCompiler, 'spawn') as spawn:
++        with patch.object(distutils.ccompiler.CCompiler,
++                          'call' if hasattr(distutils.ccompiler.CCompiler, 'call') else 'spawn') as spawn:
+             with Environ(environ):
+                 cc = CCompiler(compiler_name=compiler_name)
+                 # Avoid check if target is newer from source.

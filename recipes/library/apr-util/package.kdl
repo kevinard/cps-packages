@@ -1,0 +1,9 @@
+schema-version 1 kind="package-manifest"
+package "library/apr-util" publisher="canopa" summary="Apache portable runtime utility library" license="Apache-2.0" homepage="https://apr.apache.org/" {
+    require "system/glibc"
+    require "system/bash"
+    require "system/coreutils"
+    require "system/sed"
+    require "system/grep"
+    collect "usr/**"
+}

@@ -1,0 +1,10 @@
+schema-version 1 kind="package-manifest"
+package "apps/libgpg-error-tools" publisher="canopa" summary="GnuPG error codes and runtime support (tools)" license="LGPL-2.1-or-later AND GPL-2.0-or-later" homepage="https://www.gnupg.org/software/libgpg-error/" {
+    require "system/glibc"
+    require "system/bash"
+    require "system/sed"
+    require "system/coreutils"
+    require "library/libgpg-error" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+}

@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/python-imagesize" publisher="canopa" summary="Image dimension and resolution readers" license="MIT" homepage="https://github.com/shibukawa/imagesize_py" {
+    require "library/python"
+    require "devel/python"
+    collect "usr/**"
+}

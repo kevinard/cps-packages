@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/libevdev-tools" publisher="canopa" summary="Xorg libevdev server/input/session component (tools)" license="LicenseRef-libevdev-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7driver.html#libevdev" {
+    require "system/glibc"
+    require "library/libevdev" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/man1/**"
+}

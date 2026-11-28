@@ -1,0 +1,199 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/rust 1.97.1-1 (BLFS 13.1-systemd,
+// batch rust-foundation). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/rust.html#rust
+build architecture="x86_64" epoch=1153704088 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "devel/cmake"
+        package "library/curl"
+        package "apps/curl"
+        package "library/libssh2"
+        package "library/llvm"
+        package "devel/llvm"
+        package "library/openssl"
+        package "system/openssl"
+        package "library/pkgconf"
+        package "library/sqlite"
+        package "apps/sqlite"
+        package "library/zlib"
+    }
+    version "1.97.1-1" upstream-version="1.97.1"
+    manifest "package.kdl" sha256="029f8016da7c7677d8058b387f0b120029ebb94ca7c7ffaebc6fc0f9b11afe31"
+    source "rustc-1.97.1-src.tar.xz" size=242787896 sha256="0ed06fdaffd4722a7702e0b4eebfafc897ab8f513e8e1b247cdd7e5c6df6ded2" {
+        url "https://static.rust-lang.org/dist/rustc-1.97.1-src.tar.xz"
+    }
+    source "rustc-1.96.0-x86_64-unknown-linux-gnu.tar.xz" size=80188348 sha256="7d7fa1d0cfb0fab71a956bb78f41107202c17f30ab56c45288e869a37fd9633d" {
+        url "https://static.rust-lang.org/dist/2026-05-28/rustc-1.96.0-x86_64-unknown-linux-gnu.tar.xz"
+    }
+    source "rust-std-1.96.0-x86_64-unknown-linux-gnu.tar.xz" size=29740704 sha256="c09c7c646248f14f473f5f7a029af15ee57c3a9f9bc93dfa72d9621938586b82" {
+        url "https://static.rust-lang.org/dist/2026-05-28/rust-std-1.96.0-x86_64-unknown-linux-gnu.tar.xz"
+    }
+    source "cargo-1.96.0-x86_64-unknown-linux-gnu.tar.xz" size=11154668 sha256="dee75c3c8f9f600ad75bc0c93249e767d3047845a4dd668327ce43ab039ba266" {
+        url "https://static.rust-lang.org/dist/2026-05-28/cargo-1.96.0-x86_64-unknown-linux-gnu.tar.xz"
+    }
+    script """
+    set -o pipefail
+    mkdir -p /build/evidence
+    # BLFS13.1 source-built stage2 Rust with original full upstream test target.
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    export LIBSSH2_SYS_USE_PKG_CONFIG=1 LIBSQLITE3_SYS_USE_PKG_CONFIG=1
+    ulimit -c 0
+    resume=${1:-}
+    [[ $# -le 1 && ( -z $resume || $resume == --resume-tested-build ) ]]
+    cd /sources
+    stage=/build/evidence
+    build=/build/rust
+    fixture=$build/tests/run-make/embed-source-dwarf/rmake.rs
+    # TODO(import): needs an input that existed only in the canopa-linux VM
+    isolated_fixture=/canopa/inputs/rust-dwarf-isolated-fixture-rmake.rs
+    compiler=$build/build/x86_64-unknown-linux-gnu/stage2/bin/rustc
+    original_fixture_digest=1b672312c121a59b75d4a03da2045879cfd59094a6c98af09f2358715ea90b67
+    isolated_fixture_digest=d95cc55b651b3ca73a4bb17d94178fdccbc595105302914897555ca0c4acc2ec
+    book_tests() (
+        local status=0 previous_overcommit
+    # TODO(import): needs privileges that the CPS build sandbox does not grant.
+        previous_overcommit=$(cat /proc/sys/vm/overcommit_memory)
+        printf '%s\\n' "$previous_overcommit" > "$stage/guest-overcommit-before.txt"
+        cp -a "$fixture" "$stage/upstream-rmake.rs"
+        cleanup() {
+            local result=$?
+            trap - EXIT
+            set +e
+    # TODO(import): needs privileges that the CPS build sandbox does not grant.
+            printf '%s\\n' "$previous_overcommit" > /proc/sys/vm/overcommit_memory
+    # TODO(import): needs privileges that the CPS build sandbox does not grant.
+            cat /proc/sys/vm/overcommit_memory > "$stage/guest-overcommit-restored.txt"
+            cmp "$stage/guest-overcommit-before.txt" "$stage/guest-overcommit-restored.txt" || result=1
+            cp -a "$stage/upstream-rmake.rs" "$fixture" || result=1
+            printf '%s  %s\\n' "$original_fixture_digest" "$fixture" | sha256sum -c - > "$stage/restored-fixture.txt" || result=1
+            exit "$result"
+        }
+        trap cleanup EXIT
+        trap 'exit 130' INT
+        trap 'exit 143' HUP TERM
+        install -m644 -o builder -g builder "$isolated_fixture" "$fixture"
+        # The original sparse cache test uses Linux's sparse virtual allocations.
+    # TODO(import): needs privileges that the CPS build sandbox does not grant.
+        printf '1\\n' > /proc/sys/vm/overcommit_memory
+    # TODO(import): needs privileges that the CPS build sandbox does not grant.
+        cat /proc/sys/vm/overcommit_memory > "$stage/guest-overcommit-during.txt"
+        bash -c './x.py test --no-fail-fast' > "$stage/tests.log" 2>&1 || status=$?
+        printf '%s\\n' "$status" > "$stage/upstream-exit-status.txt"
+        cp "$build/build/x86_64-unknown-linux-gnu/test/run-make/embed-source-dwarf/stamp" "$stage/dwarf-success.stamp"
+    )
+    if [[ -z $resume ]]; then
+        mkdir -p "$build"
+        tar -xf /sources/rustc-1.97.1-src.tar.xz -C "$build" --strip-components=1
+        cd "$build"
+    # TODO(import): needs an input that existed only in the canopa-linux VM
+        cp /canopa/inputs/rust-bootstrap-reviewed.toml bootstrap.toml
+        mkdir -p build/cache/2026-05-28
+        cp /sources/rustc-1.96.0-x86_64-unknown-linux-gnu.tar.xz build/cache/2026-05-28/
+        cp /sources/rust-std-1.96.0-x86_64-unknown-linux-gnu.tar.xz build/cache/2026-05-28/
+        cp /sources/cargo-1.96.0-x86_64-unknown-linux-gnu.tar.xz build/cache/2026-05-28/
+        # Cache hashes are bound by upstream src/stage0. Stage0 remains private.
+        bash -c './x.py build'
+        cp build/metrics.json "$stage/build-metrics-before-tests.json"
+        mkdir fake-git
+        ln -s /usr/bin/false fake-git/git
+    fi
+    cd "$build"
+    export PATH="$PATH:$build/fake-git"
+    # TODO(import): needs an input that existed only in the canopa-linux VM
+    cmp bootstrap.toml /canopa/inputs/rust-bootstrap-reviewed.toml
+    printf '%s  %s\\n' "$original_fixture_digest" "$fixture" "$isolated_fixture_digest" "$isolated_fixture" | sha256sum -c -
+    sha256sum "$compiler" > "$stage/compiler-before.sha256"
+    if [[ $resume ]]; then
+    # TODO(import): needs an input that existed only in the canopa-linux VM
+        evidence=/canopa/recovery/rust-1.97.1-clean-suite-retry
+        cmp "$stage/compiler-before.sha256" "$evidence/compiler-before.sha256"
+        cmp "$stage/compiler-before.sha256" "$evidence/compiler-after.sha256"
+        cmp "$fixture" "$evidence/upstream-rmake.rs"
+        cmp "$isolated_fixture" "$evidence/isolated-rmake.rs"
+        cmp "$build/build/metrics.json" "$evidence/metrics-after.json"
+        cp "$evidence/metrics-before.json" "$stage/build-metrics-before-tests.json"
+        cp "$evidence/full-suite.log" "$stage/tests.log"
+        cp "$evidence/"{upstream-exit-status.txt,restored-fixture.txt,dwarf-success.stamp,guest-overcommit-before.txt,guest-overcommit-during.txt,guest-overcommit-restored.txt} "$stage/"
+    else
+        book_tests
+    fi
+    cp build/metrics.json "$stage/bootstrap-metrics-after-tests.json"
+    sha256sum "$compiler" > "$stage/compiler-after.sha256"
+    cmp "$stage/compiler-before.sha256" "$stage/compiler-after.sha256"
+    cmp "$stage/guest-overcommit-before.txt" "$stage/guest-overcommit-restored.txt"
+    [[ $(cat "$stage/guest-overcommit-during.txt") == 1 ]]
+    # TODO(import): needs privileges that the CPS build sandbox does not grant.
+    [[ $(cat /proc/sys/vm/overcommit_memory) == $(cat "$stage/guest-overcommit-restored.txt") ]]
+    grep -Fx "$fixture: OK" "$stage/restored-fixture.txt"
+    [[ -s "$stage/dwarf-success.stamp" ]]
+    cp "$stage/tests.log" "$stage/tests-1.log"
+    # TODO(import): needs an input that existed only in the canopa-linux VM
+    python3 -B /canopa/inputs/rust-upstream-result.py "$stage/tests.log" "$stage/upstream-exit-status.txt" > "$stage/reviewed-test-result.json"
+    cat "$stage/reviewed-test-result.json"
+    DESTDIR="$DESTDIR" ./x.py install
+    cp build/metrics.json "$stage/metrics-after-install.json"
+    sha256sum "$compiler" > "$stage/compiler-after-install.sha256"
+    cmp "$stage/compiler-before.sha256" "$stage/compiler-after-install.sha256"
+    install -d "$DESTDIR/opt"
+    ln -s rustc-1.97.1 "$DESTDIR/opt/rustc"
+    rm -fv "$DESTDIR/opt/rustc-1.97.1/share/doc/rustc-1.97.1/"*.old
+    install -Dm644 README.md "$DESTDIR/opt/rustc-1.97.1/share/doc/rustc-1.97.1/README.md"
+    install -d "$DESTDIR/usr/share/zsh/site-functions"
+    ln -s /opt/rustc/share/zsh/site-functions/_cargo "$DESTDIR/usr/share/zsh/site-functions/_cargo"
+    install -d "$DESTDIR/usr/share/bash-completion/completions"
+    mv "$DESTDIR/etc/bash_completion.d/cargo" "$DESTDIR/usr/share/bash-completion/completions/"
+    rmdir "$DESTDIR/etc/bash_completion.d"
+    # TODO(import): needs an input that existed only in the canopa-linux VM
+    install -Dm644 /canopa/inputs/rust-profile.sh "$DESTDIR/etc/profile.d/rustc.sh"
+    # Rust's component manifests are used after DESTDIR is gone. Preserve the
+    # original installer transcript in the build receipt and normalize its paths.
+    rustlib="$DESTDIR/opt/rustc-1.97.1/lib/rustlib"
+    cp "$rustlib/install.log" "$stage/upstream-installer-log.txt"
+    python3 -B - "$DESTDIR" "$rustlib" <<'MANIFESTS'
+    from pathlib import Path
+    import sys
+
+    root, rustlib = map(Path, sys.argv[1:])
+    for manifest in sorted(rustlib.glob('manifest-*')):
+        entries = []
+        for line in manifest.read_text().splitlines():
+            kind, delimiter, path = line.partition(':')
+            assert delimiter and kind in {'file', 'dir'} and path.startswith(str(root) + '/'), line
+            path = path.removeprefix(str(root))
+            if path == '/etc/bash_completion.d/cargo':
+                path = '/usr/share/bash-completion/completions/cargo'
+            entries.append(f'{kind}:{path}')
+        manifest.write_text('\\n'.join(entries) + '\\n')
+    log = rustlib / 'install.log'
+    log.write_text(log.read_text().replace(str(root) + '/', '/'))
+    MANIFESTS
+    python3 -B - "$build" "$DESTDIR" <<'NOTICES'
+    from pathlib import Path
+    import hashlib,json,shutil,sys
+    root,payload=map(Path,sys.argv[1:]);notices=json.loads(Path('/canopa/inputs/rust-original-license-review.json').read_text())
+    for row in notices:
+     p=root/row['path'];assert p.is_file() and hashlib.sha256(p.read_bytes()).hexdigest()==row['sha256']
+     dest=payload/'usr/share/licenses/rust'/row['path'];dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(p,dest);dest.chmod(0o644)
+    for name in ['license-metadata.json','REUSE.toml']:
+     dest=payload/'usr/share/licenses/rust'/name;shutil.copyfile(root/name,dest);dest.chmod(0o644)
+    NOTICES
+    unset LIBSSH2_SYS_USE_PKG_CONFIG LIBSQLITE3_SYS_USE_PKG_CONFIG
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

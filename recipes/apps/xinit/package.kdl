@@ -1,0 +1,11 @@
+schema-version 1 kind="package-manifest"
+package "apps/xinit" publisher="canopa" summary="Xorg xinit server/input/session component" license="LicenseRef-xinit-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/xinit.html#xinit" {
+    require "system/glibc"
+    require "apps/xterm"
+    require "apps/xclock"
+    require "apps/xauth"
+    require "apps/twm"
+    require "system/bash"
+    collect "etc/**"
+    collect "usr/**"
+}

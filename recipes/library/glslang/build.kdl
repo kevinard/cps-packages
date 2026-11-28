@@ -1,0 +1,78 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/glslang 16.5.0-1 (BLFS 13.1-systemd,
+// batch shader-loader-foundation). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/glslang.html#glslang
+build architecture="x86_64" epoch=1785779864 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "devel/cmake"
+        package "library/spirv-tools"
+        package "devel/spirv-tools"
+    }
+    version "16.5.0-1" upstream-version="16.5.0"
+    manifest "package.kdl" sha256="2b4eb6fe3d56ff2fd5ab5cdba59f95e444265338f547ab2b1c9a9a63cbf1d734"
+    manifest "devel-glslang.kdl" sha256="af9e2457ad591c85843fd83ee9645de991a88cd50c87ad9beb448c6e44f1a9ba"
+    source "glslang-16.5.0.tar.gz" size=4590436 sha256="01af17195fbeb59e39e31e9506de35bb39dfd35807ea0c9a1a99d7d1183ddd45" {
+        url "https://github.com/KhronosGroup/glslang/archive/16.5.0/glslang-16.5.0.tar.gz"
+    }
+    source "googletest-f8d7d77c06936315286eb55f8de22cd23c188571.tar.gz" size=868904 sha256="7ff5db23de232a39cbb5c9f5143c355885e30ac596161a6b9fc50c4538bfbf01" {
+        url "https://github.com/google/googletest/archive/f8d7d77c06936315286eb55f8de22cd23c188571.tar.gz"
+    }
+    script """
+    set -o pipefail
+    mkdir -p /build/evidence
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    export CTEST_PARALLEL_LEVEL=2 CTEST_OUTPUT_ON_FAILURE=1 LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    ulimit -c 0
+    cd /sources
+    build=/build/glslang
+    mkdir -p "$build"
+    tar -xf /sources/glslang-16.5.0.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    mkdir -p External/googletest
+    tar -xf /sources/googletest-f8d7d77c06936315286eb55f8de22cd23c188571.tar.gz -C External/googletest --strip-components=1
+    # Original known_good.json1.14.0 GoogleMock tests are enabled with private sources.
+    mkdir build &&
+    cd    build &&
+
+    cmake -D CMAKE_INSTALL_PREFIX=/usr     \\
+          -D CMAKE_BUILD_TYPE=Release      \\
+          -D ALLOW_EXTERNAL_SPIRV_TOOLS=ON \\
+          -D BUILD_SHARED_LIBS=ON          \\
+          -D GLSLANG_TESTS=ON              \\
+          -G Ninja .. &&
+    ninja
+    ctest --show-only=json-v1 > "/build/evidence/ctest-declared-tests.json"
+    run_test ninja test
+    cp Testing/Temporary/LastTest.log "/build/evidence/"
+    DESTDIR="$DESTDIR" ninja install
+    cd "$build"
+    python3 -B - glslang "$build" "$DESTDIR" <<'NOTICES'
+    from pathlib import Path
+    import hashlib,json,shutil,sys
+    name,folder,payload=sys.argv[1:];root=Path(folder);payload=Path(payload)
+    for row in json.loads(Path('/canopa/inputs/shader-loader-original-license-review.json').read_text())[name]:
+     p=root/row['path'];assert hashlib.sha256(p.read_bytes()).hexdigest()==row['sha256'];dest=payload/'usr/share/licenses'/name/row['path'];dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(p,dest);dest.chmod(0o644)
+    NOTICES
+    find "$DESTDIR" -name '*.la' -delete
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

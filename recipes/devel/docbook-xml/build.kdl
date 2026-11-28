@@ -1,0 +1,87 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/docbook-xml 4.5-1 (BLFS 13.1-systemd,
+// batch documentation-glib). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/pst/docbook.html#DocBook
+build architecture="x86_64" epoch=1161868600 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/libxml2"
+        package "devel/libxml2-tools"
+    }
+    version "4.5-1" upstream-version="4.5"
+    manifest "package.kdl" sha256="dba38e2418dcb43940cf4e714b035782f24c9c9865b30217142ac9e90c7d72ea"
+    source "docbook-xml-4.5.zip" size=98497 sha256="4e4e037a2b83c98c6c94818390d4bdd3f6e10f6ec62dd79188594e26190dc7b4" {
+        url "https://archive.docbook.org/xml/4.5/docbook-xml-4.5.zip"
+    }
+    script """
+    set -o pipefail
+    mkdir -p /build/evidence
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/pst/docbook.html#DocBook
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/docbook-xml
+    mkdir -p "$build"
+    unzip -q /sources/docbook-xml-4.5.zip -d "$build"
+    cd "$build"
+    target=/usr/share/xml/docbook/xml-dtd-4.5
+    install -dm755 "$DESTDIR$target" "$DESTDIR/etc/xml" "$DESTDIR/usr/share/xml/catalog.d"
+    cp -a --no-preserve=ownership catalog.xml docbook.cat *.dtd ent/ *.mod "$DESTDIR$target/"
+    for kind in rewriteSystem rewriteURI; do
+     xmlcatalog --noout --add "$kind" http://www.oasis-open.org/docbook/xml/4.5 "file://$target" "$DESTDIR$target/catalog.xml"
+    done
+    for v in 4.1.2 4.2 4.3 4.4; do
+     xmlcatalog --noout --add public "-//OASIS//DTD DocBook XML V$v//EN" "http://www.oasis-open.org/docbook/xml/$v/docbookx.dtd" "$DESTDIR$target/catalog.xml"
+     for kind in rewriteSystem rewriteURI; do
+      xmlcatalog --noout --add "$kind" "http://www.oasis-open.org/docbook/xml/$v" "file://$target" "$DESTDIR$target/catalog.xml"
+     done
+    done
+    fragment="$DESTDIR/usr/share/xml/catalog.d/docbook-xml-4.5.xml"
+    xmlcatalog --noout --create "$fragment"
+    for prefix in '-//OASIS//ENTITIES DocBook XML' '-//OASIS//DTD DocBook XML'; do
+     xmlcatalog --noout --add delegatePublic "$prefix" "file://$target/catalog.xml" "$fragment"
+    done
+    for kind in delegateSystem delegateURI; do
+     xmlcatalog --noout --add "$kind" http://www.oasis-open.org/docbook/ "file://$target/catalog.xml" "$fragment"
+    done
+    xmlcatalog --noout --create "$DESTDIR/etc/xml/catalog"
+    xmlcatalog --noout --add nextCatalog '' /usr/share/xml/catalog "$DESTDIR/etc/xml/catalog"
+    install -dm755 "$DESTDIR/usr/libexec/canopa"
+    # TODO(import): needs an input that existed only in the canopa-linux VM
+    cat > "$DESTDIR/usr/libexec/canopa/xml-catalog" <<'CATALOG'
+    #!/usr/bin/bash
+    set -euo pipefail
+    catalog=/usr/share/xml/catalog
+    xmlcatalog --noout --create "$catalog"
+    for fragment in /usr/share/xml/catalog.d/*.xml; do
+     [[ -f "$fragment" ]] || continue
+     xmlcatalog --noout --add nextCatalog '' "$fragment" "$catalog"
+    done
+    CATALOG
+    # TODO(import): needs an input that existed only in the canopa-linux VM
+    chmod 755 "$DESTDIR/usr/libexec/canopa/xml-catalog"
+    install -Dm644 docbookx.dtd "$DESTDIR/usr/share/licenses/docbook-xml/docbookx.dtd"
+    printf '%s\\n' 'No upstream executable suite: the archive is a DTD/data distribution; installed offline validation is checked separately.' > "/build/evidence/tests.log"
+
+    # TODO(import): needs an input that existed only in the canopa-linux VM
+    /usr/libexec/canopa/xml-catalog
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

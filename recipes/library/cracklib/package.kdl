@@ -1,0 +1,14 @@
+schema-version 1 kind="package-manifest"
+package "library/cracklib" publisher="canopa" summary="Password strength library, Python bindings and source dictionaries (library)" license="LGPL-2.1-or-later" homepage="https://github.com/cracklib/cracklib" {
+    require "library/python"
+    dir "usr/lib/cracklib" mode="0755"
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/cracklib/**"
+    collect "usr/share/dict/cracklib-words"
+    collect "usr/share/dict/words"
+    collect "usr/share/licenses/**"
+    collect "usr/share/locale/**"
+    collect "usr/share/man/man3/**"
+    collect "usr/share/dict/cracklib-extra-words" preserve=#true
+}

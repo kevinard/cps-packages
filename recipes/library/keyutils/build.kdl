@@ -1,0 +1,57 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/keyutils 1.6.3-1 (BLFS 13.1-systemd,
+// batch security-services). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/keyutils.html#keyutils
+build architecture="x86_64" epoch=1594137877 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+    }
+    version "1.6.3-1" upstream-version="1.6.3"
+    manifest "package.kdl" sha256="9a360b5936eab1a08a3772e9ab13b04366e4f403405c6b1af00093a73a9c2760"
+    manifest "system-keyutils.kdl" sha256="29a0cd4e6708b0a7979d35cb8497ae38a0e1f0d83d0b3e974aa5f40e53fe64dc"
+    source "keyutils-1.6.3.tar.gz" size=137022 sha256="a61d5706136ae4c05bd48f86186bcfdbd88dd8bd5107e3e195c924cfc1b39bb4" {
+        url "https://git.kernel.org/pub/scm/linux/kernel/git/dhowells/keyutils.git/snapshot/keyutils-1.6.3.tar.gz"
+        url "https://ftp.osuosl.org/pub/blfs/conglomeration/keyutils/keyutils-1.6.3.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/keyutils.html#keyutils
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/keyutils
+    mkdir -p "$build"
+    tar -xf /sources/keyutils-1.6.3.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    make
+    make DESTDIR="$DESTDIR" NO_ARLIB=1 LIBDIR=/usr/lib BINDIR=/usr/bin SBINDIR=/usr/sbin install
+    # Book compatibility change is retained in the native test source tree.
+    sed 's/\\$\\$/self/' -i tests/toolbox.inc.sh
+    # Test note from canopa-linux: BLFS13.1 requires this suite after installation on a native kernel; it does not work in a chroot. The complete root make-k-test target and per-case results must pass on the native LFS boot before this batch is sealed.
+
+    for license in LICENSE LICENSES LICENSE.* LICENCE LICENCE.* COPYING COPYING.* Copyright COPYRIGHT COPYRIGHT.*; do
+     [[ -f "$license" ]] || continue
+     install -Dm644 "$license" "$DESTDIR/usr/share/licenses/keyutils/${license##*/}"
+    done
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

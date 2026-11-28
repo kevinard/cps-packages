@@ -1,6 +1,11 @@
 schema-version 1 kind="package-manifest"
 package "system/shadow" publisher="canopa" summary="shadow tools" license="BSD-3-Clause AND GPL-2.0-or-later" homepage="https://github.com/shadow-maint/shadow" {
     require "system/glibc"
+    // The PAM service policies include system-account and system-session
+    // (Linux-PAM), system-auth (libcap-pam), and system-password (libpwquality).
+    require "library/linux-pam"
+    require "system/libcap-pam"
+    require "system/libpwquality-tools"
     file "usr/bin/chage" mode="4755"
     file "usr/bin/chfn" mode="4755"
     file "usr/bin/chsh" mode="4755"

@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/python-commonmark" publisher="canopa" summary="CommonMark parser and HTML renderer" license="BSD-3-Clause" homepage="https://github.com/rtfd/commonmark.py" {
+    require "library/python"
+    require "devel/python"
+    collect "usr/**"
+}

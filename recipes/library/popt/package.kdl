@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/popt" publisher="canopa" summary="Command-line option parsing library" license="MIT" homepage="https://github.com/rpm-software-management/popt" {
+    collect "usr/**"
+}

@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "devel/fast-float" publisher="canopa" summary="Fast correctly rounded decimal-to-binary floating point parsing headers" license="MIT OR Apache-2.0 OR BSL-1.0" homepage="https://github.com/fastfloat/fast_float" {
+    collect "usr/**"
+}

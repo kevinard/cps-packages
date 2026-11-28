@@ -1,0 +1,125 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/mitkrb 1.22.3-1 (BLFS 13.1-systemd,
+// batch storage-security). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/mitkrb.html#mitkrb
+build architecture="x86_64" epoch=1794006203 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/e2fsprogs"
+        package "system/e2fsprogs"
+        package "library/keyutils"
+        package "system/keyutils"
+        package "library/lmdb"
+        package "apps/lmdb"
+        package "library/openssl"
+        package "system/openssl"
+    }
+    version "1.22.3-1" upstream-version="1.22.3"
+    manifest "package.kdl" sha256="b111380ccf664f24826d151b5d039a73efa5cef44b693744b3ba3d1e0e759a58"
+    manifest "system-mitkrb.kdl" sha256="1e899707e5bb69fb2218bfdad6e2966b74e062563a2c97fce16059d771495b67"
+    source "krb5-1.22.3.tar.gz" size=8758584 sha256="fe90af8441ad9fa9b064b8e53077cefb782a96f8a68276b031dc54af1789ff0b" {
+        url "https://kerberos.org/dist/krb5/1.22/krb5-1.22.3.tar.gz"
+        url "https://kerberos.org/dist/krb5/1.22/krb5-1.22.2.tar.gz"
+    }
+    source "0001-mitkrb-1-22-3-openssl4-const-locals-1.patch" size=687 sha256="f395c3af345cb6859d80b7b1ea520c41f4fca6237d8c1e18c910fe178c50e298"
+    script """
+    set -o pipefail
+    mkdir -p /build/evidence
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/mitkrb.html#mitkrb
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/mitkrb
+    mkdir -p "$build"
+    tar -xf /sources/krb5-1.22.3.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    # The 1.22.2 fixes are incorporated/superseded in this release. Two retained
+    # hostname-helper locals also need the const types returned by OpenSSL4.
+    patch --batch --forward --fuzz=0 -p1 -i /sources/0001-mitkrb-1-22-3-openssl4-const-locals-1.patch
+    cd src
+    sed -i -e '/eq 0/{N;s/12 //}' plugins/kdb/db2/libdb2/test/run.test
+    ./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var/lib --runstatedir=/run --with-system-et --with-system-ss --with-system-verto=no --enable-dns-for-realm --disable-rpath
+    make
+    make DESTDIR="$DESTDIR" install
+    install -dm755 "$DESTDIR/usr/share/doc/krb5-1.22.3"
+    cp -r ../doc/. "$DESTDIR/usr/share/doc/krb5-1.22.3/"
+    cd ..
+    cat > "/build/evidence/source-audit.py" <<'CANOPA_SOURCE_AUDIT'
+    #!/usr/bin/env python3
+    from pathlib import Path
+    import hashlib,json,subprocess,sys,tarfile
+    name,output=sys.argv[1:];root=Path('/sources/blfs-build')/name
+    settings={'fuse3':('fuse-3.18.3.tar.gz','bcd19582c5e30f7fe45dd86a5540e998590aa01903afc7ebcbeea6c8ac5421ee','util/meson.build',['sed','/^udev/,$ s/^/#/']), 'mitkrb':('krb5-1.22.3.tar.gz','fe90af8441ad9fa9b064b8e53077cefb782a96f8a68276b031dc54af1789ff0b','src/plugins/kdb/db2/libdb2/test/run.test',['sed','-e','/eq 0/{N;s/12 //}'])}
+    archive,digest,edited,command=settings[name]
+    archive=Path('/sources')/archive
+    assert hashlib.sha256(archive.read_bytes()).hexdigest()==digest
+    records=[];symlinks=[]
+    with tarfile.open(archive) as tar:
+     for m in tar:
+      parts=Path(m.name).parts[1:]
+      if not parts:continue
+      relative=Path(*parts);path=root/relative
+      if m.isfile():
+       expected=tar.extractfile(m).read()
+       if str(relative)==edited:expected=subprocess.check_output(command,input=expected)
+       if name=='mitkrb' and str(relative)=='src/plugins/tls/k5tls/openssl.c':
+        patch=Path('/sources/0001-mitkrb-1-22-3-openssl4-const-locals-1.patch')
+        assert hashlib.sha256(patch.read_bytes()).hexdigest()=='dbb4aea37a2c48ac926ebb2494525908e36bec7a93309ac6042973f1360c4e32'
+        for a,b in [(b'    X509_EXTENSION *san_ext;\\n',b'    const X509_EXTENSION *san_ext;\\n'),(b'    X509_NAME *name;\\n',b'    const X509_NAME *name;\\n')]:
+         assert expected.count(a)==1
+         expected=expected.replace(a,b)
+       assert path.is_file() and path.read_bytes()==expected, str(relative)
+       records.append({'path':str(relative),'sha256':hashlib.sha256(expected).hexdigest(),'book_edit':str(relative)==edited})
+      elif m.issym():
+       assert path.is_symlink() and str(path.readlink())==m.linkname,str(relative)
+       symlinks.append({'path':str(relative),'target':m.linkname})
+    assert records and sum(r['book_edit'] for r in records)==1
+    Path(output).write_text(json.dumps({'package':'system/'+name,'archive':archive.name,'archive_sha256':digest,'regular_files':records,'symlinks':symlinks,'review':'Every original release file byte and symlink target matches the locked source plus the one exact BLFS edit and, for Kerberos, the reviewed two local const qualifiers. Generated build/test files are outside the original input set.'},indent=2)+'\\n')
+    print(name+': all '+str(len(records))+' original release files and '+str(len(symlinks))+' symlinks verified.')
+    CANOPA_SOURCE_AUDIT
+    # Test note from canopa-linux: Full book make -j1 -k check target remains required under the native LFS kernel with accepted keyring support; no upstream passes claimed by this build alone.
+    install -Dm644 "doc/mitK5license.rst" "$DESTDIR/usr/share/licenses/mitkrb/doc/mitK5license.rst"
+    install -Dm644 "doc/copyright.rst" "$DESTDIR/usr/share/licenses/mitkrb/doc/copyright.rst"
+    install -Dm644 "doc/notice.rst" "$DESTDIR/usr/share/licenses/mitkrb/doc/notice.rst"
+    install -Dm644 "doc/html/_sources/mitK5license.rst.txt" "$DESTDIR/usr/share/licenses/mitkrb/doc/html/_sources/mitK5license.rst.txt"
+    install -Dm644 "doc/html/_sources/copyright.rst.txt" "$DESTDIR/usr/share/licenses/mitkrb/doc/html/_sources/copyright.rst.txt"
+    install -Dm644 "doc/html/mitK5license.html" "$DESTDIR/usr/share/licenses/mitkrb/doc/html/mitK5license.html"
+    install -Dm644 "doc/html/copyright.html" "$DESTDIR/usr/share/licenses/mitkrb/doc/html/copyright.html"
+    install -Dm644 "NOTICE" "$DESTDIR/usr/share/licenses/mitkrb/NOTICE"
+    install -Dm644 "src/lib/gssapi/LICENSE" "$DESTDIR/usr/share/licenses/mitkrb/src/lib/gssapi/LICENSE"
+    install -Dm644 "src/windows/installer/wix/lang/license.rtf" "$DESTDIR/usr/share/licenses/mitkrb/src/windows/installer/wix/lang/license.rtf"
+    install -Dm644 "src/util/ss/copyright.h" "$DESTDIR/usr/share/licenses/mitkrb/src/util/ss/copyright.h"
+    install -Dm644 "src/util/ss/mit-sipb-copyright.h" "$DESTDIR/usr/share/licenses/mitkrb/src/util/ss/mit-sipb-copyright.h"
+    install -Dm644 "src/util/krb5-check-copyright.py" "$DESTDIR/usr/share/licenses/mitkrb/src/util/krb5-check-copyright.py"
+    install -Dm644 "src/util/et/mit-sipb-copyright.h" "$DESTDIR/usr/share/licenses/mitkrb/src/util/et/mit-sipb-copyright.h"
+    install -Dm644 "src/include/copyright.h" "$DESTDIR/usr/share/licenses/mitkrb/src/include/copyright.h"
+    # Preserve the two upstream empty runtime directories through tmpfiles.
+    rmdir "$DESTDIR/run/krb5kdc" "$DESTDIR/run" "$DESTDIR/var/lib/krb5kdc" "$DESTDIR/var/lib" "$DESTDIR/var"
+    install -dm755 "$DESTDIR/usr/lib/tmpfiles.d"
+    cat > "$DESTDIR/usr/lib/tmpfiles.d/mitkrb.conf" <<'KRB5_RUNTIME'
+    d /run/krb5kdc 0755 root root -
+    d /var/lib/krb5kdc 0755 root root -
+    KRB5_RUNTIME
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

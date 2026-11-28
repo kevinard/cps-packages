@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/xcb-util-image" publisher="canopa" summary="Xorg xcb-util-image utility foundation member" license="LicenseRef-Xorg-Notices" homepage="https://www.x.org/" {
+    collect "usr/**"
+}

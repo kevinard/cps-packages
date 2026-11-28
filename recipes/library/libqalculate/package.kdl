@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "library/libqalculate" publisher="canopa" summary="Arbitrary precision calculator library and command line tool (library)" license="GPL-2.0-or-later" homepage="https://qalculate.github.io/" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+    collect "usr/share/locale/**"
+    collect "usr/share/qalculate/**"
+}

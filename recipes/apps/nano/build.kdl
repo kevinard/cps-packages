@@ -1,0 +1,52 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/nano 9.2-1 (BLFS 13.1-systemd,
+// batch editors-shells). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/nano.html#nano
+build architecture="x86_64" epoch=1785479144 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/ncurses"
+        package "system/ncurses-tools"
+        package "library/zlib"
+    }
+    version "9.2-1" upstream-version="9.2"
+    manifest "package.kdl" sha256="676998e414c04c4006ff3c9a1064c4006a5ac2579eb6ce75a0bfd26b116a5cff"
+    source "nano-9.2.tar.xz" size=1760684 sha256="05ecb99247b782e8a5b3a25ed4101dd034b0236902f7449bc9795b717642f7e9" {
+        url "https://www.nano-editor.org/dist/v9/nano-9.2.tar.xz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Stage the book installation in a CPS prototype and retain upstream test outcomes.
+    export LC_ALL=C.UTF-8
+    cd /sources
+    build=/build/nano
+    mkdir -p "$build"
+    tar -xf /sources/nano-9.2.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    ./configure --prefix=/usr --sysconfdir=/etc --enable-utf8 --docdir=/usr/share/doc/nano-9.2
+    make
+    # Test note from canopa-linux: BLFS: this package does not come with a test suite. UTF-8 support and a disposable interactive edit are checked separately.
+    make DESTDIR="$DESTDIR" install
+    install -m644 doc/{nano.html,sample.nanorc} "$DESTDIR/usr/share/doc/nano-9.2"
+    if [[ -f $DESTDIR/usr/share/info/dir ]]; then unlink "$DESTDIR/usr/share/info/dir"; fi
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

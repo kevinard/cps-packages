@@ -2,9 +2,8 @@ schema-version 1 kind="build-recipe"
 // Based on canopa-linux's LFS 13.1-systemd section 8.14 build.
 build architecture="x86_64" epoch=1770408856 {
     toolchain solver="sat-v2" {
-        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        // The kernel layer supplies Perl for the upstream test suite.
-        package "build/seed-kernel"
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base" bootstrap=#true
     }
     version "1.4.21-2" upstream-version="1.4.21"
     manifest "m4.kdl" sha256="1377d3109a44ca614a3cd663f39d7697c63bb5c36de533711de3a58dcb06a24e"

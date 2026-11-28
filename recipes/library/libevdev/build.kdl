@@ -1,0 +1,75 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/libevdev 1.13.6-1 (BLFS 13.1-systemd,
+// batch xorg-server-input-session). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7driver.html#libevdev
+build architecture="x86_64" epoch=1764567389 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/check"
+        package "devel/check"
+        package "library/pkgconf"
+        package "devel/util-macros"
+        package "devel/xorg-build-config"
+        package "devel/xorgproto"
+    }
+    version "1.13.6-1" upstream-version="1.13.6"
+    manifest "package.kdl" sha256="d24ffccd43e2535977f76f991586c03ce7b5bcbc644a9e63c479530537b3b3fd"
+    manifest "apps-libevdev-tools.kdl" sha256="549ff5c48ddca7d0cc77aaadc2ee576822f3e8eb79ecb06d65c98cfe597d7c12"
+    source "libevdev-1.13.6.tar.xz" size=472152 sha256="73f215eccbd8233f414737ac06bca2687e67c44b97d2d7576091aa9718551110" {
+        url "https://www.freedesktop.org/software/libevdev/libevdev-1.13.6.tar.xz"
+    }
+    script """
+    set -o pipefail
+    mkdir -p /build/evidence
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    as_builder() { "$@"; }
+    run_root_test() { "$@"; }
+    run_test() { "$@"; }
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    ulimit -c 0
+    source /etc/profile.d/xorg.sh
+    test "$XORG_PREFIX" = /usr
+    export PATH=/usr/bin:/usr/sbin
+    cd /sources
+    build=/build/libevdev
+    mkdir -p "$build"
+    tar -xf /sources/libevdev-1.13.6.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    as_builder mkdir build
+    cd build
+    as_builder meson setup .. --prefix=/usr --buildtype=release -D documentation=disabled -D tests=enabled
+    as_builder ninja -j "$CPS_BUILD_JOBS"
+    meson introspect --tests > "/build/evidence/meson-declared-tests.json"
+    status=0
+    run_root_test ninja test || status=$?
+    for log in meson-logs/testlog.txt meson-logs/testlog.json;do
+     [[ ! -f "$log" ]] || cp "$log" "/build/evidence/"
+    done
+    printf '%s\\n' "$status" > "/build/evidence/upstream-exit-status.txt"
+    test "$status" -eq 0
+    DESTDIR="$DESTDIR" ninja install
+    cd "$build"
+    install -Dm644 'COPYING' "$DESTDIR/usr/share/licenses/libevdev/COPYING"
+    install -Dm644 'doc/style/LICENSE' "$DESTDIR/usr/share/licenses/libevdev/doc__style__LICENSE"
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

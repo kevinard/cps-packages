@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/python-smartypants" publisher="canopa" summary="Typographic punctuation processor" license="BSD-3-Clause" homepage="https://github.com/justinmayer/smartypants.py" {
+    require "library/python"
+    require "devel/python"
+    collect "usr/**"
+}

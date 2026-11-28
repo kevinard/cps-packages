@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "apps/mypaint-brushes" publisher="canopa" summary="MyPaint shared brush data" license="CC0-1.0" homepage="https://github.com/mypaint/mypaint-brushes" {
+    collect "usr/**"
+}

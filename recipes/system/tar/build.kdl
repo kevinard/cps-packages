@@ -4,11 +4,10 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1689663323 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "system/filesystem"
-        package "build/seed-kernel"
-        package "cps://canopa/library/acl"
-        package "cps://canopa/library/attr"
+        package "build/base" bootstrap=#true
+        package "library/acl"
+        package "library/attr"
     }
     version "1.35-1" upstream-version="1.35"
     manifest "package.kdl" sha256="6f69ea93c7ae489b2f0b5b70f82a2cee9fb02ca34e7cb65029ba70ce9ef92af1"

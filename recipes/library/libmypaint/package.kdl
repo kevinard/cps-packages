@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "library/libmypaint" publisher="canopa" summary="MyPaint brush rendering library" license="ISC" homepage="https://github.com/mypaint/libmypaint" {
+    collect "usr/share/gir-1.0/**" facet="devel"
+    collect "usr/**"
+}

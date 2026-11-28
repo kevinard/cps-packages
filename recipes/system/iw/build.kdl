@@ -1,0 +1,49 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/iw 6.17-1 (BLFS 13.1-systemd,
+// batch system-network-utilities). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/basicnet/iw.html#iw
+build architecture="x86_64" epoch=1756885645 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/libnl"
+        package "system/libnl-tools"
+    }
+    version "6.17-1" upstream-version="6.17"
+    manifest "package.kdl" sha256="e67801aa8bb51b818333e9d201c96ac503e6fa9f8ba73412a3e936d71768262b"
+    source "iw-6.17.tar.xz" size=163756 sha256="7d182e498289ab39b257da6780d562e415377107f50358ee5b55b8cfe40b1e33" {
+        url "https://www.kernel.org/pub/software/network/iw/iw-6.17.tar.xz"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/iw
+    mkdir -p "$build"
+    tar -xf /sources/iw-6.17.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    sed -i '/INSTALL.*gz/s/.gz//' Makefile
+    make
+    # Test note from canopa-linux: The book states no upstream test suite. Installed command parsing is verified; wireless operations are conditional on an observed physical wireless interface and nl80211 support.
+    make DESTDIR="$DESTDIR" install
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/iw/COPYING"
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

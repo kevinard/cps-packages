@@ -1,0 +1,75 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/freetype 2.14.3-1 (BLFS 13.1-systemd,
+// batch font-foundation). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/freetype2.html#freetype2
+build architecture="x86_64" epoch=1774192254 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/brotli"
+        package "apps/brotli"
+        package "library/bzip2"
+        package "library/libpng"
+        package "apps/libpng-tools"
+        package "library/zlib"
+    }
+    version "2.14.3-1" upstream-version="2.14.3"
+    manifest "package.kdl" sha256="dd66dbf44f18855fde86dad70d2aba430be1f747235977dd5af478123a361a23"
+    source "freetype-2.14.3.tar.xz" size=2670220 sha256="36bc4f1cc413335368ee656c42afca65c5a3987e8768cc28cf11ba775e785a5f" {
+        url "https://downloads.sourceforge.net/freetype/freetype-2.14.3.tar.xz"
+        url "https://download.savannah.nongnu.org/releases/freetype/freetype-2.14.3.tar.xz"
+    }
+    source "freetype-doc-2.14.3.tar.xz" size=2176200 sha256="66a988d8bbb58f83efafe555678ac172f70f0b060cf61424fe5460157470fd21" {
+        url "https://downloads.sourceforge.net/freetype/freetype-doc-2.14.3.tar.xz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    pkg_source freetype-doc-2.14.3.tar.xz
+    build=/build/freetype
+    mkdir -p "$build"
+    tar -xf /sources/freetype-2.14.3.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    tar -xf /sources/freetype-doc-2.14.3.tar.xz --strip-components=2 -C docs
+    sed -ri "s:.*(AUX_MODULES.*valid):\\1:" modules.cfg
+    sed -r "s:.*(#.*SUBPIXEL_RENDERING) .*:\\1:" -i include/freetype/config/ftoption.h
+    ./configure --prefix=/usr --disable-static --enable-freetype-config --with-harfbuzz=dynamic
+    make
+    # Test note from canopa-linux: The book states this package does not come with a test suite. Installed font loading, outline rendering and the dynamically loaded HarfBuzz integration are verified independently.
+    make DESTDIR="$DESTDIR" install
+    install -dm755 "$DESTDIR/usr/share/doc"
+    cp -R docs -T "$DESTDIR/usr/share/doc/freetype-2.14.3"
+    rm -v "$DESTDIR/usr/share/doc/freetype-2.14.3/freetype-config.1"
+    for license in docs/FTL.TXT docs/GPLv2.TXT docs/LICENSE.TXT src/bdf/README src/pcf/README;do
+     [[ -f "$license" ]] || continue
+     install -Dm644 "$license" "$DESTDIR/usr/share/licenses/freetype/${license//\\//-}"
+    done
+    cd "$build"
+    for license in LICENSE LICENSE.* LICENSE-* LICENCE LICENCE.* COPYING COPYING.* COPYING-* Copyright COPYRIGHT COPYRIGHT.* NOTICE NOTICE.*;do
+     [[ -f "$license" ]] || continue
+     install -Dm644 "$license" "$DESTDIR/usr/share/licenses/freetype/${license##*/}"
+    done
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

@@ -1,0 +1,13 @@
+schema-version 1 kind="package-manifest"
+package "library/systemd" publisher="canopa" summary="systemd client libraries: libsystemd and libudev" license="LGPL-2.1-or-later" homepage="https://systemd.io/" {
+    require "system/glibc"
+    collect "usr/lib/libsystemd.so*"
+    collect "usr/lib/libudev.so*"
+    collect "usr/lib/pkgconfig/libsystemd.pc"
+    collect "usr/lib/pkgconfig/libudev.pc"
+    collect "usr/share/pkgconfig/systemd.pc"
+    collect "usr/share/pkgconfig/udev.pc"
+    collect "usr/include/libudev.h"
+    collect "usr/include/systemd/**"
+    collect "usr/share/licenses/libsystemd/**"
+}

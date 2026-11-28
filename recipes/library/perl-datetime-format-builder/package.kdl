@@ -1,0 +1,9 @@
+schema-version 1 kind="package-manifest"
+package "library/perl-datetime-format-builder" publisher="canopa" summary="Perl DateTime::Format::Builder module" license="Artistic-2.0" homepage="https://metacpan.org/release/DateTime-Format-Builder" {
+    require "devel/perl"
+    require "library/perl-datetime"
+    require "library/perl-datetime-format-strptime"
+    require "library/perl-params-validate"
+    dir "usr/lib/perl5/5.44/core_perl" mode="0755"
+    collect "usr/**"
+}

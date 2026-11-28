@@ -1,0 +1,15 @@
+schema-version 1 kind="package-manifest"
+package "library/perl-xml-sax" publisher="canopa" summary="Perl XML::SAX module" license="Artistic-1.0-Perl OR GPL-1.0-or-later" homepage="https://metacpan.org/release/XML-SAX" {
+    require "devel/perl"
+    require "library/perl-xml-namespacesupport"
+    require "library/perl-xml-sax-base"
+    collect "usr/lib/perl5/5.44/site_perl/XML/*"
+    collect "usr/lib/perl5/5.44/site_perl/XML/SAX/DocumentLocator.pm"
+    collect "usr/lib/perl5/5.44/site_perl/XML/SAX/Intro.pod"
+    collect "usr/lib/perl5/5.44/site_perl/XML/SAX/ParserFactory.pm"
+    collect "usr/lib/perl5/5.44/site_perl/XML/SAX/PurePerl.pm"
+    collect "usr/lib/perl5/5.44/site_perl/XML/SAX/PurePerl/**"
+    collect "usr/lib/perl5/5.44/site_perl/auto/**"
+    collect "usr/share/**"
+    collect "usr/lib/perl5/5.44/site_perl/XML/SAX/ParserDetails.ini" preserve=#true
+}

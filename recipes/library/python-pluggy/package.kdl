@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/python-pluggy" publisher="canopa" summary="Python plugin management and hook invocation framework" license="MIT" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/python-dependencies.html#pluggy" {
+    require "library/python"
+    require "devel/python"
+    collect "usr/**"
+}

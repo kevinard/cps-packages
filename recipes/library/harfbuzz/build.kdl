@@ -1,0 +1,89 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/harfbuzz 14.3.1-1 (BLFS 13.1-systemd,
+// batch font-foundation). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/harfbuzz.html#harfbuzz
+build architecture="x86_64" epoch=1786575132 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/freetype"
+        package "library/glib"
+        package "apps/glib"
+        package "library/graphite2"
+        package "apps/graphite2"
+        package "library/icu"
+        package "devel/icu"
+        package "library/libpng"
+        package "apps/libpng-tools"
+        package "library/python-setuptools"
+        package "library/python-wheel"
+        package "library/zlib"
+    }
+    version "14.3.1-1" upstream-version="14.3.1"
+    manifest "package.kdl" sha256="cd7280efc09a50c840156841c40c1247ea3a87be45522ec0606e2e46769c4dd8"
+    manifest "apps-harfbuzz.kdl" sha256="a3c56730ddae411b22da1e81a2bcd98cf94b097caea31ef4047bbfc1ba4681ea"
+    source "harfbuzz-14.3.1.tar.xz" size=19826476 sha256="9dae9538aae2ffdf70cec31f2c27bf68e2aaeeae3112688467697d5faf6194f7" {
+        url "https://github.com/harfbuzz/harfbuzz/releases/download/14.3.1/harfbuzz-14.3.1.tar.xz"
+    }
+    source "fonttools-4.68.0.tar.gz" size=3848583 sha256="73294e233070f71e2b3653b6bd8564af676d57f26d075761fb06d1ab2e4a7a5d" {
+        url "https://files.pythonhosted.org/packages/0c/b5/672312ae80ce8b8eb9779c56052a24c8f36652aa7293a1a420553bcf03e5/fonttools-4.68.0.tar.gz"
+    }
+    script """
+    set -o pipefail
+    mkdir -p /build/evidence
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    pkg_source fonttools-4.68.0.tar.gz
+    build=/build/harfbuzz
+    mkdir -p "$build"
+    tar -xf /sources/harfbuzz-14.3.1.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    venv=/home/builder/canopa-harfbuzz-test-venv
+    private_source=/home/builder/canopa-harfbuzz-test-source
+    test ! -e "$venv"
+    test ! -e "$private_source"
+    install -dm755 -o builder -g builder "$private_source"
+    tar -xf /sources/fonttools-4.68.0.tar.gz -C "$private_source" --strip-components=1
+    bash -c '/usr/bin/python3 -m venv --system-site-packages /home/builder/canopa-harfbuzz-test-venv; /home/builder/canopa-harfbuzz-test-venv/bin/pip install --no-index --no-deps --no-build-isolation /home/builder/canopa-harfbuzz-test-source'
+    "$venv/bin/python3" -c 'import fontTools; print(fontTools.__version__)' > "/build/evidence/private-fonttools-version.txt"
+    private_site=$("$venv/bin/python3" -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+    export PYTHONPATH="$private_site"
+    mkdir build
+    cd build
+    meson setup .. --prefix=/usr --buildtype=release -D graphite2=enabled
+    ninja -j "$CPS_BUILD_JOBS"
+    meson introspect --tests > "/build/evidence/meson-declared-tests.json"
+    status=0
+    run_test env PYTHONPATH="$private_site" meson test --print-errorlogs --num-processes 2 || status=$?
+    cp meson-logs/testlog.{txt,json} "/build/evidence/"
+    printf '%s\\n' "$status" > "/build/evidence/upstream-exit-status.txt"
+    test "$status" -eq 0
+    DESTDIR="$DESTDIR" ninja install
+    cd "$build"
+    for license in LICENSE LICENSE.* LICENSE-* LICENCE LICENCE.* COPYING COPYING.* COPYING-* Copyright COPYRIGHT COPYRIGHT.* NOTICE NOTICE.*;do
+     [[ -f "$license" ]] || continue
+     install -Dm644 "$license" "$DESTDIR/usr/share/licenses/harfbuzz/${license##*/}"
+    done
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

@@ -4,12 +4,11 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1741204277 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "system/filesystem"
-        package "build/seed-kernel"
-        package "cps://canopa/devel/python"
-        package "cps://canopa/library/python-flit-core"
-        package "cps://canopa/library/python-markupsafe"
+        package "build/base"
+        package "devel/python"
+        package "library/python-flit-core"
+        package "library/python-markupsafe"
     }
     version "3.1.6-1" upstream-version="3.1.6"
     manifest "package.kdl" sha256="f6915f0bb8cf52cfc9892a783a553173001bde880cbc92040350e7394fff8bc0"

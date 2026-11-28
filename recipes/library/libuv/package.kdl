@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/libuv" publisher="canopa" summary="Asynchronous event and I/O library" license="MIT AND BSD-2-Clause AND BSD-3-Clause AND ISC" homepage="https://libuv.org/" {
+    collect "usr/**"
+}

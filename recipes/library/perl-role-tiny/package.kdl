@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/perl-role-tiny" publisher="canopa" summary="Perl Role::Tiny module" license="Artistic-1.0-Perl OR GPL-1.0-or-later" homepage="https://metacpan.org/release/Role-Tiny" {
+    require "devel/perl"
+    dir "usr/lib/perl5/5.44/core_perl" mode="0755"
+    collect "usr/**"
+}

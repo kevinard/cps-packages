@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/python-idna" publisher="canopa" summary="Internationalized domain name processing" license="BSD-3-Clause" homepage="https://github.com/kjd/idna" {
+    require "library/python"
+    require "devel/python"
+    collect "usr/**"
+}

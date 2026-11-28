@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/libexif" publisher="canopa" summary="EXIF metadata parsing and serialization library" license="LGPL-2.1-or-later" homepage="https://libexif.github.io/" {
+    collect "usr/**"
+}

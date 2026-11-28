@@ -1,0 +1,10 @@
+schema-version 1 kind="package-manifest"
+package "apps/gsl" publisher="canopa" summary="GNU scientific library (tools)" license="GPL-3.0-or-later" homepage="https://www.gnu.org/software/gsl/" {
+    require "system/glibc"
+    require "system/bash"
+    require "system/coreutils"
+    require "system/sed"
+    require "library/gsl" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/man1/**"
+}

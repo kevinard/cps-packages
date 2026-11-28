@@ -1,0 +1,54 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/xapian 2.0.0-1 (BLFS 13.1-systemd,
+// batch extended-libraries). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/xapian.html#xapian
+build architecture="x86_64" epoch=1773703479 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/icu"
+        package "devel/icu"
+        package "system/util-linux"
+        package "library/zlib"
+    }
+    version "2.0.0-1" upstream-version="2.0.0"
+    manifest "package.kdl" sha256="336bfafcfb1506e5d60ff1262fe694bb7a675f529e965a1da1aaa220b21e9edc"
+    manifest "apps-xapian.kdl" sha256="61a1cfbcb8e9c27cb54d7103f7ba86f3e0ac1f34d1d05c24e2943e37348764ac"
+    source "xapian-core-2.0.0.tar.xz" size=3490804 sha256="6cea3f49952a47224439a40bdb3608f928d121ad8721b9921cc42802d548ecf8" {
+        url "https://oligarchy.co.uk/xapian/2.0.0/xapian-core-2.0.0.tar.xz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Stage installation in a CPS prototype and retain upstream test outcomes.
+    export LC_ALL=C.UTF-8
+    cd /sources
+    build=/build/xapian
+    mkdir -p "$build"
+    tar -xf xapian-core-2.0.0.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    ./configure --prefix=/usr --disable-static --docdir=/usr/share/doc/xapian-core-2.0.0
+    make
+    run_test make check
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name "*.la" -delete
+    if [[ -f $DESTDIR/usr/share/info/dir ]]; then unlink "$DESTDIR/usr/share/info/dir"; fi
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

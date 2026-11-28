@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "devel/cbindgen" publisher="canopa" summary="Rust public API to C and C++ header generator" license="LicenseRef-cbindgen-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/cbindgen.html#cbindgen" {
+    require "system/glibc"
+    require "devel/rust"
+    collect "usr/**"
+}

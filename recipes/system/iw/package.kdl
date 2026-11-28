@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "system/iw" publisher="canopa" summary="nl80211 wireless configuration userspace utility" license="ISC" homepage="https://wireless.docs.kernel.org/en/latest/en/users/documentation/iw.html" {
+    require "system/glibc"
+    collect "usr/**"
+}

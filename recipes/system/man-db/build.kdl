@@ -4,12 +4,11 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1746190604 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "system/filesystem"
-        package "build/seed-kernel"
-        package "cps://canopa/library/libpipeline"
-        package "cps://canopa/library/gdbm"
-        package "cps://canopa/devel/groff"
+        package "build/base"
+        package "library/libpipeline"
+        package "library/gdbm"
+        package "devel/groff"
     }
     version "2.13.1-1" upstream-version="2.13.1"
     manifest "package.kdl" sha256="2ed8986d594f3d0204f9096e6395ad11602283b4bb562a614ac2ff7cfd715e9a"

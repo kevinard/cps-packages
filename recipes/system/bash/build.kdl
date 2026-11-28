@@ -4,13 +4,12 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1751292331 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "system/filesystem"
-        package "build/seed-kernel"
-        package "cps://canopa/system/glibc"
-        package "cps://canopa/system/coreutils"
-        package "cps://canopa/library/readline"
-        package "cps://canopa/library/ncurses"
+        package "build/base" bootstrap=#true
+        package "system/glibc"
+        package "system/coreutils"
+        package "library/readline"
+        package "library/ncurses"
     }
     version "5.3-2" upstream-version="5.3"
     option FULL_TESTS "0"

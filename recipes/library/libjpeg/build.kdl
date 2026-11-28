@@ -1,0 +1,55 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/libjpeg 3.2.1-1 (BLFS 13.1-systemd,
+// batch graphics-runtime). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libjpeg.html#libjpeg
+build architecture="x86_64" epoch=1793032299 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "devel/cmake"
+        package "devel/nasm"
+    }
+    version "3.2.1-1" upstream-version="3.2.1"
+    manifest "package.kdl" sha256="a1b1aabfc5cec5c9d2ac301a9934e3f956471c67adcdd827ca88d2965b305128"
+    manifest "apps-libjpeg-tools.kdl" sha256="9ef8684a54dbbbc09a0a6ed243eebbe70de9383db10d85d08160181e3249c928"
+    source "libjpeg-turbo-3.2.1.tar.gz" size=2549854 sha256="c27ad72a68da151177929aa969ae773a2da5ac2af9ce946079314fdac8cece7f" {
+        url "https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/3.2.1/libjpeg-turbo-3.2.1.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Instructions: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libjpeg.html#libjpeg
+    # Retain upstream outcomes and install through a CPS prototype.
+    export LC_ALL=C.UTF-8
+    cd /sources
+    build=/build/libjpeg
+    mkdir -p "$build"
+    tar -xf libjpeg-turbo-3.2.1.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    mkdir build
+    cd build
+    cmake -D CMAKE_INSTALL_PREFIX=/usr -D CMAKE_BUILD_TYPE=RELEASE -D ENABLE_STATIC=FALSE -D CMAKE_INSTALL_DEFAULT_LIBDIR=lib -D CMAKE_SKIP_INSTALL_RPATH=ON -D CMAKE_INSTALL_DOCDIR=/usr/share/doc/libjpeg-turbo-3.2.1 ..
+    make
+    run_test make test
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

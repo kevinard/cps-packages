@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/liblinear" publisher="canopa" summary="Large linear classification library" license="BSD-3-Clause" homepage="https://www.csie.ntu.edu.tw/~cjlin/liblinear/" {
+    collect "usr/**"
+}

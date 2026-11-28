@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/lame" publisher="canopa" summary="MP3 audio encoder library and tools (tools)" license="LGPL-2.0-or-later" homepage="https://lame.sourceforge.io/" {
+    require "system/glibc"
+    require "library/lame" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+}

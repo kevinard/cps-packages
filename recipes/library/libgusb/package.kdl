@@ -1,0 +1,9 @@
+schema-version 1 kind="package-manifest"
+package "library/libgusb" publisher="canopa" summary="GLib USB contexts, device metadata and introspection interfaces (library)" license="LicenseRef-libgusb-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libgusb.html#libgusb" {
+    require "library/vala"
+    collect "usr/share/gir-1.0/**" facet="devel"
+    collect "usr/share/vala/vapi/**" facet="devel"
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/**"
+}

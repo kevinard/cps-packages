@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/libaio" publisher="canopa" summary="Linux native asynchronous I/O library" license="LGPL-2.1-or-later" homepage="https://pagure.io/libaio" {
+    collect "usr/**"
+}

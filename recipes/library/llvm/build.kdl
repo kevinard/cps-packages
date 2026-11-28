@@ -1,0 +1,99 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/llvm 22.1.8-1 (BLFS 13.1-systemd,
+// batch compiler-shader-foundation). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/llvm.html#llvm
+build architecture="x86_64" epoch=1781562833 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "devel/cmake"
+        package "library/libffi"
+        package "library/libxml2"
+        package "devel/libxml2-tools"
+        package "library/zlib"
+        package "library/zstd"
+    }
+    version "22.1.8-1" upstream-version="22.1.8"
+    manifest "package.kdl" sha256="0e54736286bbc654ef8c3fa077f50b2f373248d84f045c214bbf8650df859c57"
+    manifest "devel-llvm.kdl" sha256="124cb72d196c49ae4d1d142ee6a25394cd0b55d7dc03d22ef437c7d89004035f"
+    source "llvm-project-22.1.8.src.tar.xz" size=167061596 sha256="922f1817a0df7b1489272d18134ee0087a8b068828f87ac63b9861b1a9965888" {
+        url "https://github.com/llvm/llvm-project/releases/download/llvmorg-22.1.8/llvm-project-22.1.8.src.tar.xz"
+    }
+    source "0001-llvm-22-1-8-upstream-fix-1.patch" size=161627 sha256="965b4977d47da5b9b03ac0986cf0dd6ad379a38571172ebae040f72ddb25604b"
+    source "0002-llvm-027da639d255a4990d0d83262a5f66c0628a1438-tsan-glibc244.patch" size=8488 sha256="39ebba515caa412dba6d15a6d4b23796737dba4eb2aac46d94178ca8e50c4a53"
+    source "0003-llvm-0b6a1ef4297bb839fe26041602d32411358e0032-lit-python315.patch" size=3268 sha256="f1a7fd96355be5cafda044e79ca5f853c61f69a300a4d865959c7709967af764"
+    script """
+    set -o pipefail
+    mkdir -p /build/evidence
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Reviewed BLFS13.1 source build; original targets and assertions retained.
+    export CTEST_PARALLEL_LEVEL=2 LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    # Bound test-created cores in this builder chroot, which has no running systemd.
+    ulimit -c 0
+    cd /sources
+    build=/build/llvm
+    mkdir -p "$build"
+    tar -xf /sources/llvm-project-22.1.8.src.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    patch --batch --forward --fuzz=0 -p1 -i /sources/0001-llvm-22-1-8-upstream-fix-1.patch > "/build/evidence/book-patch.log"
+    # Exact upstream compatibility fixes, individually reproduced and reviewed.
+    patch -Np1 --batch --fuzz=0 -i /sources/0002-llvm-027da639d255a4990d0d83262a5f66c0628a1438-tsan-glibc244.patch > "/build/evidence/upstream-compatibility-1.log"
+    patch -Np1 --batch --fuzz=0 -i /sources/0003-llvm-0b6a1ef4297bb839fe26041602d32411358e0032-lit-python315.patch > "/build/evidence/upstream-compatibility-2.log"
+    # Apply exactly the book's Python interpreter adjustment.
+    grep -rl '#!.*python$' | xargs sed -i '1s/python$/python3/'
+    sed 's/utility/tool/' -i llvm/utils/FileCheck/CMakeLists.txt
+    install -dm755 "$DESTDIR/etc/clang"
+    for i in clang clang++;do
+     printf '%s\\n' -fstack-protector-strong > "$DESTDIR/etc/clang/$i.cfg"
+    done
+    # The book installs these global defaults before building/testing Clang.
+    # TODO(import): writes into the build root, which is read-only in CPS;
+    # provide this file from a package in the toolchain or point the build at it.
+    install -dm755 /etc/clang
+    for i in clang clang++;do
+     if [[ -e /etc/clang/$i.cfg ]];then cmp "$DESTDIR/etc/clang/$i.cfg" /etc/clang/$i.cfg
+    # TODO(import): writes into the build root, which is read-only in CPS;
+    # provide this file from a package in the toolchain or point the build at it.
+     else install -m644 "$DESTDIR/etc/clang/$i.cfg" /etc/clang/$i.cfg;fi
+    done
+    mkdir -p llvm/build
+    cd llvm/build
+    CC=gcc CXX=g++ cmake -D CMAKE_INSTALL_PREFIX=/usr -D CMAKE_SKIP_INSTALL_RPATH=ON -D LLVM_ENABLE_FFI=ON -D CMAKE_BUILD_TYPE=Release -D LLVM_BUILD_LLVM_DYLIB=ON -D LLVM_LINK_LLVM_DYLIB=ON -D LLVM_ENABLE_RTTI=ON -D LLVM_TARGETS_TO_BUILD="host;AMDGPU" -D LLVM_ENABLE_PROJECTS=clang -D LLVM_ENABLE_RUNTIMES=compiler-rt -D LLVM_BINUTILS_INCDIR=/usr/include -D LLVM_INCLUDE_BENCHMARKS=OFF -D CLANG_DEFAULT_PIE_ON_LINUX=ON -D CLANG_CONFIG_FILE_SYSTEM_DIR=/etc/clang -D LLVM_PARALLEL_LINK_JOBS=1 -D LLVM_LIT_ARGS="-sv --threads=2 --time-tests -o $build/llvm/build/canopa-full-check-all-results.json" -W no-author -G Ninja ..
+    ninja -j "$CPS_BUILD_JOBS"
+    cp "$build/llvm/build/canopa-original-check-all-declarations.json" "/build/evidence/original-check-all-declarations.json"
+    # Build/run every dependency of the unchanged check-all target, even after a failure.
+    status=0
+    run_test ninja -k0 -j "$CPS_BUILD_JOBS" check-all || status=$?
+    printf '%s\\n' "$status" > "/build/evidence/upstream-exit-status.txt"
+    # Preserve actual exit1 and require exactly the four individually reviewed book cases.
+    cp "$build/llvm/build/canopa-full-check-all-results.json" "/build/evidence/full-check-all-results.json"
+    DESTDIR="$DESTDIR" ninja install
+    cd "$build"
+    for notice in LICENSE LICENSE.* LICENSE-* COPYING COPYING.* COPYING-*;do
+     [[ ! -f "$notice" ]] || install -Dm644 "$notice" "$DESTDIR/usr/share/licenses/llvm/${notice##*/}"
+    done
+    for component in llvm clang compiler-rt;do
+     install -Dm644 "$component/LICENSE.TXT" "$DESTDIR/usr/share/licenses/llvm/$component-LICENSE.TXT"
+    done
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

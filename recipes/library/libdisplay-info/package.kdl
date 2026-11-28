@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/libdisplay-info" publisher="canopa" summary="EDID and DisplayID parsing library and decoder (library)" license="MIT" homepage="https://gitlab.freedesktop.org/emersion/libdisplay-info" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/**"
+}

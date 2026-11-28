@@ -1,0 +1,16 @@
+Origin: canopa-linux, recorded with its build of system/imagesize
+Upstream status: see the original patch header below.
+Purpose: BLFS 13.1-systemd package integration, as canopa-linux applied it.
+
+--- a/test/test_get_filelike.py
++++ b/test/test_get_filelike.py
+@@ -23,7 +23,8 @@
+ def test_get_filelike():
+     """ test_get_filelike. """
+ 
+-    url = 'https://www.tsln.com/wp-content/uploads/2018/10/bears-tsln-101318-3-1240x826.jpg'
++    from pathlib import Path
++    url = (Path(__file__).parent / 'images' / 'canopa-imagesize-filelike-1240x826.jpg').resolve().as_uri()
+     try:
+         response = urlopen(url)
+         raw = response.read()

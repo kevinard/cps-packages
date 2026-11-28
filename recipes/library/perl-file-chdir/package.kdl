@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/perl-file-chdir" publisher="canopa" summary="Perl File::chdir module" license="Artistic-1.0-Perl OR GPL-1.0-or-later" homepage="https://github.com/dagolden/File-chdir" {
+    require "devel/perl"
+    dir "usr/lib/perl5/5.44/core_perl" mode="0755"
+    collect "usr/**"
+}

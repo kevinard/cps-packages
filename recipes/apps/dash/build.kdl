@@ -1,0 +1,55 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/dash 0.5.13.5-1 (BLFS 13.1-systemd,
+// batch editors-shells). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/dash.html#dash
+build architecture="x86_64" epoch=1784327097 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+    }
+    version "0.5.13.5-1" upstream-version="0.5.13.5"
+    manifest "package.kdl" sha256="0bfc8930d42703f996790f345834dc2886aaa89179b2f04b1541e2b02c778ce6"
+    source "dash-0.5.13.5.tar.gz" size=261540 sha256="40090101a2a491f13e901d3d48e90414f26634628b9bfff35ff540363c227a7d" {
+        url "https://ftp.osuosl.org/pub/blfs/conglomeration/dash/dash-0.5.13.5.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Stage the book installation in a CPS prototype and retain upstream test outcomes.
+    export LC_ALL=C.UTF-8
+    cd /sources
+    build=/build/dash
+    mkdir -p "$build"
+    tar -xf /sources/dash-0.5.13.5.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    ./configure --bindir=/bin --mandir=/usr/share/man
+    make
+    # Test note from canopa-linux: BLFS: this package does not come with a test suite. Installed POSIX shell semantics are checked separately.
+    make DESTDIR="$DESTDIR" install
+    # Normalize the book's /bin path for the LFS merged-/usr layout.
+    install -dm755 "$DESTDIR/usr/bin"
+    mv "$DESTDIR/bin/dash" "$DESTDIR/usr/bin/dash"
+    rmdir "$DESTDIR/bin"
+    # The book makes replacing /bin/sh optional. Keep the existing Bash profile;
+    # independent Dash invocation is tested and /etc/shells is owned once by
+    # system/login-shells alongside the other alternative login shells.
+    if [[ -f $DESTDIR/usr/share/info/dir ]]; then unlink "$DESTDIR/usr/share/info/dir"; fi
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

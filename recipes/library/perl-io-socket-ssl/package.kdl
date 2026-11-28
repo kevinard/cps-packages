@@ -1,0 +1,9 @@
+schema-version 1 kind="package-manifest"
+package "library/perl-io-socket-ssl" publisher="canopa" summary="Perl IO::Socket::SSL module" license="Artistic-1.0-Perl OR GPL-1.0-or-later" homepage="https://github.com/noxxi/p5-io-socket-ssl" {
+    require "system/make-ca"
+    require "devel/perl"
+    require "library/perl-net-ssleay"
+    require "library/perl-uri"
+    dir "usr/lib/perl5/5.44/core_perl" mode="0755"
+    collect "usr/**"
+}

@@ -1,0 +1,11 @@
+schema-version 1 kind="package-manifest"
+package "system/mdadm" publisher="canopa" summary="Linux software RAID administration and monitoring tools" license="GPL-2.0-or-later AND GPL-3.0-or-later" homepage="https://git.kernel.org/pub/scm/utils/mdadm/mdadm.git/" {
+    require "system/glibc"
+    require "system/bash"
+    require "system/coreutils"
+    require "system/findutils"
+    require "system/grep"
+    require "system/sed"
+    require "system/util-linux"
+    collect "usr/**"
+}

@@ -1,0 +1,56 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/libidn 1.44-1 (BLFS 13.1-systemd,
+// batch general-libraries). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libidn.html#libidn
+build architecture="x86_64" epoch=1781624323 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+    }
+    version "1.44-1" upstream-version="1.44"
+    manifest "package.kdl" sha256="f273783200793e08ac185e50803bf5ddfa4270bdbd1eeb6a5984226d31a067af"
+    manifest "apps-libidn-tools.kdl" sha256="6cc89bfafca1d95daf84b9ff9c6c083a19e3198946a5c0a34e84a80b3c9dde62"
+    source "libidn-1.44.tar.gz" size=2600944 sha256="499608bab3a65650a0ea52888c13a8deebe3f71408e319acd9ec52e02eb13959" {
+        url "https://ftpmirror.gnu.org/libidn/libidn-1.44.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Stage installation in a CPS prototype and retain upstream test outcomes.
+    export LC_ALL=C.UTF-8
+    cd /sources
+    build=/build/libidn
+    mkdir -p "$build"
+    tar -xf libidn-1.44.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    ./configure --prefix=/usr --disable-static
+    make
+    pushd tests
+    run_test make check
+    popd
+    make DESTDIR="$DESTDIR" install
+    find doc -name 'Makefile*' -delete
+    rm -rf doc/gdoc doc/idn.1 doc/stamp-vti doc/man doc/texi
+    mkdir -p "$DESTDIR/usr/share/doc/libidn-1.44"
+    cp -r doc/* "$DESTDIR/usr/share/doc/libidn-1.44/"
+    find "$DESTDIR" -name "*.la" -delete
+    if [[ -f $DESTDIR/usr/share/info/dir ]]; then unlink "$DESTDIR/usr/share/info/dir"; fi
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

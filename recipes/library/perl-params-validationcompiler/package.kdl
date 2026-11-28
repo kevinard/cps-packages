@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "library/perl-params-validationcompiler" publisher="canopa" summary="Perl Params::ValidationCompiler module" license="Artistic-2.0" homepage="https://metacpan.org/release/Params-ValidationCompiler" {
+    require "devel/perl"
+    require "library/perl-eval-closure"
+    require "library/perl-exception-class"
+    dir "usr/lib/perl5/5.44/core_perl" mode="0755"
+    collect "usr/**"
+}

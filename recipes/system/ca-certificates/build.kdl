@@ -1,0 +1,54 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/ca-certificates 20261116-2 (BLFS 13.1-systemd,
+// batch first-batch). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+build architecture="x86_64" epoch=1785542400 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+    }
+    version "20261116-1" upstream-version="20261116"
+    manifest "package.kdl" sha256="d9d469692a523fd8f66895fc8b9687852dbb7d7bc8a5201866b70fe31ed8f5e3"
+    source "certdata-20261116.txt" size=1338990 sha256="6d177e33ab54b338edfee24dc3868585833636716a320a725137ab4a15927292" {
+        url "https://raw.githubusercontent.com/mozilla/nss/8c60e757c30b1b239bae46532b4f6d4ebb1e1cad/lib/ckfw/builtins/certdata.txt"
+    }
+    script """
+    set -o pipefail
+    mkdir -p /build/evidence
+    # Departure: use a hash-pinned current Mozilla snapshot, generated offline.
+    # A private mount namespace lets p11-kit read only the staged anchors.
+    # sa-13.1-085: compromised eMudhra roots must be absent.
+    cd /sources
+    # Give this immutable input a reproducible revision label.
+    { printf '# Revision:20261116\\n'; cat certdata-20261116.txt; } > "/build/evidence/certdata.txt"
+    # TODO(import): writes into the build root, which is read-only in CPS;
+    # provide this file from a package in the toolchain or point the build at it.
+    mkdir -p "$DESTDIR/etc/pki" /etc/pki
+    # TODO(import): needs privileges that the CPS build sandbox does not grant.
+    unshare --mount --propagation private bash -euo pipefail -c '
+        mount --bind "$DESTDIR/etc/pki" /etc/pki
+        make-ca -f -C "/build/evidence/certdata.txt" -D "$DESTDIR"
+    '
+    test -s "$DESTDIR/etc/pki/tls/certs/ca-bundle.crt"
+    test "$(grep -c 'BEGIN CERTIFICATE' "$DESTDIR/etc/pki/tls/certs/ca-bundle.crt")" -gt 100
+    ! grep -Eq 'emSign Root CA - (G3|C1)|emSign ECC Root CA - C3' "$DESTDIR/etc/ssl/certdata.txt"
+    sed -i "s|$DESTDIR||g" "$DESTDIR/etc/pki/anchors.md5sums"
+    # p11-kit makes this directory read-only; match OpenSSL's shared directory.
+    chmod 0755 "$DESTDIR/etc/ssl/certs"
+    ln -s ../pki/tls/certs/ca-bundle.crt "$DESTDIR/etc/ssl/cert.pem"
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

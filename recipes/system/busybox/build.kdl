@@ -5,8 +5,8 @@ schema-version 1 kind="build-recipe"
 // creates applet links where a rescue environment wants them.
 build architecture="x86_64" epoch=1778641860 {
     toolchain solver="sat-v2" {
-        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/seed-c"
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base" bootstrap=#true
     }
     version "1.38.0-3" upstream-version="1.38.0"
     manifest "busybox.kdl" sha256="8a77d2f98e919350e855dfd637743468d7948ad82d7e7c0b13a2ebf970cea128"

@@ -1,0 +1,10 @@
+schema-version 1 kind="package-manifest"
+package "library/p11-kit" publisher="canopa" summary="PKCS#11 module coordination and trust store tools (library)" license="BSD-3-Clause" homepage="https://p11-glue.github.io/p11-glue/p11-kit.html" {
+    collect "etc/**"
+    collect "usr/include/**"
+    collect "usr/lib/*"
+    collect "usr/lib/pkcs11/**"
+    collect "usr/lib/pkgconfig/**"
+    collect "usr/share/locale/**"
+    collect "usr/share/p11-kit/**"
+}

@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "library/libndp" publisher="canopa" summary="IPv6 neighbor discovery protocol library (library)" license="LGPL-2.1-or-later" homepage="https://libndp.org/" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+}

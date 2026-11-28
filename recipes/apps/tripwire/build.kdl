@@ -1,0 +1,77 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/tripwire 2.4.3.7-1 (BLFS 13.1-systemd,
+// batch storage-security). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/tripwire.html#tripwire
+build architecture="x86_64" epoch=1522476350 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/openssl"
+        package "system/openssl"
+    }
+    version "2.4.3.7-1" upstream-version="2.4.3.7"
+    manifest "package.kdl" sha256="c0f6b165f33d8a8bab245679c1bdb7653e2990bcf3bf45255c91fab90d8ffade"
+    source "tripwire-open-source-2.4.3.7.tar.gz" size=1002257 sha256="18d40b85f04b8822717d9a3e987887600840a3753f0e9a9f6ab77692d5658450" {
+        url "https://github.com/Tripwire/tripwire-open-source/releases/download/2.4.3.7/tripwire-open-source-2.4.3.7.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/tripwire.html#tripwire
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/tripwire
+    mkdir -p "$build"
+    tar -xf /sources/tripwire-open-source-2.4.3.7.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    sed -e '/^CLOBBER/s/false/true/' -e 's|TWDB="${prefix}|TWDB="/var|' -e '/TWMAN/ s|${prefix}|/usr/share|' -e '/TWDOCS/s|${prefix}/doc/tripwire|/usr/share/doc/tripwire-2.4.3.7|' -i installer/install.cfg
+    find . -name Makefile.am -print0 | xargs -0 sed -i 's/^[[:alpha:]_]*_HEADERS.*=/noinst_HEADERS =/'
+    sed '/dist/d' -i man/man?/Makefile.am
+    autoreconf -fi
+    ./configure --prefix=/usr --sysconfdir=/etc/tripwire
+    make CPPFLAGS=-std=c++11
+    # Top-level install-data-hook generates host-specific keys and signed config.
+    # The src/Makefile install target is explicitly a no-op, and the book's
+    # man Makefile edits leave the installer responsible for copying manuals.
+    # Stage exactly its four release programs and eight manuals without invoking
+    # host-specific key generation. The installer gives the programs mode 0550.
+    install -dm755 "$DESTDIR/usr/sbin"
+    for program in tripwire twadmin twprint siggen; do
+        install -m550 "bin/$program" "$DESTDIR/usr/sbin/$program"
+    done
+    for section in 4 5 8; do
+        install -dm755 "$DESTDIR/usr/share/man/man$section"
+        install -m644 man/man$section/*.$section "$DESTDIR/usr/share/man/man$section/"
+    done
+    test "$(find "$DESTDIR/usr/sbin" -type f | wc -l)" = 4
+    test "$(find "$DESTDIR/usr/share/man" -type f | wc -l)" = 8
+    install -dm755 "$DESTDIR/usr/share/doc/tripwire-2.4.3.7/installer" "$DESTDIR/usr/share/doc/tripwire-2.4.3.7/policy"
+    cp -r policy/. "$DESTDIR/usr/share/doc/tripwire-2.4.3.7/policy/"
+    install -m644 installer/install.cfg installer/install.sh "$DESTDIR/usr/share/doc/tripwire-2.4.3.7/installer/"
+    # No site/local signing keys, passwords, reports or database enter the payload.
+    # Test note from canopa-linux: The book prescribes no upstream test target. Source contains a historical make-check harness, so unavailable-suite status is not claimed. No upstream passes claimed; disposable private-key/config/database integrity/change-detection acceptance is required.
+    install -Dm644 "COPYING" "$DESTDIR/usr/share/licenses/tripwire/COPYING"
+    install -Dm644 "LICENSE" "$DESTDIR/usr/share/licenses/tripwire/LICENSE"
+    install -Dm644 "src/cryptlib/license.txt" "$DESTDIR/usr/share/licenses/tripwire/src/cryptlib/license.txt"
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "apps/newt" publisher="canopa" summary="Terminal dialog toolkit and Whiptail with Python snack bindings (tools)" license="LicenseRef-newt-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/newt.html#newt" {
+    require "system/glibc"
+    require "system/gpm"
+    require "library/newt" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+}

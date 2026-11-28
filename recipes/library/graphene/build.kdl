@@ -1,0 +1,83 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/graphene 1.10.8-1 (BLFS 13.1-systemd,
+// batch desktop-accessibility-foundation). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/graphene.html#graphene
+build architecture="x86_64" epoch=1647622379 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/glib"
+        package "apps/glib"
+        package "library/pkgconf"
+        package "library/python-gobject"
+    }
+    version "1.10.8-1" upstream-version="1.10.8"
+    manifest "package.kdl" sha256="10dc62f249c854c1729469b37fa2d4974963ef5e9f4063d831a120374d8b2e9c"
+    source "graphene-1.10.8.tar.xz" size=333924 sha256="a37bb0e78a419dcbeaa9c7027bcff52f5ec2367c25ec859da31dfde2928f279a" {
+        url "https://download.gnome.org/sources/graphene/1.10/graphene-1.10.8.tar.xz"
+    }
+    script """
+    set -o pipefail
+    mkdir -p /build/evidence
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_build() { "$@"; }
+    run_test() { "$@"; }
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    ulimit -c 0
+    cd /sources
+    build=/build/graphene
+    mkdir -p "$build"
+    tar -xf /sources/graphene-1.10.8.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    # TODO(import): needs an input that existed only in the canopa-linux VM
+    export CANOPA_DESKTOP_TEST_PREFIX=/canopa/bootstrap/desktop-accessibility-tests
+    # TODO(import): needs an input that existed only in the canopa-linux VM
+    private_python=$(python3 -c 'import sysconfig; print(sysconfig.get_path("purelib", vars={"base":"/canopa/bootstrap/desktop-accessibility-tests/python","platbase":"/canopa/bootstrap/desktop-accessibility-tests/python"}))')
+    # TODO(import): needs an input that existed only in the canopa-linux VM
+    export PYTHONPATH="/canopa/inputs:$private_python${PYTHONPATH:+:$PYTHONPATH}"
+    export PYTEST_PLUGINS=desktop_original_pytest_observer
+    export CANOPA_ORIGINAL_PYTEST_EVIDENCE="$build/original-pytest-observations"
+    run_build mkdir -p "$CANOPA_ORIGINAL_PYTEST_EVIDENCE"
+    run_build mkdir build
+    cd build
+    # The release includes the original muTest sources used by Graphene's C suite.
+    run_build meson setup .. --prefix=/usr --buildtype=release --wrap-mode=nodownload --force-fallback-for=mutest-1
+    run_build ninja -j "$CPS_BUILD_JOBS"
+    meson introspect --tests > "/build/evidence/meson-declared-tests.json"
+    meson introspect --buildoptions > "/build/evidence/meson-build-options.json"
+    DESTDIR="$DESTDIR" ninja install
+    status=0
+    run_test ninja test || status=$?
+    printf '%s\\n' "$status" > "/build/evidence/upstream-exit-status.txt"
+    for file in meson-logs/testlog.txt meson-logs/testlog.json; do
+     test ! -f "$file" || cp "$file" "/build/evidence/"
+    done
+    if test -d "$CANOPA_ORIGINAL_PYTEST_EVIDENCE"; then
+     tar -C "$CANOPA_ORIGINAL_PYTEST_EVIDENCE" -czf "/build/evidence/original-pytest-observations.tar.gz" .
+    fi
+    test "$status" -eq 0
+    cd "$build"
+    # TODO(import): needs an input that existed only in the canopa-linux VM
+    python3 -B /canopa/inputs/install-desktop-original-notices.py graphene "$build" "$DESTDIR" "/build/evidence/installed-notices.json"
+    find "$DESTDIR" -name '*.la' -delete
+    find "$DESTDIR" -type d -name __pycache__ -prune -exec rm -rf {} +
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

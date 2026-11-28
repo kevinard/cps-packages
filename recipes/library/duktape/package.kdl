@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/duktape" publisher="canopa" summary="Embeddable JavaScript engine" license="MIT" homepage="https://duktape.org/" {
+    collect "usr/**"
+}

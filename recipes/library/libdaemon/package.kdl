@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/libdaemon" publisher="canopa" summary="Daemon process support library" license="LGPL-2.1-or-later" homepage="https://0pointer.de/lennart/projects/libdaemon/" {
+    collect "usr/**"
+}

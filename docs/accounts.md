@@ -29,6 +29,8 @@ name.
 | root | every image | every package | ID 0 |
 | tty | `system/util-linux` (`util-linux.conf`), `system/systemd` (`basic.conf`) | `system/util-linux` (`wall` and `write` are setgid `tty`) | GID 5: systemd mounts devpts with it |
 | messagebus | `system/dbus` (`dbus.conf`) | `system/dbus` launch helper | Dynamic ID |
+| polkitd | `system/polkit` (`polkit.conf`) | `system/polkit` (`etc/polkit-1/rules.d` has group `polkitd`) | ID 27, as BLFS assigns it |
+| ldap | `system/openldap` (`openldap.conf`) | `system/openldap` (`slapd.conf`, `slapd.ldif`, `slapd.d`) | ID 83, as BLFS assigns it |
 
 ## Adding an account
 

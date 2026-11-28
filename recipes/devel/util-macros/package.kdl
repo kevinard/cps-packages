@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "devel/util-macros" publisher="canopa" summary="Xorg build-system Autoconf macros" license="MIT" homepage="https://www.x.org/" {
+    collect "usr/**"
+}

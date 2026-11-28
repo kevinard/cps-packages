@@ -1,0 +1,10 @@
+schema-version 1 kind="package-manifest"
+package "devel/book-maintenance-config" publisher="canopa" summary="BLFS library maintenance guidance and original helper" license="MIT" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/introduction/la-files.html#la-files" {
+    require "system/blfs-shell-config"
+    require "system/sed"
+    require "system/grep"
+    require "system/findutils"
+    require "system/coreutils"
+    require "system/bash"
+    collect "usr/**"
+}

@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "apps/fdk-aac" publisher="canopa" summary="Fraunhofer AAC codec library and example encoder (tools)" license="LicenseRef-FDK-AAC AND Apache-2.0" homepage="https://github.com/mstorsjo/fdk-aac" {
+    require "system/glibc"
+    require "library/fdk-aac" version="={version}"
+    collect "usr/bin/**"
+}

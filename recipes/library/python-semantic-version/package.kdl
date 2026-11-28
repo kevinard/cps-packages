@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/python-semantic-version" publisher="canopa" summary="Semantic version parsing and range comparisons" license="BSD-2-Clause" homepage="https://github.com/rbarrois/python-semanticversion" {
+    require "library/python"
+    require "devel/python"
+    collect "usr/**"
+}

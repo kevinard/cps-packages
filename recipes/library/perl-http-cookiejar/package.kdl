@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/perl-http-cookiejar" publisher="canopa" summary="Perl HTTP::CookieJar module" license="Apache-2.0" homepage="https://github.com/dagolden/HTTP-CookieJar" {
+    require "devel/perl"
+    require "library/perl-http-date"
+    dir "usr/lib/perl5/5.44/core_perl" mode="0755"
+    collect "usr/**"
+}

@@ -3,9 +3,8 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1776344713 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "system/filesystem"
-        package "build/seed-c"
+        package "build/base" bootstrap=#true
         package "library/gmp"
         package "library/mpfr"
     }

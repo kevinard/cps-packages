@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/fribidi" publisher="canopa" summary="Unicode bidirectional text algorithm library (tools)" license="LGPL-2.1-or-later" homepage="https://github.com/fribidi/fribidi" {
+    require "system/glibc"
+    require "library/fribidi" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/man1/**"
+}

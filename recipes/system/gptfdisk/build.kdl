@@ -1,0 +1,57 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/gptfdisk 1.0.10-1 (BLFS 13.1-systemd,
+// batch first-batch). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+build architecture="x86_64" epoch=1708390541 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/ncurses"
+        package "system/ncurses-tools"
+        package "library/popt"
+        package "system/util-linux"
+    }
+    version "1.0.10-1" upstream-version="1.0.10"
+    manifest "package.kdl" sha256="30b8e962e5fde5aae3cc3f6a2367a29a13d7b91623d152e1bd6b4af96268a5de"
+    source "gptfdisk-1.0.10.tar.gz" size=220787 sha256="2abed61bc6d2b9ec498973c0440b8b804b7a72d7144069b5a9209b2ad693a282" {
+        url "https://downloads.sourceforge.net/gptfdisk/gptfdisk-1.0.10.tar.gz"
+    }
+    source "0001-gptfdisk-1-0-10-convenience-1.patch" size=1278 sha256="c39fc12f375327fd16d6b5db9d0b52765ccceb2551a6721a4ed6b7c1d73e36b2"
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Installation uses a CPS prototype; machine state is excluded.
+    export LC_ALL=C.UTF-8
+    cd /sources
+    build=/build/gptfdisk
+    mkdir -p "$build"
+    tar -xf gptfdisk-1.0.10.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    patch --batch --forward --fuzz=0 -p1 -i /sources/0001-gptfdisk-1-0-10-convenience-1.patch
+    sed -i 's|ncursesw/||' gptcurses.cc
+    sed -i 's|sbin|usr/sbin|' Makefile
+    make
+    run_test make test
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    if [[ -f $DESTDIR/usr/share/info/dir ]]; then
+        unlink "$DESTDIR/usr/share/info/dir"
+    fi
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

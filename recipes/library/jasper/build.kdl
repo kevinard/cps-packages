@@ -1,0 +1,63 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/jasper 4.2.9-1 (BLFS 13.1-systemd,
+// batch image-document-foundation). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/jasper.html#jasper
+build architecture="x86_64" epoch=1772725122 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "devel/cmake"
+        package "library/libjpeg"
+        package "apps/libjpeg-tools"
+    }
+    version "4.2.9-1" upstream-version="4.2.9"
+    manifest "package.kdl" sha256="86ba34e4e9dfb7df9abb43e574db7c0320a6bd4abd56f1e4edc301a850ac7173"
+    manifest "apps-jasper.kdl" sha256="3dc1b22bda7f49db96dd95293b6907d2a95c80091979415ab2dd41a5a6cd72ec"
+    source "jasper-version-4.2.9.tar.gz" size=2004456 sha256="b0e5af6b54c274b9670c7e32ddbf6c802d88c896062d760267695dd0aa7014ff" {
+        url "https://github.com/jasper-software/jasper/archive/version-4.2.9/jasper-version-4.2.9.tar.gz"
+    }
+    script """
+    set -o pipefail
+    mkdir -p /build/evidence
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/jasper.html#jasper
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/jasper
+    mkdir -p "$build"
+    tar -xf /sources/jasper-version-4.2.9.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    mkdir BUILD
+    cd BUILD
+    cmake -D CMAKE_INSTALL_PREFIX=/usr -D CMAKE_BUILD_TYPE=Release -D CMAKE_SKIP_INSTALL_RPATH=ON -D JAS_ENABLE_DOC=NO -D ALLOW_IN_SOURCE_BUILD=YES -D CMAKE_INSTALL_DOCDIR=/usr/share/doc/jasper-4.2.9 ..
+    make
+    ctest --show-only=json-v1 > "/build/evidence/ctest-declared.json"
+    run_test env CTEST_OUTPUT_ON_FAILURE=1 make test
+    cp Testing/Temporary/LastTest.log "/build/evidence/ctest-full.log"
+    make DESTDIR="$DESTDIR" install
+    cd "$build"
+    for license in LICENSE LICENSES LICENSE.* LICENCE LICENCE.* COPYING COPYING.* Copyright COPYRIGHT COPYRIGHT.*; do
+     [[ -f "$license" ]] || continue
+     install -Dm644 "$license" "$DESTDIR/usr/share/licenses/jasper/${license##*/}"
+    done
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

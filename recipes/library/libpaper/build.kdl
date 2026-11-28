@@ -1,0 +1,53 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/libpaper 2.2.8-1 (BLFS 13.1-systemd,
+// batch extended-libraries). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libpaper.html#libpaper
+build architecture="x86_64" epoch=1778948307 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+    }
+    version "2.2.8-1" upstream-version="2.2.8"
+    manifest "package.kdl" sha256="636e6491c392e520820abf436d003ffb4b0968c4a5d9c693f5c88cd1308aca17"
+    manifest "apps-libpaper-tools.kdl" sha256="f34ca30c3a08767d2a1da6279bdf8ac804c638f4c0cf28151aab41007eed849d"
+    source "libpaper-2.2.8.tar.gz" size=1353814 sha256="1e330571690191874eca415ec76889dd11bab9887a2302d6a3665cd081c4d77b" {
+        url "https://github.com/rrthomas/libpaper/releases/download/v2.2.8/libpaper-2.2.8.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Stage installation in a CPS prototype and retain upstream test outcomes.
+    export LC_ALL=C.UTF-8
+    cd /sources
+    build=/build/libpaper
+    mkdir -p "$build"
+    tar -xf libpaper-2.2.8.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    ./configure --prefix=/usr --sysconfdir=/etc --disable-static --docdir=/usr/share/doc/libpaper-2.2.8
+    make
+    # Test note from canopa-linux: BLFS documents that the suite does not work with the standard installation location. Installed paper selection is checked by the acceptance probe.
+    make DESTDIR="$DESTDIR" install
+    install -dm755 "$DESTDIR/etc/profile.d"
+    printf '%s\\n' 'PAPERSIZE=a4' > "$DESTDIR/etc/profile.d/libpaper.sh"
+    # The book personal ~/.config override is machine/user provisioning, not payload.
+    find "$DESTDIR" -name "*.la" -delete
+    if [[ -f $DESTDIR/usr/share/info/dir ]]; then unlink "$DESTDIR/usr/share/info/dir"; fi
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

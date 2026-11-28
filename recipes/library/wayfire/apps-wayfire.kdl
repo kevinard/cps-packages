@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/wayfire" publisher="canopa" summary="wayfire from BLFS 13.1-systemd (tools)" license="NOASSERTION" homepage="https://www.linuxfromscratch.org/blfs/" {
+    require "system/glibc"
+    require "library/wayfire" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+}

@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/lzo" publisher="canopa" summary="Real-time LZO compression library" license="GPL-2.0-or-later" homepage="https://www.oberhumer.com/opensource/lzo/" {
+    collect "usr/**"
+}

@@ -1,0 +1,58 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/iso-codes 4.20.1-1 (BLFS 13.1-systemd,
+// batch glib-consumers). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/iso-codes.html#iso-codes
+build architecture="x86_64" epoch=1767302550 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+    }
+    version "4.20.1-1" upstream-version="4.20.1"
+    manifest "package.kdl" sha256="5d6f55720686762f7d40e189b5993193d9f8c9c98aed10512335cd9df82f5417"
+    source "iso-codes-v4.20.1.tar.gz" size=16408049 sha256="2d7d9f6084ab9ce6c534ce71a3dd5144b6e474f3c97616459a88f73f44a64bff" {
+        url "https://salsa.debian.org/iso-codes-team/iso-codes/-/archive/v4.20.1/iso-codes-v4.20.1.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/iso-codes.html#iso-codes
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/iso-codes
+    mkdir -p "$build"
+    tar -xf /sources/iso-codes-v4.20.1.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    meson setup build --prefix=/usr --wrap-mode=nodownload
+    ninja -C build -j "$CPS_BUILD_JOBS"
+    run_test ninja -C build test
+    DESTDIR="$DESTDIR" ninja -C build install
+    for license in LICENSE LICENSE.* LICENSES LICENCE COPYING COPYING.* Copyright COPYRIGHT README/LICENSE.md README/LICENSE.txt; do
+     [[ -e "$license" ]] || continue
+     if [[ -d "$license" ]]; then
+      install -dm755 "$DESTDIR/usr/share/licenses/iso-codes"
+      cp -a "$license" "$DESTDIR/usr/share/licenses/iso-codes/"
+     else
+      install -Dm644 "$license" "$DESTDIR/usr/share/licenses/iso-codes/${license##*/}"
+     fi
+    done
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

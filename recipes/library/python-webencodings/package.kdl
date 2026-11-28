@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/python-webencodings" publisher="canopa" summary="WHATWG web character encoding labels and codecs" license="BSD-3-Clause" homepage="https://github.com/SimonSapin/python-webencodings" {
+    require "library/python"
+    require "devel/python"
+    collect "usr/**"
+}

@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/liburcu" publisher="canopa" summary="Userspace read-copy-update synchronization library" license="LGPL-2.1-or-later AND MIT" homepage="https://liburcu.org/" {
+    collect "usr/**"
+}

@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/xdpyinfo" publisher="canopa" summary="Xorg xdpyinfo application/font collection member" license="LicenseRef-xdpyinfo-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7app.html#xorg7-app" {
+    require "system/glibc"
+    collect "usr/**"
+}

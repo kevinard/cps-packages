@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/perl-variable-magic" publisher="canopa" summary="Perl Variable::Magic module" license="Artistic-1.0-Perl OR GPL-1.0-or-later" homepage="https://metacpan.org/release/Variable-Magic" {
+    require "devel/perl"
+    dir "usr/lib/perl5/5.44/core_perl" mode="0755"
+    collect "usr/**"
+}

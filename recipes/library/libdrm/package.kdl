@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/libdrm" publisher="canopa" summary="libdrm graphics and layout library" license="LicenseRef-libdrm-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/libdrm.html#libdrm" {
+    require "library/cairo"
+    require "apps/cairo"
+    collect "usr/**"
+}

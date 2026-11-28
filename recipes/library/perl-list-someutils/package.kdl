@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "library/perl-list-someutils" publisher="canopa" summary="Perl List::SomeUtils module" license="Artistic-1.0-Perl OR GPL-1.0-or-later" homepage="https://metacpan.org/release/List-SomeUtils" {
+    require "devel/perl"
+    require "library/perl-list-someutils-xs"
+    require "library/perl-module-implementation"
+    dir "usr/lib/perl5/5.44/core_perl" mode="0755"
+    collect "usr/**"
+}

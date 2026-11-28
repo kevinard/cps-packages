@@ -1,0 +1,77 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/gdk-pixbuf 2.44.7-1 (BLFS 13.1-systemd,
+// batch graphics-library-foundation). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/gdk-pixbuf.html#gdk-pixbuf
+build architecture="x86_64" epoch=1782564594 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/python-docutils"
+        package "library/glib"
+        package "apps/glib"
+        package "system/shared-mime-info"
+    }
+    version "2.44.7-1" upstream-version="2.44.7"
+    manifest "package.kdl" sha256="a8cc5960e94e32b138a0dc0903070c73f4c98b8dc05bebd914710f1fddee49ef"
+    manifest "apps-gdk-pixbuf.kdl" sha256="abc32019efa9211661a65667145728c65d66545e1d9af8c013c9588f62283c6e"
+    source "gdk-pixbuf-2.44.7.tar.xz" size=6037644 sha256="172f80e3626ec31520a970400f1a3694e04718f6c2cd2885f75250fb5a6995a4" {
+        url "https://download.gnome.org/sources/gdk-pixbuf/2.44/gdk-pixbuf-2.44.7.tar.xz"
+    }
+    script """
+    set -o pipefail
+    mkdir -p /build/evidence
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/gdk-pixbuf
+    mkdir -p "$build"
+    tar -xf /sources/gdk-pixbuf-2.44.7.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    mkdir build
+    cd build
+    meson setup .. --prefix=/usr --buildtype=release -D png=disabled -D gif=disabled -D jpeg=disabled -D tiff=disabled -D thumbnailer=disabled --wrap-mode=nofallback $(pkgconf glycin-2 || echo -D glycin=disabled)
+    ninja -j "$CPS_BUILD_JOBS"
+    meson introspect --tests > "/build/evidence/meson-declared-tests.json"
+    meson introspect --buildoptions > "/build/evidence/meson-build-options.json"
+    status=0
+    run_test ninja test || status=$?
+    printf '%s
+    ' "$status" > "/build/evidence/upstream-exit-status.txt"
+    for log in meson-logs/testlog.txt meson-logs/testlog.json;do
+     [[ ! -f "$log" ]] || cp "$log" "/build/evidence/"
+    done
+    test "$status" -eq 0
+    DESTDIR="$DESTDIR" ninja install
+    binary_version=$(sed -n 's/^gdk_pixbuf_binary_version=//p' "$DESTDIR/usr/lib/pkgconfig/gdk-pixbuf-2.0.pc")
+    [[ "$binary_version" =~ ^[0-9]+\\.[0-9]+\\.[0-9]+$ ]]
+    install -dm755 "$DESTDIR/usr/lib/gdk-pixbuf-2.0/$binary_version/loaders"
+    # The CPS manifest registers the loader cache as a generated trigger output.
+    cd "$build"
+    for license in COPYING COPYING.* COPYING-* LICENSE LICENSE.* LICENSE-*;do
+     [[ -f "$license" ]] || continue
+     install -Dm644 "$license" "$DESTDIR/usr/share/licenses/gdk-pixbuf/${license##*/}"
+    done
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+    gdk-pixbuf-query-loaders --update-cache
+    test -s "/usr/lib/gdk-pixbuf-2.0/$binary_version/loaders.cache"
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

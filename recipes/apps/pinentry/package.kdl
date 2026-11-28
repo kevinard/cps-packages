@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/pinentry" publisher="canopa" summary="PIN and passphrase entry programs" license="GPL-2.0-or-later" homepage="https://www.gnupg.org/software/pinentry/" {
+    require "system/glibc"
+    collect "usr/**"
+}

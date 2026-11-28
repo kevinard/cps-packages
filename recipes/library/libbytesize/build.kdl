@@ -1,0 +1,78 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/libbytesize 2.12-1 (BLFS 13.1-systemd,
+// batch device-data-foundation). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libbytesize.html#libbytesize
+build architecture="x86_64" epoch=1764852297 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/gmp"
+        package "library/gmpxx"
+        package "library/mpfr"
+        package "library/pcre2"
+        package "devel/pcre2-tools"
+        package "library/python-pygments"
+    }
+    version "2.12-1" upstream-version="2.12"
+    manifest "package.kdl" sha256="1ed956d50fa8517280e09dc54bd7208365a0ce22c1ebf003aba182a3a2aab0ff"
+    manifest "apps-libbytesize-tools.kdl" sha256="208597a31eff269b1280489150a7efaf80ebb801568050ec7b71f9764cf3fab4"
+    source "libbytesize-2.12.tar.gz" size=472481 sha256="8356bac2cafd2f31f39bf1ad373cef8448cab08b817aeaee5c526d54e81c3c5a" {
+        url "https://github.com/storaged-project/libbytesize/releases/download/2.12/libbytesize-2.12.tar.gz"
+    }
+    source "polib-1.2.0.tar.gz" size=161658 sha256="f3ef94aefed6e183e342a8a269ae1fc4742ba193186ad76f175938621dbfc26b" {
+        url "https://files.pythonhosted.org/packages/10/9a/79b1067d27e38ddf84fe7da6ec516f1743f31f752c6122193e7bce38bdbf/polib-1.2.0.tar.gz"
+    }
+    source "pocketlint-0.26.tar.gz" size=33828 sha256="39b62e3d4553c08c114da869924ca205f5ff952bf8e5d9ed6658f95797b57bf2" {
+        url "https://files.pythonhosted.org/packages/62/53/a01f0c893302ea3da042e99af9c97bebb101b3773b192b2434b4d5e84abb/pocketlint-0.26.tar.gz"
+    }
+    script """
+    set -o pipefail
+    mkdir -p /build/evidence
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libbytesize.html#libbytesize
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/libbytesize
+    mkdir -p "$build"
+    tar -xf /sources/libbytesize-2.12.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    ./configure --prefix=/usr
+    make
+    private=/build/blfs-private/libbytesize-test-python
+    test ! -e "$private"
+    mkdir -p "$private/polib" "$private/pocketlint"
+    tar -xf /sources/polib-1.2.0.tar.gz -C "$private/polib" --strip-components=1
+    tar -xf /sources/pocketlint-0.26.tar.gz -C "$private/pocketlint" --strip-components=1
+    cp tests/Makefile "/build/evidence/configured-tests-Makefile"
+    cp tests/libbytesize_unittest.py "/build/evidence/declared-libbytesize-tests.py"
+    cp tests/lbs_py_override_unittest.py "/build/evidence/declared-override-tests.py"
+    cp tests/libbytesize_unittest.sh "/build/evidence/declared-test-driver.sh"
+    run_test env PYTHONPATH="$private/polib:$private/pocketlint" make check
+    find . -type f \\( -name test-suite.log -o -name '*.trs' -o -name '*.log' \\) -print0 | tar --null -T - -cJf "/build/evidence/automake-full-logs.tar.xz"
+    make DESTDIR="$DESTDIR" install
+    cd "$build"
+    for license in LICENSE LICENSES LICENSE.* LICENCE LICENCE.* COPYING COPYING.* Copyright COPYRIGHT COPYRIGHT.* NOTICE NOTICE.*; do
+     [[ -f "$license" ]] || continue
+     install -Dm644 "$license" "$DESTDIR/usr/share/licenses/libbytesize/${license##*/}"
+    done
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/perl-file-slurper" publisher="canopa" summary="Perl File::Slurper module" license="Artistic-1.0-Perl OR GPL-1.0-or-later" homepage="https://metacpan.org/release/File-Slurper" {
+    require "devel/perl"
+    require "library/perl-test-warnings"
+    dir "usr/lib/perl5/5.44/core_perl" mode="0755"
+    collect "usr/**"
+}

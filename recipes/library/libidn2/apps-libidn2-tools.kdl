@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "apps/libidn2-tools" publisher="canopa" summary="Internationalized domain name library and command line tool (tools)" license="LGPL-3.0-or-later AND GPL-3.0-or-later" homepage="https://www.gnu.org/software/libidn/" {
+    require "system/glibc"
+    require "system/bash"
+    require "library/libidn2" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/man1/**"
+}

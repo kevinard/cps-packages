@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/perl-params-validate" publisher="canopa" summary="Perl Params::Validate module" license="Artistic-2.0" homepage="https://metacpan.org/release/Params-Validate" {
+    require "devel/perl"
+    require "library/perl-module-implementation"
+    collect "usr/**"
+}

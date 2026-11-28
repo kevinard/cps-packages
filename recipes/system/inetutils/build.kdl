@@ -4,16 +4,15 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1777449205 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "cps://canopa/system/iana-etc"
+        package "system/iana-etc"
         package "system/filesystem"
-        package "build/seed-kernel"
-        package "cps://canopa/library/readline"
-        package "cps://canopa/library/libxcrypt"
+        package "build/base"
+        package "library/readline"
+        package "library/libxcrypt"
     }
-    version "2.8-1" upstream-version="2.8"
+    version "2.8-2" upstream-version="2.8"
     option FULL_TESTS "0"
-    manifest "package.kdl" sha256="f2b39a227eb376ec88321c7614fe2ae56755ef1eb71009e875d9466bdcf53ee3"
+    manifest "package.kdl" sha256="555088b8b6fa0bb3ba4ae147aac7a12b7d3aa04e4ad47676a3bd16bc367c2e0f"
     source "inetutils-2.8.tar.gz" size=2985957 sha256="57b3cf4f77555992881e5ba2a09a63b05aa2c56342a60ed4305b5f45938390b5" {
         url "https://ftp.osuosl.org/pub/lfs/lfs-packages/13.1/inetutils-2.8.tar.gz"
     }
@@ -37,13 +36,17 @@ build architecture="x86_64" epoch=1777449205 {
                 --disable-rexec      \\
                 --disable-rlogin     \\
                 --disable-rsh        \\
-                --disable-servers
+                --disable-servers    \\
+                --disable-traceroute
     
     make
     
     make check VERBOSE=yes
     
     make DESTDIR="$DESTDIR" install
+    # system/traceroute (BLFS) provides traceroute, as in canopa-linux's LFS
+    # continuation, so both packages install together.
+    test ! -e "$DESTDIR/usr/bin/traceroute"
     
     
     # LFS removes libtool archives and the generated shared Info index.

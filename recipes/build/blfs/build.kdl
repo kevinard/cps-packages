@@ -1,0 +1,38 @@
+schema-version 1 kind="build-recipe"
+// The BLFS book builds on a complete LFS system. Its recipes request this
+// bundle, build/base plus the remaining LFS build tools (Autotools, gettext,
+// Texinfo, groff, file), and name every library and further tool they need.
+build architecture="x86_64" epoch=1795737600 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "devel/autoconf"
+        package "devel/automake"
+        package "devel/libtool"
+        package "devel/gettext"
+        package "devel/texinfo"
+        package "devel/groff"
+        package "system/file"
+    }
+    version "1.0.0-1" upstream-version="1.0.0"
+    manifest "blfs.kdl" sha256="ede738d1e8f77f20cc0ba0c79a96990288fa443e2d9b3a62b8560fa76cf8e3cd"
+    script """
+    cat > configure.ac <<'AC'
+    AC_INIT([canopa-blfs], [1.0])
+    AM_INIT_AUTOMAKE([foreign])
+    LT_INIT
+    AC_PROG_CC
+    AC_CONFIG_FILES([Makefile])
+    AC_OUTPUT
+    AC
+    printf '%s\\n' 'lib_LTLIBRARIES = libprobe.la' 'libprobe_la_SOURCES = probe.c' > Makefile.am
+    printf '%s\\n' 'int canopa_probe(void) { return 42; }' > probe.c
+    autoreconf -fi
+    ./configure --prefix=/usr
+    make
+    msgfmt --version
+    makeinfo --version
+    groff --version
+    file --version
+    """
+}

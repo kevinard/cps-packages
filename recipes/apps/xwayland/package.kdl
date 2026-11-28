@@ -1,0 +1,9 @@
+schema-version 1 kind="package-manifest"
+package "apps/xwayland" publisher="canopa" summary="Original Xwayland X server for Wayland sessions" license="LicenseRef-Xwayland-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/xwayland.html#xwayland" {
+    require "system/glibc"
+    require "system/xkeyboard-config"
+    require "apps/xkbcomp"
+    require "apps/font-misc-misc"
+    require "apps/font-adobe-75dpi"
+    collect "usr/**"
+}

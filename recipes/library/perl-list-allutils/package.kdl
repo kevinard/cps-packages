@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "library/perl-list-allutils" publisher="canopa" summary="Perl List::AllUtils module" license="Artistic-2.0" homepage="https://metacpan.org/release/List-AllUtils" {
+    require "devel/perl"
+    require "library/perl-list-someutils"
+    require "library/perl-list-utilsby"
+    dir "usr/lib/perl5/5.44/core_perl" mode="0755"
+    collect "usr/**"
+}

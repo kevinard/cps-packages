@@ -4,11 +4,10 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1750971215 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "system/filesystem"
-        package "build/seed-kernel"
-        package "cps://canopa/devel/autoconf"
-        package "cps://canopa/devel/perl"
+        package "build/base"
+        package "devel/autoconf"
+        package "devel/perl"
     }
     version "1.18.1-1" upstream-version="1.18.1"
     manifest "package.kdl" sha256="cae609792b6b3c7c02f4babe3c73edc83caabf1751c82b2f1852b2a39d6a6c1a"

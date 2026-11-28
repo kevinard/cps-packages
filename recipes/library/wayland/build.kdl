@@ -1,0 +1,63 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/wayland 1.26.0-1 (BLFS 13.1-systemd,
+// batch core-utilities). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/wayland.html#wayland
+build architecture="x86_64" epoch=1784215515 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/expat"
+        package "system/expat-tools"
+        package "library/libffi"
+        package "library/libxml2"
+        package "devel/libxml2-tools"
+    }
+    version "1.26.0-1" upstream-version="1.26.0"
+    manifest "package.kdl" sha256="f1b75d67848c56f3c0450803eea07fb434a7e9da1365fb4832ca3350cca33ffc"
+    manifest "devel-wayland.kdl" sha256="4f5763192727d1982a4a71672020ea240a94509480290c8135531fa903ca50c7"
+    source "wayland-1.26.0.tar.xz" size=612384 sha256="64176eaa46e4969903e286f8e5ef8331affc17fdf03ac9b58381d2b23162b7a3" {
+        url "https://gitlab.freedesktop.org/wayland/wayland/-/releases/1.26.0/downloads/wayland-1.26.0.tar.xz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Instructions: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/wayland.html#wayland
+    # Follow book commands with staged installation and retained upstream outcomes.
+    export LC_ALL=C.UTF-8
+    cd /sources
+    build=/build/wayland
+    mkdir -p "$build"
+    tar -xf wayland-1.26.0.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    mkdir build
+    cd build
+    meson setup .. --prefix=/usr --buildtype=release -D documentation=false
+    ninja -j "$CPS_BUILD_JOBS"
+    run_test env -u XDG_RUNTIME_DIR ninja test
+    DESTDIR="$DESTDIR" ninja install
+    cd ..
+    for license in LICENSE LICENSE.txt LICENCE COPYING COPYING.txt COPYING.* COPYRIGHT Copyright NOTICE; do
+        [[ -f "$license" ]] || continue
+        install -Dm644 "$license" "$DESTDIR/usr/share/licenses/wayland/${license##*/}"
+    done
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

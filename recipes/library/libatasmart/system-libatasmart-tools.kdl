@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "system/libatasmart-tools" publisher="canopa" summary="ATA SMART disk information library (tools)" license="LGPL-2.1-or-later" homepage="https://0pointer.de/lennart/projects/libatasmart/" {
+    require "system/glibc"
+    require "library/libatasmart" version="={version}"
+    collect "usr/bin/**"
+}

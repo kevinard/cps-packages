@@ -1,0 +1,70 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/wayfire-plugins-extra 0.11.2-1 (BLFS 13.1-systemd,
+// batch wayfire-plugins-extra). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/wayfire-plugins-extra.html#wayfire-plugins-extra
+build architecture="x86_64" epoch=1785542400 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/boost"
+        package "library/cairo"
+        package "apps/cairo"
+        package "library/glib"
+        package "apps/glib"
+        package "library/glibmm"
+        package "library/libevdev"
+        package "apps/libevdev-tools"
+        package "library/libsigc2"
+        package "library/mesa"
+        package "apps/mesa"
+        package "library/pkgconf"
+        package "devel/vulkan-headers"
+        package "library/wayfire"
+        package "apps/wayfire"
+        package "library/wayland"
+        package "devel/wayland"
+        package "devel/wayland-protocols"
+        package "library/wlroots"
+    }
+    version "0.11.2-1" upstream-version="0.11.2"
+    manifest "package.kdl" sha256="a35f8688056f15a4e868342e6ec27cf3abb5b9d5717a2f7cd0e5db493fa4a11e"
+    script """
+    set -o pipefail
+    # BLFS 13.1-systemd Wayfire plugins with Boost and GLibmm present.
+    # TODO(import): needs an input that existed only in the canopa-linux VM
+    source /canopa/inputs/wayfire-plugins-build-common.sh
+    begin_release system/wayfire-plugins-extra wayfire-plugins-extra-0.11.2.tar.xz \\
+        2c8be09911049c36e9871c7b359d7b47c3eed608e5b0df4401ebe3bb3da89eb5 "${BASH_SOURCE[0]}"
+    pkg-config --exact-version=0.11.0 wayfire
+    pkg-config --exact-version=2.66.10 giomm-2.4
+    grep -Eq '^#define BOOST_VERSION 109200$' /usr/include/boost/version.hpp
+    # TODO(import): needs an input that existed only in the canopa-linux VM
+    loop_patch=/canopa/inputs/glib-main-loop-borrowed-reference.patch
+    printf '%s  %s\\n' 5744003f6498c39c3ff7dc85a6406b613cf77b585a3e517595983936a987cdf1 "$loop_patch" | sha256sum -c -
+    patch --batch --fuzz=0 -p1 < "$loop_patch" > "$evidence/glib-main-loop-patch.log"
+    prepare_builder_tree
+    build_meson
+    require_no_meson_suite 'The pinned release declares no executable Meson tests. Installed plugin loading and client rendering are independently exercised.'
+    stage_meson
+    for plugin in autorotate-iio extra-animations glib-main-loop; do
+        test -s "$DESTDIR/usr/lib/wayfire/lib$plugin.so"
+    done
+    verify_source source-after.json --wayfire-borrowed-loop-fix
+    finish_release LICENSE
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/python-xdg" publisher="canopa" summary="Freedesktop XDG desktop integration Python modules" license="LGPL-2.0-only" homepage="https://freedesktop.org/wiki/Software/pyxdg/" {
+    require "library/python"
+    require "devel/python"
+    collect "usr/**"
+}

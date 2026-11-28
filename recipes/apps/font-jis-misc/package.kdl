@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "apps/font-jis-misc" publisher="canopa" summary="Xorg font-jis-misc application/font collection member" license="LicenseRef-font-jis-misc-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7legacy.html#xorg7-legacy" {
+    require "apps/mkfontscale"
+    require "system/font-cache-config"
+    collect "usr/**"
+}

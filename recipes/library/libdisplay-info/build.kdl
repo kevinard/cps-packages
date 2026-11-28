@@ -1,0 +1,58 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/libdisplay-info 0.4.0-1 (BLFS 13.1-systemd,
+// batch device-archive-foundation). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libdisplay-info.html#libdisplay-info
+build architecture="x86_64" epoch=1784823215 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "system/hwdata"
+    }
+    version "0.4.0-1" upstream-version="0.4.0"
+    manifest "package.kdl" sha256="f12f2fe1b13fc68d6a86cd0718967d450dc0204aa842aab253ada5cce9a5c8ca"
+    manifest "apps-libdisplay-info-tools.kdl" sha256="30347fe3340ef3c8dfc7bcd6f533acc38268e908520b0d0976d410ad929771fc"
+    source "libdisplay-info-0.4.0.tar.xz" size=118736 sha256="43b180baa143e2035654759d84e2b2f5ee77d5fe817c423838c7fe59c0d68459" {
+        url "https://gitlab.freedesktop.org/emersion/libdisplay-info/-/releases/0.4.0/downloads/libdisplay-info-0.4.0.tar.xz"
+    }
+    script """
+    set -o pipefail
+    mkdir -p /build/evidence
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libdisplay-info.html#libdisplay-info
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/libdisplay-info
+    mkdir -p "$build"
+    tar -xf /sources/libdisplay-info-0.4.0.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload
+    ninja -C build
+    meson introspect --tests build > "/build/evidence/meson-declared-tests.json"
+    run_test ninja -C build test
+    cp build/meson-logs/testlog.json "/build/evidence/meson-testlog.json"
+    cp build/meson-logs/testlog.txt "/build/evidence/meson-testlog.txt"
+    DESTDIR="$DESTDIR" ninja -C build install
+    install -Dm644 "LICENSE" "$DESTDIR/usr/share/licenses/libdisplay-info/LICENSE"
+    install -Dm644 "test/data/LICENSE.CC-BY-4.0" "$DESTDIR/usr/share/licenses/libdisplay-info/test/data/LICENSE.CC-BY-4.0"
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

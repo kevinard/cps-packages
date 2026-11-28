@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "devel/utfcpp" publisher="canopa" summary="UTF-8 C++ conversion headers" license="BSL-1.0" homepage="https://github.com/nemtrif/utfcpp" {
+    collect "usr/**"
+}

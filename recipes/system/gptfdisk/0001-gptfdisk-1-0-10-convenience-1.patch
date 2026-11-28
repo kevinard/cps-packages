@@ -1,0 +1,31 @@
+Origin: https://www.linuxfromscratch.org/patches/blfs/13.1/gptfdisk-1.0.10-convenience-1.patch
+Upstream status: see the original patch header below.
+Refreshed: rebased onto the released source so it applies with --fuzz=0.
+Purpose: BLFS 13.1-systemd package integration, as canopa-linux applied it.
+
+Submitted By:            Bruce Dubbs <bdubbs_at_linuxfromscratch_dot_org>
+Date:                    2015-10-19
+Initial Package Version: 1.0.1
+Upstream Status:         None.  BLFS specific.
+Origin:                  BLFS
+Description:             Updates Makefile enabling parameter passing.
+                         Rediffed for version 1.0.1
+Updates:                 Rediffed for version 1.0.3 (P. Labastie)
+                         Patch version 2 for version 1.0.3: Removed ICU
+                         and POPT switches, keeping only the
+                         install target (P. Labastie)
+
+--- a/Makefile
++++ b/Makefile
+@@ -168,6 +168,11 @@
+ strip:	#no pre-reqs
+ 	$(STRIP) $(ALL_EXE)
+ 
++install: gdisk cgdisk sgdisk fixparts
++	install -dm 755 $(DESTDIR)/sbin $(DESTDIR)/usr/share/man/man8
++	install -m755 gdisk cgdisk sgdisk fixparts $(DESTDIR)/sbin
++	install -m644 *.8 $(DESTDIR)/usr/share/man/man8
++
+ # what are the source dependencies
+ depend: $(SRCS)
+ 	$(DEPEND) $(SRCS)

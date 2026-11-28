@@ -1,0 +1,11 @@
+schema-version 1 kind="package-manifest"
+package "apps/xorg-server" publisher="canopa" summary="Xorg xorg-server server/input/session component" license="LicenseRef-xorg-server-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/xorg-server.html#xorg-server" {
+    require "system/glibc"
+    require "system/xkeyboard-config"
+    require "apps/mkfontscale"
+    require "apps/font-misc-misc"
+    require "apps/font-adobe-75dpi"
+    dir "etc/X11" mode="0755"
+    dir "etc/X11/xorg.conf.d" mode="0755"
+    collect "usr/**"
+}

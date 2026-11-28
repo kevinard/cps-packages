@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/xdg-dbus-proxy" publisher="canopa" summary="Filtering D-Bus proxy with maintained security fixes" license="LGPL-2.1-or-later" homepage="https://github.com/flatpak/xdg-dbus-proxy" {
+    require "system/glibc"
+    require "library/dbus"
+    require "system/dbus"
+    collect "usr/**"
+}

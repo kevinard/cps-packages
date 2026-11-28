@@ -1,0 +1,52 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/gc 8.2.12-1 (BLFS 13.1-systemd,
+// batch graphics-runtime). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/gc.html#gc
+build architecture="x86_64" epoch=1770311593 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/libatomic_ops"
+    }
+    version "8.2.12-1" upstream-version="8.2.12"
+    manifest "package.kdl" sha256="582ca18330a73a523f8d6494f23de9f826901ef6950f33d3ea63ecddebba2507"
+    source "gc-8.2.12.tar.gz" size=1231996 sha256="42e5194ad06ab6ffb806c83eb99c03462b495d979cda782f3c72c08af833cd4e" {
+        url "https://github.com/bdwgc/bdwgc/releases/download/v8.2.12/gc-8.2.12.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Instructions: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/gc.html#gc
+    # Retain upstream outcomes and install through a CPS prototype.
+    export LC_ALL=C.UTF-8
+    cd /sources
+    build=/build/gc
+    mkdir -p "$build"
+    tar -xf gc-8.2.12.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    ./configure --prefix=/usr --enable-cplusplus --disable-static --docdir=/usr/share/doc/gc-8.2.12
+    make
+    run_test make check
+    make DESTDIR="$DESTDIR" install
+    install -Dm644 doc/gc.man "$DESTDIR/usr/share/man/man3/gc_malloc.3"
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

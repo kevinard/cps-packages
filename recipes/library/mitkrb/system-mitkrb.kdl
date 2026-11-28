@@ -1,0 +1,16 @@
+schema-version 1 kind="package-manifest"
+package "system/mitkrb" publisher="canopa" summary="MIT Kerberos authentication libraries and realm tools (tools)" license="MIT AND BSD-2-Clause AND BSD-3-Clause" homepage="https://web.mit.edu/kerberos/" {
+    require "system/glibc"
+    require "system/bash"
+    require "system/coreutils"
+    require "system/grep"
+    require "system/sed"
+    require "system/gawk"
+    require "system/inetutils"
+    require "library/mitkrb" version="={version}"
+    file "usr/bin/ksu" mode="4755"
+    collect "usr/bin/**"
+    collect "usr/lib/tmpfiles.d/**"
+    collect "usr/share/man/man1/**"
+    collect "usr/share/man/man8/**"
+}

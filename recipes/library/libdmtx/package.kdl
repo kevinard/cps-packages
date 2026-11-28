@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "library/libdmtx" publisher="canopa" summary="Data Matrix barcode encoding and decoding library" license="BSD-2-Clause" homepage="https://github.com/dmtx/libdmtx" {
+    collect "usr/lib/*.a" facet="devel"
+    collect "usr/**"
+}

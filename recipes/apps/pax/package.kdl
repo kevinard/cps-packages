@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/pax" publisher="canopa" summary="Portable archive interchange and file copying utility" license="LicenseRef-Paxmirabilis" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/pax.html" {
+    require "system/glibc"
+    collect "usr/**"
+}

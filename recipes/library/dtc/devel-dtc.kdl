@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "devel/dtc" publisher="canopa" summary="Device tree compiler and flattened device tree library (tools)" license="GPL-2.0-or-later AND BSD-2-Clause" homepage="https://www.devicetree.org/" {
+    require "system/glibc"
+    require "system/bash"
+    require "system/diffutils"
+    require "library/dtc" version="={version}"
+    collect "usr/bin/**"
+}

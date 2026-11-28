@@ -1,0 +1,53 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/mdadm 4.6-1 (BLFS 13.1-systemd,
+// batch storage-security). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/mdadm.html#mdadm
+build architecture="x86_64" epoch=1773673029 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/systemd"
+    }
+    version "4.6-1" upstream-version="4.6"
+    manifest "package.kdl" sha256="05eaa58912cb7f06e95adff442e25ada628180aa5a5017b717015309d73fbf96"
+    source "mdadm-4.6.tar.gz" size=625532 sha256="e89f24994f403cea90068d03f3c1ee49957303c7a092cc5b2ed2c603df9649a7" {
+        url "https://git.kernel.org/pub/scm/utils/mdadm/mdadm.git/snapshot/mdadm-4.6.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/mdadm.html#mdadm
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/mdadm
+    mkdir -p "$build"
+    tar -xf /sources/mdadm-4.6.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    make
+    make DESTDIR="$DESTDIR" BINDIR=/usr/sbin UDEVDIR=/usr/lib/udev install
+    # Book default installs no daemon activation; keep its monitoring units available.
+    make DESTDIR="$DESTDIR" BINDIR=/usr/sbin SYSTEMD_DIR=/usr/lib/systemd/system MISCDIR=/usr/lib/mdadm install-systemd
+    # Test note from canopa-linux: The book says the suite does not work. Source includes privileged test harnesses, so unavailable-suite status is not claimed. No upstream passes claimed; native disposable RAID array data round trips are required.
+    install -Dm644 "COPYING" "$DESTDIR/usr/share/licenses/mdadm/COPYING"
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

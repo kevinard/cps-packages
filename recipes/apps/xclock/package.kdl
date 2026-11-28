@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "apps/xclock" publisher="canopa" summary="Xorg xclock server/input/session component" license="LicenseRef-xclock-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/xclock.html#xclock" {
+    require "system/glibc"
+    collect "etc/**"
+    collect "usr/**"
+}

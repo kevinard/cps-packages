@@ -1,0 +1,56 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/compface 1.5.2-1 (BLFS 13.1-systemd,
+// batch device-archive-foundation). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/compface.html#compface
+build architecture="x86_64" epoch=1128431163 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+    }
+    version "1.5.2-1" upstream-version="1.5.2"
+    manifest "package.kdl" sha256="4b4b61d0bfb4511e664e80c5278c62b0245a006f980b94f6351ba48781baf217"
+    source "compface-1.5.2.tar.gz" size=46970 sha256="a6998245f530217b800f33e01656be8d1f0445632295afa100e5c1611e4f6825" {
+        url "https://anduin.linuxfromscratch.org/BLFS/compface/compface-1.5.2.tar.gz"
+    }
+    source "compface-1.5.2-upstream-license-notices.txt" size=9349 sha256="3bb3698ecc71331963536944b9ef98fd3fcb45bae2a0d17b1bb31f78b11db17a"
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/compface.html#compface
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/compface
+    mkdir -p "$build"
+    tar -xf /sources/compface-1.5.2.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    autoreconf
+    sed -e '/compface.h/a #include <unistd.h>' -i cmain.c -i uncmain.c
+    ./configure --prefix=/usr --mandir=/usr/share/man
+    make
+    # This historical makefile has no DESTDIR: override only installation directories.
+    make BINDIR="$DESTDIR/usr/bin" LIBDIR="$DESTDIR/usr/lib" MANDIR="$DESTDIR/usr/share/man" INCLUDEDIR="$DESTDIR/usr/include" INSTALL_PROGRAM='install -m755' install
+    install -m755 xbm2xface.pl "$DESTDIR/usr/bin/xbm2xface.pl"
+    # Test note from canopa-linux: No upstream executable suite is supplied according to the book; installed functional acceptance is separate.
+    install -Dm644 /sources/compface-1.5.2-upstream-license-notices.txt "$DESTDIR/usr/share/licenses/compface/upstream-license-notices.txt"
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "apps/aalib" publisher="canopa" summary="ASCII art rendering library and terminal drivers (tools)" license="LGPL-2.0-or-later" homepage="https://aa-project.sourceforge.net/" {
+    require "system/glibc"
+    require "system/bash"
+    require "library/aalib" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/man1/**"
+}

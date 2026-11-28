@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "system/net-tools" publisher="canopa" summary="Legacy network status and address utilities" license="GPL-2.0-or-later" homepage="https://net-tools.sourceforge.io/" {
+    require "system/glibc"
+    collect "usr/**"
+}

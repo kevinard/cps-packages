@@ -1,0 +1,82 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/perl-text-bibtex 0.91-1 (BLFS 13.1-systemd,
+// batch perl-network). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/perl-modules.html#perl-text-bibtex
+build architecture="x86_64" epoch=1738165638 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/binutils"
+        package "library/perl-config-autoconf"
+        package "library/perl-extutils-libbuilder"
+        package "library/perl-module-build"
+    }
+    version "0.91-1" upstream-version="0.91"
+    manifest "package.kdl" sha256="660616af4493cba742242ddca0f60b3b3b5c665094870b73146b266edd8fe5a3"
+    source "Text-BibTeX-0.91.tar.gz" size=302052 sha256="3f0113cf8fe71dc7484636dc8e2a581637ecbcc82d0be29bbd46d0bf3f8cdb37" {
+        url "https://www.cpan.org/authors/id/A/AM/AMBS/Text-BibTeX-0.91.tar.gz"
+    }
+    source "LGPL-2.0-text-bibtex.txt" size=25270 sha256="cc535c21133c895b56b374c8a1dc1eb948d99003ed2b47372069456b62f42b24" {
+        url "https://www.gnu.org/licenses/old-licenses/lgpl-2.0.txt"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Instructions: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/perl-modules.html#perl-text-bibtex
+    # Keep verbose upstream outcomes and stage final per-module installation records.
+    export LC_ALL=C.UTF-8 PERL_MM_USE_DEFAULT=1
+    cd /sources
+    build=/build/perl-text-bibtex
+    mkdir -p "$build"
+    tar -xf Text-BibTeX-0.91.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    perl Build.PL
+    ./Build
+    run_test ./Build test --verbose
+    ./Build install --destdir "$DESTDIR"
+    for license in LICENSE LICENCE COPYING COPYRIGHT Copyright COPYRIGHT.*; do
+        [[ -f "$license" ]] || continue
+        install -Dm644 "$license" "$DESTDIR/usr/share/licenses/perl-text-bibtex/${license##*/}"
+    done
+    install -Dm644 lib/Text/BibTeX.pm "$DESTDIR/usr/share/licenses/perl-text-bibtex/lib/Text/BibTeX.pm"
+    install -Dm644 btparse/doc/btparse.pod "$DESTDIR/usr/share/licenses/perl-text-bibtex/btparse/doc/btparse.pod"
+    install -Dm644 btparse/src/btparse.h "$DESTDIR/usr/share/licenses/perl-text-bibtex/btparse/src/btparse.h"
+    install -Dm644 btparse/progs/args.c "$DESTDIR/usr/share/licenses/perl-text-bibtex/btparse/progs/args.c"
+    install -Dm644 btparse/progs/getopt.c "$DESTDIR/usr/share/licenses/perl-text-bibtex/btparse/progs/getopt.c"
+    install -Dm644 /sources/LGPL-2.0-text-bibtex.txt "$DESTDIR/usr/share/licenses/perl-text-bibtex/LGPL-2.0.txt"
+    find "$DESTDIR" -name perllocal.pod -delete
+    # MakeMaker records DESTDIR in .packlist entries. Retain per-module records
+    # with final installed paths; verify each entry against the staged payload.
+    python3 - "$DESTDIR" <<'PYPACKLIST'
+    from pathlib import Path
+    import sys
+    root=Path(sys.argv[1]);prefix=str(root)
+    for path in root.rglob('.packlist'):
+        lines=[]
+        for line in path.read_text().splitlines():
+            if line.startswith(prefix+'/'):line=line[len(prefix):]
+            assert line.startswith('/') and prefix not in line,line
+            target=root/line.lstrip('/')
+            assert target.is_file() or target.is_symlink(),line
+            lines.append(line)
+        path.write_text('\\n'.join(lines)+'\\n')
+    PYPACKLIST
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

@@ -1,0 +1,58 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/pciutils 3.15.0-1 (BLFS 13.1-systemd,
+// batch device-archive-foundation). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/pciutils.html#pciutils
+build architecture="x86_64" epoch=1775417285 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/systemd"
+        package "system/hwdata"
+        package "library/kmod"
+        package "system/kmod"
+        package "library/zlib"
+    }
+    version "3.15.0-1" upstream-version="3.15.0"
+    manifest "package.kdl" sha256="ace028d988b55b6e406a073ac6afb801bc2a43984b50cbddfeabbb124cc1a1e0"
+    manifest "system-pciutils.kdl" sha256="4b5881bb24ff239d9283ddd7d03a389ef122f40dba83a5668d1f614a312cd032"
+    source "pciutils-3.15.0.tar.gz" size=740612 sha256="a42e6e3f76fb6b1f6ac2e08cdd151f6bf78bc4f6312c591f4b6ec197582ede3a" {
+        url "https://mj.ucw.cz/download/linux/pci/pciutils-3.15.0.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/pciutils.html#pciutils
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/pciutils
+    mkdir -p "$build"
+    tar -xf /sources/pciutils-3.15.0.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    sed -r '/INSTALL/{/PCI_IDS|update-pciids /d; s/update-pciids.8//}' -i Makefile
+    make PREFIX=/usr SHAREDIR=/usr/share/hwdata SHARED=yes
+    make DESTDIR="$DESTDIR" PREFIX=/usr SHAREDIR=/usr/share/hwdata SHARED=yes install install-lib
+    chmod 755 "$DESTDIR/usr/lib/libpci.so"
+    # Test note from canopa-linux: No upstream executable suite is supplied according to the book; installed functional acceptance is separate.
+    install -Dm644 "COPYING" "$DESTDIR/usr/share/licenses/pciutils/COPYING"
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

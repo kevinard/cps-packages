@@ -1,0 +1,9 @@
+schema-version 1 kind="package-manifest"
+package "apps/curl" publisher="canopa" summary="URL transfer library and command line tools with TLS and HTTP/2 (tools)" license="curl" homepage="https://curl.se/" {
+    require "system/glibc"
+    require "system/bash"
+    require "system/ca-certificates"
+    require "library/curl" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/man1/**"
+}

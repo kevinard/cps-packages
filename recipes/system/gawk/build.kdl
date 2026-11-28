@@ -4,12 +4,11 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1783615763 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "system/filesystem"
-        package "build/seed-kernel"
-        package "cps://canopa/library/readline"
-        package "cps://canopa/library/mpfr"
-        package "cps://canopa/library/gmp"
+        package "build/base" bootstrap=#true
+        package "library/readline"
+        package "library/mpfr"
+        package "library/gmp"
     }
     version "5.4.1-2" upstream-version="5.4.1"
     manifest "package.kdl" sha256="0742433aa4d5472af8b842589ca49c05cbf0f97d9a66bfbb647a86f9f08eb3fd"

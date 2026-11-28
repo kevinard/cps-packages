@@ -1,0 +1,20 @@
+schema-version 1 kind="package-manifest"
+package "system/smartmontools" publisher="canopa" summary="SMART storage monitoring tools and disabled service" license="GPL-2.0-or-later" homepage="https://www.smartmontools.org/" {
+    require "system/glibc"
+    require "system/bash"
+    require "system/coreutils"
+    require "system/grep"
+    require "system/sed"
+    require "system/gawk"
+    require "library/curl"
+    require "apps/curl"
+    require "apps/gnupg2"
+    dir "etc/smartd_warning.d" mode="0755"
+    collect "usr/bin/**"
+    collect "usr/lib/**"
+    collect "usr/share/doc/**"
+    collect "usr/share/licenses/**"
+    collect "usr/share/man/**"
+    collect "etc/**" preserve=#true
+    collect "usr/share/smartmontools/**" preserve=#true
+}

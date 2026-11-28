@@ -1,0 +1,62 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/xdg-dbus-proxy 0.1.9-1 (BLFS 13.1-systemd,
+// batch glib-consumers). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/xdg-dbus-proxy.html#xdg-dbus-proxy
+build architecture="x86_64" epoch=1790171256 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/dbus"
+        package "system/dbus"
+        package "library/glib"
+        package "apps/glib"
+    }
+    version "0.1.9-1" upstream-version="0.1.9"
+    manifest "package.kdl" sha256="127286e195cceec5c44b5ac794c4500e55b694433692c6700501e80aadd15e4d"
+    source "xdg-dbus-proxy-0.1.9.tar.xz" size=48716 sha256="5450dda586ec3bb3ca709d311e845487883faa3b09cf562608d7e84f4311dced" {
+        url "https://github.com/flatpak/xdg-dbus-proxy/releases/download/0.1.9/xdg-dbus-proxy-0.1.9.tar.xz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/xdg-dbus-proxy.html#xdg-dbus-proxy
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/xdg-dbus-proxy
+    mkdir -p "$build"
+    tar -xf /sources/xdg-dbus-proxy-0.1.9.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload
+    ninja -C build -j "$CPS_BUILD_JOBS"
+    run_test ninja -C build test
+    DESTDIR="$DESTDIR" ninja -C build install
+    for license in LICENSE LICENSE.* LICENSES LICENCE COPYING COPYING.* Copyright COPYRIGHT README/LICENSE.md README/LICENSE.txt; do
+     [[ -e "$license" ]] || continue
+     if [[ -d "$license" ]]; then
+      install -dm755 "$DESTDIR/usr/share/licenses/xdg-dbus-proxy"
+      cp -a "$license" "$DESTDIR/usr/share/licenses/xdg-dbus-proxy/"
+     else
+      install -Dm644 "$license" "$DESTDIR/usr/share/licenses/xdg-dbus-proxy/${license##*/}"
+     fi
+    done
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

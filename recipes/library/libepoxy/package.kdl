@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "library/libepoxy" publisher="canopa" summary="Xorg libepoxy server/input/session component" license="LicenseRef-libepoxy-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/libepoxy.html#libepoxy" {
+    require "system/glibc"
+    collect "usr/**"
+}

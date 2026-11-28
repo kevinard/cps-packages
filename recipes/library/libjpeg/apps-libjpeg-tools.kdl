@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/libjpeg-tools" publisher="canopa" summary="JPEG codecs and TurboJPEG API (tools)" license="BSD-3-Clause AND IJG AND Zlib" homepage="https://libjpeg-turbo.org/" {
+    require "system/glibc"
+    require "library/libjpeg" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+}

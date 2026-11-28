@@ -1,0 +1,50 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/libtasn1 4.21.0-1 (BLFS 13.1-systemd,
+// batch first-batch). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+build architecture="x86_64" epoch=1767874762 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+    }
+    version "4.21.0-1" upstream-version="4.21.0"
+    manifest "package.kdl" sha256="cbc6af77f889e65e2c49ad0342ae2090019d3c8a4194ff07751b4e7d074d76bf"
+    manifest "apps-libtasn1-tools.kdl" sha256="e4d05cf50ac0edd06bdb2e72dc2bc59f8ec9d9617813a4e2100da74f70e668e4"
+    source "libtasn1-4.21.0.tar.gz" size=1816537 sha256="1d8a444a223cc5464240777346e125de51d8e6abf0b8bac742ac84609167dc87" {
+        url "https://ftpmirror.gnu.org/libtasn1/libtasn1-4.21.0.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Install and post-install edits use a CPS prototype. No static/libtool archives.
+    export LC_ALL=C.UTF-8
+    cd /sources
+    build=/build/libtasn1
+    mkdir -p "$build"
+    tar -xf libtasn1-4.21.0.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    ./configure --prefix=/usr --disable-static
+    make
+    run_test make check
+    make DESTDIR="$DESTDIR" install
+    make -C doc/reference DESTDIR="$DESTDIR" install-data-local
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

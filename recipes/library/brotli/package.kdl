@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/brotli" publisher="canopa" summary="Brotli compression and decompression library (library)" license="MIT" homepage="https://github.com/google/brotli" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/man/man3/**"
+}

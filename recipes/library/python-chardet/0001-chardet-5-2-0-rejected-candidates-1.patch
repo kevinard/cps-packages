@@ -1,0 +1,24 @@
+Origin: canopa-linux, recorded with its build of system/chardet
+Upstream status: see the original patch header below.
+Purpose: BLFS 13.1-systemd package integration, as canopa-linux applied it.
+
+--- a/chardet/__init__.py
++++ b/chardet/__init__.py
+@@ -19,7 +19,7 @@
+ 
+ from .charsetgroupprober import CharSetGroupProber
+ from .charsetprober import CharSetProber
+-from .enums import InputState
++from .enums import InputState, ProbingState
+ from .resultdict import ResultDict
+ from .universaldetector import UniversalDetector
+ from .version import VERSION, __version__
+@@ -88,6 +88,8 @@
+             else:
+                 probers.append(prober)
+         for prober in probers:
++            if prober.state == ProbingState.NOT_ME:
++                continue
+             if ignore_threshold or prober.get_confidence() > detector.MINIMUM_THRESHOLD:
+                 charset_name = prober.charset_name or ""
+                 lower_charset_name = charset_name.lower()

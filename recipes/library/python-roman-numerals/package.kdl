@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/python-roman-numerals" publisher="canopa" summary="Roman numeral parsing and formatting" license="0BSD OR CC0-1.0" homepage="https://github.com/aa-turner/roman-numerals/" {
+    require "library/python"
+    require "devel/python"
+    collect "usr/**"
+}

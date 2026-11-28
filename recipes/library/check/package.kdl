@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "library/check" publisher="canopa" summary="Unit test framework for C (library)" license="LGPL-2.1-or-later" homepage="https://libcheck.github.io/check/" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/aclocal/**"
+    collect "usr/share/doc/**"
+    collect "usr/share/info/**"
+}

@@ -1,24 +1,30 @@
 schema-version 1 kind="build-recipe"
 // systemd with the features its packaged dependencies allow: libblkid and
-// libmount from util-linux, seccomp, EFI and systemd-boot. Other optional
-// features stay off until their libraries have recipes (docs/bootstrap.md).
-// Nothing is installed in /etc or /var: -Dinstall-sysconfdir=false and
-// -Dcreate-log-dirs=false; tmpfiles.d creates /var state at boot.
+// libmount from util-linux, seccomp, PAM, EFI and systemd-boot. Other
+// optional features stay off until their libraries have recipes.
+// The client libraries, libsystemd and libudev, are library/systemd, so
+// that a package linking them does not need systemd itself to build.
+// Linux-PAM links an earlier build of library/systemd, so it can come
+// first (docs/bootstrap.md#build-cycles).
+// Only the BLFS /etc/pam.d/systemd-user policy is installed in /etc, and
+// nothing in /var: -Dinstall-sysconfdir=false and -Dcreate-log-dirs=false;
+// tmpfiles.d creates /var state at boot.
 build architecture="x86_64" epoch=1792187472 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/seed-kernel"
-        package "cps://canopa/devel/meson"
-        package "cps://canopa/devel/ninja"
-        package "cps://canopa/devel/gperf"
-        package "cps://canopa/library/python-jinja2"
-        package "cps://canopa/library/python-pyelftools"
-        package "cps://canopa/system/util-linux"
-        package "cps://canopa/library/libseccomp"
+        package "build/base"
+        package "devel/meson"
+        package "devel/ninja"
+        package "devel/gperf"
+        package "library/python-jinja2"
+        package "library/python-pyelftools"
+        package "system/util-linux"
+        package "library/libseccomp"
+        package "library/linux-pam"
     }
-    version "262.1.0-3" upstream-version="262.1"
-    manifest "systemd.kdl" sha256="a52ee8854ba5600fa4b4d0e05f365a4f468b6cb86c9e74be6198395376505397"
+    version "262.1.0-4" upstream-version="262.1"
+    manifest "library-systemd.kdl" sha256="9839f54bd9863d3e3599a60b71aed21060c80b0afb3b4e60f22585c52bdccc9c"
+    manifest "systemd.kdl" sha256="236e22cdc3fb0ca94ac1507cb4a2e7f1b394d9e475e7527ce68b8637d424eb4f"
     source "systemd-262.1.tar.gz" size=19088198 sha256="100fc873b848b9b0297d8a705e8e2ed326256c8483d9960ee1ffe264c8a5c3e3" {
         url "https://codeload.github.com/systemd/systemd/tar.gz/refs/tags/v262.1"
     }
@@ -31,15 +37,32 @@ build architecture="x86_64" epoch=1792187472 {
     meson setup out --prefix=/usr --libdir=lib --wrap-mode=nodownload --buildtype=release \\
         -Dmode=release -Dsplit-bin=false -Dvcs-tag=false -Dversion-tag=v262.1 -Dtests=false -Dinstall-tests=false \\
         -Dauto_features=disabled -Dblkid=enabled -Dlibmount=enabled -Dseccomp=enabled \\
+        -Dpam=enabled -Dpamconfdir=no \\
         -Defi=true -Dbootloader=enabled -Dkernel-install=true -Dldconfig=false \\
         -Dinstall-sysconfdir=false -Dcreate-log-dirs=false \\
         -Dsystem-uid-max=999 -Dsystem-gid-max=999 -Dtty-gid=5 -Dusers-gid=100 \\
         -Dnobody-user=nobody -Dnobody-group=nobody \\
         -Dsbat-distro=canopa -Dsbat-distro-summary="Canopa OS" -Dsbat-distro-pkgname=systemd \\
-        -Dsbat-distro-version=262.1.0-3 -Dsbat-distro-url=https://github.com/kevinard/cps-packages
+        -Dsbat-distro-version=262.1.0-4 -Dsbat-distro-url=https://github.com/kevinard/cps-packages
     ninja -C out -j "$CPS_BUILD_JOBS"
     DESTDIR="$DESTDIR" meson install -C out --no-rebuild --quiet
     install -Dm644 LICENSE.LGPL2.1 "$DESTDIR/usr/share/licenses/systemd/LICENSE.LGPL2.1"
     install -Dm644 LICENSE.GPL2 "$DESTDIR/usr/share/licenses/systemd/LICENSE.GPL2"
+    install -Dm644 LICENSE.LGPL2.1 "$DESTDIR/usr/share/licenses/libsystemd/LICENSE.LGPL2.1"
+    # The BLFS policy for user managers, on top of Linux-PAM's system-* files.
+    install -d "$DESTDIR/etc/pam.d"
+    cat > "$DESTDIR/etc/pam.d/systemd-user" <<'EOF'
+    # Begin /etc/pam.d/systemd-user
+    account required pam_access.so
+    account include system-account
+    session required pam_env.so
+    session required pam_limits.so
+    session required pam_loginuid.so
+    session optional pam_keyinit.so force revoke
+    session optional pam_systemd.so
+    auth required pam_deny.so
+    password required pam_deny.so
+    # End /etc/pam.d/systemd-user
+    EOF
     """
 }

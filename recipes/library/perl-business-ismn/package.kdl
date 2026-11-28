@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/perl-business-ismn" publisher="canopa" summary="Perl Business::ISMN module" license="Artistic-2.0" homepage="https://github.com/briandfoy/business-ismn" {
+    require "devel/perl"
+    require "library/perl-tie-cycle"
+    dir "usr/lib/perl5/5.44/core_perl" mode="0755"
+    collect "usr/**"
+}

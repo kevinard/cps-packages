@@ -4,10 +4,9 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1778267655 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "system/filesystem"
-        package "build/seed-kernel"
-        package "cps://canopa/library/zlib"
+        package "build/base" bootstrap=#true
+        package "library/zlib"
     }
     version "8.6.18-3" upstream-version="8.6.18"
     manifest "library-tcl.kdl" sha256="5990880a42f4ab8262add018952f809fb107d24252b735fe7f3fe5e50ef302b4"

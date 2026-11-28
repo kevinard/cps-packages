@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/libptytty" publisher="canopa" summary="Pseudo-terminal allocation library" license="GPL-2.0-or-later" homepage="https://software.schmorp.de/pkg/libptytty.html" {
+    collect "usr/**"
+}

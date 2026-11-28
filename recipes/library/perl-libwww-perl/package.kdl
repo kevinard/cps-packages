@@ -1,0 +1,18 @@
+schema-version 1 kind="package-manifest"
+package "library/perl-libwww-perl" publisher="canopa" summary="Perl LWP (libwww-perl module" license="Artistic-1.0-Perl OR GPL-1.0-or-later" homepage="https://github.com/libwww-perl/libwww-perl" {
+    require "devel/perl"
+    require "library/perl-encode-locale"
+    require "library/perl-file-listing"
+    require "library/perl-html-parser"
+    require "library/perl-http-cookies"
+    require "library/perl-http-date"
+    require "library/perl-http-message"
+    require "library/perl-http-negotiate"
+    require "library/perl-lwp-mediatypes"
+    require "library/perl-net-http"
+    require "library/perl-try-tiny"
+    require "library/perl-uri"
+    require "library/perl-www-robotrules"
+    dir "usr/lib/perl5/5.44/core_perl" mode="0755"
+    collect "usr/**"
+}

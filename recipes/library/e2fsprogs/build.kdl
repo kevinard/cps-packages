@@ -4,11 +4,10 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1772817456 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "system/filesystem"
-        package "build/seed-kernel"
-        package "cps://canopa/devel/texinfo"
-        package "cps://canopa/system/util-linux"
+        package "build/base"
+        package "devel/texinfo"
+        package "system/util-linux"
     }
     version "1.47.4-1" upstream-version="1.47.4"
     manifest "package.kdl" sha256="44dd354630e1b7b4c52899a6d6b915885e716c049d818ae36e59d7e1183830e8"

@@ -1,0 +1,78 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/fontconfig 2.18.3-1 (BLFS 13.1-systemd,
+// batch font-foundation). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/fontconfig.html#fontconfig
+build architecture="x86_64" epoch=1786000003 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/curl"
+        package "apps/curl"
+        package "library/expat"
+        package "system/expat-tools"
+        package "library/freetype"
+        package "library/json-c"
+        package "library/libarchive"
+        package "apps/libarchive-tools"
+        package "library/libxml2"
+        package "devel/libxml2-tools"
+        package "system/util-linux"
+    }
+    version "2.18.3-1" upstream-version="2.18.3"
+    manifest "package.kdl" sha256="86a3bcfd9d56fb70b069c2c5d582bdf3008d6f02c4509227ce10bef89ecb29d6"
+    manifest "apps-fontconfig.kdl" sha256="01254f742dc9308720dd123ca4f0dcf098fea5943a2935ff16bc891d744715e0"
+    source "fontconfig-2.18.3.tar.xz" size=1172016 sha256="4f7b554a38cdf78c033f666c8871f3749e14a094f65a07f630c91ed0b43d35e3" {
+        url "https://gitlab.freedesktop.org/api/v4/projects/890/packages/generic/fontconfig/2.18.3/fontconfig-2.18.3.tar.xz"
+    }
+    script """
+    set -o pipefail
+    mkdir -p /build/evidence
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/fontconfig
+    mkdir -p "$build"
+    tar -xf /sources/fontconfig-2.18.3.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    ./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --disable-docs --docdir=/usr/share/doc/fontconfig-2.18.3
+    make
+    status=0
+    run_test make check || status=$?
+    printf '%s\\n' "$status" > "/build/evidence/upstream-exit-status.txt"
+    find . -type f \\( -name test-suite.log -o -name '*.trs' -o -name '*.log' \\) -print0 | tar --null -T - -cJf "/build/evidence/automake-full-logs.tar.xz"
+    test "$status" -eq 0
+    make DESTDIR="$DESTDIR" install
+    install -dm755 "$DESTDIR"/usr/share/{man/man{1,3,5},doc/fontconfig-2.18.3}
+    install -m644 fc-*/*.1 "$DESTDIR/usr/share/man/man1"
+    install -m644 doc/*.3 "$DESTDIR/usr/share/man/man3"
+    install -m644 doc/fonts-conf.5 "$DESTDIR/usr/share/man/man5"
+    install -m644 doc/*.{pdf,sgml,txt,html} "$DESTDIR/usr/share/doc/fontconfig-2.18.3"
+    # Runtime caches are generated on the active root, never signed as source payloads.
+    if [[ -d "$DESTDIR/var" ]];then find "$DESTDIR/var" -depth -type d -empty -delete;fi
+    cd "$build"
+    for license in LICENSE LICENSE.* LICENSE-* LICENCE LICENCE.* COPYING COPYING.* COPYING-* Copyright COPYRIGHT COPYRIGHT.* NOTICE NOTICE.*;do
+     [[ -f "$license" ]] || continue
+     install -Dm644 "$license" "$DESTDIR/usr/share/licenses/fontconfig/${license##*/}"
+    done
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

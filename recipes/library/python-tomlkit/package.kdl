@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/python-tomlkit" publisher="canopa" summary="Style-preserving TOML parser and writer" license="MIT" homepage="https://github.com/python-poetry/tomlkit" {
+    require "library/python"
+    require "devel/python"
+    collect "usr/**"
+}

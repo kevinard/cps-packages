@@ -1,0 +1,51 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/ed 1.22.5-2 (BLFS 13.1-systemd,
+// batch editors-shells). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/ed.html#ed
+build architecture="x86_64" epoch=1770413052 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/libarchive"
+        package "apps/libarchive-tools"
+    }
+    version "1.22.5-1" upstream-version="1.22.5"
+    manifest "package.kdl" sha256="dbd6ad499900711cd483233e9895421d50acb9d50d5c29994ff18d8d19004e94"
+    source "ed-1.22.5.tar.lz" size=71517 sha256="56e107ddc2f29dad6690376c15bf9751509e1ee3b8241710e44edbe5c3a158cc" {
+        url "https://ftpmirror.gnu.org/ed/ed-1.22.5.tar.lz"
+        url "https://ftp.gnu.org/gnu/ed/ed-1.22.5.tar.lz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Stage the book installation in a CPS prototype and retain upstream test outcomes.
+    export LC_ALL=C.UTF-8
+    cd /sources
+    build=/build/ed
+    mkdir -p "$build"
+    bsdtar -xf /sources/ed-1.22.5.tar.lz -C "$build" --strip-components=1
+    cd "$build"
+    ./configure --prefix=/usr
+    make
+    run_test make check
+    make DESTDIR="$DESTDIR" install
+    if [[ -f $DESTDIR/usr/share/info/dir ]]; then unlink "$DESTDIR/usr/share/info/dir"; fi
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

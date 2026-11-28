@@ -1,0 +1,10 @@
+schema-version 1 kind="package-manifest"
+package "devel/slang" publisher="canopa" summary="S-Lang interpreter, terminal library and modules (tools)" license="GPL-2.0-or-later" homepage="https://www.jedsoft.org/slang/" {
+    require "system/glibc"
+    require "system/bash"
+    require "system/coreutils"
+    require "library/slang" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+    collect "etc/**" preserve=#true
+}

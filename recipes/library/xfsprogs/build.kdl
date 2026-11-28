@@ -1,0 +1,66 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/xfsprogs 7.3.0-1 (BLFS 13.1-systemd,
+// batch numeric-device-runtime). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/xfsprogs.html#xfsprogs
+build architecture="x86_64" epoch=1794481074 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/icu"
+        package "devel/icu"
+        package "library/inih"
+        package "library/liburcu"
+        package "system/util-linux"
+    }
+    version "7.3.0-1" upstream-version="7.3.0"
+    manifest "package.kdl" sha256="1105f6e889612b613e8524930ac2dd9cb867b8f914d5ee83e28788978527d5ff"
+    manifest "system-xfsprogs.kdl" sha256="4f5653f77cd91a0dc1a6cfd0b9a782f466113e1c7dc8ec0c8df2c53e794293cc"
+    source "xfsprogs-7.3.0.tar.xz" size=1606784 sha256="310c11e9e1d336064921cc123de5c84a331d5abe3c3b82aeadb89a191d34b449" {
+        url "https://www.kernel.org/pub/linux/utils/fs/xfs/xfsprogs/xfsprogs-7.3.0.tar.xz"
+        url "https://www.kernel.org/pub/linux/utils/fs/xfs/xfsprogs/xfsprogs-7.1.1.tar.xz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/xfsprogs.html#xfsprogs
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/xfsprogs
+    mkdir -p "$build"
+    tar -xf /sources/xfsprogs-7.3.0.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    make DEBUG=-DNDEBUG INSTALL_USER=root INSTALL_GROUP=root LOCAL_CONFIGURE_OPTIONS='--localstatedir=/var --libdir=/usr/lib --disable-lib64'
+    make DESTDIR="$DESTDIR" PKG_DOC_DIR=/usr/share/doc/xfsprogs-7.3.0 install
+    make DESTDIR="$DESTDIR" PKG_DOC_DIR=/usr/share/doc/xfsprogs-7.3.0 install-dev
+    rm -fv "$DESTDIR/usr/lib/libhandle.a" "$DESTDIR/usr/lib/libhandle.la"
+    # Upstream installs only an empty runtime directory. Express it as tmpfiles.
+    rmdir "$DESTDIR/var/lib/xfsprogs" "$DESTDIR/var/lib" "$DESTDIR/var"
+    install -dm755 "$DESTDIR/usr/lib/tmpfiles.d"
+    printf '%s\\n' 'd /var/lib/xfsprogs 0755 root root -' > "$DESTDIR/usr/lib/tmpfiles.d/xfsprogs.conf"
+    # Test note from canopa-linux: The book prescribes no upstream test target. Installed functional and applicable native integration acceptance are recorded separately; no upstream test passes are claimed.
+    install -Dm644 "LICENSES/GPL-2.0" "$DESTDIR/usr/share/licenses/xfsprogs/LICENSES/GPL-2.0"
+    install -Dm644 "LICENSES/LGPL-2.1" "$DESTDIR/usr/share/licenses/xfsprogs/LICENSES/LGPL-2.1"
+    install -Dm644 "debian/copyright" "$DESTDIR/usr/share/licenses/xfsprogs/debian/copyright"
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+    systemd-tmpfiles --create xfsprogs.conf
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

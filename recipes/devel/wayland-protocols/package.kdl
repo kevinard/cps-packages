@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "devel/wayland-protocols" publisher="canopa" summary="Wayland protocol definitions and enum headers" license="MIT" homepage="https://wayland.freedesktop.org/" {
+    collect "usr/**"
+}

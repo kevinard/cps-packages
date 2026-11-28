@@ -1,0 +1,83 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/gpm 1.20.7-1 (BLFS 13.1-systemd,
+// batch device-development-foundation). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/gpm.html#gpm
+build architecture="x86_64" epoch=1351286498 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/ncurses"
+        package "system/ncurses-tools"
+    }
+    version "1.20.7-1" upstream-version="1.20.7"
+    manifest "package.kdl" sha256="27cae556358b87a003eaab8150076ee80549c0b0e9ceaa1fcbd218d4a7ab0cb2"
+    manifest "system-gpm.kdl" sha256="ec559bf750f1aaf0c1b1a69099304f6dd34373e807087076ea81d2df49f13b0c"
+    source "gpm-1.20.7.tar.bz2" size=833393 sha256="f011b7dc7afb824e0a017b89b7300514e772853ece7fc4ee640310889411a48d" {
+        url "https://anduin.linuxfromscratch.org/BLFS/gpm/gpm-1.20.7.tar.bz2"
+    }
+    source "0001-gpm-1-20-7-consolidated-1.patch" size=4835 sha256="1d15554918dddfa541837a6745ca250415c627d7d7f7148462a9e5f755513561"
+    source "0002-gpm-1-20-7-gcc15-fixes-1.patch" size=10449 sha256="273849bbf4c61d131e7c93736320d6f0ddf281333ed484e457786b21edacea7d"
+    source "blfs-systemd-units-20251204.tar.xz" size=10760 sha256="5d53c011c69219d62cf9abd796010064e0d27877ee41a606adf1e22465c9ebe0" {
+        url "https://www.linuxfromscratch.org/blfs/downloads/13.1-systemd/blfs-systemd-units-20251204.tar.xz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_root_test() { "$@"; }
+    run_test() { "$@"; }
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    ulimit -c 0
+    cd /sources
+    build=/build/gpm
+    mkdir -p "$build"
+    tar -xf /sources/gpm-1.20.7.tar.bz2 -C "$build" --strip-components=1
+    cd "$build"
+    patch --batch --forward --fuzz=0 -p1 -i /sources/0001-gpm-1-20-7-consolidated-1.patch
+    patch --batch --forward --fuzz=0 -p1 -i /sources/0002-gpm-1-20-7-gcc15-fixes-1.patch
+    ./autogen.sh
+    ./configure --prefix=/usr --sysconfdir=/etc ac_cv_path_emacs=no
+    make
+    DESTDIR="$DESTDIR" make install
+    rm -f "$DESTDIR/usr/lib/libgpm.a"
+    ln -sf libgpm.so.2.1.0 "$DESTDIR/usr/lib/libgpm.so"
+    install -Dm644 conf/gpm-root.conf "$DESTDIR/etc/gpm-root.conf"
+    install -dm755 "$DESTDIR/usr/share/doc/gpm-1.20.7/support"
+    install -m644 doc/support/* "$DESTDIR/usr/share/doc/gpm-1.20.7/support/"
+    install -m644 doc/FAQ doc/HACK_GPM doc/README* "$DESTDIR/usr/share/doc/gpm-1.20.7/"
+    install -dm755 "$DESTDIR/usr/lib/systemd/system"
+    for unit in gpm.service gpm.path; do
+     tar -xOf /sources/blfs-systemd-units-20251204.tar.xz "blfs-systemd-units-20251204/blfs/units/$unit" > "$DESTDIR/usr/lib/systemd/system/$unit"
+     chmod 644 "$DESTDIR/usr/lib/systemd/system/$unit"
+    done
+    # No package-installed enablement links. Native units/device conditions are reviewed separately.
+    # Test note from canopa-linux: This package does not come with a test suite. No executable upstream pass is claimed; installed independent acceptance is required.
+    cd "$build"
+    python3 -B - gpm "$build" "$DESTDIR" <<'NOTICES'
+    from pathlib import Path
+    import hashlib,json,shutil,sys
+    name,folder,payload=sys.argv[1:];root=Path(folder);payload=Path(payload)
+    for row in json.loads(Path('/canopa/inputs/device-development-license-review.json').read_text())[name]:
+     p=root/row['path'];assert hashlib.sha256(p.read_bytes()).hexdigest()==row['sha256'];dest=payload/'usr/share/licenses'/name/row['path'];dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(p,dest);dest.chmod(0o644)
+    NOTICES
+    find "$DESTDIR" -name '*.la' -delete
+    find "$DESTDIR" -type d -name __pycache__ -prune -exec rm -rf {} +
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

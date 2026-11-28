@@ -1,0 +1,103 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/graphviz 15.1.1-1 (BLFS 13.1-systemd,
+// batch device-development-foundation). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/graphviz.html#graphviz
+build architecture="x86_64" epoch=1785921718 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/aalib"
+        package "apps/aalib"
+        package "library/cairo"
+        package "apps/cairo"
+        package "devel/cmake"
+        package "library/expat"
+        package "system/expat-tools"
+        package "library/fontconfig"
+        package "apps/fontconfig"
+        package "library/glib"
+        package "apps/glib"
+        package "library/harfbuzz"
+        package "apps/harfbuzz"
+        package "library/libpng"
+        package "apps/libpng-tools"
+        package "library/libwebp"
+        package "apps/libwebp-tools"
+        package "library/libx11"
+        package "library/libxext"
+        package "library/libxrender"
+        package "library/pango"
+        package "apps/pango"
+        package "library/tcl"
+        package "devel/tcl"
+        package "library/zlib"
+    }
+    version "15.1.1-1" upstream-version="15.1.1"
+    manifest "package.kdl" sha256="53e6547a83aa0f7ea75473869ef86c308b54584ee9f66add4b9b2348a8ca3ac8"
+    manifest "apps-graphviz.kdl" sha256="7530d9db556c2b472c84e27435ae1894fc9eb8dc1e3f217e26682423543c2481"
+    source "graphviz-15.1.1.tar.bz2" size=36690322 sha256="748a9a2ebdb6c1748e64249d2cb3a1700f056713d8a28f7c8c66dea417f3a4a7" {
+        url "https://gitlab.com/graphviz/graphviz/-/archive/15.1.1/graphviz-15.1.1.tar.bz2"
+    }
+    script """
+    set -o pipefail
+    mkdir -p /build/evidence
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_root_test() { "$@"; }
+    run_test() { "$@"; }
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    ulimit -c 0
+    cd /sources
+    build=/build/graphviz
+    mkdir -p "$build"
+    tar -xf /sources/graphviz-15.1.1.tar.bz2 -C "$build" --strip-components=1
+    cd "$build"
+    sed '/ORIGIN/d' -i lib/CMakeLists.txt
+    mkdir build &&
+    cd    build &&
+
+    cmake -D CMAKE_INSTALL_PREFIX=/usr \\
+          -D CMAKE_BUILD_TYPE=Release  \\
+          ..                           &&
+
+    sed -i '/GZIP/s/:.*$/=/' CMakeCache.txt &&
+
+    make
+    DESTDIR="$DESTDIR" make install
+    # Preserve the exact original install-generated registry, then let the image trigger own it.
+    test -s "$DESTDIR/usr/lib/graphviz/config8"
+    cp "$DESTDIR/usr/lib/graphviz/config8" "/build/evidence/graphviz-stage-generated-config8.txt"
+    rm "$DESTDIR/usr/lib/graphviz/config8"
+    # Test note from canopa-linux: This package does not come with a test suite that provides meaningful results. No executable upstream pass is claimed; installed independent acceptance is required.
+    cd "$build"
+    python3 -B - graphviz "$build" "$DESTDIR" <<'NOTICES'
+    from pathlib import Path
+    import hashlib,json,shutil,sys
+    name,folder,payload=sys.argv[1:];root=Path(folder);payload=Path(payload)
+    for row in json.loads(Path('/canopa/inputs/device-development-license-review.json').read_text())[name]:
+     p=root/row['path'];assert hashlib.sha256(p.read_bytes()).hexdigest()==row['sha256'];dest=payload/'usr/share/licenses'/name/row['path'];dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(p,dest);dest.chmod(0o644)
+    NOTICES
+    find "$DESTDIR" -name '*.la' -delete
+    find "$DESTDIR" -type d -name __pycache__ -prune -exec rm -rf {} +
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+    # Builder-only generation uses the same original command as the CMake installer.
+    dot -c
+    test -s /usr/lib/graphviz/config8
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

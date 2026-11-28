@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "library/perl-data-compare" publisher="canopa" summary="Perl Data::Compare module" license="Artistic-1.0-Perl" homepage="https://metacpan.org/release/Data-Compare" {
+    require "devel/perl"
+    require "library/perl-clone"
+    require "library/perl-file-find-rule"
+    dir "usr/lib/perl5/5.44/core_perl" mode="0755"
+    collect "usr/**"
+}

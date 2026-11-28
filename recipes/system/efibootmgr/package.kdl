@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "system/efibootmgr" publisher="canopa" summary="UEFI boot-manager command-line utility" license="GPL-2.0-or-later" homepage="https://github.com/rhboot/efibootmgr" {
+    require "system/glibc"
+    collect "usr/**"
+}

@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/sbc" publisher="canopa" summary="Bluetooth SBC audio codec library and tools (library)" license="LGPL-2.1-or-later AND GPL-2.0-or-later" homepage="https://www.bluez.org/" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/**"
+}

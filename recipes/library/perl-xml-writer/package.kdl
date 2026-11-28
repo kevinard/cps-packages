@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/perl-xml-writer" publisher="canopa" summary="Perl XML::Writer module" license="LicenseRef-XML-Writer" homepage="https://metacpan.org/release/XML-Writer" {
+    require "devel/perl"
+    dir "usr/lib/perl5/5.44/core_perl" mode="0755"
+    collect "usr/**"
+}

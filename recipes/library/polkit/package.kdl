@@ -1,0 +1,16 @@
+schema-version 1 kind="package-manifest"
+package "library/polkit" publisher="canopa" summary="PolicyKit authorization service, PAM agent, C libraries and GObject introspection (library)" license="LGPL-2.0-or-later" homepage="https://www.freedesktop.org/wiki/Software/polkit/" {
+    file "usr/lib/polkit-1/polkit-agent-helper-1" mode="4755"
+    collect "usr/share/gir-1.0/**" facet="devel"
+    collect "usr/include/**"
+    collect "usr/lib/*"
+    collect "usr/lib/girepository-1.0/**"
+    collect "usr/lib/pkgconfig/**"
+    collect "usr/lib/polkit-1/**"
+    collect "usr/share/dbus-1/**"
+    collect "usr/share/gettext/**"
+    collect "usr/share/licenses/**"
+    collect "usr/share/locale/**"
+    collect "usr/share/man/man5/**"
+    collect "usr/share/polkit-1/**"
+}

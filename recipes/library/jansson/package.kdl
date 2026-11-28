@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/jansson" publisher="canopa" summary="JSON encoding and decoding library" license="MIT" homepage="https://digip.org/jansson/" {
+    collect "usr/**"
+}

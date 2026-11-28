@@ -6,9 +6,10 @@ key it generates in `.cache/keys/seed.der`. It is the only step of the
 Canopa build that takes binaries instead of sources.
 
 **Do not trust anything built from it more than you trust the host.** The
-seed exists to build stage 1: a compiler, binutils, and glibc built by CPS
-from pinned sources. Stage 2 rebuilds everything with that toolchain until
-the output reproduces itself, and from then on no recipe pins `seed`. See
+seed exists only for stage 1, which builds every recipe from pinned sources
+and takes from the seed what it has not built yet. Stage 2 rebuilds the
+tree from stage 1 alone, a check confirms that the result builds itself,
+and the seed is then discarded. See
 [../docs/bootstrap.md](../docs/bootstrap.md).
 
 ## Requirements
@@ -16,8 +17,7 @@ the output reproduces itself, and from then on no recipe pins `seed`. See
 - An x86_64 Arch Linux host (the script reads `pacman -Ql` for glibc,
   kernel headers, and Python, and assumes Arch's paths).
 - gcc, binutils, make, bash, coreutils, the usual text and archive tools,
-  patch, pkg-config, xz, Rust (rustup or the Arch package), Python with
-  Meson and Ninja, gperf, Jinja2, pyelftools, bison, flex, m4, bc, perl,
+  patch, pkg-config, xz, Python with Meson and Ninja, gperf, Jinja2, pyelftools, bison, flex, m4, bc, perl,
   cpio, kmod, and libelf.
 - Tools the host lacks can come from unpacked packages: set
   `STAGE0_EXTRA_ROOTS=/path/to/root1:/path/to/root2`, each a directory
@@ -25,15 +25,17 @@ the output reproduces itself, and from then on no recipe pins `seed`. See
 
 ## What it publishes
 
-Component packages and four dependency bundles, version `1.0.0-0`,
-carry the summary "Stage 0 seed: untrusted host toolchain".
-`split.py` gives components the identities used by source recipes:
-`system/glibc`, `system/gcc-libs`, `devel/gcc`, `devel/binutils`, library
-packages, and build utilities. The `build/seed-c`, `build/seed-rust`,
-`build/seed-meson`, and `build/seed-kernel` bundles depend on these
-components without owning duplicate files. `system/elf-runtime` is a
-compatibility bundle. Source-built Canopa components can replace seed
-components in a mixed toolchain; recipes prefer the Canopa publisher.
+Component packages and one bundle, version `1.0.0-0`, carry the summary
+"Stage 0 seed: untrusted host toolchain". `split.py` gives components the
+identities used by source recipes: `system/glibc`, `system/gcc-libs`,
+`devel/gcc`, `devel/binutils`, library packages, and build utilities.
+`build/base` requires every component and stands in for the source-built
+`build/base` until stage 1 has built it: recipes request it with
+`bootstrap=#true`. Source-built components replace seed components in a
+mixed toolchain, because the stage's own publisher comes first.
+
+The seed has no Rust: the Rust recipe bootstraps from upstream's pinned
+binary release, and CPS builds with that recipe's `devel/rust`.
 
 Each layer copies every shared library its programs and extension modules
 load. An extension module whose library the host does not have (Python's
@@ -50,6 +52,6 @@ package was built from the old seed.
 The seed records a combined digest of `seed.sh` and `split.py`. After the script changes, a
 normal build refuses to reuse the old seed and requests `--reseed`; this
 keeps new toolchain inputs from being silently absent in a cached seed.
-The base layer includes the identity, locale, and process utilities used
+The C layer includes the identity, locale, and process utilities used
 by upstream test suites. The kernel layer copies the host's actual
 libcrypto SONAME together with its matching OpenSSL headers.

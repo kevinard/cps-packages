@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "apps/harfbuzz" publisher="canopa" summary="OpenType and Graphite text shaping library (tools)" license="MIT" homepage="https://harfbuzz.github.io/" {
+    require "system/glibc"
+    require "library/harfbuzz" version="={version}"
+    collect "usr/bin/**"
+}

@@ -1,0 +1,51 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/hdparm 9.65-1 (BLFS 13.1-systemd,
+// batch device-archive-foundation). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/hdparm.html#hdparm
+build architecture="x86_64" epoch=1662483806 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+    }
+    version "9.65-1" upstream-version="9.65"
+    manifest "package.kdl" sha256="8eb6bf19d390911028661d4ce9c084a93cdf79b91ad7ab6e931ec0dac6766fca"
+    source "hdparm-9.65.tar.gz" size=140425 sha256="d14929f910d060932e717e9382425d47c2e7144235a53713d55a94f7de535a4b" {
+        url "https://downloads.sourceforge.net/hdparm/hdparm-9.65.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/hdparm.html#hdparm
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/hdparm
+    mkdir -p "$build"
+    tar -xf /sources/hdparm-9.65.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    make
+    make DESTDIR="$DESTDIR" binprefix=/usr install
+    # Test note from canopa-linux: No upstream executable suite is supplied according to the book; installed functional acceptance is separate.
+    install -Dm644 "debian/copyright" "$DESTDIR/usr/share/licenses/hdparm/debian/copyright"
+    install -Dm644 "LICENSE.TXT" "$DESTDIR/usr/share/licenses/hdparm/LICENSE.TXT"
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

@@ -1,0 +1,11 @@
+schema-version 1 kind="package-manifest"
+package "apps/libmbim-tools" publisher="canopa" summary="Mobile Broadband Interface Model protocol library and tools (tools)" license="LGPL-2.1-or-later AND GPL-2.0-or-later" homepage="https://gitlab.freedesktop.org/mobile-broadband/libmbim" {
+    require "system/glibc"
+    require "system/bash"
+    require "system/coreutils"
+    require "system/grep"
+    require "system/sed"
+    require "library/libmbim" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/libexec/**"
+}

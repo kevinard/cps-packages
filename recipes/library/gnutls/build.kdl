@@ -1,0 +1,61 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/gnutls 3.8.13-1 (BLFS 13.1-systemd,
+// batch system-libraries). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/gnutls.html#gnutls
+build architecture="x86_64" epoch=1777473674 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/gmp"
+        package "library/gmpxx"
+        package "library/libidn2"
+        package "apps/libidn2-tools"
+        package "library/libtasn1"
+        package "apps/libtasn1-tools"
+        package "library/libunistring"
+        package "library/nettle"
+        package "apps/nettle"
+        package "library/p11-kit"
+        package "system/p11-kit"
+    }
+    version "3.8.13-1" upstream-version="3.8.13"
+    manifest "package.kdl" sha256="ae7ec08a636624995a65dfdc7c798936b6ec70523ef8be0fe8081dec85aa7287"
+    manifest "apps-gnutls.kdl" sha256="529fa76c354550b580675c44b0339e1f9e96ebe8337d50b4765d9fb77d6cebd7"
+    source "gnutls-3.8.13.tar.xz" size=7275324 sha256="ffed8ec1bf09c2426d4f14aae377de4753b53e537d685e604e99a8b16ca9c97e" {
+        url "https://www.gnupg.org/ftp/gcrypt/gnutls/v3.8/gnutls-3.8.13.tar.xz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Stage installation in a CPS prototype and retain upstream test outcomes.
+    export LC_ALL=C.UTF-8
+    cd /sources
+    build=/build/gnutls
+    mkdir -p "$build"
+    tar -xf gnutls-3.8.13.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    ./configure --prefix=/usr --docdir=/usr/share/doc/gnutls-3.8.13 --with-default-trust-store-pkcs11='pkcs11:'
+    make
+    run_test bash -c 'make check'
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name "*.la" -delete
+    if [[ -f $DESTDIR/usr/share/info/dir ]]; then unlink "$DESTDIR/usr/share/info/dir"; fi
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

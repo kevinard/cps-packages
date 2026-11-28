@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/perl-business-issn" publisher="canopa" summary="Perl Business::ISSN module" license="Artistic-2.0" homepage="https://github.com/briandfoy/business-issn" {
+    require "devel/perl"
+    dir "usr/lib/perl5/5.44/core_perl" mode="0755"
+    collect "usr/**"
+}

@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "devel/icon-naming-utils" publisher="canopa" summary="Legacy desktop icon name mapping utility and data" license="GPL-2.0-or-later" homepage="https://tango.freedesktop.org/" {
+    require "devel/perl"
+    require "library/perl-xml-simple"
+    require "system/bash"
+    require "system/coreutils"
+    collect "usr/**"
+}

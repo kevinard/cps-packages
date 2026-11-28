@@ -1,0 +1,9 @@
+schema-version 1 kind="package-manifest"
+package "library/perl-lwp-protocol-https" publisher="canopa" summary="Perl LWP::Protocol::https module" license="Artistic-1.0-Perl OR GPL-1.0-or-later" homepage="https://github.com/libwww-perl/LWP-Protocol-https" {
+    require "devel/perl"
+    require "library/perl-io-socket-ssl"
+    require "library/perl-libwww-perl"
+    require "library/perl-net-http"
+    dir "usr/lib/perl5/5.44/core_perl" mode="0755"
+    collect "usr/**"
+}

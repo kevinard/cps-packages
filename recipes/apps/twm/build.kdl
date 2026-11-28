@@ -1,0 +1,70 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/twm 1.0.13.1-1 (BLFS 13.1-systemd,
+// batch xorg-server-input-session). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/twm.html#twm
+build architecture="x86_64" epoch=1746473948 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/libice"
+        package "library/libsm"
+        package "library/libx11"
+        package "library/libxext"
+        package "library/libxmu"
+        package "library/libxrandr"
+        package "library/libxt"
+        package "library/pkgconf"
+        package "devel/util-macros"
+        package "devel/xorg-build-config"
+        package "apps/xorg-server"
+        package "devel/xorgproto"
+    }
+    version "1.0.13.1-1" upstream-version="1.0.13.1"
+    manifest "package.kdl" sha256="47f6a9c4fff0952b3d76c7d4fed10f00cf5488277538fd89f29adca7aec9aa7f"
+    source "twm-1.0.13.1.tar.xz" size=272456 sha256="a52534755aa8b492c884e52fa988bac84ab4d54641954679b9aaf08e323df2c5" {
+        url "https://www.x.org/pub/individual/app/twm-1.0.13.1.tar.xz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    as_builder() { "$@"; }
+    run_root_test() { "$@"; }
+    run_test() { "$@"; }
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    ulimit -c 0
+    source /etc/profile.d/xorg.sh
+    test "$XORG_PREFIX" = /usr
+    export PATH=/usr/bin:/usr/sbin
+    cd /sources
+    build=/build/twm
+    mkdir -p "$build"
+    tar -xf /sources/twm-1.0.13.1.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    sed -i -e '/^rcdir =/s,^\\(rcdir = \\).*,\\1/etc/X11/app-defaults,' src/Makefile.in
+    as_builder ./configure $XORG_CONFIG
+    as_builder make
+    # Test note from canopa-linux: This package does not come with a test suite. No executable upstream pass is claimed; native graphical session verification remains mandatory.
+    make DESTDIR="$DESTDIR" install
+    cd "$build"
+    install -Dm644 'COPYING' "$DESTDIR/usr/share/licenses/twm/COPYING"
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

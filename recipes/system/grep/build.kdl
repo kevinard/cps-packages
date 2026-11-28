@@ -3,9 +3,8 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1744301157 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/seed-kernel"
-        package "cps://canopa/library/pcre2"
+        package "build/base" bootstrap=#true
+        package "library/pcre2"
     }
     version "3.12.0-2" upstream-version="3.12"
     manifest "grep.kdl" sha256="92d4382827c97ba3f3b8716361a8af04e997c76bc3af5d3993d1cac649a50777"

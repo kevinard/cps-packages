@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/glslang" publisher="canopa" summary="GLSL and HLSL frontend and SPIR-V shader generation (library)" license="LicenseRef-glslang-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/glslang.html#glslang" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/**"
+}

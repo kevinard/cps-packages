@@ -4,11 +4,10 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1786227162 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "system/filesystem"
-        package "build/seed-kernel"
-        package "cps://canopa/devel/dejagnu"
-        package "cps://canopa/devel/expect"
+        package "build/base" bootstrap=#true
+        package "devel/dejagnu"
+        package "devel/expect"
     }
     version "3.8.0-1" upstream-version="3.8.0"
     manifest "package.kdl" sha256="53fe5557fe58b0e839a4ca982b8748477b42d50d74f7d9e58fe08adf27021131"

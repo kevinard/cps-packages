@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/giflib" publisher="canopa" summary="GIF image encoding and decoding library (library)" license="MIT" homepage="https://giflib.sourceforge.net/" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/doc/**"
+    collect "usr/share/man/man7/**"
+}

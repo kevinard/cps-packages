@@ -1,0 +1,79 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/libepoxy 1.5.10-1 (BLFS 13.1-systemd,
+// batch xorg-server-input-session). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/libepoxy.html#libepoxy
+build architecture="x86_64" epoch=1647624311 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/libx11"
+        package "library/libxext"
+        package "library/mesa"
+        package "apps/mesa"
+        package "library/pkgconf"
+        package "devel/util-macros"
+        package "devel/xorg-build-config"
+        package "devel/xorgproto"
+    }
+    version "1.5.10-1" upstream-version="1.5.10"
+    manifest "package.kdl" sha256="597ebbae74e24a59de425a1a332041dd809f110a8754b59bec83d121ca78e648"
+    source "libepoxy-1.5.10.tar.xz" size=223528 sha256="072cda4b59dd098bba8c2363a6247299db1fa89411dc221c8b81b8ee8192e623" {
+        url "https://download.gnome.org/sources/libepoxy/1.5/libepoxy-1.5.10.tar.xz"
+    }
+    script """
+    set -o pipefail
+    mkdir -p /build/evidence
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    as_builder() { "$@"; }
+    run_root_test() { "$@"; }
+    run_test() { "$@"; }
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    ulimit -c 0
+    source /etc/profile.d/xorg.sh
+    test "$XORG_PREFIX" = /usr
+    export PATH=/usr/bin:/usr/sbin
+    cd /sources
+    build=/build/libepoxy
+    mkdir -p "$build"
+    tar -xf /sources/libepoxy-1.5.10.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    as_builder mkdir build
+    cd build
+    as_builder meson setup .. --prefix=/usr --buildtype=release
+    as_builder ninja -j "$CPS_BUILD_JOBS"
+    meson introspect --tests > "/build/evidence/meson-declared-tests.json"
+    # TODO(import): needs an input that existed only in the canopa-linux VM
+    test -x /canopa/bootstrap/xorg-test-server/bin/Xvfb
+    status=0
+    # TODO(import): needs an input that existed only in the canopa-linux VM
+    run_test /bin/bash /canopa/inputs/run-original-suite-with-xvfb.sh ninja test || status=$?
+    for log in meson-logs/testlog.txt meson-logs/testlog.json;do
+     [[ ! -f "$log" ]] || cp "$log" "/build/evidence/"
+    done
+    printf '%s\\n' "$status" > "/build/evidence/upstream-exit-status.txt"
+    test "$status" -eq 0
+    DESTDIR="$DESTDIR" ninja install
+    cd "$build"
+    find build -maxdepth 1 -type d -name 'canopa-xvfb-fixture.*' -print0 | tar --null -T - -czf "/build/evidence/xvfb-suite-fixtures.tar.gz"
+    install -Dm644 'COPYING' "$DESTDIR/usr/share/licenses/libepoxy/COPYING"
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

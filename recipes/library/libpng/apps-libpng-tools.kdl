@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "apps/libpng-tools" publisher="canopa" summary="PNG image library with APNG support (tools)" license="Libpng-2.0" homepage="https://www.libpng.org/pub/png/libpng.html" {
+    require "system/glibc"
+    require "system/bash"
+    require "system/coreutils"
+    require "library/libpng" version="={version}"
+    collect "usr/bin/**"
+}

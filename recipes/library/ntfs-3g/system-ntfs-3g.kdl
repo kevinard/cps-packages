@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "system/ntfs-3g" publisher="canopa" summary="NTFS userspace filesystem driver and maintenance tools (tools)" license="GPL-2.0-or-later AND LGPL-2.0-or-later" homepage="https://github.com/tuxera/ntfs-3g" {
+    require "system/glibc"
+    require "library/ntfs-3g" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+}

@@ -1,0 +1,10 @@
+schema-version 1 kind="package-manifest"
+package "apps/aspell" publisher="canopa" summary="GNU spelling library and command-line tools (tools)" license="LGPL-2.1-or-later AND GFDL-1.1-or-later" homepage="https://aspell.net/" {
+    require "system/glibc"
+    require "system/bash"
+    require "devel/perl"
+    require "system/coreutils"
+    require "library/aspell" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+}

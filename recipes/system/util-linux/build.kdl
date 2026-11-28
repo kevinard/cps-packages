@@ -7,8 +7,8 @@ schema-version 1 kind="build-recipe"
 // itself, so it installs without systemd; see docs/accounts.md.
 build architecture="x86_64" epoch=1789987631 {
     toolchain solver="sat-v2" {
-        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/seed-c"
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base" bootstrap=#true
     }
     version "2.42.4-5" upstream-version="2.42.4"
     manifest "util-linux.kdl" sha256="0a761593be714fd2e42b7721980b7fef18725c808423bd6a4854a946d9ad7cb9"

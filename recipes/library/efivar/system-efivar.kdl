@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "system/efivar" publisher="canopa" summary="EFI variable libraries and utilities (tools)" license="LGPL-2.1-or-later" homepage="https://github.com/rhboot/efivar" {
+    require "system/glibc"
+    require "library/efivar" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/man1/**"
+}

@@ -1,0 +1,91 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/btrfs-progs 7.1-1 (BLFS 13.1-systemd,
+// batch first-batch). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+build architecture="x86_64" epoch=1784068932 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/systemd"
+        package "library/e2fsprogs"
+        package "system/e2fsprogs"
+        package "library/lzo"
+        package "system/util-linux"
+        package "library/zlib"
+        package "library/zstd"
+    }
+    version "7.1-1" upstream-version="7.1"
+    manifest "package.kdl" sha256="b158a82a84443db677a9079c0a6628f7d220a0929efa3830edeea71b97e0b0c2"
+    manifest "system-btrfs-progs.kdl" sha256="bc952e9b425a68578a1697f571d4c101cc46e08857853d89f00d57a185c2d31b"
+    source "btrfs-progs-v7.1.tar.xz" size=4997528 sha256="d1f55cc2971398c9142eaa79d203e63d586a3b4b867f956664a1d68322cd4e34" {
+        url "https://www.kernel.org/pub/linux/kernel/people/kdave/btrfs-progs/btrfs-progs-v7.1.tar.xz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Installation uses a CPS prototype; machine state is excluded.
+    export LC_ALL=C.UTF-8
+    cd /sources
+    build=/build/btrfs-progs
+    mkdir -p "$build"
+    tar -xf btrfs-progs-v7.1.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    # BLFS recommends disabling documentation rebuilding; install shipped manuals.
+    ./configure --prefix=/usr --disable-static --disable-documentation
+    make
+    make fssum
+    # Exclude precisely the five known failures documented by BLFS 13.1.
+    python3 - <<'PYTEST'
+    from pathlib import Path
+    import shutil
+    for relative in (
+        'fsck-tests/074-raid56-read', 'mkfs-tests/010-minimal-size',
+        'mkfs-tests/042-rootdir-contents', 'misc-tests/041-subvolume-delete-during-send',
+        'fuzz-tests/010-simple-sb',
+    ):
+        directory = Path('tests') / relative
+        if directory.is_dir():
+            shutil.rmtree(directory)
+    PYTEST
+    # Fix an upstream prerequisite-helper typo in this test only. The initial
+    # full mkfs suite exited 0 with awk present; the corrected case was also rerun
+    # separately and retained as tests-7.log. No installed source is changed.
+    # Rerun: (cd tests && TEST=044-rootdir-hardlink-size ./mkfs-tests.sh).
+    sed -i 's/check_glolbal_prereq/check_global_prereq/' \\
+        tests/mkfs-tests/044-rootdir-hardlink-size/test.sh
+    # Requires root, loop devices, and a Btrfs-capable builder kernel. These suites
+    # use disposable upstream test images, never the builder or target partitions.
+    # Run each suite even if another fails, retaining separate logs and statuses.
+    result=0
+    for suite in fsck mkfs cli convert misc fuzz; do
+        if ! run_test bash -c 'cd tests; exec "./$1-tests.sh"' blfs-test "$suite"; then
+            result=1
+        fi
+    done
+    test "$result" = 0
+    make DESTDIR="$DESTDIR" install
+    for section in 5 8; do
+        install -Dm644 Documentation/*."$section" -t "$DESTDIR/usr/share/man/man$section"
+    done
+    find "$DESTDIR" -name '*.la' -delete
+    if [[ -f $DESTDIR/usr/share/info/dir ]]; then
+        unlink "$DESTDIR/usr/share/info/dir"
+    fi
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

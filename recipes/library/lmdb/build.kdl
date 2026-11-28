@@ -1,0 +1,55 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/lmdb 1.0.1-1 (BLFS 13.1-systemd,
+// batch authentication). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/server/lmdb.html#lmdb
+build architecture="x86_64" epoch=1786045651 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+    }
+    version "1.0.1-1" upstream-version="1.0.1"
+    manifest "package.kdl" sha256="973d1408d21b4b53ef0e758a184386fcdbf31b430a2dd7520786fa8d353469f4"
+    manifest "apps-lmdb.kdl" sha256="929d4652e7dc394df8bdb0eb7723bca23ed63062c2d4e2d0370eab397729e805"
+    source "openldap-2.7.0.tgz" size=6505512 sha256="9e86f37da375aa948a1b478dd76fe87b02090e47c21facae19223588e3407922" {
+        url "https://www.openldap.org/software/download/OpenLDAP/openldap-release/openldap-2.7.0.tgz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Stage installation in a CPS prototype and retain upstream test outcomes.
+    export LC_ALL=C.UTF-8
+    cd /sources
+    build=/build/lmdb
+    mkdir -p "$build"
+    tar -xf openldap-2.7.0.tgz -C "$build" --strip-components=1
+    cd "$build"
+    # The official OpenLDAP release contains the same LMDB 1.0.1 source version.
+    cd libraries/liblmdb
+    grep -Eq '^#define MDB_VERSION_MAJOR[[:space:]]+1$' lmdb.h
+    grep -Eq '^#define MDB_VERSION_MINOR[[:space:]]+0$' lmdb.h
+    grep -Eq '^#define MDB_VERSION_PATCH[[:space:]]+1$' lmdb.h
+    make
+    sed -i 's| liblmdb.a||' Makefile
+    # Test note from canopa-linux: BLFS: this package does not come with a test suite. The installed LMDB database transaction and mdb tools are checked separately.
+    make DESTDIR="$DESTDIR" prefix=/usr install
+    find "$DESTDIR" -name "*.la" -delete
+    if [[ -f $DESTDIR/usr/share/info/dir ]]; then unlink "$DESTDIR/usr/share/info/dir"; fi
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

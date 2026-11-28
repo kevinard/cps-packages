@@ -1,0 +1,9 @@
+schema-version 1 kind="package-manifest"
+package "library/perl-xml-sax-expat" publisher="canopa" summary="Perl XML::Simple module" license="Artistic-1.0-Perl OR GPL-1.0-or-later" homepage="https://metacpan.org/release/XML-SAX-Expat" {
+    require "devel/perl"
+    require "library/perl-xml-namespacesupport"
+    require "library/perl-xml-parser"
+    require "library/perl-xml-sax"
+    require "library/perl-xml-sax-base"
+    collect "usr/**"
+}

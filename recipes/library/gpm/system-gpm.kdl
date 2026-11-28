@@ -1,0 +1,10 @@
+schema-version 1 kind="package-manifest"
+package "system/gpm" publisher="canopa" summary="Console mouse daemon and shared client library (tools)" license="LicenseRef-gpm-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/gpm.html#gpm" {
+    require "system/glibc"
+    require "library/gpm" version="={version}"
+    collect "etc/**"
+    collect "usr/bin/**"
+    collect "usr/lib/systemd/**"
+    collect "usr/share/man/man1/**"
+    collect "usr/share/man/man8/**"
+}

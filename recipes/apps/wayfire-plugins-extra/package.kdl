@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "apps/wayfire-plugins-extra" publisher="canopa" summary="wayfire-plugins-extra from BLFS 13.1-systemd" license="NOASSERTION" homepage="https://www.linuxfromscratch.org/blfs/" {
+    collect "usr/**"
+}

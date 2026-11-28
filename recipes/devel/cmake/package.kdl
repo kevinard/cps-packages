@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "devel/cmake" publisher="canopa" summary="Cross-platform build and test system" license="BSD-3-Clause AND LicenseRef-CMake-Bundled" homepage="https://cmake.org/" {
+    require "system/glibc"
+    require "system/bash"
+    collect "usr/**"
+}

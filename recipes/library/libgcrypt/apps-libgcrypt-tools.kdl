@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/libgcrypt-tools" publisher="canopa" summary="GnuPG cryptographic library (tools)" license="LGPL-2.1-or-later AND GPL-2.0-or-later" homepage="https://www.gnupg.org/software/libgcrypt/" {
+    require "system/glibc"
+    require "library/libgcrypt" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+}

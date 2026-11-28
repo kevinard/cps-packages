@@ -1,0 +1,11 @@
+schema-version 1 kind="package-manifest"
+package "apps/xapian" publisher="canopa" summary="Full text search library and tools (tools)" license="GPL-2.0-or-later" homepage="https://xapian.org/" {
+    require "system/glibc"
+    require "system/bash"
+    require "system/coreutils"
+    require "system/sed"
+    require "system/grep"
+    require "library/xapian" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+}

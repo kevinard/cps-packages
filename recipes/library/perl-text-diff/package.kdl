@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/perl-text-diff" publisher="canopa" summary="Perl Text::Diff module" license="Artistic-1.0-Perl OR GPL-1.0-or-later" homepage="https://metacpan.org/release/Text-Diff" {
+    require "devel/perl"
+    require "library/perl-algorithm-diff"
+    dir "usr/lib/perl5/5.44/core_perl" mode="0755"
+    collect "usr/**"
+}

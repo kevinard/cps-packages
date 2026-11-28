@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/libxcb" publisher="canopa" summary="X protocol C-language Binding libraries" license="MIT" homepage="https://xcb.freedesktop.org/" {
+    collect "usr/**"
+}

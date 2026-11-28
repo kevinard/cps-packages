@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/editorconfig-core-c" publisher="canopa" summary="EditorConfig settings parser and command line tool (library)" license="BSD-2-Clause AND BSD-3-Clause" homepage="https://editorconfig.org/" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/**"
+}

@@ -4,13 +4,12 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1739923464 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "system/filesystem"
-        package "build/seed-kernel"
-        package "cps://seed/devel/python"
-        package "cps://canopa/library/zlib"
-        package "cps://canopa/library/xz"
-        package "cps://canopa/library/lz4"
+        package "build/base" bootstrap=#true
+        package "devel/python"
+        package "library/zlib"
+        package "library/xz"
+        package "library/lz4"
     }
     version "1.5.7-1" upstream-version="1.5.7"
     manifest "package.kdl" sha256="852c1025b6343b80d51dc4a9ffd910f7651d3e56e9d7d07b1eada65ea63b4781"

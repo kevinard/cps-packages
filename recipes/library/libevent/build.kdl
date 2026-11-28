@@ -1,0 +1,65 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/libevent 2.1.13-1 (BLFS 13.1-systemd,
+// batch network-library-foundation). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/basicnet/libevent.html#libevent
+build architecture="x86_64" epoch=1782907824 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/openssl"
+        package "system/openssl"
+    }
+    version "2.1.13-1" upstream-version="2.1.13"
+    manifest "package.kdl" sha256="252da7451b4374fd3093e50757c6fbaa173c93c677ebbb29fe32e9e262d743ee"
+    manifest "devel-libevent-tools.kdl" sha256="02f6f42d60d607e140b97ab62c5dc6194b134a2fee062d806f59051385136576"
+    source "libevent-2.1.13-stable.tar.gz" size=1126525 sha256="f7e9383b8c0baa81b687e5b5eecc01beefaf1b19b64151d95ed61647fe7a315c" {
+        url "https://github.com/libevent/libevent/releases/download/release-2.1.13-stable/libevent-2.1.13-stable.tar.gz"
+    }
+    script """
+    set -o pipefail
+    mkdir -p /build/evidence
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/basicnet/libevent.html#libevent
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/libevent
+    mkdir -p "$build"
+    tar -xf /sources/libevent-2.1.13-stable.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    sed -i 's/python/&3/' event_rpcgen.py
+    ./configure --prefix=/usr --disable-static
+    make
+    status=0
+    run_test env TEST_OUTPUT_FILE="$build/libevent-full.log" make verify || status=$?
+    cp "$build/libevent-full.log" "/build/evidence/libevent-full.log"
+    printf '%s\\n' "$status" > "/build/evidence/upstream-exit-status.txt"
+    find . -type f \\( -name test-suite.log -o -name '*.trs' \\) -print0 | tar --null -T - -cJf "/build/evidence/automake-full-logs.tar.xz"
+    # Unexpected failures stop this initial reviewed build; book exceptions require specific review.
+    test "$status" -eq 0
+    make DESTDIR="$DESTDIR" install
+    cd "$build"
+    for license in LICENSE LICENSES LICENSE.* LICENCE LICENCE.* COPYING COPYING.* Copyright COPYRIGHT COPYRIGHT.* NOTICE NOTICE.*; do
+     [[ -f "$license" ]] || continue
+     install -Dm644 "$license" "$DESTDIR/usr/share/licenses/libevent/${license##*/}"
+    done
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

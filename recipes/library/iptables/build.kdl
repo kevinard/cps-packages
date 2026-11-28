@@ -1,0 +1,52 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/iptables 1.8.13-1 (BLFS 13.1-systemd,
+// batch numeric-device-runtime). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/iptables.html#iptables
+build architecture="x86_64" epoch=1772581376 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+    }
+    version "1.8.13-1" upstream-version="1.8.13"
+    manifest "package.kdl" sha256="f4c1cf7bc8e0847ab268f2cf0ce99ecd67c81b9e649b1baa94028f148f3ba6ce"
+    manifest "system-iptables.kdl" sha256="c1e5565eea273746834cd8641855b86c36aca32eb3ab189ac76283c267227c47"
+    source "iptables-1.8.13.tar.xz" size=652632 sha256="1afcd33da9e8f913ace6a2126788162e207e26f5d5e29c6573c0e581ffc58b99" {
+        url "https://www.netfilter.org/projects/iptables/files/iptables-1.8.13.tar.xz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/iptables.html#iptables
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/iptables
+    mkdir -p "$build"
+    tar -xf /sources/iptables-1.8.13.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    ./configure --prefix=/usr --disable-nftables --enable-libipq
+    make
+    make DESTDIR="$DESTDIR" install
+    # Test note from canopa-linux: The book prescribes no upstream test target. Installed functional and applicable native integration acceptance are recorded separately; no upstream test passes are claimed.
+    install -Dm644 "COPYING" "$DESTDIR/usr/share/licenses/iptables/COPYING"
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

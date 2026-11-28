@@ -4,11 +4,10 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1784218031 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "system/filesystem"
-        package "build/seed-kernel"
-        package "cps://canopa/devel/autoconf"
-        package "cps://canopa/devel/automake"
+        package "build/base"
+        package "devel/autoconf"
+        package "devel/automake"
     }
     version "2.6.2-1" upstream-version="2.6.2"
     manifest "library-libltdl.kdl" sha256="d456f50c67eb75f8be7ff0d0d9e091d8b94ab0a8f17b08981f244a9b52f9a9e2"

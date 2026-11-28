@@ -1,0 +1,11 @@
+schema-version 1 kind="package-manifest"
+package "library/perl-datetime-locale" publisher="canopa" summary="Perl DateTime::Locale module" license="(Artistic-1.0-Perl OR GPL-1.0-or-later) AND Unicode-DFS-2015" homepage="https://metacpan.org/release/DateTime-Locale" {
+    require "devel/perl"
+    require "library/perl-dist-checkconflicts"
+    require "library/perl-file-sharedir"
+    require "library/perl-namespace-autoclean"
+    require "library/perl-params-validationcompiler"
+    require "library/perl-specio"
+    dir "usr/lib/perl5/5.44/core_perl" mode="0755"
+    collect "usr/**"
+}

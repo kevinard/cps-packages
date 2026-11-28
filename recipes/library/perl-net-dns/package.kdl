@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/perl-net-dns" publisher="canopa" summary="Perl Net::DNS module" license="MIT" homepage="https://metacpan.org/release/Net-DNS" {
+    require "devel/perl"
+    require "library/perl-digest-hmac"
+    dir "usr/lib/perl5/5.44/core_perl" mode="0755"
+    collect "usr/**"
+}

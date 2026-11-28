@@ -1,0 +1,84 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/nss 3.131.1-2 (BLFS 13.1-systemd,
+// batch storage-security). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/nss.html#nss
+build architecture="x86_64" epoch=1792500309 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/nspr"
+        package "library/p11-kit"
+        package "system/p11-kit"
+        package "library/sqlite"
+        package "apps/sqlite"
+        package "library/zlib"
+    }
+    version "3.131.1-1" upstream-version="3.131.1"
+    manifest "package.kdl" sha256="87e16e71722b58fee38a3bd5476bc71118af6678ea5481e88e86cd22bbd63f9f"
+    manifest "apps-nss.kdl" sha256="80c5b9716cb277e8f8b2cedf311790fc28e3b1a58977a6da1760aa7fb654ffe0"
+    source "nss-3.131.1.tar.gz" size=88058024 sha256="b1dbc1d9e7f3f8455dfb6d58ec8f7229d8a8450c629a9e69ef2ef6081f359056" {
+        url "https://archive.mozilla.org/pub/security/nss/releases/NSS_3_131_1_RTM/src/nss-3.131.1.tar.gz"
+        url "https://archive.mozilla.org/pub/security/nss/releases/NSS_3_126_RTM/src/nss-3.126.tar.gz"
+    }
+    source "0001-nss-standalone-1.patch" size=6579 sha256="2c24b1911b2f6b7136de25e24b26049c6ea42a8b573f3d2b9f5c753e45174645"
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/nss.html#nss
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/nss
+    mkdir -p "$build"
+    tar -xf /sources/nss-3.131.1.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    patch --batch --forward --fuzz=0 -p1 -i /sources/0001-nss-standalone-1.patch
+    cd nss
+    make BUILD_OPT=1 NSPR_INCLUDE_DIR=/usr/include/nspr USE_SYSTEM_ZLIB=1 ZLIB_LIBS=-lz NSS_ENABLE_WERROR=0 NSS_USE_SYSTEM_SQLITE=1 USE_64=1
+    cd ../dist
+    mapfile -t outputs < <(find . -mindepth 1 -maxdepth 1 -type d -name 'Linux*')
+    test "${#outputs[@]}" = 1
+    platform=${outputs[0]}
+    install -dm755 "$DESTDIR/usr/lib" "$DESTDIR/usr/bin" "$DESTDIR/usr/include/nss" "$DESTDIR/usr/lib/pkgconfig"
+    install -m755 "$platform"/lib/*.so "$DESTDIR/usr/lib/"
+    install -m644 "$platform"/lib/*.chk "$DESTDIR/usr/lib/"
+    cp -RL public/nss/. "$DESTDIR/usr/include/nss/"
+    cp -RL private/nss/. "$DESTDIR/usr/include/nss/"
+    install -m755 "$platform"/bin/{certutil,nss-config,pk12util} "$DESTDIR/usr/bin/"
+    install -m644 "$platform/lib/pkgconfig/nss.pc" "$DESTDIR/usr/lib/pkgconfig/"
+    # The required p11-kit package already owns the book's exact shared-trust
+    # redirect. CPS allows a single owner for this non-directory path.
+    test "$(readlink /usr/lib/libnssckbi.so)" = ./pkcs11/p11-kit-trust.so
+    test -f /usr/lib/pkcs11/p11-kit-trust.so
+    rm "$DESTDIR/usr/lib/libnssckbi.so"
+    cd ..
+    # Test note from canopa-linux: The book explicitly discourages its indefinitely hanging suite. No upstream passes claimed; installed PKCS11, certificate database, key import/export and TLS trust acceptance is required.
+    install -Dm644 "nss/COPYING" "$DESTDIR/usr/share/licenses/nss/nss/COPYING"
+    install -Dm644 "nss/gtests/google_test/gtest/LICENSE" "$DESTDIR/usr/share/licenses/nss/nss/gtests/google_test/gtest/LICENSE"
+    install -Dm644 "nss/lib/freebl/mpi/doc/LICENSE" "$DESTDIR/usr/share/licenses/nss/nss/lib/freebl/mpi/doc/LICENSE"
+    install -Dm644 "nss/lib/freebl/mpi/doc/LICENSE-MPL" "$DESTDIR/usr/share/licenses/nss/nss/lib/freebl/mpi/doc/LICENSE-MPL"
+    install -Dm644 "nss/lib/freebl/scripts/LICENSE" "$DESTDIR/usr/share/licenses/nss/nss/lib/freebl/scripts/LICENSE"
+    install -Dm644 "nss/lib/zlib/LICENSE" "$DESTDIR/usr/share/licenses/nss/nss/lib/zlib/LICENSE"
+    install -Dm644 "nss/pkg/solaris/common_files/copyright" "$DESTDIR/usr/share/licenses/nss/nss/pkg/solaris/common_files/copyright"
+    install -Dm644 "nss/tests/acvp/COPYING" "$DESTDIR/usr/share/licenses/nss/nss/tests/acvp/COPYING"
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

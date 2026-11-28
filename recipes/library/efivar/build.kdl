@@ -1,0 +1,57 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/efivar 39-1 (BLFS 13.1-systemd,
+// batch security-tools). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/efivar.html#efivar
+build architecture="x86_64" epoch=1706731726 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+    }
+    version "39-1" upstream-version="39"
+    manifest "package.kdl" sha256="97e4b00af0c3058208bdd2738631b15d4ba03703466d130e0ab9a7697150f2f2"
+    manifest "system-efivar.kdl" sha256="6178f077c94185f37b235e75993c04e66b2ee31af0f683e062be649eb27b2cb4"
+    source "efivar-39.tar.gz" size=463349 sha256="c9edd15f2eeeea63232f3e669a48e992c7be9aff57ee22672ac31f5eca1609a6" {
+        url "https://github.com/rhboot/efivar/archive/39/efivar-39.tar.gz"
+    }
+    source "0001-efivar-39-upstream-fixes-1.patch" size=5750 sha256="3f227ad3cf58503bdb12e3d303f5d136225f464b90c468246b3ddd154ef7bbe2"
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/efivar.html#efivar
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/efivar
+    mkdir -p "$build"
+    tar -xf /sources/efivar-39.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    patch --batch --forward --fuzz=0 -p1 -i /sources/0001-efivar-39-upstream-fixes-1.patch
+    make ENABLE_DOCS=0
+    make DESTDIR="$DESTDIR" install ENABLE_DOCS=0 LIBDIR=/usr/lib
+    install -Dm644 docs/efivar.1 "$DESTDIR/usr/share/man/man1/efivar.1"
+    install -dm755 "$DESTDIR/usr/share/man/man3"
+    install -m644 docs/*.3 "$DESTDIR/usr/share/man/man3/"
+    # Test note from canopa-linux: BLFS13.1 explicitly warns that this suite mutates firmware and can make systems unusable. It is not run. Installed acceptance exercises the read-only CLI and library API without firmware writes.
+    for license in LICENSE LICENSE.* LICENCE COPYING COPYING.* Copyright COPYRIGHT; do
+     [[ -f "$license" ]] || continue
+     install -Dm644 "$license" "$DESTDIR/usr/share/licenses/efivar/${license##*/}"
+    done
+    find "$DESTDIR" -name '*.la' -delete
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

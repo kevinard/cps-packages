@@ -1,0 +1,89 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/rust-bindgen 0.72.1-1 (BLFS 13.1-systemd,
+// batch rust-graphics-inputs-foundation). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/rust-bindgen.html#rust-bindgen
+build architecture="x86_64" epoch=1756662604 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/llvm"
+        package "devel/llvm"
+        package "devel/rust"
+    }
+    version "0.72.1-1" upstream-version="0.72.1"
+    manifest "package.kdl" sha256="5fbf14b5a787a3fa9a4751a8f614b840730f1519cdc7251d3667325f79e7aa55"
+    source "rust-bindgen-0.72.1.tar.gz" size=2332812 sha256="4ffb17061b2d71f19c5062d2e17e64107248f484f9775c0b7d30a16a8238dfd1" {
+        url "https://github.com/rust-lang/rust-bindgen/archive/refs/tags/v0.72.1/rust-bindgen-0.72.1.tar.gz"
+    }
+    source "blfs-rust-tools-vendor-20261118.tar.gz" size=120447915 sha256="277c623e783f79d7f8f70d791a4d903e4f02604f7b3740ec9d47b39eb4fdd53b"
+    script """
+    set -o pipefail
+    mkdir -p /build/evidence
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_builder() { "$@"; }
+    run_test() { "$@"; }
+    # BLFS13.1 original sources; compilation and complete original suites as builder.
+    export CTEST_PARALLEL_LEVEL=2 CTEST_OUTPUT_ON_FAILURE=1 LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    export PATH=/opt/rustc/bin:/usr/bin:/usr/sbin
+    ulimit -c 0
+    cd /sources
+
+    name=rust-bindgen
+    build=/build/rust-bindgen
+    mkdir -p "$build"
+    tar -xf /sources/rust-bindgen-0.72.1.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+
+    fixture=/build/blfs-support/rust-tools-vendor
+    if [[ ! -d "$fixture" ]];then
+     install -dm755 "$fixture"
+     tar -xf /sources/blfs-rust-tools-vendor-20261118.tar.gz -C "$fixture"
+    fi
+    export CARGO_HOME="$build/.canopa-cargo-home" CARGO_NET_OFFLINE=true CARGO_BUILD_JOBS=2
+    install -dm755 "$CARGO_HOME"
+    cp "$fixture/cargo-home/config.toml" "$CARGO_HOME/config.toml"
+    export LIBSSH2_SYS_USE_PKG_CONFIG=1 LIBSQLITE3_SYS_USE_PKG_CONFIG=1
+    run_builder cargo --version > "/build/evidence/target-cargo-version.txt"
+    run_builder rustc --version > "/build/evidence/target-rustc-version.txt"
+    # Offline/locked and two jobs constrain resources and provenance, not suite selection.
+    run_builder cargo build --release --locked --offline
+    run_builder cargo test --release --locked --offline --no-fail-fast -- --list > "/build/evidence/cargo-declared-tests.log" 2>&1
+    status=0
+    run_test cargo test --release --locked --offline --no-fail-fast -- --test-threads=2 || status=$?
+    printf '%s\\n' "$status" > "/build/evidence/upstream-exit-status.txt"
+    # Review every declared case. The upstream status remains unchanged in the receipt.
+    stage=/build/evidence
+    install -dm755 "$DESTDIR/usr/bin"
+    install -m755 target/release/bindgen "$DESTDIR/usr/bin/bindgen"
+    install -dm755 "$DESTDIR/usr/share/bash-completion/completions" "$DESTDIR/usr/share/zsh/site-functions"
+    run_builder target/release/bindgen --generate-shell-completions bash > "$DESTDIR/usr/share/bash-completion/completions/bindgen"
+    run_builder target/release/bindgen --generate-shell-completions zsh > "$DESTDIR/usr/share/zsh/site-functions/_bindgen"
+    unset LIBSSH2_SYS_USE_PKG_CONFIG LIBSQLITE3_SYS_USE_PKG_CONFIG
+
+    cd "$build"
+    # TODO(import): needs an input that existed only in the canopa-linux VM
+    python3 -B /canopa/inputs/preserve-rust-tools-mesa-original-licenses.py "$name" "$build" "$DESTDIR"
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    # TODO(import): changes accounts or ownership on the build host; CPS builds
+    # run unprivileged, and manifests name owners (docs/accounts.md).
+    chown -hR 0:0 "$DESTDIR"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

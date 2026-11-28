@@ -4,10 +4,11 @@
 #
 # THE SEED IS UNTRUSTED. It is whatever compiler, binutils, glibc, and
 # utilities this host happens to have, copied file by file. Packages built
-# with it are only as trustworthy as the host. Stage 1 rebuilds gcc,
-# binutils, and glibc with CPS from pinned sources, and stage 2 rebuilds
-# the tree with the stage-1 toolchain until it reaches a fixed point; after
-# that no recipe pins "seed". See docs/bootstrap.md.
+# with it are only as trustworthy as the host. Stage 1 builds every recipe
+# with CPS, taking what it has not built yet from the seed's build/base;
+# stage 2 rebuilds the tree from stage 1 alone, and a check confirms that
+# the result builds itself. After that the seed is discarded. See
+# docs/bootstrap.md.
 #
 # usage: stage0/seed.sh [--force]
 #
@@ -86,10 +87,6 @@ copy_elf() {
     while IFS= read -r library; do
         library=$(realpath -ms -- "$library")
         relative=${library#/}
-        # rustup keeps the Rust sysroot in the home directory.
-        if [[ -n ${rust_root:-} && $library == "$rust_root/"* ]]; then
-            relative="usr/${library#"$rust_root/"}"
-        fi
         copy_file "$tree" "$library" "$relative"
     done < <(awk '$2 == "=>" && $3 ~ /^\// { print $3 }' <<< "$dependencies")
 }
@@ -145,7 +142,7 @@ copy_tools() {
     done
 }
 
-# --- build/seed-c: the C toolchain and the utilities every recipe uses ---
+# --- seed-c: the C toolchain and the utilities every recipe uses ---
 base=$work/seed-c
 copy_elf "$base" /usr/bin/bash bin/sh
 ln -s sh "$base/bin/bash"
@@ -231,20 +228,7 @@ layer_finish() {
     rm -rf -- "$full"
 }
 
-# --- build/seed-rust: rustc and cargo, for system/cps ---
-rust_root=$(rustc --print sysroot)
-rust_host=$(rustc -vV | sed -n 's/^host: //p')
-[[ -n $rust_host ]] || die 'cannot determine the Rust host triple'
-layer_tree seed-rust
-for tool in rustc cargo; do
-    copy_elf "$work/full-seed-rust" "$rust_root/bin/$tool" "usr/bin/$tool"
-done
-mkdir -p -- "$work/full-seed-rust/usr/lib/rustlib"
-cp -RL -- "$rust_root/lib/rustlib/$rust_host" "$work/full-seed-rust/usr/lib/rustlib/"
-layer_finish seed-rust
-unset rust_root
-
-# --- build/seed-meson: Python, Meson, Ninja, and gperf, for systemd ---
+# --- seed-meson: Python, Meson, Ninja, gperf, Jinja2, and pyelftools ---
 layer_tree seed-meson
 copy_tools "$work/full-seed-meson" id ninja python3 gperf
 ln -s python3 "$work/full-seed-meson/usr/bin/python"
@@ -266,7 +250,7 @@ done
 find "$work/full-seed-meson" -name __pycache__ -prune -exec rm -rf {} +
 layer_finish seed-meson
 
-# --- build/seed-kernel: what Kbuild needs beyond the C toolchain ---
+# --- seed-kernel: bison, flex, M4, bc, Perl, cpio, kmod, and kernel build libraries ---
 layer_tree seed-kernel
 copy_tools "$work/full-seed-kernel" bison flex m4 sha1sum bc cpio perl kmod
 ln -s kmod "$work/full-seed-kernel/usr/bin/depmod"
@@ -317,7 +301,6 @@ python3 "$top/stage0/split.py" --cps "$cps" --work "$work" --repo "$stage0/repo"
     printf '# Host the stage0 seed was taken from. Untrusted: see stage0/README.md.\n'
     printf 'host-kernel %s\n' "$(uname -r)"
     pacman -Q glibc gcc binutils linux-api-headers make bash python meson ninja perl 2>/dev/null
-    printf 'rustc %s\n' "$(rustc -V)"
 } > "$stage0/host.txt"
 printf '%s\n' "$seed_script_sha" > "$stage0/seed-script.sha256"
 note "published seed catalog $(cat "$stage0/repo/current")"

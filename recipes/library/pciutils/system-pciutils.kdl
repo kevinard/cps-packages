@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "system/pciutils" publisher="canopa" summary="PCI device enumeration and configuration library and tools (tools)" license="GPL-2.0-or-later" homepage="https://mj.ucw.cz/sw/pciutils/" {
+    require "system/glibc"
+    require "system/hwdata"
+    require "library/pciutils" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/man8/**"
+}

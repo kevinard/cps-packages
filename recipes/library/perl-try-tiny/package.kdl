@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/perl-try-tiny" publisher="canopa" summary="Perl Try::Tiny module" license="MIT" homepage="https://github.com/p5sagit/Try-Tiny" {
+    require "devel/perl"
+    dir "usr/lib/perl5/5.44/core_perl" mode="0755"
+    collect "usr/**"
+}

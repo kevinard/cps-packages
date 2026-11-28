@@ -1,0 +1,63 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/libxmlb 0.3.29-1 (BLFS 13.1-systemd,
+// batch glib-consumers). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libxmlb.html#libxmlb
+build architecture="x86_64" epoch=1785164515 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/glib"
+        package "apps/glib"
+        package "library/xz"
+        package "library/zstd"
+    }
+    version "0.3.29-1" upstream-version="0.3.29"
+    manifest "package.kdl" sha256="a7de842734a4bcb786bc974556fd9925068cd9cde6101d21a5ef8e89074e11d5"
+    manifest "apps-libxmlb-tools.kdl" sha256="04280938ed008deea42167dda6ced43994b02d9f091228d8dd5ef31ccad01490"
+    source "libxmlb-0.3.29.tar.xz" size=108240 sha256="448294be33bfae62f00fa66e506f1cae80237ce71b7ab6530aefa75005eeb08a" {
+        url "https://github.com/hughsie/libxmlb/releases/download/0.3.29/libxmlb-0.3.29.tar.xz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libxmlb.html#libxmlb
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/libxmlb
+    mkdir -p "$build"
+    tar -xf /sources/libxmlb-0.3.29.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload -D gtkdoc=false
+    ninja -C build -j "$CPS_BUILD_JOBS"
+    run_test ninja -C build test
+    DESTDIR="$DESTDIR" ninja -C build install
+    for license in LICENSE LICENSE.* LICENSES LICENCE COPYING COPYING.* Copyright COPYRIGHT README/LICENSE.md README/LICENSE.txt; do
+     [[ -e "$license" ]] || continue
+     if [[ -d "$license" ]]; then
+      install -dm755 "$DESTDIR/usr/share/licenses/libxmlb"
+      cp -a "$license" "$DESTDIR/usr/share/licenses/libxmlb/"
+     else
+      install -Dm644 "$license" "$DESTDIR/usr/share/licenses/libxmlb/${license##*/}"
+     fi
+    done
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

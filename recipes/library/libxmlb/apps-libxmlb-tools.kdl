@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "apps/libxmlb-tools" publisher="canopa" summary="Compiled XML storage and XPath query library (tools)" license="LGPL-2.1-or-later" homepage="https://github.com/hughsie/libxmlb" {
+    require "system/glibc"
+    require "library/libxmlb" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/libexec/**"
+    collect "usr/share/man/**"
+}

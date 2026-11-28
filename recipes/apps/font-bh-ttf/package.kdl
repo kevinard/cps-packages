@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/font-bh-ttf" publisher="canopa" summary="Xorg font-bh-ttf application/font collection member" license="LicenseRef-font-bh-ttf-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7font.html#xorg7-font" {
+    require "apps/mkfontscale"
+    require "system/font-cache-config"
+    collect "etc/**"
+    collect "usr/**"
+}

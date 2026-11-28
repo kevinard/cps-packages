@@ -1,0 +1,80 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/libva 2.24.1-1 (BLFS 13.1-systemd,
+// batch rust-graphics-inputs-foundation). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/multimedia/libva.html#libva
+build architecture="x86_64" epoch=1783497948 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/libdrm"
+        package "library/libx11"
+        package "library/libxcb"
+        package "library/libxext"
+        package "library/libxfixes"
+        package "library/wayland"
+        package "devel/wayland"
+        package "library/mesa" bootstrap=#true
+        package "apps/mesa" bootstrap=#true
+    }
+    version "2.24.1-1" upstream-version="2.24.1"
+    manifest "package.kdl" sha256="23fa528656041c63998a117426033df81b491fda7d5a742c2778aba4e900fae6"
+    source "libva-2.24.1.tar.gz" size=306278 sha256="0b4a3649ee8d683b9cce2ef094df4fb039d276c0cef7e49337c43d3b297b9f42" {
+        url "https://github.com/intel/libva/archive/2.24.1/libva-2.24.1.tar.gz"
+    }
+    script """
+    set -o pipefail
+    mkdir -p /build/evidence
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_builder() { "$@"; }
+    run_test() { "$@"; }
+    # BLFS13.1 original sources; compilation and complete original suites as builder.
+    export CTEST_PARALLEL_LEVEL=2 CTEST_OUTPUT_ON_FAILURE=1 LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    export PATH=/opt/rustc/bin:/usr/bin:/usr/sbin
+    ulimit -c 0
+    cd /sources
+
+    name=libva
+    build=/build/libva-post-mesa
+    mkdir -p "$build"
+    tar -xf /sources/libva-2.24.1.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    # The book Xorg prefix is /usr in this selected system.
+    export XORG_PREFIX=/usr
+    # TODO(import): needs an input that existed only in the canopa-linux VM
+    test -f /canopa/stage/system/mesa/merged
+    pkg-config --exists gl egl
+    run_builder meson setup build --prefix="$XORG_PREFIX" --buildtype=release -D with_glx=yes -D with_x11=yes -D with_wayland=yes
+    run_builder ninja -C build -j "$CPS_BUILD_JOBS"
+    run_builder meson introspect --tests build > "/build/evidence/meson-declared-tests.json"
+    # Test note from canopa-linux: BLFS13.1: This package does not come with a test suite. No executable upstream test pass is claimed.
+    DESTDIR="$DESTDIR" ninja -C build install
+    cp build/meson-info/intro-dependencies.json "/build/evidence/configured-dependencies.json"
+    cp build/meson-info/intro-buildoptions.json "/build/evidence/configured-buildoptions.json"
+
+    cd "$build"
+    # TODO(import): needs an input that existed only in the canopa-linux VM
+    python3 -B /canopa/inputs/preserve-rust-tools-mesa-original-licenses.py "$name" "$build" "$DESTDIR"
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    # TODO(import): changes accounts or ownership on the build host; CPS builds
+    # run unprivileged, and manifests name owners (docs/accounts.md).
+    chown -hR 0:0 "$DESTDIR"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

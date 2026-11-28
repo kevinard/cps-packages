@@ -1,0 +1,104 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/at-spi2-core 2.60.6-1 (BLFS 13.1-systemd,
+// batch desktop-accessibility-foundation). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/at-spi2-core.html#at-spi2-core
+build architecture="x86_64" epoch=1785607066 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/dbus"
+        package "system/dbus"
+        package "library/glib"
+        package "apps/glib"
+        package "apps/gsettings-desktop-schemas"
+        package "library/libx11"
+        package "library/libxi"
+        package "library/libxml2"
+        package "devel/libxml2-tools"
+        package "library/libxres"
+        package "library/libxtst"
+        package "library/pkgconf"
+        package "apps/xauth"
+        package "apps/xorg-server"
+    }
+    version "2.60.6-1" upstream-version="2.60.6"
+    manifest "package.kdl" sha256="81c497ab2fb3378df745fe5b5f4940c5cabf36c398fc214f7cd947b83618a97e"
+    source "at-spi2-core-2.60.6.tar.xz" size=599128 sha256="a89b64a8b217a8042bdf0e35cbfab629ceee35640dba75df578afde9aa789d57" {
+        url "https://download.gnome.org/sources/at-spi2-core/2.60/at-spi2-core-2.60.6.tar.xz"
+    }
+    script """
+    set -o pipefail
+    mkdir -p /build/evidence
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_build() { "$@"; }
+    run_test() { "$@"; }
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    ulimit -c 0
+    cd /sources
+    build=/build/at-spi2-core
+    mkdir -p "$build"
+    tar -xf /sources/at-spi2-core-2.60.6.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    # TODO(import): needs an input that existed only in the canopa-linux VM
+    export CANOPA_DESKTOP_TEST_PREFIX=/canopa/bootstrap/desktop-accessibility-tests
+    # TODO(import): needs an input that existed only in the canopa-linux VM
+    private_python=$(python3 -c 'import sysconfig; print(sysconfig.get_path("purelib", vars={"base":"/canopa/bootstrap/desktop-accessibility-tests/python","platbase":"/canopa/bootstrap/desktop-accessibility-tests/python"}))')
+    # TODO(import): needs an input that existed only in the canopa-linux VM
+    export PYTHONPATH="/canopa/inputs:$private_python${PYTHONPATH:+:$PYTHONPATH}"
+    export PYTEST_PLUGINS=desktop_original_pytest_observer
+    export CANOPA_ORIGINAL_PYTEST_EVIDENCE="$build/original-pytest-observations"
+    run_build mkdir -p "$CANOPA_ORIGINAL_PYTEST_EVIDENCE"
+    run_build mkdir build
+    cd build
+    run_build meson setup .. --prefix=/usr --buildtype=release --wrap-mode=nofallback -Dgtk2_atk_adaptor=false
+    run_build ninja -j "$CPS_BUILD_JOBS"
+    meson introspect --tests > "/build/evidence/meson-declared-tests.json"
+    meson introspect --buildoptions > "/build/evidence/meson-build-options.json"
+    DESTDIR="$DESTDIR" ninja install
+    # Shared schema-cache ownership belongs to the existing GLib CPS trigger.
+    if test -e "$DESTDIR/usr/share/glib-2.0/schemas/gschemas.compiled"; then
+     mv "$DESTDIR/usr/share/glib-2.0/schemas/gschemas.compiled" "/build/evidence/upstream-staged-gschemas.compiled"
+    fi
+    # The printed suite requires the actual package schemas installed first.
+    # TODO(import): installs into the build root, which is read-only in CPS;
+    # build the bootstrap half as its own recipe or point the build at $DESTDIR.
+    cp -a "$DESTDIR"/. /
+    glib-compile-schemas /usr/share/glib-2.0/schemas
+    install -dm755 -o builder -g builder "/build/evidence/original-gui-suite"
+    status=0
+    # TODO(import): needs an input that existed only in the canopa-linux VM
+    run_test python3 -B /canopa/inputs/run-desktop-original-gui-suite.py "/build/evidence/original-gui-suite" -- dbus-run-session -- ninja test || status=$?
+    printf '%s\\n' "$status" > "/build/evidence/upstream-exit-status.txt"
+    for file in meson-logs/testlog.txt meson-logs/testlog.json; do
+     test ! -f "$file" || cp "$file" "/build/evidence/"
+    done
+    if test -d "$CANOPA_ORIGINAL_PYTEST_EVIDENCE"; then
+     tar -C "$CANOPA_ORIGINAL_PYTEST_EVIDENCE" -czf "/build/evidence/original-pytest-observations.tar.gz" .
+    fi
+    test "$status" -eq 0
+    cd "$build"
+    # TODO(import): needs an input that existed only in the canopa-linux VM
+    python3 -B /canopa/inputs/install-desktop-original-notices.py at-spi2-core "$build" "$DESTDIR" "/build/evidence/installed-notices.json"
+    find "$DESTDIR" -name '*.la' -delete
+    find "$DESTDIR" -type d -name __pycache__ -prune -exec rm -rf {} +
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+    glib-compile-schemas /usr/share/glib-2.0/schemas
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

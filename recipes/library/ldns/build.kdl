@@ -1,0 +1,57 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/ldns 1.9.2-1 (BLFS 13.1-systemd,
+// batch network-library-foundation). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/basicnet/ldns.html#ldns
+build architecture="x86_64" epoch=1781100384 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/openssl"
+        package "system/openssl"
+    }
+    version "1.9.2-1" upstream-version="1.9.2"
+    manifest "package.kdl" sha256="49f72b443eaa89947fc696933eeb8aa0ec24ee70e5085028a5f121b470d1f64d"
+    manifest "apps-ldns.kdl" sha256="d3cc35d6017cf511691d3b6de7f8c90c99c4c303f16fc590f7ffd5468a8b4486"
+    source "ldns-1.9.2.tar.gz" size=1308193 sha256="b524fa21994b6e834200ceb8c27f1b84bda5982fe35706f058196c079db94d5d" {
+        url "https://www.nlnetlabs.nl/downloads/ldns/ldns-1.9.2.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/basicnet/ldns.html#ldns
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/ldns
+    mkdir -p "$build"
+    tar -xf /sources/ldns-1.9.2.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    ./configure --prefix=/usr --sysconfdir=/etc --disable-static --with-drill
+    make
+    # Test note from canopa-linux: The BLFS book states that ldns has no working test suite. Installed offline DNS packet/RR round-trip and loopback authoritative query acceptance are required.
+    make DESTDIR="$DESTDIR" install
+    cd "$build"
+    for license in LICENSE LICENSES LICENSE.* LICENCE LICENCE.* COPYING COPYING.* Copyright COPYRIGHT COPYRIGHT.* NOTICE NOTICE.*; do
+     [[ -f "$license" ]] || continue
+     install -Dm644 "$license" "$DESTDIR/usr/share/licenses/ldns/${license##*/}"
+    done
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

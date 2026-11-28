@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "system/libnl-tools" publisher="canopa" summary="Netlink protocol library suite (tools)" license="LGPL-2.1-only" homepage="https://www.infradead.org/~tgr/libnl/" {
+    require "system/glibc"
+    require "library/libnl" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+}

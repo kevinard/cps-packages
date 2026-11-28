@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/libmad" publisher="canopa" summary="Fixed-point MPEG audio decoder library" license="GPL-2.0-or-later" homepage="https://www.underbit.com/products/mad/" {
+    collect "usr/**"
+}

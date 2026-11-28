@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/lcms2" publisher="canopa" summary="ICC color management library and tools" license="MIT" homepage="https://www.littlecms.com/" {
+    collect "usr/**"
+}

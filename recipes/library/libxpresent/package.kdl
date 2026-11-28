@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "library/libxpresent" publisher="canopa" summary="Xorg libxpresent library collection member" license="LicenseRef-Xorg-Notices" homepage="https://www.x.org/" {
+    require "devel/xorgproto"
+    collect "usr/**"
+}

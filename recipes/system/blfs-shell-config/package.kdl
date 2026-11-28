@@ -1,0 +1,9 @@
+schema-version 1 kind="package-manifest"
+package "system/blfs-shell-config" publisher="canopa" summary="BLFS shell startup, private user skeleton and local logon configuration" license="MIT" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/profile.html" {
+    require "system/coreutils"
+    require "system/bash"
+    require "system/util-linux"
+    require "system/shadow"
+    collect "usr/**"
+    collect "etc/**" preserve=#true
+}

@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/gmime3" publisher="canopa" summary="MIME message and GPGME cryptographic object library" license="LGPL-2.1-or-later" homepage="https://github.com/jstedfast/gmime" {
+    collect "usr/share/gtk-doc/**" facet="doc"
+    collect "usr/share/gir-1.0/**" facet="devel"
+    collect "usr/**"
+}

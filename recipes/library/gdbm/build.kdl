@@ -4,10 +4,9 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1753870713 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        publisher "seed" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "system/filesystem"
-        package "build/seed-kernel"
-        package "cps://canopa/library/readline"
+        package "build/base" bootstrap=#true
+        package "library/readline"
     }
     version "1.26-1" upstream-version="1.26"
     manifest "package.kdl" sha256="5a8278e300bf1927992aefec0bb1824d643c784d1332f0b4e60b08d79088534d"

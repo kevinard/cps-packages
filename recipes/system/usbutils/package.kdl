@@ -1,0 +1,13 @@
+schema-version 1 kind="package-manifest"
+package "system/usbutils" publisher="canopa" summary="USB device inspection tools" license="GPL-2.0-only AND LGPL-2.1-or-later AND MIT" homepage="https://www.kernel.org/pub/linux/utils/usb/usbutils/" {
+    require "system/glibc"
+    require "system/bash"
+    require "library/python"
+    require "devel/python"
+    require "system/coreutils"
+    require "system/findutils"
+    require "system/grep"
+    require "system/sed"
+    require "system/hwdata"
+    collect "usr/**"
+}

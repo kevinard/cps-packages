@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/perl-regexp-common" publisher="canopa" summary="Perl Regexp::Common module" license="MIT" homepage="https://metacpan.org/release/Regexp-Common" {
+    require "devel/perl"
+    dir "usr/lib/perl5/5.44/core_perl" mode="0755"
+    collect "usr/**"
+}

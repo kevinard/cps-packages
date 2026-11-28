@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "devel/vulkan-headers" publisher="canopa" summary="Khronos Vulkan C and C++ interfaces and original XML registry generators" license="LicenseRef-vulkan-headers-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/vulkan-headers.html#vulkan-headers" {
+    require "library/python-pyparsing"
+    require "library/python"
+    require "devel/python"
+    collect "usr/**"
+}

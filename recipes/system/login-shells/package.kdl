@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "system/login-shells" publisher="canopa" summary="Book login-shell registrations for the composed shell profile" license="MIT" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/dash.html" {
+    require "system/bash"
+    require "apps/dash"
+    require "apps/tcsh"
+    require "apps/zsh"
+    collect "etc/**" preserve=#true
+}

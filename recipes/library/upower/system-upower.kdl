@@ -1,0 +1,10 @@
+schema-version 1 kind="package-manifest"
+package "system/upower" publisher="canopa" summary="upower from BLFS 13.1-systemd (tools)" license="NOASSERTION" homepage="https://www.linuxfromscratch.org/blfs/" {
+    require "system/glibc"
+    require "library/upower" version="={version}"
+    collect "etc/**"
+    collect "usr/bin/**"
+    collect "usr/lib/systemd/**"
+    collect "usr/libexec/**"
+    collect "usr/share/zsh/**"
+}

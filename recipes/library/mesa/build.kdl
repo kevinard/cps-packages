@@ -1,0 +1,246 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/mesa 26.1.7-1 (BLFS 13.1-systemd,
+// batch mesa-foundation). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/mesa.html#mesa
+build architecture="x86_64" epoch=1786548569 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/systemd"
+        package "devel/cbindgen"
+        package "library/expat"
+        package "system/expat-tools"
+        package "library/libfl"
+        package "library/glslang"
+        package "devel/glslang"
+        package "devel/libclc"
+        package "library/libdisplay-info"
+        package "apps/libdisplay-info-tools"
+        package "library/libdrm"
+        package "library/libelf"
+        package "library/libpciaccess"
+        package "library/libva"
+        package "library/libx11"
+        package "library/libxcb"
+        package "library/libxdamage"
+        package "library/libxext"
+        package "library/libxfixes"
+        package "library/libxrandr"
+        package "library/libxshmfence"
+        package "library/libxxf86vm"
+        package "library/llvm"
+        package "devel/llvm"
+        package "library/lm-sensors"
+        package "system/lm-sensors"
+        package "system/make-ca"
+        package "library/python-mako"
+        package "library/python-packaging"
+        package "library/python-yaml"
+        package "devel/rust"
+        package "devel/rust-bindgen"
+        package "library/spirv-llvm-translator"
+        package "devel/spirv-llvm-translator"
+        package "library/spirv-tools"
+        package "devel/spirv-tools"
+        package "devel/vulkan-headers"
+        package "library/vulkan-loader"
+        package "library/wayland"
+        package "devel/wayland"
+        package "devel/wayland-protocols"
+        package "library/xcb-util-keysyms"
+        package "devel/xorgproto"
+        package "library/zlib"
+        package "library/zstd"
+    }
+    version "26.1.7-1" upstream-version="26.1.7"
+    manifest "package.kdl" sha256="8e7f7d535457a8dd218f0e58e2418addf8f9f90fd469f0124ba0c279f3d405bc"
+    manifest "apps-mesa.kdl" sha256="2121212433ae99fef4bee8e0ccc13ebfcee85aef259d3bb8c3282e39b72bb36f"
+    source "mesa-26.1.7.tar.xz" size=77799016 sha256="25e0a669e6638c3563e7be32a0a09f1888317e6eed0d047dc41d49dc8de26c7d" {
+        url "https://mesa.freedesktop.org/archive/mesa-26.1.7.tar.xz"
+    }
+    source "0001-mesa-add-xdemos-5.patch" size=103824 sha256="faca3e21a33328e08c082db2290a122e28465014e5c41eaf0555e344b87d7484"
+    source "mesa-original-wrap-Vulkan-Profiles-a1e185fb50.zip" size=2824581 sha256="775b0faebd53e3f31f1771d7ca9f8d899778ce596177fb9edd8d26d5323f854a" {
+        url "https://github.com/KhronosGroup/Vulkan-Profiles/archive/a1e185fb5035f9726d16a869a2f11067dd21aa10.zip"
+    }
+    source "mesa-original-wrap-bitflags-2.9.1.tar.gz" size=47913 sha256="1b8e56985ec62d17e9c1001dc89c88ecd7dc08e47eba5ec7c29c7b5eeecde967" {
+        url "https://crates.io/api/v1/crates/bitflags/2.9.1/download"
+    }
+    source "mesa-original-wrap-cfg-if-1.0.0.tar.gz" size=7934 sha256="baf1de4339761588bc0619e3cbc0120ee582ebb74b53b4efbf79117bd2da40fd" {
+        url "https://crates.io/api/v1/crates/cfg-if/1.0.0/download"
+    }
+    source "mesa-original-wrap-equivalent-1.0.1.tar.gz" size=6615 sha256="5443807d6dff69373d433ab9ef5378ad8df50ca6298caf15de6e52e24aaf54d5" {
+        url "https://crates.io/api/v1/crates/equivalent/1.0.1/download"
+    }
+    source "mesa-original-wrap-errno-0.3.12.tar.gz" size=12423 sha256="cea14ef9355e3beab063703aa9dab15afd25f0667c341310c1e5274bb1d0da18" {
+        url "https://crates.io/api/v1/crates/errno/0.3.12/download"
+    }
+    source "mesa-original-wrap-hashbrown-0.14.1.tar.gz" size=127570 sha256="7dfda62a12f55daeae5015f81b0baea145391cb4520f86c248fc615d72640d12" {
+        url "https://crates.io/api/v1/crates/hashbrown/0.14.1/download"
+    }
+    source "mesa-original-wrap-indexmap-2.2.6.tar.gz" size=82420 sha256="168fb715dda47215e360912c096649d23d58bf392ac62f73919e831745e40f26" {
+        url "https://crates.io/api/v1/crates/indexmap/2.2.6/download"
+    }
+    source "mesa-original-wrap-libc-0.2.171.tar.gz" size=785246 sha256="c19937216e9d3aa9956d9bb8dfc0b0c8beb6058fc4f7a4dc4d850edf86a237d6" {
+        url "https://crates.io/api/v1/crates/libc/0.2.171/download"
+    }
+    source "mesa-original-wrap-log-0.4.27.tar.gz" size=48120 sha256="13dc2df351e3202783a1fe0d44375f7295ffb4049267b0f3018346dc122a1d94" {
+        url "https://crates.io/api/v1/crates/log/0.4.27/download"
+    }
+    source "mesa-original-wrap-once_cell-1.8.0.tar.gz" size=28925 sha256="692fcb63b64b1758029e0a96ee63e049ce8c5948587f2f7208df04625e5f6b56" {
+        url "https://crates.io/api/v1/crates/once_cell/1.8.0/download"
+    }
+    source "mesa-original-wrap-paste-1.0.14.tar.gz" size=18157 sha256="de3145af08024dea9fa9914f381a17b8fc6034dfb00f3a84013f7ff43f29ed4c" {
+        url "https://crates.io/api/v1/crates/paste/1.0.14/download"
+    }
+    source "mesa-original-wrap-pest-2.8.0.tar.gz" size=128955 sha256="198db74531d58c70a361c42201efde7e2591e976d518caf7662a47dc5720e7b6" {
+        url "https://crates.io/api/v1/crates/pest/2.8.0/download"
+    }
+    source "mesa-original-wrap-pest_derive-2.8.0.tar.gz" size=42196 sha256="d725d9cfd79e87dccc9341a2ef39d1b6f6353d68c4b33c177febbe1a402c97c5" {
+        url "https://crates.io/api/v1/crates/pest_derive/2.8.0/download"
+    }
+    source "mesa-original-wrap-pest_generator-2.8.0.tar.gz" size=18617 sha256="db7d01726be8ab66ab32f9df467ae8b1148906685bbe75c82d1e65d7f5b3f841" {
+        url "https://crates.io/api/v1/crates/pest_generator/2.8.0/download"
+    }
+    source "mesa-original-wrap-pest_meta-2.8.0.tar.gz" size=42931 sha256="7f9f832470494906d1fca5329f8ab5791cc60beb230c74815dff541cbd2b5ca0" {
+        url "https://crates.io/api/v1/crates/pest_meta/2.8.0/download"
+    }
+    source "mesa-original-wrap-proc-macro2-1.0.86.tar.gz" size=48958 sha256="5e719e8df665df0d1c8fbfd238015744736151d4445ec0836b8e628aae103b77" {
+        url "https://crates.io/api/v1/crates/proc-macro2/1.0.86/download"
+    }
+    source "mesa-original-wrap-quote-1.0.35.tar.gz" size=28136 sha256="291ec9ab5efd934aaf503a6466c5d5251535d108ee747472c3977cc5acc868ef" {
+        url "https://crates.io/api/v1/crates/quote/1.0.35/download"
+    }
+    source "mesa-original-wrap-remain-0.2.12.tar.gz" size=14175 sha256="1ad5e011230cad274d0532460c5ab69828ea47ae75681b42a841663efffaf794" {
+        url "https://crates.io/api/v1/crates/remain/0.2.12/download"
+    }
+    source "mesa-original-wrap-roxmltree-0.20.0.tar.gz" size=54594 sha256="6c20b6793b5c2fa6553b250154b78d6d0db37e72700ae35fad9387a46f487c97" {
+        url "https://crates.io/api/v1/crates/roxmltree/0.20.0/download"
+    }
+    source "mesa-original-wrap-rustc-hash-2.1.1.tar.gz" size=14154 sha256="357703d41365b4b27c590e3ed91eabb1b663f07c4c084095e60cbed4362dff0d" {
+        url "https://crates.io/api/v1/crates/rustc-hash/2.1.1/download"
+    }
+    source "mesa-original-wrap-rustix-1.1.2.tar.gz" size=422717 sha256="cd15f8a2c5551a84d56efdc1cd049089e409ac19a3072d5037a17fd70719ff3e" {
+        url "https://crates.io/api/v1/crates/rustix/1.1.2/download"
+    }
+    source "mesa-original-wrap-syn-2.0.87.tar.gz" size=278076 sha256="25aa4ce346d03a6dcd68dd8b4010bcb74e54e62c90c573f394c46eae99aba32d" {
+        url "https://crates.io/api/v1/crates/syn/2.0.87/download"
+    }
+    source "mesa-original-wrap-thiserror-2.0.11.tar.gz" size=28648 sha256="d452f284b73e6d76dd36758a0c8684b1d5be31f92b89d07fd5822175732206fc" {
+        url "https://crates.io/api/v1/crates/thiserror/2.0.11/download"
+    }
+    source "mesa-original-wrap-thiserror-impl-2.0.11.tar.gz" size=21067 sha256="26afc1baea8a989337eeb52b6e72a039780ce45c3edfcc9c5b9d112feeb173c2" {
+        url "https://crates.io/api/v1/crates/thiserror-impl/2.0.11/download"
+    }
+    source "mesa-original-wrap-ucd-trie-0.1.6.tar.gz" size=45790 sha256="ed646292ffc8188ef8ea4d1e0e0150fb15a5c2e12ad9b8fc191ae7a8a7f3c4b9" {
+        url "https://crates.io/api/v1/crates/ucd-trie/0.1.6/download"
+    }
+    source "mesa-original-wrap-unicode-ident-1.0.12.tar.gz" size=42168 sha256="3354b9ac3fae1ff6755cb6db53683adb661634f67557942dea4facebec0fee4b" {
+        url "https://crates.io/api/v1/crates/unicode-ident/1.0.12/download"
+    }
+    source "mesa-original-wrap-windows-link-0.2.0.tar.gz" size=6170 sha256="45e46c0661abb7180e7b9c281db115305d49ca1709ab8242adf09666d2173c65" {
+        url "https://crates.io/api/v1/crates/windows-link/0.2.0/download"
+    }
+    source "mesa-original-wrap-windows-sys-0.61.1.tar.gz" size=2517255 sha256="6f109e41dd4a3c848907eb83d5a42ea98b3769495597450cf6d153507b166f0f" {
+        url "https://crates.io/api/v1/crates/windows-sys/0.61.1/download"
+    }
+    source "mesa-original-wrap-zerocopy-0.8.13.tar.gz" size=228999 sha256="67914ab451f3bfd2e69e5e9d2ef3858484e7074d63f204fd166ec391b54de21d" {
+        url "https://crates.io/api/v1/crates/zerocopy/0.8.13/download"
+    }
+    source "mesa-original-wrap-zerocopy-derive-0.8.13.tar.gz" size=79217 sha256="7988d73a4303ca289df03316bc490e934accf371af6bc745393cf3c2c5c4f25d" {
+        url "https://crates.io/api/v1/crates/zerocopy-derive/0.8.13/download"
+    }
+    script """
+    set -o pipefail
+    mkdir -p /build/evidence
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_builder() { "$@"; }
+    run_test() { "$@"; }
+    # BLFS13.1 original sources; compilation and complete original suites as builder.
+    export MESON_TESTTHREADS=2
+    export CTEST_PARALLEL_LEVEL=2 CTEST_OUTPUT_ON_FAILURE=1 LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    export PATH=/opt/rustc/bin:/usr/bin:/usr/sbin
+    ulimit -c 0
+    cd /sources
+    build=/build/mesa
+    mkdir -p "$build"
+    tar -xf /sources/mesa-26.1.7.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    patch --batch --forward --fuzz=0 -p1 -i /sources/0001-mesa-add-xdemos-5.patch
+    install -dm755 subprojects/packagecache
+    install -m644 /sources/mesa-original-wrap-Vulkan-Profiles-a1e185fb50.zip subprojects/packagecache/Vulkan-Profiles-a1e185fb50.zip
+    install -m644 /sources/mesa-original-wrap-bitflags-2.9.1.tar.gz subprojects/packagecache/bitflags-2.9.1.tar.gz
+    install -m644 /sources/mesa-original-wrap-cfg-if-1.0.0.tar.gz subprojects/packagecache/cfg-if-1.0.0.tar.gz
+    install -m644 /sources/mesa-original-wrap-equivalent-1.0.1.tar.gz subprojects/packagecache/equivalent-1.0.1.tar.gz
+    install -m644 /sources/mesa-original-wrap-errno-0.3.12.tar.gz subprojects/packagecache/errno-0.3.12.tar.gz
+    install -m644 /sources/mesa-original-wrap-hashbrown-0.14.1.tar.gz subprojects/packagecache/hashbrown-0.14.1.tar.gz
+    install -m644 /sources/mesa-original-wrap-indexmap-2.2.6.tar.gz subprojects/packagecache/indexmap-2.2.6.tar.gz
+    install -m644 /sources/mesa-original-wrap-libc-0.2.171.tar.gz subprojects/packagecache/libc-0.2.171.tar.gz
+    install -m644 /sources/mesa-original-wrap-log-0.4.27.tar.gz subprojects/packagecache/log-0.4.27.tar.gz
+    install -m644 /sources/mesa-original-wrap-once_cell-1.8.0.tar.gz subprojects/packagecache/once_cell-1.8.0.tar.gz
+    install -m644 /sources/mesa-original-wrap-paste-1.0.14.tar.gz subprojects/packagecache/paste-1.0.14.tar.gz
+    install -m644 /sources/mesa-original-wrap-pest-2.8.0.tar.gz subprojects/packagecache/pest-2.8.0.tar.gz
+    install -m644 /sources/mesa-original-wrap-pest_derive-2.8.0.tar.gz subprojects/packagecache/pest_derive-2.8.0.tar.gz
+    install -m644 /sources/mesa-original-wrap-pest_generator-2.8.0.tar.gz subprojects/packagecache/pest_generator-2.8.0.tar.gz
+    install -m644 /sources/mesa-original-wrap-pest_meta-2.8.0.tar.gz subprojects/packagecache/pest_meta-2.8.0.tar.gz
+    install -m644 /sources/mesa-original-wrap-proc-macro2-1.0.86.tar.gz subprojects/packagecache/proc-macro2-1.0.86.tar.gz
+    install -m644 /sources/mesa-original-wrap-quote-1.0.35.tar.gz subprojects/packagecache/quote-1.0.35.tar.gz
+    install -m644 /sources/mesa-original-wrap-remain-0.2.12.tar.gz subprojects/packagecache/remain-0.2.12.tar.gz
+    install -m644 /sources/mesa-original-wrap-roxmltree-0.20.0.tar.gz subprojects/packagecache/roxmltree-0.20.0.tar.gz
+    install -m644 /sources/mesa-original-wrap-rustc-hash-2.1.1.tar.gz subprojects/packagecache/rustc-hash-2.1.1.tar.gz
+    install -m644 /sources/mesa-original-wrap-rustix-1.1.2.tar.gz subprojects/packagecache/rustix-1.1.2.tar.gz
+    install -m644 /sources/mesa-original-wrap-syn-2.0.87.tar.gz subprojects/packagecache/syn-2.0.87.tar.gz
+    install -m644 /sources/mesa-original-wrap-thiserror-2.0.11.tar.gz subprojects/packagecache/thiserror-2.0.11.tar.gz
+    install -m644 /sources/mesa-original-wrap-thiserror-impl-2.0.11.tar.gz subprojects/packagecache/thiserror-impl-2.0.11.tar.gz
+    install -m644 /sources/mesa-original-wrap-ucd-trie-0.1.6.tar.gz subprojects/packagecache/ucd-trie-0.1.6.tar.gz
+    install -m644 /sources/mesa-original-wrap-unicode-ident-1.0.12.tar.gz subprojects/packagecache/unicode-ident-1.0.12.tar.gz
+    install -m644 /sources/mesa-original-wrap-windows-link-0.2.0.tar.gz subprojects/packagecache/windows-link-0.2.0.tar.gz
+    install -m644 /sources/mesa-original-wrap-windows-sys-0.61.1.tar.gz subprojects/packagecache/windows-sys-0.61.1.tar.gz
+    install -m644 /sources/mesa-original-wrap-zerocopy-0.8.13.tar.gz subprojects/packagecache/zerocopy-0.8.13.tar.gz
+    install -m644 /sources/mesa-original-wrap-zerocopy-derive-0.8.13.tar.gz subprojects/packagecache/zerocopy-derive-0.8.13.tar.gz
+    run_builder env http_proxy=http://127.0.0.1:9 https_proxy=http://127.0.0.1:9 HTTP_PROXY=http://127.0.0.1:9 HTTPS_PROXY=http://127.0.0.1:9 ALL_PROXY=http://127.0.0.1:9 NO_PROXY= no_proxy= meson subprojects download --sourcedir "$build" -j2 Vulkan-Profiles bitflags-2-rs cfg-if-1-rs equivalent-1-rs errno-0.3-rs hashbrown-0.14-rs indexmap-2-rs libc-0.2-rs log-0.4-rs once_cell-1-rs paste-1-rs pest-2-rs pest_derive-2-rs pest_generator-2-rs pest_meta-2-rs proc-macro2-1-rs quote-1-rs remain-0.2-rs roxmltree-0.20-rs rustc-hash-2-rs rustix-1-rs syn-2-rs thiserror-2-rs thiserror-impl-2-rs ucd-trie-0.1-rs unicode-ident-1-rs windows-link-0.2-rs windows-sys-0.6-rs zerocopy-0.8-rs zerocopy-derive-0.8-rs > "/build/evidence/original-subproject-preparation.log" 2>&1
+    export XORG_PREFIX=/usr
+    # Exact book selection plus a prefilled original-source-only cache and no downloads.
+    run_builder meson setup build --prefix="$XORG_PREFIX" --buildtype=release -D platforms=x11,wayland -D gallium-drivers=auto -D vulkan-drivers=auto -D valgrind=disabled -D video-codecs=all -D libunwind=disabled --wrap-mode=nodownload
+    run_builder ninja -C build -j "$CPS_BUILD_JOBS"
+    cp build/meson-info/intro-buildoptions.json "/build/evidence/production-buildoptions.json"
+    # The full original book test configuration/target, with bounded worker count.
+    run_builder meson configure build -D build-tests=true
+    run_builder ninja -C build -j "$CPS_BUILD_JOBS"
+    run_builder meson introspect --tests build > "/build/evidence/meson-declared-tests.json"
+    status=0
+    run_test ninja -C build test || status=$?
+    printf '%s\\n' "$status" > "/build/evidence/upstream-exit-status.txt"
+    for item in testlog.json testlog.txt testlog.junit.xml;do
+     [[ ! -f build/meson-logs/$item ]] || cp "build/meson-logs/$item" "/build/evidence/"
+    done
+    cp build/meson-info/intro-buildoptions.json "/build/evidence/testing-buildoptions.json"
+    cp build/meson-info/intro-dependencies.json "/build/evidence/configured-dependencies.json"
+    test "$status" -eq 0
+    DESTDIR="$DESTDIR" ninja -C build install
+    install -dm755 "$DESTDIR/usr/share/doc/mesa-26.1.7"
+    cp -a docs/. "$DESTDIR/usr/share/doc/mesa-26.1.7/"
+    # TODO(import): needs an input that existed only in the canopa-linux VM
+    python3 -B /canopa/inputs/preserve-mesa-original-licenses.py "$build" "$DESTDIR"
+    find "$DESTDIR" -name '*.la' -delete
+    # TODO(import): changes accounts or ownership on the build host; CPS builds
+    # run unprivileged, and manifests name owners (docs/accounts.md).
+    chown -hR 0:0 "$DESTDIR"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

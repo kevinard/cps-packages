@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/python-meson-python" publisher="canopa" summary="meson-python from BLFS 13.1-systemd" license="NOASSERTION" homepage="https://www.linuxfromscratch.org/blfs/" {
+    collect "usr/**"
+}

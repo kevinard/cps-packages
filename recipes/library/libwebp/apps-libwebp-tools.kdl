@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/libwebp-tools" publisher="canopa" summary="WebP image encoder, decoder, mux and metadata libraries (tools)" license="LicenseRef-libwebp-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libwebp.html#libwebp" {
+    require "system/glibc"
+    require "library/libwebp" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+}

@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/python-pyproject-hooks" publisher="canopa" summary="PEP 517 build-backend hook subprocess interface" license="MIT" homepage="https://github.com/pypa/pyproject-hooks" {
+    require "library/python"
+    require "devel/python"
+    collect "usr/**"
+}

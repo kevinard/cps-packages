@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "devel/cargo-c" publisher="canopa" summary="Cargo C ABI library builder and installer" license="LicenseRef-cargo-c-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/cargo-c.html#cargo-c" {
+    require "system/glibc"
+    require "devel/pkgconf"
+    require "library/pkgconf"
+    require "devel/rust"
+    collect "usr/**"
+}

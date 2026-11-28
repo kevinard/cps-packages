@@ -1,0 +1,104 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/graphite2 1.3.14-1 (BLFS 13.1-systemd,
+// batch image-document-foundation). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/graphite2.html#graphite2
+build architecture="x86_64" epoch=1585709593 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "devel/cmake"
+    }
+    version "1.3.14-1" upstream-version="1.3.14"
+    manifest "package.kdl" sha256="cbe47c3d461ffd2fed407053d79b8cd924548d99f7f937c2f94ffa6bc6ed2400"
+    manifest "apps-graphite2.kdl" sha256="da2b44f229de832c1afb9f52f4c152a79632eabb389029e94b7a44682f273ae2"
+    source "graphite2-1.3.14.tgz" size=6630061 sha256="f99d1c13aa5fa296898a181dff9b82fb25f6cc0933dbaa7a475d8109bd54209d" {
+        url "https://github.com/silnrsi/graphite/releases/download/1.3.14/graphite2-1.3.14.tgz"
+    }
+    source "fonttools-4.68.0.tar.gz" size=3848583 sha256="73294e233070f71e2b3653b6bd8564af676d57f26d075761fb06d1ab2e4a7a5d" {
+        url "https://files.pythonhosted.org/packages/0c/b5/672312ae80ce8b8eb9779c56052a24c8f36652aa7293a1a420553bcf03e5/fonttools-4.68.0.tar.gz"
+    }
+    script """
+    set -o pipefail
+    mkdir -p /build/evidence
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/graphite2.html#graphite2
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    pkg_source fonttools-4.68.0.tar.gz
+    build=/build/graphite2
+    mkdir -p "$build"
+    tar -xf /sources/graphite2-1.3.14.tgz -C "$build" --strip-components=1
+    cd "$build"
+    # Apply the book CMake4/GCC15 fixes; retain all comparator tests.
+    sed -i '/cmake_policy(SET CMP0012 NEW)/d' CMakeLists.txt
+    sed -i 's/PythonInterp/Python3/' CMakeLists.txt
+    find . -name CMakeLists.txt -exec sed -i 's/VERSION 2.8.0 FATAL_ERROR/VERSION 4.0.0/' {} +
+    sed -i '/Font.h/i #include <cstdint>' tests/featuremap/featuremaptest.cpp
+    # FindPython3 changed the variable namespace. Bridge it for the unchanged ctypes tests.
+    python3 - <<'BRIDGE'
+    from pathlib import Path
+    p=Path('CMakeLists.txt');s=p.read_text();old='find_package(Python3 3.6)';assert s.count(old)==1
+    s=s.replace(old,old+'\\nset(PYTHONINTERP_FOUND ${Python3_Interpreter_FOUND})\\nset(PYTHON_EXECUTABLE ${Python3_EXECUTABLE})\\nset(PYTHON_VERSION_MAJOR ${Python3_VERSION_MAJOR})\\nset(PYTHON_VERSION_MINOR ${Python3_VERSION_MINOR})')
+    start=s.index('        EXEC_PROGRAM(');end=s.index('            OUTPUT_VARIABLE PYTHON_SIZEOF_VOID_P)',start)+len('            OUTPUT_VARIABLE PYTHON_SIZEOF_VOID_P)')
+    s=s[:start]+'        execute_process(COMMAND "${PYTHON_EXECUTABLE}" -c "import ctypes; print(ctypes.sizeof(ctypes.c_void_p))" OUTPUT_VARIABLE PYTHON_SIZEOF_VOID_P OUTPUT_STRIP_TRAILING_WHITESPACE)'+s[end:]
+    p.write_text(s)
+    BRIDGE
+    venv=/home/builder/canopa-graphite-test-venv
+    test ! -e "$venv"
+    install -dm755 -o builder -g builder /home/builder/canopa-graphite-test-source
+    tar -xf /sources/fonttools-4.68.0.tar.gz -C /home/builder/canopa-graphite-test-source --strip-components=1
+    bash -c '/usr/bin/python3 -m venv --system-site-packages /home/builder/canopa-graphite-test-venv; /home/builder/canopa-graphite-test-venv/bin/pip install --no-index --no-deps --no-build-isolation /home/builder/canopa-graphite-test-source'
+    "$venv/bin/python3" -c 'import fontTools; print(fontTools.__version__)' > "/build/evidence/private-fonttools-version.txt"
+    mkdir build
+    cd build
+    cmake -D CMAKE_INSTALL_PREFIX=/usr -D Python3_EXECUTABLE="$venv/bin/python3" ..
+    make
+    ctest --show-only=json-v1 > "/build/evidence/ctest-declared.json"
+    python3 - "/build/evidence/ctest-declared.json" <<'ACCOUNT'
+    import json,sys
+    r=json.load(open(sys.argv[1]));names=[t['name'] for t in r['tests']]
+    assert len(names)==len(set(names)) and 'nametabletest' in names
+    for prefix in ['padaukcmp1','chariscmp1','chariscmp2','annacmp1','schercmp1','awamicmp1','awamicmp2']:
+     assert any(n.startswith(prefix) for n in names),prefix
+    assert all(any('fnttxtrender' in str(t.get('command',[])) for t in r['tests'] if t['name']==prefix) for prefix in ['padaukcmp1','chariscmp1','chariscmp2','annacmp1','schercmp1','awamicmp1','awamicmp2'])
+    print('All configured Graphite2 comparator and ctypes tests retained:',len(names))
+    ACCOUNT
+    status=0
+    run_test env CTEST_OUTPUT_ON_FAILURE=1 make test || status=$?
+    cp Testing/Temporary/LastTest.log "/build/evidence/ctest-full.log"
+    python3 - "$status" "/build/evidence" <<'RESULT'
+    import json,sys
+    from pathlib import Path
+    status=int(sys.argv[1]);out=Path(sys.argv[2]);declared=json.loads((out/'ctest-declared.json').read_text())['tests'];p=Path('Testing/Temporary/LastTestsFailed.log');failed=[l.partition(':')[2] for l in p.read_text().splitlines() if l] if p.exists() else []
+    assert status in (0,2) and set(failed)<= {'nametabletest'} and ((status==0)==(not failed)),(status,failed)
+    r={'package':'system/graphite2','version':'1.3.14-1','upstream_exit_status':status,'failed_tests':failed,'book_expected_failures':['nametabletest'],'expected_tests':len(declared),'declared_tests':[t['name'] for t in declared]}
+    (out/'upstream-result.json').write_text(json.dumps(r,indent=2)+'\\n')
+    print('Graphite2 unchanged full target complete:',len(declared),'tests, documented failures:',failed)
+    RESULT
+    make DESTDIR="$DESTDIR" install
+    cd "$build"
+    for license in LICENSE LICENSES LICENSE.* LICENCE LICENCE.* COPYING COPYING.* Copyright COPYRIGHT COPYRIGHT.*; do
+     [[ -f "$license" ]] || continue
+     install -Dm644 "$license" "$DESTDIR/usr/share/licenses/graphite2/${license##*/}"
+    done
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

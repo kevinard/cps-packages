@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/perl-net-ssleay" publisher="canopa" summary="Perl Net::SSLeay module" license="Artistic-2.0" homepage="https://metacpan.org/release/Net-SSLeay" {
+    require "devel/perl"
+    dir "usr/lib/perl5/5.44/core_perl" mode="0755"
+    collect "usr/**"
+}

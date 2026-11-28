@@ -1,0 +1,11 @@
+schema-version 1 kind="package-manifest"
+package "library/libunwind" publisher="canopa" summary="Portable stack unwinding library" license="MIT" homepage="https://www.nongnu.org/libunwind/" {
+    require "system/glibc"
+    require "system/bash"
+    require "library/binutils"
+    require "devel/binutils"
+    require "system/coreutils"
+    require "system/gawk"
+    require "system/grep"
+    collect "usr/**"
+}

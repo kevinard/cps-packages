@@ -1,0 +1,52 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/pax 20240817-1 (BLFS 13.1-systemd,
+// batch device-archive-foundation). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/pax.html#pax
+build architecture="x86_64" epoch=1723940261 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+    }
+    version "20240817-1" upstream-version="20240817"
+    manifest "package.kdl" sha256="8ce850a2d3c9f5c7a47566113f928a0aaf5becc2fdbc56f242d061ed2dfb6cb7"
+    source "paxmirabilis-20240817.tgz" size=180663 sha256="e955d5d3af97aede0a3f463a9a59b83e8d1083aaf142eb6f388c549a7d182e6b" {
+        url "https://ftp.osuosl.org/pub/blfs/conglomeration/pax/paxmirabilis-20240817.tgz"
+    }
+    source "pax-20240817-upstream-license-notices.txt" size=49196 sha256="b54c67075a57cc33c4d3a760c1e241951d5460e547ed99a9e8abf9f4a7290dcf"
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/pax.html#pax
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/pax
+    mkdir -p "$build"
+    tar -xf /sources/paxmirabilis-20240817.tgz -C "$build" --strip-components=1
+    cd "$build"
+    bash Build.sh
+    install -Dm755 pax "$DESTDIR/usr/bin/pax"
+    install -Dm644 pax.1 "$DESTDIR/usr/share/man/man1/pax.1"
+    # Test note from canopa-linux: No upstream executable suite is supplied according to the book; installed functional acceptance is separate.
+    install -Dm644 /sources/pax-20240817-upstream-license-notices.txt "$DESTDIR/usr/share/licenses/pax/upstream-license-notices.txt"
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

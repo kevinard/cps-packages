@@ -1,0 +1,12 @@
+schema-version 1 kind="package-manifest"
+package "library/graphviz" publisher="canopa" summary="Graph layout tools and Cairo/Pango rendering plugins (library)" license="LicenseRef-graphviz-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/graphviz.html#graphviz" {
+    require "library/python"
+    require "library/libxext"
+    require "library/libpng"
+    require "library/fontconfig"
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/graphviz/**"
+    collect "usr/share/licenses/**"
+    collect "usr/share/man/man3/**"
+}

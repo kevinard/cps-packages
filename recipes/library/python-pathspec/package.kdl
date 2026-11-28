@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/python-pathspec" publisher="canopa" summary="Gitignore-style path pattern matching" license="MPL-2.0" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/python-dependencies.html#pathspec" {
+    require "library/python"
+    require "devel/python"
+    collect "usr/**"
+}

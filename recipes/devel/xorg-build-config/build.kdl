@@ -1,0 +1,100 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/xorg-build-config 13.1-1 (BLFS 13.1-systemd,
+// batch shell-xorg-guidance). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/xorg7.html
+build architecture="x86_64" epoch=1788395264 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "system/blfs-shell-config"
+        package "system/sudo"
+        package "apps/zsh"
+    }
+    version "13.1-1" upstream-version="13.1"
+    manifest "package.kdl" sha256="69a329ffed5f3234d14bcda4a6f580701c4eda14cbf3bfab4b97714353043aa6"
+    source "blfs-book-13.1-systemd-html.tar.xz" size=971352 sha256="7d4ad7b67133c2c1c18f41ba2d89a1803dc554ffb18c6833a0068104bd445dab" {
+        url "https://www.linuxfromscratch.org/blfs/downloads/13.1-systemd/blfs-book-13.1-systemd-html.tar.xz"
+    }
+    script """
+    set -o pipefail
+    mkdir -p /build/evidence
+    # BLFS13.1 configuration instructions; source-bound, with admin-editable files.
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/xorg-build-config
+    mkdir -p "$build"
+    tar -xf /sources/blfs-book-13.1-systemd-html.tar.xz -C "$build" postlfs/profile.html x/xorg7.html mit.html
+    cd "$build"
+    python3 - "$DESTDIR" xorg-build-config <<'CONFIG_SOURCE'
+    from pathlib import Path
+    from html.parser import HTMLParser
+    import hashlib,json,re,sys
+    root=Path(sys.argv[1]);name=sys.argv[2]
+    class Book(HTMLParser):
+     def __init__(self):super().__init__();self.pre=0;self.p=0;self.pretext='';self.ptext='';self.blocks=[];self.paragraphs=[]
+     def handle_starttag(self,tag,attrs):
+      if tag=='pre':self.pre+=1;self.pretext=''
+      if tag=='p':self.p+=1;self.ptext=''
+     def handle_endtag(self,tag):
+      if tag=='pre':self.pre-=1;self.blocks.append(self.pretext.strip('\\n'))
+      if tag=='p':self.p-=1;self.paragraphs.append(' '.join(self.ptext.split()))
+     def handle_data(self,data):
+      if self.pre:self.pretext+=data
+      if self.p:self.ptext+=data
+
+    def parse(path):
+     p=Book();p.feed(Path(path).read_text());return p
+
+    def put(target,data,mode=0o644):
+     p=root/target.lstrip('/');p.parent.mkdir(parents=True,exist_ok=True);p.write_text(data);p.chmod(mode)
+
+    def license_notice(p):
+     i=next(i for i,s in enumerate(p.paragraphs[:-3]) if s.startswith('Copyright') and p.paragraphs[i+1].startswith('Permission is hereby granted, free of charge'))
+     records=p.paragraphs[i:i+4];assert 'THE SOFTWARE IS PROVIDED "AS IS"' in records[-1];return '\\n\\n'.join(records)+'\\n'
+
+    put('/usr/share/licenses/'+name+'/BLFS-MIT',license_notice(parse('mit.html')))
+    if name=='blfs-shell-config':
+     p=parse('postlfs/profile.html');records={}
+     for block in p.blocks:
+      match=re.fullmatch(r'cat > (\\S+) << "EOF"\\n(.*?)\\nEOF',block,re.S)
+      if not match:continue
+      target=match[1];target='/etc/skel/'+target[2:] if target.startswith('~/') else target
+      put(target,match[2]+'\\n');records[target]=hashlib.sha256((match[2]+'\\n').encode()).hexdigest()
+     assert set(records)=={'/etc/profile','/etc/bashrc','/etc/profile.d/extrapaths.sh','/etc/profile.d/readline.sh','/etc/profile.d/umask.sh','/etc/profile.d/i18n.sh','/etc/skel/.bash_profile','/etc/skel/.profile','/etc/skel/.bashrc','/etc/skel/.bash_logout'},set(records)
+     p=parse('LFS-BOOK-13.1-NOCHUNKS.html');blocks=[b for b in p.blocks if b.startswith('cat > /etc/inputrc << "EOF"')];assert len(blocks)==1
+     match=re.fullmatch(r'cat > /etc/inputrc << "EOF"\\n(.*?)\\nEOF',blocks[0],re.S);assert match;put('/etc/inputrc',match[1]+'\\n');records['/etc/inputrc']=hashlib.sha256((match[1]+'\\n').encode()).hexdigest()
+     put('/etc/locale.conf','LANG=en_US.UTF-8\\n')
+     put('/usr/share/licenses/'+name+'/LFS-MIT',license_notice(p))
+    else:
+     assert name=='xorg-build-config'
+     p=parse('x/xorg7.html');assert any('cat > /etc/profile.d/xorg.sh << EOF' in s for s in p.blocks)
+     put('/etc/profile.d/xorg.sh','XORG_PREFIX="/usr"\\nXORG_CONFIG="--prefix=$XORG_PREFIX --sysconfdir=/etc --localstatedir=/var --disable-static"\\nexport XORG_PREFIX XORG_CONFIG\\n')
+     block=next(b for b in p.blocks if b.startswith('cat > /etc/sudoers.d/xorg << EOF'))
+     match=re.fullmatch(r'cat > /etc/sudoers.d/xorg << EOF\\n(.*?)\\nEOF',block,re.S);assert match;put('/etc/sudoers.d/xorg',match[1]+'\\n',0o440)
+     records={str(p.relative_to(root)):hashlib.sha256(p.read_bytes()).hexdigest() for p in (root/'etc').rglob('*') if p.is_file()}
+    Path('original-configuration-source-guards.json').write_text(json.dumps(records,indent=2)+'\\n')
+    print('Extracted and guarded original configuration instructions:',len(records))
+
+    CONFIG_SOURCE
+    cp original-configuration-source-guards.json "/build/evidence/"
+    bash -n "$DESTDIR/etc/profile.d/xorg.sh"
+    visudo -cf "$DESTDIR/etc/sudoers.d/xorg"
+    # Test note from canopa-linux: Configuration extracted from original book sources; no upstream executable suite exists. Native and composed login-shell/profile/sudo tests are mandatory.
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

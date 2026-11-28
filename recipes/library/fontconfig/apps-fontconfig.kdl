@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/fontconfig" publisher="canopa" summary="Font discovery, configuration and cache library (tools)" license="MIT" homepage="https://www.freedesktop.org/wiki/Software/fontconfig/" {
+    require "system/glibc"
+    require "library/fontconfig" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/man1/**"
+}

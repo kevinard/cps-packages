@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/at-spi2-core" publisher="canopa" summary="at-spi2-core from BLFS 13.1-systemd" license="NOASSERTION" homepage="https://www.linuxfromscratch.org/blfs/" {
+    require "system/glibc"
+    collect "usr/share/gir-1.0/**" facet="devel"
+    collect "etc/**"
+    collect "usr/**"
+}

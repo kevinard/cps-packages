@@ -1,0 +1,16 @@
+schema-version 1 kind="package-manifest"
+package "system/sg3-utils" publisher="canopa" summary="SCSI command utilities and sense-data library (tools)" license="BSD-2-Clause AND GPL-2.0-or-later" homepage="https://sg.danny.cz/sg/sg3_utils.html" {
+    require "system/glibc"
+    require "system/bash"
+    require "system/coreutils"
+    require "system/sed"
+    require "system/grep"
+    require "system/gawk"
+    require "system/findutils"
+    require "system/kmod"
+    require "system/util-linux"
+    require "system/procps-ng"
+    require "library/sg3-utils" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+}

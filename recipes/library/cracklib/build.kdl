@@ -1,0 +1,72 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/cracklib 2.10.3-1 (BLFS 13.1-systemd,
+// batch security-tools). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/cracklib.html#cracklib
+build architecture="x86_64" epoch=1734971319 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/zlib"
+    }
+    version "2.10.3-1" upstream-version="2.10.3"
+    manifest "package.kdl" sha256="f570744b79f9360a3b9745e03cd3d5acb25aadfe70eb5cbd04aa3c96d3c2e1bb"
+    manifest "system-cracklib.kdl" sha256="1ce250daeea931bba31c299537fa67b664962feed16b77c6df81005b5524058b"
+    source "cracklib-2.10.3.tar.xz" size=466704 sha256="1d1b83676b5673051b9373e1ca0db81c1fa88faf9a195a3c1af984fd9c250d66" {
+        url "https://github.com/cracklib/cracklib/releases/download/v2.10.3/cracklib-2.10.3.tar.xz"
+    }
+    source "cracklib-words-2.10.3.xz" size=4157220 sha256="b3d1e0e0ae9bc7ffed65c0042d7c68bdb903368aa6b918f94572453c6ea874dc" {
+        url "https://github.com/cracklib/cracklib/releases/download/v2.10.3/cracklib-words-2.10.3.xz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/cracklib.html#cracklib
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/cracklib
+    mkdir -p "$build"
+    tar -xf /sources/cracklib-2.10.3.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    ./configure --prefix=/usr --disable-static --with-default-dict=/usr/lib/cracklib/pw_dict
+    make
+    make DESTDIR="$DESTDIR" install
+    install -dm755 "$DESTDIR/usr/share/dict" "$DESTDIR/usr/lib/cracklib"
+    xzcat /sources/cracklib-words-2.10.3.xz > "$DESTDIR/usr/share/dict/cracklib-words"
+    ln -s cracklib-words "$DESTDIR/usr/share/dict/words"
+    # Hostname additions are per-machine provisioning, not signed source payloads.
+    : > "$DESTDIR/usr/share/dict/cracklib-extra-words"
+    # TODO(import): installs into the build root, which is read-only in CPS;
+    # build the bootstrap half as its own recipe or point the build at $DESTDIR.
+    cp -a "$DESTDIR"/. /
+    create-cracklib-dict --output "$DESTDIR/usr/lib/cracklib/pw_dict" "$DESTDIR/usr/share/dict/cracklib-words" "$DESTDIR/usr/share/dict/cracklib-extra-words"
+    # TODO(import): writes into the build root, which is read-only in CPS;
+    # provide this file from a package in the toolchain or point the build at it.
+    cp -a "$DESTDIR/usr/lib/cracklib"/. /usr/lib/cracklib/
+    run_test make test
+    run_test python3 -c 'import cracklib; cracklib.test()'
+    for license in LICENSE LICENSE.* LICENCE COPYING COPYING.* Copyright COPYRIGHT; do
+     [[ -f "$license" ]] || continue
+     install -Dm644 "$license" "$DESTDIR/usr/share/licenses/cracklib/${license##*/}"
+    done
+    find "$DESTDIR" -name '*.la' -delete
+    # The CPS trigger owns derived dictionaries; retain source word lists and local additions.
+    rm -f "$DESTDIR/usr/lib/cracklib/pw_dict.hwm" "$DESTDIR/usr/lib/cracklib/pw_dict.pwd" "$DESTDIR/usr/lib/cracklib/pw_dict.pwi"
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

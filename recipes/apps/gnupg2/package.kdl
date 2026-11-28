@@ -1,0 +1,13 @@
+schema-version 1 kind="package-manifest"
+package "apps/gnupg2" publisher="canopa" summary="OpenPGP and S/MIME encryption and signing tools" license="GPL-3.0-or-later AND LGPL-2.1-or-later" homepage="https://www.gnupg.org/" {
+    require "system/glibc"
+    require "system/bash"
+    require "system/coreutils"
+    require "system/findutils"
+    require "system/gawk"
+    require "system/grep"
+    require "system/sed"
+    require "system/shadow"
+    require "apps/pinentry"
+    collect "usr/**"
+}

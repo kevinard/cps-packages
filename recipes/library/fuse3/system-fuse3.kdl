@@ -1,0 +1,10 @@
+schema-version 1 kind="package-manifest"
+package "system/fuse3" publisher="canopa" summary="Filesystem in userspace library and mount helpers (tools)" license="LGPL-2.1-only AND GPL-2.0-only" homepage="https://github.com/libfuse/libfuse" {
+    require "system/glibc"
+    require "system/util-linux"
+    require "library/fuse3" version="={version}"
+    file "usr/bin/fusermount3" mode="4755"
+    collect "etc/**"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+}

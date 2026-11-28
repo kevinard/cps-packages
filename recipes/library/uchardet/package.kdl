@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "library/uchardet" publisher="canopa" summary="Character encoding detection library (library)" license="MPL-1.1 OR GPL-2.0-or-later OR LGPL-2.1-or-later" homepage="https://www.freedesktop.org/wiki/Software/uchardet/" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+}

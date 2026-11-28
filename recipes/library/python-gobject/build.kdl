@@ -1,0 +1,109 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/pygobject3 3.56.3-1 (BLFS 13.1-systemd,
+// batch desktop-accessibility-foundation). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/python-modules.html#pygobject3
+build architecture="x86_64" epoch=1778271032 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/blfs"
+        package "library/cairo"
+        package "apps/cairo"
+        package "library/glib"
+        package "apps/glib"
+        package "library/libffi"
+        package "library/pkgconf"
+        package "library/python-cairo"
+        package "library/python-pytest"
+        package "apps/xauth"
+        package "apps/xorg-server"
+    }
+    version "3.56.3-1" upstream-version="3.56.3"
+    manifest "package.kdl" sha256="71407791a2f50cffcc2d47cf6c7c4225b1b1926c813d79cceb9fc637a4f34cfb"
+    source "pygobject-3.56.3.tar.gz" size=1411853 sha256="12760e4a0e3d04b6eb95e06f7a27e362c826d567ea613373a92c003b6c70d2d6" {
+        url "https://download.gnome.org/sources/pygobject/3.56/pygobject-3.56.3.tar.gz"
+    }
+    source "blfs-pythoncapi-compat-22811c3f0e69908894d2bd724f572b32667f2141.tar.gz" size=52364 sha256="0010aabaa1c3d20f786999088823f18f4fb7ab14d8d676849e3610da67c1afa7" {
+        url "https://github.com/python/pythoncapi-compat.git"
+    }
+    source "blfs-gobject-introspection-tests-53e6bc978d5011f22d0a27cca49a94b19816ca7d.tar.gz" size=111743 sha256="8de3bf8fcc118e797faea29450dbdcc5daf2d26ee37f3e1af2b3669543e117d6" {
+        url "https://gitlab.gnome.org/GNOME/gobject-introspection-tests.git"
+    }
+    source "0001-pygobject-3-56-3-6e0357b96e618eef1a1cce3b8052e39ad6cad378-context-query.patch" size=961 sha256="1e40196b508c8f7540d7d29f24b38ce5dc6423736cd323fd3b2796d4cacacec7"
+    script """
+    set -o pipefail
+    mkdir -p /build/evidence
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_build() { "$@"; }
+    run_test() { "$@"; }
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    ulimit -c 0
+    cd /sources
+    context_query_patch=0001-pygobject-3-56-3-6e0357b96e618eef1a1cce3b8052e39ad6cad378-context-query.patch
+    build=/build/pygobject3
+    mkdir -p "$build"
+    tar -xf /sources/pygobject-3.56.3.tar.gz -C "$build" --strip-components=1
+    mkdir -p "$build/subprojects/pythoncapi-compat"
+    tar -xf /sources/blfs-pythoncapi-compat-22811c3f0e69908894d2bd724f572b32667f2141.tar.gz -C "$build/subprojects/pythoncapi-compat" --strip-components=1
+    mkdir -p "$build/subprojects/gobject-introspection-tests"
+    tar -xf /sources/blfs-gobject-introspection-tests-53e6bc978d5011f22d0a27cca49a94b19816ca7d.tar.gz -C "$build/subprojects/gobject-introspection-tests" --strip-components=1
+    cd "$build"
+    patch_evidence="/build/evidence/glib-context-query-test-patch.log"
+    patch --batch --fuzz=0 --no-backup-if-mismatch -Np1 -i "/sources/$context_query_patch" > "$patch_evidence"
+    mv -v tests/test_gdbus.py{,.nouse}         &&
+    mv -v tests/test_overrides_gtk.py{,.nouse}
+    # TODO(import): needs an input that existed only in the canopa-linux VM
+    export CANOPA_DESKTOP_TEST_PREFIX=/canopa/bootstrap/desktop-accessibility-tests
+    # TODO(import): needs an input that existed only in the canopa-linux VM
+    private_python=$(python3 -c 'import sysconfig; print(sysconfig.get_path("purelib", vars={"base":"/canopa/bootstrap/desktop-accessibility-tests/python","platbase":"/canopa/bootstrap/desktop-accessibility-tests/python"}))')
+    # TODO(import): needs an input that existed only in the canopa-linux VM
+    export PYTHONPATH="/canopa/inputs:$private_python${PYTHONPATH:+:$PYTHONPATH}"
+    export PYTEST_PLUGINS=desktop_original_pytest_observer
+    export CANOPA_ORIGINAL_PYTEST_EVIDENCE="$build/original-pytest-observations"
+    run_build mkdir -p "$CANOPA_ORIGINAL_PYTEST_EVIDENCE"
+    run_build mkdir build
+    cd build
+    run_build meson setup .. --prefix=/usr --buildtype=release --wrap-mode=nofallback
+    run_build ninja -j "$CPS_BUILD_JOBS"
+    meson introspect --tests > "/build/evidence/meson-declared-tests.json"
+    meson introspect --buildoptions > "/build/evidence/meson-build-options.json"
+    DESTDIR="$DESTDIR" ninja install
+    install -dm755 -o builder -g builder "/build/evidence/original-gui-suite"
+    status=0
+    # TODO(import): needs an input that existed only in the canopa-linux VM
+    run_test python3 -B /canopa/inputs/run-desktop-original-gui-suite.py "/build/evidence/original-gui-suite" -- dbus-run-session -- ninja test || status=$?
+    printf '%s\\n' "$status" > "/build/evidence/upstream-exit-status.txt"
+    for file in meson-logs/testlog.txt meson-logs/testlog.json; do
+     test ! -f "$file" || cp "$file" "/build/evidence/"
+    done
+    if test -d "$CANOPA_ORIGINAL_PYTEST_EVIDENCE"; then
+     tar -C "$CANOPA_ORIGINAL_PYTEST_EVIDENCE" -czf "/build/evidence/original-pytest-observations.tar.gz" .
+    fi
+    test "$status" -eq 0
+    cd "$build"
+    printf '%s\\n' '1e801a4a201f3eef27a89bf497f6e588330d5e6124397dc9f64bafdbeb46bf8c  tests/test_glib.py' \\
+     | sha256sum -c - >> "$patch_evidence"
+    patch --batch --fuzz=0 --no-backup-if-mismatch -Rp1 -i "/sources/$context_query_patch" >> "$patch_evidence"
+    # TODO(import): needs an input that existed only in the canopa-linux VM
+    python3 -B /canopa/inputs/install-desktop-original-notices.py pygobject3 "$build" "$DESTDIR" "/build/evidence/installed-notices.json"
+    find "$DESTDIR" -name '*.la' -delete
+    find "$DESTDIR" -type d -name __pycache__ -prune -exec rm -rf {} +
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

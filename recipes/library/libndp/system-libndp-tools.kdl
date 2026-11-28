@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "system/libndp-tools" publisher="canopa" summary="IPv6 neighbor discovery protocol library (tools)" license="LGPL-2.1-or-later" homepage="https://libndp.org/" {
+    require "system/glibc"
+    require "library/libndp" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/**"
+}

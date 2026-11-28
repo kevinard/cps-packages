@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "library/libmbim" publisher="canopa" summary="Mobile Broadband Interface Model protocol library and tools (library)" license="LGPL-2.1-or-later AND GPL-2.0-or-later" homepage="https://gitlab.freedesktop.org/mobile-broadband/libmbim" {
+    dir "usr/share/licenses/libmbim/LICENSES" mode="0775"
+    collect "usr/share/gir-1.0/**" facet="devel"
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/**"
+}

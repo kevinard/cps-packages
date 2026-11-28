@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/babl" publisher="canopa" summary="Color format and color space conversion library (tools)" license="LicenseRef-babl-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/babl.html#babl" {
+    require "system/glibc"
+    require "apps/glib"
+    require "library/babl" version="={version}"
+    collect "usr/bin/**"
+}

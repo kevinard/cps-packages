@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "library/libxxf86dga" publisher="canopa" summary="Xorg libxxf86dga library collection member" license="LicenseRef-Xorg-Notices" homepage="https://www.x.org/" {
+    require "devel/xorgproto"
+    collect "usr/**"
+}

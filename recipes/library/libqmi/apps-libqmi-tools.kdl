@@ -1,0 +1,11 @@
+schema-version 1 kind="package-manifest"
+package "apps/libqmi-tools" publisher="canopa" summary="QMI modem protocol library and command-line tools (tools)" license="LGPL-2.1-or-later AND GPL-2.0-or-later AND BSD-3-Clause" homepage="https://www.freedesktop.org/wiki/Software/libqmi/" {
+    require "system/glibc"
+    require "system/bash"
+    require "system/coreutils"
+    require "system/grep"
+    require "system/sed"
+    require "library/libqmi" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/libexec/**"
+}

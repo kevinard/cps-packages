@@ -1,0 +1,12 @@
+schema-version 1 kind="package-manifest"
+package "apps/desktop-file-utils" publisher="canopa" summary="Desktop entry validation and MIME association cache tools" license="GPL-2.0-or-later" homepage="https://www.freedesktop.org/wiki/Software/desktop-file-utils/" {
+    require "system/glibc"
+    dir "usr/share/applications" mode="0755"
+    file "usr/bin/update-desktop-database" mode="0755"
+    trigger "desktop-database" {
+        run "usr/bin/update-desktop-database" "usr/share/applications"
+        watch "usr/share/applications/*.desktop"
+        output "usr/share/applications/mimeinfo.cache"
+    }
+    collect "usr/**"
+}

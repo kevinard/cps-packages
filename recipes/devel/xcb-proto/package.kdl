@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "devel/xcb-proto" publisher="canopa" summary="XCB XML protocol definitions and Python generators" license="MIT" homepage="https://xcb.freedesktop.org/" {
+    require "library/python"
+    require "devel/python"
+    collect "usr/**"
+}
