@@ -76,7 +76,13 @@ that package's recipe. The driver reports a stale recipe and fails it; with
 `--bump-stale` it increases the recipe's revision in `recipes/` and
 rebuilds it, and the bumps are then committed like any other rebuild. A fix
 during stage 2 thus rebuilds its dependents in stage 2 before the check
-compares them.
+compares them. A new version of a package that the recipe builds, or that
+a recipe following it builds, does not count. Such a package reaches the
+toolchain only through a bootstrap request, and rebuilding the recipe is
+what replaced it, so a bootstrap cycle such as `library/linux-pam` and
+`library/systemd` would otherwise rebuild forever. A fix to `devel/gcc`
+thus does not rebuild the recipes `devel/gcc` itself is built from;
+running the stages again does.
 
 ## Stage 0: the host seed
 
@@ -210,9 +216,8 @@ time. Bootstrap requests resolve to the package's earlier
 build in `canopa` itself, like Arch's `pam` and the `systemd-libs` already
 in its repository. A draft whose bootstrap request `canopa` cannot fill yet
 builds without it, as `library/libva` does before Mesa; once the package is
-published, the draft is stale and `--bump-stale` rebuilds it. Bootstrap requests resolve to the package's earlier
-build in `canopa` itself, like Arch's `pam` and the `systemd-libs` already
-in its repository. The recipes do not change. Building from scratch again
+published, the draft is stale and `--bump-stale` rebuilds it. The recipes
+do not change. Building from scratch again
 means running stages 0 to 2 and the check on a new host.
 
 ## What is left

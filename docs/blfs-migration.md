@@ -126,13 +126,14 @@ is used here. Every test input comes from the tree or from upstream:
   hypothesis (it builds with maturin, which the tree lacks) or virtualenv
   are skipped, as each recipe says; pytest's own tests skip them with a
   checked-in patch.
-- **pytest's build closure** (hatchling, iniconfig, pathspec, pluggy,
-  poetry-core, pygments, setuptools-scm, tomlkit, trove-classifiers, and
-  vcs-versioning) does not run its upstream tests, which need pytest. A
-  bootstrap request for pytest would break the cycle, but then a new build
-  of either side makes the other stale, so `--bump-stale` would rebuild
-  them in turn forever. canopa-linux's drafts never installed pytest for
-  these tests either.
+- **pytest's build closure** (iniconfig, pathspec, pluggy, pygments,
+  setuptools-scm, tomlkit, trove-classifiers, and vcs-versioning) requests
+  pytest with `bootstrap=#true`, and setuptools-scm requests
+  `library/python-build` the same way. The first build has neither and
+  skips the tests; once canopa publishes pytest, the recipe is stale and
+  `--bump-stale` rebuilds it with them (docs/bootstrap.md). poetry-core's
+  tests need virtualenv, and hatchling's sdist ships only downstream
+  tests that download packages, so neither runs tests.
 - **charset-normalizer and roman-numerals** build with the tree's
   setuptools and flit-core, newer than their caps (`<82.1`, `<4`): with
   `--no-build-isolation`, pip does not check build requirements.

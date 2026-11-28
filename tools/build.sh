@@ -302,7 +302,8 @@ build_one() {
     if $fresh; then
         local stale_flags=() reasons
         [[ $stage != self ]] || stale_flags=(--absent)
-        reasons=$(python3 "$top/tools/stage.py" stale "$bundle" "$publisher" "$dir/bundles" "${stale_flags[@]}")
+        reasons=$(python3 "$top/tools/stage.py" stale "$bundle" "$publisher" "$dir/bundles" \
+            "$order_file" "$recipe" "${stale_flags[@]}")
         if [[ -z $reasons ]]; then
             up_to_date+=("$dir_")
             return 0
@@ -451,8 +452,8 @@ run_stage() {
     order_file=$(mktemp "$dir/.recipe-order.XXXXXXXX")
     "$cps" recipe order --json "$work" > "$order_file"
     mapfile -t order < <(python3 "$top/tools/stage.py" plan "$order_file" "$work" "${scope[@]}" "${selected[@]}")
-    rm -f -- "$order_file"
-    ((${#order[@]})) || die "stage $stage has no recipes to build"
+    # build_one reads the order file for its stale checks.
+    ((${#order[@]})) || { rm -f -- "$order_file"; die "stage $stage has no recipes to build"; }
     built=() published=() up_to_date=() failed=() skipped=() identical=() different=()
     stale=() bumped=() without=()
     for recipe in "${order[@]}"; do
@@ -467,6 +468,7 @@ run_stage() {
             $keep_going || break
         fi
     done
+    rm -f -- "$order_file"
     printf '\nstage %s\n' "$stage"
     summary published: "${published[@]}"
     summary up-to-date: "${up_to_date[@]}"

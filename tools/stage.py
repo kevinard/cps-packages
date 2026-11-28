@@ -5,7 +5,7 @@ usage: tools/stage.py plan ORDER_JSON WORK [--all] [CATEGORY/NAME...]
        tools/stage.py attestation BUNDLE PUBLISHER [--complete]
        tools/stage.py compare BUNDLE STAGE2_BUNDLE
        tools/stage.py published BUNDLES
-       tools/stage.py stale BUNDLE PUBLISHER BUNDLES [--absent]
+       tools/stage.py stale BUNDLE PUBLISHER BUNDLES ORDER_JSON RECIPE [--absent]
        tools/stage.py bump RECIPE
 
 plan: print the recipes of `cps recipe order --json` output that a stage
@@ -28,10 +28,14 @@ subjects that differ.
 published: write BUNDLES/../published.tsv, the package versions that the
 published bundles under BUNDLES provide.
 
-stale: a published bundle is stale when its toolchain used a package from
-PUBLISHER at a version that the stage has since replaced, as after a fix
-to its producer. With --absent, a bootstrap request that was absent but is
-now published also makes it stale. Prints the reasons.
+stale: a published bundle of RECIPE (a recipe path of ORDER_JSON) is stale
+when its toolchain used a package from PUBLISHER at a version that the
+stage has since replaced, as after a fix to its producer. The packages of
+RECIPE and of the recipes that follow it, directly or not, do not count:
+they reach its toolchain only through a bootstrap request, and rebuilding
+RECIPE is what replaced them, so counting them would rebuild the cycle
+forever. With --absent, a bootstrap request that was absent but is now
+published also makes it stale. Prints the reasons.
 
 bump: increase the revision of RECIPE's version by one.
 """
@@ -144,14 +148,34 @@ def published(bundles):
     return []
 
 
-def stale(bundle, publisher, bundles, absent_too):
+def downstream(order_json, recipe):
+    """The packages of RECIPE and of the recipes that follow it, directly or not."""
+    order = json.loads(Path(order_json).read_text())
+    followers = {}
+    for entry in order:
+        for after in entry['after']:
+            followers.setdefault(after['recipe'], []).append(entry['recipe'])
+    packages = {entry['recipe']: entry['packages'] for entry in order}
+    if recipe not in packages:
+        sys.exit(f'{order_json}: no recipe {recipe}')
+    seen, pending = set(), [recipe]
+    while pending:
+        current = pending.pop()
+        if current not in seen:
+            seen.add(current)
+            pending.extend(followers.get(current, []))
+    return {package for current in seen for package in packages[current]}
+
+
+def stale(bundle, publisher, bundles, order_json, recipe, absent_too):
     table = Path(bundles).parent / 'published.tsv'
     versions = dict(line.split('\t') for line in table.read_text().splitlines()) if table.exists() else {}
     toolchain = statement(bundle)['predicate']['toolchain']
+    ignored = downstream(order_json, recipe)
     reasons = []
     for name, package in sorted(toolchain['package_manifests'].items()):
         now = versions.get(name)
-        if package['publisher'] == publisher and now and now != package['version']:
+        if package['publisher'] == publisher and name not in ignored and now and now != package['version']:
             reasons.append(f'built with {name} {package["version"]}, now {now}')
     if absent_too:
         for name in toolchain.get('absent_bootstrap_packages', []):
@@ -186,8 +210,8 @@ def main(argv):
         problems = compare(Path(args[0]), Path(args[1]))
     elif command == 'published' and len(args) == 1 and not flags:
         problems = published(args[0])
-    elif command == 'stale' and len(args) == 3 and flags <= {'--absent'}:
-        problems = stale(Path(args[0]), args[1], args[2], '--absent' in flags)
+    elif command == 'stale' and len(args) == 5 and flags <= {'--absent'}:
+        problems = stale(Path(args[0]), args[1], args[2], args[3], args[4], '--absent' in flags)
     elif command == 'bump' and len(args) == 1 and not flags:
         problems = bump(args[0])
     else:
