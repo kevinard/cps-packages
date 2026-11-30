@@ -25,8 +25,9 @@ the source package it will be replaced by. And images, which configure only
 
 The recipes, the seed, and `tools/build.sh` implement these stages. They
 first ran end to end on 2026-11-30: every staged recipe reproduced its
-stage-2 packages in the check. That run used a CPS build with the sandbox
-changes that [what is left](#what-is-left) names first.
+stage-2 packages in the check. The staged recipes' tests need the build
+sandbox of the pinned CPS: accounts and `/etc/hosts` for the `builder`
+user, and loopback IP and route netlink sockets.
 
 ## Running the stages
 
@@ -225,12 +226,7 @@ means running stages 0 to 2 and the check on a new host.
 
 ## What is left
 
-1. **Pin the CPS sandbox changes.** The staged recipes' tests need a build
-   sandbox with `/etc/passwd`, `/etc/group`, and `/etc/hosts` for the
-   `builder` user, loopback IP sockets, and route netlink sockets. CPS
-   gains these on its `build-sandbox-accounts` branch; land it on `main`
-   and bump `cps.pin` to it.
-2. **Official keys and a published seed.** Today every builder seeds
+1. **Official keys and a published seed.** Today every builder seeds
    locally. Once a project-signed `canopa` catalog exists, commit its digest
    and trust root pins and drop the all-zero convention.
 
