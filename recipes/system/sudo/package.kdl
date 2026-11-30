@@ -4,6 +4,7 @@ package "system/sudo" publisher="canopa" summary="Controlled execution of comman
     require "system/bash"
     require "system/coreutils"
     file "usr/bin/sudo" mode="4755"
+    file "usr/lib/tmpfiles.d/sudo.conf" mode="0644"
     tmpfiles "sudo.conf"
     collect "usr/**"
     collect "etc/**" preserve=#true

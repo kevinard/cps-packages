@@ -8,7 +8,7 @@ build architecture="x86_64" epoch=1780059382 {
         package "devel/python"
         package "library/python-setuptools"
     }
-    version "0.33-1" upstream-version="0.33"
+    version "0.33-2" upstream-version="0.33"
     manifest "package.kdl" sha256="9903cee27d93c24f8d6e8440ed15ae91121c044cea19387c0fe2c5ec62b84325"
     source "pyelftools-0.33.tar.gz" size=15068655 sha256="660d82dcbeb8e83d1702bd97f223f761625da06111c0cc988eac6b8ab0c1b61f" {
         url "https://files.pythonhosted.org/packages/a3/11/767522582afab1b884d277de0e6e011640cb9d7292a38694b4b1a1df1ae8/pyelftools-0.33.tar.gz"
@@ -24,7 +24,8 @@ build architecture="x86_64" epoch=1780059382 {
     python3 -m unittest discover -s test -p "test_*.py"
     pip3 wheel -w dist --no-cache-dir --no-build-isolation --no-deps $PWD
     
-    pip3 install --root="$DESTDIR" --no-compile --no-index --find-links dist pyelftools
+    # Install the built wheel even when the toolchain already has the package.
+    pip3 install --ignore-installed --no-deps --root="$DESTDIR" --no-compile --no-index --find-links dist pyelftools
     
     # LFS removes libtool archives and the generated shared Info index.
     find "$DESTDIR" -name '*.la' -delete

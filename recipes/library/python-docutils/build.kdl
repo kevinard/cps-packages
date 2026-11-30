@@ -8,7 +8,7 @@ build architecture="x86_64" epoch=1779902443 {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
     }
-    version "0.23-1" upstream-version="0.23"
+    version "0.23-2" upstream-version="0.23"
     manifest "package.kdl" sha256="6cb78a83a515c89318155b595c2a2be44814addc72af8c1fb045b7da6d429c9e"
     source "docutils-0.23.tar.gz" size=2303823 sha256="746f5060322511280a1e50eb76846ed6bf2342984b2ac04dc42caa1a8d78799e" {
         url "https://files.pythonhosted.org/packages/source/d/docutils/docutils-0.23.tar.gz"
@@ -26,7 +26,8 @@ build architecture="x86_64" epoch=1779902443 {
     tar -xf /sources/docutils-0.23.tar.gz -C "$build" --strip-components=1
     cd "$build"
     pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
-    pip3 install --root "$DESTDIR" --no-index --find-links dist --no-user --no-compile docutils
+    # Install the built wheel even when the toolchain already has the package.
+    pip3 install --ignore-installed --no-deps --root "$DESTDIR" --no-index --find-links dist --no-user --no-compile docutils
     run_test python3 test/alltests.py
     install -Dm644 COPYING.rst "$DESTDIR/usr/share/licenses/docutils/COPYING.rst"
     cp -a licenses "$DESTDIR/usr/share/licenses/docutils/"

@@ -1,6 +1,8 @@
 schema-version 1 kind="build-worker"
 // The compiler and libc builds need more time and diagnostic output than
-// a small package. Keep the default CPU count and 8 GiB scratch mounts.
+// a small package. Keep the default CPU count. Rust's three-stage build tree
+// outgrows the default 8 GiB /build, so scratch mounts get 20 GiB; a tmpfs
+// uses only the memory it fills.
 // Filesystem tests create sparse images up to 4 TiB; their logical size
 // exceeds the ordinary file limit without allocating that much storage.
-worker timeout-seconds=14400 file-bytes=8796093022208 log-bytes=268435456
+worker timeout-seconds=14400 scratch-bytes=21474836480 file-bytes=8796093022208 log-bytes=268435456

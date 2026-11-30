@@ -1,11 +1,14 @@
 schema-version 1 kind="build-recipe"
-// Imported from canopa-linux system/ca-certificates 20261116-2 (BLFS 13.1-systemd,
-// batch first-batch). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// Curated from canopa-linux system/ca-certificates 20261116-2 (BLFS 13.1-systemd,
+// batch first-batch). Not built in this tree yet.
 build architecture="x86_64" epoch=1785542400 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/blfs"
+        package "system/make-ca"
+        package "library/p11-kit"
+        package "system/p11-kit"
+        package "system/openssl"
     }
     version "20261116-1" upstream-version="20261116"
     manifest "package.kdl" sha256="d9d469692a523fd8f66895fc8b9687852dbb7d7bc8a5201866b70fe31ed8f5e3"
@@ -16,19 +19,17 @@ build architecture="x86_64" epoch=1785542400 {
     set -o pipefail
     mkdir -p /build/evidence
     # Departure: use a hash-pinned current Mozilla snapshot, generated offline.
-    # A private mount namespace lets p11-kit read only the staged anchors.
     # sa-13.1-085: compromised eMudhra roots must be absent.
     cd /sources
     # Give this immutable input a reproducible revision label.
     { printf '# Revision:20261116\\n'; cat certdata-20261116.txt; } > "/build/evidence/certdata.txt"
-    # TODO(import): writes into the build root, which is read-only in CPS;
-    # provide this file from a package in the toolchain or point the build at it.
-    mkdir -p "$DESTDIR/etc/pki" /etc/pki
-    # TODO(import): needs privileges that the CPS build sandbox does not grant.
-    unshare --mount --propagation private bash -euo pipefail -c '
-        mount --bind "$DESTDIR/etc/pki" /etc/pki
-        make-ca -f -C "/build/evidence/certdata.txt" -D "$DESTDIR"
-    '
+    # make-ca writes the anchors to $DESTDIR, and p11-kit's trust extracts the
+    # bundles from them. A user module config points the trust module there,
+    # in place of the system's /etc/pki/anchors.
+    mkdir -p "$HOME/.config/pkcs11/modules"
+    printf '%s\\n' 'module: p11-kit-trust.so' 'trust-policy: yes' "x-init-reserved: paths=$DESTDIR/etc/pki/anchors" \\
+        > "$HOME/.config/pkcs11/modules/p11-kit-trust.module"
+    make-ca -f -C "/build/evidence/certdata.txt" -D "$DESTDIR"
     test -s "$DESTDIR/etc/pki/tls/certs/ca-bundle.crt"
     test "$(grep -c 'BEGIN CERTIFICATE' "$DESTDIR/etc/pki/tls/certs/ca-bundle.crt")" -gt 100
     ! grep -Eq 'emSign Root CA - (G3|C1)|emSign ECC Root CA - C3' "$DESTDIR/etc/ssl/certdata.txt"

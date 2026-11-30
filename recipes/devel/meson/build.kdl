@@ -10,7 +10,7 @@ build architecture="x86_64" epoch=1790116293 {
         package "library/python-setuptools"
         package "library/python-wheel"
     }
-    version "1.12.1-1" upstream-version="1.12.1"
+    version "1.12.1-2" upstream-version="1.12.1"
     manifest "package.kdl" sha256="6733e2fd18cd92763c34f00a93a9237f1a0218113274b00c7f4e3e0c97f81707"
     source "meson-1.12.1.tar.gz" size=2524665 sha256="ab0a6ca09f8ef70c564c8241fb5a23957886a0b53fb58412b5e07eaf07dba743" {
         url "https://github.com/mesonbuild/meson/releases/download/1.12.1/meson-1.12.1.tar.gz"
@@ -25,8 +25,10 @@ build architecture="x86_64" epoch=1790116293 {
     cd "meson-1.12.1"
     pip3 wheel -w dist --no-cache-dir --no-build-isolation --no-deps $PWD
     
-    pip3 install --root="$DESTDIR" --no-compile --no-index --find-links dist meson
+    # Install the built wheel even when the toolchain already has the package.
+    pip3 install --ignore-installed --no-deps --root="$DESTDIR" --no-compile --no-index --find-links dist meson
     PYTHONPATH="$DESTDIR/usr/lib/python3.15/site-packages" python3 -P -m mesonbuild.mesonmain --version
+    test -x "$DESTDIR/usr/bin/meson"
     install -vDm644 data/shell-completions/bash/meson $DESTDIR/usr/share/bash-completion/completions/meson
     install -vDm644 data/shell-completions/zsh/_meson $DESTDIR/usr/share/zsh/site-functions/_meson
     

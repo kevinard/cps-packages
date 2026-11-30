@@ -21,9 +21,8 @@ under --keep-going thus cannot hand its dependents a previous stage's
 package, and stage 2 cannot publish a package built without one of its
 bootstrap requests.
 
-compare: the two bundles must attest the same subjects, that is the same
-published manifest and payload digests for every output. Prints the
-subjects that differ.
+compare: the two bundles must have the same expanded manifests and payload
+files, compared by SHA-256. Prints the files that differ.
 
 published: write BUNDLES/../published.tsv, the package versions that the
 published bundles under BUNDLES provide.
@@ -31,15 +30,15 @@ published bundles under BUNDLES provide.
 stale: a published bundle of RECIPE (a recipe path of ORDER_JSON) is stale
 when its toolchain used a package from PUBLISHER at a version that the
 stage has since replaced, as after a fix to its producer. The packages of
-RECIPE and of the recipes that follow it, directly or not, do not count:
-they reach its toolchain only through a bootstrap request, and rebuilding
-RECIPE is what replaced them, so counting them would rebuild the cycle
-forever. With --absent, a bootstrap request that was absent but is now
+RECIPE and of the recipes after it in the build order do not count: they
+reach its toolchain only through a bootstrap request, and rebuilding RECIPE
+is what replaced them, so counting them would rebuild the cycle forever. With --absent, a bootstrap request that was absent but is now
 published also makes it stale. Prints the reasons.
 
 bump: increase the revision of RECIPE's version by one.
 """
 import base64
+import hashlib
 import json
 import re
 import sys
@@ -116,12 +115,20 @@ def attestation(bundle, publisher, complete):
     return problems
 
 
+def subjects(bundle):
+    """The SHA-256 of every expanded manifest and payload file of BUNDLE.
+
+    The check builds without an attestation, so both sides are hashed from
+    their files rather than read from a signed statement.
+    """
+    files = [path for path in (bundle / 'manifests').rglob('*.kdl')]
+    files += [path for path in (bundle / 'proto').rglob('*') if path.is_file() and not path.is_symlink()]
+    return {str(path.relative_to(bundle)): hashlib.sha256(path.read_bytes()).hexdigest() for path in files}
+
+
 def compare(bundle, other):
     if not (other / 'attestation.json').is_file():
         return [f'{other} has no stage 2 build']
-
-    def subjects(path):
-        return {s['name']: s['digest']['sha256'] for s in statement(path)['subject']}
     mine, theirs = subjects(bundle), subjects(other)
     problems = []
     for name in sorted(mine.keys() | theirs.keys()):
@@ -149,22 +156,17 @@ def published(bundles):
 
 
 def downstream(order_json, recipe):
-    """The packages of RECIPE and of the recipes that follow it, directly or not."""
+    """The packages of RECIPE and of the recipes after it in the build order.
+
+    Ordered requests resolve to earlier recipes, so a package of a later
+    recipe reaches RECIPE's toolchain only through a bootstrap request, as
+    the recipes in build/base's closure reach each other.
+    """
     order = json.loads(Path(order_json).read_text())
-    followers = {}
-    for entry in order:
-        for after in entry['after']:
-            followers.setdefault(after['recipe'], []).append(entry['recipe'])
-    packages = {entry['recipe']: entry['packages'] for entry in order}
-    if recipe not in packages:
+    recipes = [entry['recipe'] for entry in order]
+    if recipe not in recipes:
         sys.exit(f'{order_json}: no recipe {recipe}')
-    seen, pending = set(), [recipe]
-    while pending:
-        current = pending.pop()
-        if current not in seen:
-            seen.add(current)
-            pending.extend(followers.get(current, []))
-    return {package for current in seen for package in packages[current]}
+    return {package for entry in order[recipes.index(recipe):] for package in entry['packages']}
 
 
 def stale(bundle, publisher, bundles, order_json, recipe, absent_too):

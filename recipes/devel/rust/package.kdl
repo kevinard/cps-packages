@@ -1,8 +1,7 @@
 schema-version 1 kind="package-manifest"
-package "devel/rust" publisher="canopa" summary="Source-built Rust 1.99 compiler, Cargo and standard library using shared system LLVM 23" license="LicenseRef-rust-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/rust.html#rust" {
-    require "system/bash"
-    collect "etc/*"
-    collect "opt/**"
+package "devel/rust" publisher="canopa" summary="Rust compiler, Cargo, and standard library, using the shared system LLVM" license="MIT OR Apache-2.0" homepage="https://www.rust-lang.org/" {
+    require "system/glibc"
+    // rustc links through cc.
+    require "devel/gcc"
     collect "usr/**"
-    collect "etc/profile.d/**" preserve=#true
 }

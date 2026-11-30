@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
-// Imported from canopa-linux system/openssh 10.6p2-1 (BLFS 13.1-systemd,
-// batch first-batch). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// Curated from canopa-linux system/openssh 10.6p2-1 (BLFS 13.1-systemd,
+// batch first-batch). Not built in this tree yet.
 build architecture="x86_64" epoch=1793836646 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
@@ -12,7 +11,7 @@ build architecture="x86_64" epoch=1793836646 {
         package "library/zlib"
     }
     version "10.6p2-1" upstream-version="10.6p2"
-    manifest "package.kdl" sha256="00de37f4f4fa7fc292de07d1c20031ac87eece742df30be69261a4b68f956421"
+    manifest "package.kdl" sha256="3e4346c0e507648d156696f0a31e81197fd610109a243abd92eda92dfca03521"
     source "openssh-10.6p2.tar.gz" size=2355372 sha256="9ae44872090cf2f06b3cf9ff147e7f16f309671340763ed2f99248398ae29d5b" {
         url "https://ftp.openbsd.org/pub/OpenBSD/OpenSSH/portable/openssh-10.6p2.tar.gz"
     }
@@ -32,20 +31,24 @@ build architecture="x86_64" epoch=1793836646 {
     tar -xf openssh-10.6p2.tar.gz -C "$build" --strip-components=1
     cd "$build"
     # sa-13.1-057 and sa-13.1-107: use the fixed release and updated BLFS page.
-    # The account is build-root provisioning; sysusers.d carries it into CPS roots.
-    # TODO(import): changes accounts or ownership on the build host; CPS builds
-    # run unprivileged, and manifests name owners (docs/accounts.md).
-    getent group sshd >/dev/null || groupadd -g 50 sshd
-    # TODO(import): changes accounts or ownership on the build host; CPS builds
-    # run unprivileged, and manifests name owners (docs/accounts.md).
-    id sshd >/dev/null 2>&1 || useradd -c 'sshd PrivSep' -d /var/lib/sshd -g sshd -s /bin/false -u 50 sshd
-    # TODO(import): writes into the build root, which is read-only in CPS;
-    # provide this file from a package in the toolchain or point the build at it.
-    install -d -g sys -m700 /var/lib/sshd
+    # The sshd account and /var/lib/sshd come from the sysusers.d and
+    # tmpfiles.d files below. The tests run sshd unprivileged, which needs
+    # neither.
     ./configure --prefix=/usr --sysconfdir=/etc/ssh --with-privsep-path=/var/lib/sshd \\
         --with-default-path=/usr/bin --with-superuser-path=/usr/sbin:/usr/bin --with-pid-dir=/run
     make
-    run_test make tests
+    # The regression scripts call egrep and fgrep, which system/grep does not
+    # ship. Keep the aliases local to the test environment, as gawk does. The
+    # command that agent-restrict.sh has sshd run gets sshd's PATH, so it
+    # calls grep -E itself.
+    sed -i 's/| egrep "^ssh"/| grep -E "^ssh"/' regress/agent-restrict.sh
+    grep -qF '| grep -E "^ssh"' regress/agent-restrict.sh
+    mkdir /build/test-bin
+    printf '#!/bin/sh\\nexec grep -E "$@"\\n' > /build/test-bin/egrep
+    printf '#!/bin/sh\\nexec grep -F "$@"\\n' > /build/test-bin/fgrep
+    chmod 755 /build/test-bin/egrep /build/test-bin/fgrep
+    # The regression targets share key files, so they cannot run in parallel.
+    PATH="/build/test-bin:$PATH" run_test make -j1 tests
     # Avoid generating host-specific keys in the prototype.
     make DESTDIR="$DESTDIR" install-nokeys
     install -m755 contrib/ssh-copy-id "$DESTDIR/usr/bin"

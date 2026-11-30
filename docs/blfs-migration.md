@@ -174,14 +174,16 @@ than the four hours `tools/bootstrap-worker.kdl` grants; set
 ## What needs work before or during the first build
 
 The importer marks every command it could not translate with a
-`TODO(import)` comment line above it. 43 recipes have one:
+`TODO(import)` comment line above it. 36 recipes still have one. The
+seven that the bootstrap stages build were resolved for the first run; each
+now says so in its header ("Curated from canopa-linux"):
 
 - **Inputs that existed only in the VM** (`/canopa/inputs`, `/canopa/bootstrap`):
   license-notice installers, a Rust bootstrap configuration, private test
   frameworks, Xvfb test drivers, and build helpers. `apps/glib-networking`,
   `apps/gsettings-desktop-schemas`, `apps/mkfontscale`,
   `apps/wayfire-plugins-extra`, `apps/xwayland`, `devel/cargo-c`,
-  `devel/cbindgen`, `devel/docbook-xml`, `devel/docbook-xsl`, `devel/rust`,
+  `devel/cbindgen`, `devel/docbook-xml`, `devel/docbook-xsl`,
   `devel/rust-bindgen`, `library/at-spi2-core`, `library/boost`,
   `library/glibmm`, `library/graphene`, `library/libei`, `library/libepoxy`,
   `library/libjxl`, `library/libva`, `library/libwacom`, `library/libxkbcommon`,
@@ -191,20 +193,15 @@ The importer marks every command it could not translate with a
   `system/font-cache-config`.
 - **Bootstrap installs into the build root**, which is read-only here
   (`cp -a "$DESTDIR"/. /`): `library/glib` (GLib and GObject Introspection
-  build each other), `library/at-spi2-core`, `library/cracklib`,
-  `library/python-cython`, `library/python-dbus`,
+  build each other), `library/at-spi2-core`, `library/python-cython`, `library/python-dbus`,
   `library/python-meson-python`, `library/python-yaml`.
 - **Other writes to the build root's `/etc`, `/usr`, or `/var`:**
-  `library/cracklib`, `library/linux-pam` (a deny-all PAM policy for its
-  tests), `library/llvm` (`/etc/clang`), `system/ca-certificates`,
-  `system/openssh`, `system/stunnel`.
+  `system/stunnel`.
 - **Accounts and ownership changed on the build host** (`useradd`,
   `chown`): `apps/xauth`, `devel/cargo-c`, `devel/cbindgen`,
   `devel/rust-bindgen`, `library/libjxl`, `library/libva`, `library/libxcb`,
-  `library/mesa`, `library/openldap`, `system/openssh`, `system/stunnel`.
+  `library/mesa`, `system/stunnel`.
   The manifests already name the owners; the build needs none of these.
-- **Privileges the sandbox does not grant** (`mount`, `/proc/sys`):
-  `devel/rust`, `system/ca-certificates`.
 - **Another package's build tree:** `library/libjxl` (the pyparsing test
   environment) and `library/spirv-llvm-translator` (LLVM's test tools).
 

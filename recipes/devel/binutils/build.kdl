@@ -50,7 +50,11 @@ build architecture="x86_64" epoch=1785020400 {
     fi
     test_status=0
     # Archive tests deliberately check current, non-deterministic mtimes.
-    env -u SOURCE_DATE_EPOCH make -k check VERBOSE=yes RUNTESTFLAGS="$test_flags" > /build/binutils-tests.log 2>&1 || test_status=$?
+    # DejaGnu needs size on PATH, and the stage0 seed does not ship it. Use
+    # the one just built, alone, so the other tests keep the toolchain's tools.
+    mkdir -p /build/test-bin
+    ln -s "$PWD/binutils/size" /build/test-bin/size
+    env -u SOURCE_DATE_EPOCH PATH="/build/test-bin:$PATH" make -k check VERBOSE=yes RUNTESTFLAGS="$test_flags" > /build/binutils-tests.log 2>&1 || test_status=$?
     cat /build/binutils-tests.log
     # DejaGNU 1.6 treats --ignore=...exp as a test filename because its
     # suffix matcher precedes option parsing. Use a separate argument and

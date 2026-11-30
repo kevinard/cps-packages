@@ -24,7 +24,9 @@ the source package it will be replaced by. And images, which configure only
 `canopa`, can never install a stage package.
 
 The recipes, the seed, and `tools/build.sh` implement these stages. They
-have not been run end to end yet; see [what is left](#what-is-left).
+first ran end to end on 2026-11-30: every staged recipe reproduced its
+stage-2 packages in the check. That run used a CPS build with the sandbox
+changes that [what is left](#what-is-left) names first.
 
 ## Running the stages
 
@@ -77,10 +79,11 @@ that package's recipe. The driver reports a stale recipe and fails it; with
 rebuilds it, and the bumps are then committed like any other rebuild. A fix
 during stage 2 thus rebuilds its dependents in stage 2 before the check
 compares them. A new version of a package that the recipe builds, or that
-a recipe following it builds, does not count. Such a package reaches the
-toolchain only through a bootstrap request, and rebuilding the recipe is
-what replaced it, so a bootstrap cycle such as `library/linux-pam` and
-`library/systemd` would otherwise rebuild forever. A fix to `devel/gcc`
+a recipe after it in the build order builds, does not count. Such a package
+reaches the toolchain only through a bootstrap request, and rebuilding the
+recipe is what replaced it, so a bootstrap cycle such as `library/linux-pam`
+and `library/systemd`, or two recipes of `build/base`'s closure such as
+`devel/meson` and `library/zstd`, would otherwise rebuild forever. A fix to `devel/gcc`
 thus does not rebuild the recipes `devel/gcc` itself is built from;
 running the stages again does.
 
@@ -193,8 +196,8 @@ and every bootstrap request is satisfied.
 
 **The check** rebuilds the staged recipes with toolchains from `canopa`
 alone, in the same order, and compares each output with its stage-2 build: the
-attested digests of every published manifest and payload must be
-identical. If every output is identical, `canopa` is a fixed point: it
+digests of every expanded manifest and payload file must be identical. The
+check builds each recipe once and signs nothing. If every output is identical, `canopa` is a fixed point: it
 builds itself. A difference, listed in `.cache/check/logs/*.compare`, means
 that a package's content depends on which stage built its inputs, usually
 because a feature was detected differently. Fix the recipe, for example
@@ -222,16 +225,12 @@ means running stages 0 to 2 and the check on a new host.
 
 ## What is left
 
-1. **Rust for CPS.** `system/cps` builds with `devel/rust`, and CPS needs
-   Rust 1.99. The Rust draft is now 1.99.1, but it still has the
-   `TODO(import)` lines of its canopa-linux recipe (a reviewed
-   `bootstrap.toml`, a test fixture, a license review, and test steps
-   that need privileges the build sandbox lacks). Resolve them before
-   stage 1 can build CPS.
-2. **Run** stage 1, stage 2, and the check on the build machine. The BLFS
-   drafts are unbuilt and will need fixes on the way; see
-   [the BLFS import](blfs-migration.md).
-3. **Official keys and a published seed.** Today every builder seeds
+1. **Pin the CPS sandbox changes.** The staged recipes' tests need a build
+   sandbox with `/etc/passwd`, `/etc/group`, and `/etc/hosts` for the
+   `builder` user, loopback IP sockets, and route netlink sockets. CPS
+   gains these on its `build-sandbox-accounts` branch; land it on `main`
+   and bump `cps.pin` to it.
+2. **Official keys and a published seed.** Today every builder seeds
    locally. Once a project-signed `canopa` catalog exists, commit its digest
    and trust root pins and drop the all-zero convention.
 

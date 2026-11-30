@@ -118,6 +118,10 @@ def main():
                        "--publisher", "seed", "--version", "1.0.0-0", "--arch", "x86_64",
                        name)
         lines = manifest.splitlines()
+        # An empty tree, such as the build/base bundle, has no child block.
+        if not lines[1].endswith(" {"):
+            lines[1] += " {"
+            lines.append("}")
         lines[1] = lines[1].removesuffix(" {") + ' summary="Stage 0 seed: untrusted host toolchain" {'
         additions = [f"    require {json.dumps(dep)}" for dep in sorted(requires)]
         if name == "system/bash":

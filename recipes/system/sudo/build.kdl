@@ -1,5 +1,5 @@
 schema-version 1 kind="build-recipe"
-// Imported from canopa-linux system/sudo 1.9.17p2-1 (BLFS 13.1-systemd,
+// Curated from canopa-linux system/sudo 1.9.17p2-1 (BLFS 13.1-systemd,
 // batch pam-foundation). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/sudo.html#sudo
@@ -14,7 +14,7 @@ build architecture="x86_64" epoch=1753410161 {
         package "library/zlib"
     }
     version "1.9.17p2-1" upstream-version="1.9.17p2"
-    manifest "package.kdl" sha256="57d20a01bc7273ced6eedcd8cd759416709ca619676b9f89e174837e9db28c93"
+    manifest "package.kdl" sha256="dade8fea5e98d5cceebf712e01e2bd4501675d6ebbf49de284c159a9d98c5f8f"
     source "sudo-1.9.17p2.tar.gz" size=5451682 sha256="4a38a1ab3adb1199257edc2a7c4a2bd714665eb605b04368843b06dada2cfcfb" {
         url "https://www.sudo.ws/dist/sudo-1.9.17p2.tar.gz"
     }

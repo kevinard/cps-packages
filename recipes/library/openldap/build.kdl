@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
-// Imported from canopa-linux system/openldap 2.7.0-1 (BLFS 13.1-systemd,
-// batch authentication). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// Curated from canopa-linux system/openldap 2.7.0-1 (BLFS 13.1-systemd,
+// batch authentication). Not built in this tree yet.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/server/openldap.html#openldap
 build architecture="x86_64" epoch=1792682456 {
     toolchain solver="sat-v2" {
@@ -16,7 +15,7 @@ build architecture="x86_64" epoch=1792682456 {
     }
     version "2.7.2-1" upstream-version="2.7.2"
     manifest "package.kdl" sha256="57dd969be0fc5525f1cb75741046ebabca07db97f35c21c93d838c09fee8586a"
-    manifest "system-openldap.kdl" sha256="125d4985942b813450df3029bfd5f1625607c3ad53239e7faf89dc795b8987ad"
+    manifest "system-openldap.kdl" sha256="8d004d755edc4811c37d6aeb4966d0b24836e3f9279d000d526efddb3efa4569"
     source "openldap-2.7.2.tgz" size=6513229 sha256="aad731aa22118ff327b9b4ddfc4b6f18ef9476586205da88a532e90940b523d2" {
         url "https://www.openldap.org/software/download/OpenLDAP/openldap-release/openldap-2.7.2.tgz"
     }
@@ -36,12 +35,6 @@ build architecture="x86_64" epoch=1792682456 {
     mkdir -p "$build"
     tar -xf openldap-2.7.2.tgz -C "$build" --strip-components=1
     cd "$build"
-    # TODO(import): changes accounts or ownership on the build host; CPS builds
-    # run unprivileged, and manifests name owners (docs/accounts.md).
-    getent group ldap >/dev/null || groupadd -g 83 ldap
-    # TODO(import): changes accounts or ownership on the build host; CPS builds
-    # run unprivileged, and manifests name owners (docs/accounts.md).
-    id ldap >/dev/null 2>&1 || useradd -c 'OpenLDAP Daemon Owner' -d /var/lib/openldap -u 83 -g ldap -s /bin/false ldap
     patch --batch --forward --fuzz=0 -p1 -i /sources/0001-openldap-2-7-2-consolidated-1.patch
     autoconf
     # The book disables LDAP_DEBUG, but test065-proxyauthz requires its
@@ -54,11 +47,9 @@ build architecture="x86_64" epoch=1792682456 {
     run_test make test
     make DESTDIR="$DESTDIR" install
     sed -e 's/\\.la/.so/' -i "$DESTDIR"/etc/openldap/slapd.{conf,ldif}{,.default}
-    install -dm700 -o ldap -g ldap "$DESTDIR/etc/openldap/slapd.d"
+    # system-openldap.kdl gives these files and slapd.d to the ldap account.
+    install -dm700 "$DESTDIR/etc/openldap/slapd.d"
     chmod 640 "$DESTDIR"/etc/openldap/slapd.{conf,ldif}
-    # TODO(import): changes accounts or ownership on the build host; CPS builds
-    # run unprivileged, and manifests name owners (docs/accounts.md).
-    chown root:ldap "$DESTDIR"/etc/openldap/slapd.{conf,ldif}
     install -dm755 "$DESTDIR/usr/share/doc/openldap-2.7.2"
     cp -fr doc/drafts doc/rfc doc/guide "$DESTDIR/usr/share/doc/openldap-2.7.2/"
     mkdir units

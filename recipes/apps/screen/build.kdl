@@ -1,5 +1,5 @@
 schema-version 1 kind="build-recipe"
-// Imported from canopa-linux system/screen 5.0.2-1 (BLFS 13.1-systemd,
+// Curated from canopa-linux system/screen 5.0.2-1 (BLFS 13.1-systemd,
 // batch device-archive-foundation). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/screen.html#screen
@@ -12,7 +12,7 @@ build architecture="x86_64" epoch=1795561502 {
         package "system/ncurses-tools"
     }
     version "5.0.3-1" upstream-version="5.0.3"
-    manifest "package.kdl" sha256="8a0d6063f6d001fb1697c6e0a25c2135e22feb07380b63bf8aa5005de31f04d4"
+    manifest "package.kdl" sha256="e768d32d1678b6a27f127cd2da655d4b410cec5dc3c35af7e8bb874b23335abf"
     source "screen-5.0.3.tar.gz" size=892491 sha256="941c98ffecdca4bff4bbd1cd6f08fbd18967353affc46521040a999dafbd39a2" {
         url "https://ftp.gnu.org/gnu/screen/screen-5.0.3.tar.gz"
         url "https://ftpmirror.gnu.org/screen/screen-5.0.3.tar.gz"

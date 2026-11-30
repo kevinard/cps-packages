@@ -355,12 +355,13 @@ build_one() {
     rm -rf -- "$staging"
     rm -rf -- "$bundle" "$bundle.published" "$bundle.inputs"
     # The check needs no second run: stage 2 already proved each build
-    # reproducible, and the check compares against that build.
-    local reproducible=(--check-reproducible)
-    [[ $stage != check ]] || reproducible=()
+    # reproducible, and the check compares against that build. It publishes
+    # nothing, so it signs no attestation either; cps build signs only
+    # builds it repeated.
+    local signing=(--check-reproducible --key "$keys/builder.der")
+    [[ $stage != check ]] || signing=()
     if ! "$cps" build --toolchain-config "$(toolchain_config "${publishers[@]}")" --source-cache "$cache/sources" \
-        --output "$bundle" "${reproducible[@]}" --key "$keys/builder.der" \
-        "$recipe" >> "$log" 2>&1; then
+        --output "$bundle" "${signing[@]}" "$recipe" >> "$log" 2>&1; then
         note "build failed for $dir_; last lines of $log:"
         tail -n 25 -- "$log" >&2
         return 1

@@ -1,5 +1,5 @@
 schema-version 1 kind="build-recipe"
-// Imported from canopa-linux system/p11-kit 0.26.5-1 (BLFS 13.1-systemd,
+// Curated from canopa-linux system/p11-kit 0.26.5-1 (BLFS 13.1-systemd,
 // batch first-batch). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 build architecture="x86_64" epoch=1794493909 {
@@ -34,7 +34,9 @@ build architecture="x86_64" epoch=1794493909 {
     /usr/libexec/make-ca/copy-trust-modifications
     /usr/sbin/make-ca -r
     EOF
-    meson setup p11-build --prefix=/usr --buildtype=release -Dtrust_paths=/etc/pki/anchors
+    # Install the user units whether or not the toolchain has systemd's
+    # pkg-config file, so every stage builds the same package.
+    meson setup p11-build --prefix=/usr --buildtype=release -Dtrust_paths=/etc/pki/anchors -Dsystemduserunitdir=/usr/lib/systemd/user
     ninja -C p11-build
     run_test ninja -C p11-build test
     DESTDIR="$DESTDIR" ninja -C p11-build install

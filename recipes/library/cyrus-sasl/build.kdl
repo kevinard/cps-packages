@@ -1,5 +1,5 @@
 schema-version 1 kind="build-recipe"
-// Imported from canopa-linux system/cyrus-sasl 2.1.28-1 (BLFS 13.1-systemd,
+// Curated from canopa-linux system/cyrus-sasl 2.1.28-1 (BLFS 13.1-systemd,
 // batch authentication). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/cyrus-sasl.html#cyrus-sasl
@@ -15,7 +15,7 @@ build architecture="x86_64" epoch=1645222630 {
     }
     version "2.1.28-1" upstream-version="2.1.28"
     manifest "package.kdl" sha256="296d221b66ad1411c6bfdd085e65f279022703e42861834a8157cb894a795802"
-    manifest "system-cyrus-sasl.kdl" sha256="952e84601f83f2fec412b20c924ce795a2d150499fcf0d1173bad130cc82abe2"
+    manifest "system-cyrus-sasl.kdl" sha256="1f361176c5cef808e8cf79f36cf97b76dc7915d03888d818bdd72bdd6c824592"
     source "cyrus-sasl-2.1.28.tar.gz" size=4034803 sha256="7ccfc6abd01ed67c1a0924b353e526f1b766b21f42d4562ee635a8ebfc5bb38c" {
         url "https://github.com/cyrusimap/cyrus-sasl/releases/download/cyrus-sasl-2.1.28/cyrus-sasl-2.1.28.tar.gz"
     }

@@ -1,0 +1,35 @@
+# Rust's build configuration for Canopa, after the BLFS book's config.toml.
+# Unlike BLFS, the prefix is /usr, so cargo and rustc are on the PATH of
+# the build sandbox, which system/cps needs.
+change-id = "ignore"
+
+[llvm]
+# The shared system LLVM of library/llvm and devel/llvm.
+download-ci-llvm = false
+link-shared = true
+
+[build]
+description = "for Canopa"
+docs = false
+extended = true
+tools = ["cargo", "clippy", "rustdoc", "rustfmt"]
+locked-deps = true
+vendor = true
+submodules = false
+
+[install]
+prefix = "/usr"
+sysconfdir = "/etc"
+docdir = "share/doc/rust"
+
+[rust]
+channel = "stable"
+download-rustc = false
+rpath = false
+codegen-tests = false
+deny-warnings = false
+remap-debuginfo = true
+lld = false
+
+[target.x86_64-unknown-linux-gnu]
+llvm-config = "/usr/bin/llvm-config"

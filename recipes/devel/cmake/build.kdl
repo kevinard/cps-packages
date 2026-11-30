@@ -1,5 +1,5 @@
 schema-version 1 kind="build-recipe"
-// Imported from canopa-linux system/cmake 4.4.2-1 (BLFS 13.1-systemd,
+// Curated from canopa-linux system/cmake 4.4.2-1 (BLFS 13.1-systemd,
 // batch library-foundation). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/cmake.html
@@ -18,7 +18,7 @@ build architecture="x86_64" epoch=1795094415 {
         package "system/ncurses-tools"
         package "library/zlib"
     }
-    version "4.5.1-1" upstream-version="4.5.1"
+    version "4.5.1-2" upstream-version="4.5.1"
     manifest "package.kdl" sha256="243e04f48852bdbc1d5da4646ea741092a824e9cfdeb7d661a3e79787d9311c1"
     source "cmake-4.5.1.tar.gz" size=13897760 sha256="a79bf33cbe05686fdf79c2bbbcfe5e8e62ad16d3d540fa737cbedfeed41fb69e" {
         url "https://cmake.org/files/v4.5/cmake-4.5.1.tar.gz"
@@ -40,9 +40,15 @@ build architecture="x86_64" epoch=1795094415 {
                 --no-system-jsoncpp --no-system-cppdap --no-system-librhash \\
                 --docdir=/share/doc/cmake-4.5.1
     make
-    # BLFS documents RunCMake.FindPkgConfig failing with pkgconf-3.
-    # All other tests run, including failures; CTest's full log is retained.
-    run_test bin/ctest --output-on-failure -j4 -E '^RunCMake.FindPkgConfig$'
+    # The upstream suite runs except three tests. BLFS documents
+    # RunCMake.FindPkgConfig failing with pkgconf-3. CTestTestUpload submits
+    # to open.cdash.org, which an offline build cannot reach.
+    # ParseImplicitLinkInfo's Cray fixtures expect libquadmath.a to be absent
+    # from /usr/lib64, where the merged /usr has GCC's copy.
+    # The sandbox exports DESTDIR, which CMake's install step honors; the
+    # tests install into their own trees.
+    run_test env -u DESTDIR bin/ctest --output-on-failure -j4 \\
+        -E '^(RunCMake.FindPkgConfig|CTestTestUpload|RunCMake.ParseImplicitLinkInfo)$'
     make DESTDIR="$DESTDIR" install
     find "$DESTDIR" -name "*.la" -delete
     if [[ -f $DESTDIR/usr/share/info/dir ]]; then unlink "$DESTDIR/usr/share/info/dir"; fi

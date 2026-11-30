@@ -1,5 +1,5 @@
 schema-version 1 kind="build-recipe"
-// Imported from canopa-linux system/stunnel 5.82-1 (BLFS 13.1-systemd,
+// Curated from canopa-linux system/stunnel 5.82-1 (BLFS 13.1-systemd,
 // batch security-services). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/stunnel.html#stunnel
@@ -13,7 +13,7 @@ build architecture="x86_64" epoch=1789663219 {
         package "system/openssl"
     }
     version "5.82-1" upstream-version="5.82"
-    manifest "package.kdl" sha256="c3790ef2efc882326af8401fda39a241e23f7324d21b2d01f26a3c42db0f7428"
+    manifest "package.kdl" sha256="29d2feb190b83ab47a04e9bfb8ce5fbe45d2175681e9ba096be81183f067834e"
     source "stunnel-5.82.tar.gz" size=963237 sha256="8e7438ccd6b3a2ab05182d0846e112a56a7f557ecdee40de07bf67820008bef7" {
         url "https://www.stunnel.org/downloads/stunnel-5.82.tar.gz"
     }

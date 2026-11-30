@@ -3,11 +3,12 @@ package "system/cyrus-sasl" publisher="canopa" summary="Cyrus SASL authenticatio
     require "system/glibc"
     require "system/systemd"
     require "library/cyrus-sasl" version="={version}"
+    file "usr/lib/tmpfiles.d/saslauthd.conf" mode="0644"
     tmpfiles "saslauthd.conf"
+    file "usr/lib/tmpfiles.d/cyrus-sasl.conf" mode="0644"
     tmpfiles "cyrus-sasl.conf"
     collect "usr/bin/**"
     collect "usr/lib/systemd/**"
-    collect "usr/lib/tmpfiles.d/**"
     collect "usr/share/man/man8/**"
     collect "etc/**" preserve=#true
 }

@@ -10,7 +10,7 @@ build architecture="x86_64" epoch=1741204277 {
         package "library/python-flit-core"
         package "library/python-markupsafe"
     }
-    version "3.1.6-1" upstream-version="3.1.6"
+    version "3.1.6-2" upstream-version="3.1.6"
     manifest "package.kdl" sha256="f6915f0bb8cf52cfc9892a783a553173001bde880cbc92040350e7394fff8bc0"
     source "jinja2-3.1.6.tar.gz" size=245115 sha256="0137fb05990d35f1275a587e9aee6d56da821fc83491a0fb838183be43f66d6d" {
         url "https://files.pythonhosted.org/packages/df/bf/f7da0350254c0ed7c72f3e33cef02e048281fec7ecec5f032d4aac52226b/jinja2-3.1.6.tar.gz"
@@ -25,7 +25,8 @@ build architecture="x86_64" epoch=1741204277 {
     cd "jinja2-3.1.6"
     pip3 wheel -w dist --no-cache-dir --no-build-isolation --no-deps $PWD
     
-    pip3 install --root="$DESTDIR" --no-compile --no-index --find-links dist Jinja2
+    # Install the built wheel even when the toolchain already has the package.
+    pip3 install --ignore-installed --no-deps --root="$DESTDIR" --no-compile --no-index --find-links dist Jinja2
     
     PYTHONPATH="$DESTDIR/usr/lib/python3.15/site-packages" python3 -P -c 'from jinja2 import Environment; assert Environment(autoescape=True).from_string("{{ name }}").render(name="<Canopa>") == "&lt;Canopa&gt;"'
 
