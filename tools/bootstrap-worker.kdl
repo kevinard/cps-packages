@@ -5,4 +5,8 @@ schema-version 1 kind="build-worker"
 // uses only the memory it fills.
 // Filesystem tests create sparse images up to 4 TiB; their logical size
 // exceeds the ordinary file limit without allocating that much storage.
-worker timeout-seconds=14400 scratch-bytes=21474836480 file-bytes=8796093022208 log-bytes=268435456
+// Every build runs in build/sandbox, which CPS adds to each recipe as its
+// environment and records in the published recipe.
+worker timeout-seconds=14400 scratch-bytes=21474836480 file-bytes=8796093022208 log-bytes=268435456 {
+    environment "build/sandbox"
+}

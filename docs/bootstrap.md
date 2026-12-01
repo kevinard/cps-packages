@@ -25,9 +25,10 @@ the source package it will be replaced by. And images, which configure only
 
 The recipes, the seed, and `tools/build.sh` implement these stages. They
 first ran end to end on 2026-11-30: every staged recipe reproduced its
-stage-2 packages in the check. The staged recipes' tests need the build
-sandbox of the pinned CPS: accounts and `/etc/hosts` for the `builder`
-user, and loopback IP and route netlink sockets.
+stage-2 packages in the check. The staged recipes' tests need accounts and
+`/etc/hosts` for the `builder` user, which `build/sandbox` provides as every
+build's environment, and some lift the sandbox's socket restrictions for
+loopback IP and route netlink.
 
 ## Running the stages
 
@@ -154,6 +155,7 @@ Each cycle in the tree is one kind of bootstrap request:
 | Recipes | Bootstrap request | What stage 1 gets |
 | --- | --- | --- |
 | The compiler loop: the 36 recipes of `build/base`'s runtime closure, such as GCC, Binutils, Glibc, Make, Bash, Coreutils, Perl, and the libraries they link | `build/base`, and each tool they use outside the loop, such as `devel/python`, `devel/meson`, or `devel/bison` | the seed's `build/base` and tools, with whatever stage 1 has already built in their place |
+| `build/sandbox`, the build environment of every recipe | `build/base` | the seed's `build/base` |
 | `library/ncurses` | `library/ncurses` | the seed's ncurses |
 | `library/linux-pam` | `library/systemd` | nothing: logind support is off |
 | `library/libva` | `library/mesa`, `apps/mesa` | nothing: no GLX support |

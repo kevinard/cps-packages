@@ -33,6 +33,9 @@ identities used by source recipes: `system/glibc`, `system/gcc-libs`,
 `build/base` until stage 1 has built it: recipes request it with
 `bootstrap=#true`. Source-built components replace seed components in a
 mixed toolchain, because the stage's own publisher comes first.
+`build/sandbox` is the build environment that `tools/bootstrap-worker.kdl`
+adds to every recipe, published from the same files as its recipe in
+`recipes/build/sandbox`.
 
 The seed has no Rust: the Rust recipe bootstraps from upstream's pinned
 binary release, and CPS builds with that recipe's `devel/rust`.
@@ -49,7 +52,8 @@ note. `host.txt` records the host's package versions.
 digest and therefore discards the local canopa repository too: every
 package was built from the old seed.
 
-The seed records a combined digest of `seed.sh` and `split.py`. After the script changes, a
+The seed records a combined digest of `seed.sh`, `split.py`, and the
+`build/sandbox` files. After any of them changes, a
 normal build refuses to reuse the old seed and requests `--reseed`; this
 keeps new toolchain inputs from being silently absent in a cached seed.
 The C layer includes the identity, locale, and process utilities used

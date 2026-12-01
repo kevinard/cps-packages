@@ -1,0 +1,4 @@
+# Defaults for every build; see CPS's docs/maintainer/builds.md.
+# Coreutils 9.12 quotes what env, printenv, and stat print, which upstream
+# build and test scripts do not expect.
+QUOTING_STYLE=literal

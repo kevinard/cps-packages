@@ -1,5 +1,6 @@
 schema-version 1 kind="build-recipe"
-// A build/ metapackage: recipes request it, and no image installs it.
+// A build/ metapackage: the tools that every build script uses. The
+// sandbox's accounts and environment defaults are build/sandbox.
 build architecture="x86_64" epoch=1795996800 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
@@ -19,33 +20,10 @@ build architecture="x86_64" epoch=1795996800 {
         package "devel/make"
         package "devel/patch"
     }
-    version "1.0.0-1" upstream-version="1.0.0"
-    manifest "minimal.kdl" sha256="746297b94b5a70d177d25b7d27092d0236457820374ca27db7ad246a07d49a29"
+    version "1.0.0-2" upstream-version="1.0.0"
+    manifest "minimal.kdl" sha256="25950b0c50f36651a048616271fc69d7a515b6f10e01966d717dbc50ebaa085e"
     script """
-    install -d "$DESTDIR/etc" "$DESTDIR/usr/bin" "$DESTDIR/usr/lib/cps"
-    # The account database and hosts file of CPS's build identity: user and
-    # group 1000, builder, on the host cps-build. nobody owns the read-only
-    # files of the sandbox root.
-    cat > "$DESTDIR/etc/passwd" <<'PASSWD'
-    root:x:0:0:root:/root:/bin/sh
-    builder:x:1000:1000:builder:/build/home:/bin/sh
-    nobody:x:65534:65534:nobody:/:/usr/bin/false
-    PASSWD
-    cat > "$DESTDIR/etc/group" <<'GROUP'
-    root:x:0:
-    builder:x:1000:
-    nobody:x:65534:
-    GROUP
-    cat > "$DESTDIR/etc/hosts" <<'HOSTS'
-    127.0.0.1 localhost cps-build
-    ::1 localhost cps-build
-    HOSTS
-    # Defaults for every build; see CPS's docs/maintainer/builds.md.
-    cat > "$DESTDIR/usr/lib/cps/build-environment" <<'ENVIRONMENT'
-    # Coreutils 9.12 quotes what env, printenv, and stat print, which upstream
-    # build and test scripts do not expect.
-    QUOTING_STYLE=literal
-    ENVIRONMENT
+    install -d "$DESTDIR/usr/bin"
     # Upstream build and test scripts still call egrep and fgrep, which
     # system/grep no longer ships.
     printf '#!/bin/sh\\nexec grep -E "$@"\\n' > "$DESTDIR/usr/bin/egrep"

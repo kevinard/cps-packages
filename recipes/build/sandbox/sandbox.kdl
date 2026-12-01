@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "build/sandbox" publisher="canopa" summary="Accounts, hosts file, and environment defaults of the CPS build sandbox" license="CC0-1.0" homepage="https://github.com/kevinard/cps-packages" {
+    file "etc/passwd" mode="0644"
+    file "etc/group" mode="0644"
+    file "etc/hosts" mode="0644"
+    file "usr/lib/cps/build-environment" mode="0644"
+}

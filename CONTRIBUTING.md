@@ -69,10 +69,15 @@ next to one.
   `configure` only probes for is the easy one to miss: without it, the
   feature is left out, and a template's `collect` rule usually fails.
 - Do not list a package that a requested theme already provides.
-- `build/minimal` also ships what the build sandbox does not: `/etc/passwd`,
-  `/etc/group`, and `/etc/hosts` for CPS's `builder` identity, `egrep` and
-  `fgrep`, and build environment defaults in `usr/lib/cps/build-environment`
-  (`QUOTING_STYLE=literal`).
+- `build/minimal` also ships `egrep` and `fgrep` wrappers, which upstream
+  scripts still call.
+- Do not request `build/sandbox`. It holds `/etc/passwd`, `/etc/group`, and
+  `/etc/hosts` for CPS's `builder` identity and the build environment
+  defaults in `usr/lib/cps/build-environment` (`QUOTING_STYLE=literal`).
+  `tools/bootstrap-worker.kdl` names it as the build environment, so CPS
+  adds `environment "build/sandbox"` to every recipe when it builds it, and
+  `cps install --build-deps` leaves it out. A package that a user installs
+  must never ship those files: they would collide with the system's own.
 - The recipes of `build/base`'s own runtime closure, the compiler loop,
   request `build/base` and each tool outside the loop with `bootstrap=#true`,
   by name rather than through a theme; see

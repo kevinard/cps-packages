@@ -320,7 +320,6 @@ build_one() {
     if ! pin_toolchain "$recipe" "${publishers[@]}"; then
         return 1
     fi
-    sha=$(sha "$recipe")
     note "stage $stage: building $dir_ (log: ${log#"$top"/})"
     : > "$log"
     # Sources: files next to the recipe, then CANOPA_DISTFILES, then files a
@@ -363,6 +362,9 @@ build_one() {
         return 1
     fi
     built+=("$dir_")
+    # The bundle's recipe is the one CPS built and signed: the staged recipe
+    # with the worker's environment added. Publication approves that one.
+    sha=$(sha "$bundle/build.kdl")
     # Packages never ship files under /var; see CONTRIBUTING.md.
     if grep -rqE '^ *(file|dir|symlink|hardlink) "var(/|")' "$bundle/manifests"; then
         grep -rnE '^ *(file|dir|symlink|hardlink) "var(/|")' "$bundle/manifests" >&2

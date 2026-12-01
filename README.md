@@ -86,7 +86,9 @@ an existing version's attestation, and a new version of a toolchain package
 does not rebuild the recipes built with the old one; the check finds the
 packages whose content depends on it. The bootstrap worker configuration
 in `tools/bootstrap-worker.kdl` allows long compiler/libc builds and their
-diagnostic logs; set `CPS_WORKER_CONFIG` to use different worker limits.
+diagnostic logs, and names `build/sandbox` as every recipe's build
+environment; set `CPS_WORKER_CONFIG` to use a different configuration that
+keeps that environment.
 Name recipes to build only those, as
 in `tools/build.sh --stage 2 library/sqlite`.
 

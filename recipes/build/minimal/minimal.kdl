@@ -15,10 +15,6 @@ package "build/minimal" publisher="canopa" summary="Shell, core utilities, and t
     require "system/zstd"
     require "devel/make"
     require "devel/patch"
-    file "etc/passwd" mode="0644"
-    file "etc/group" mode="0644"
-    file "etc/hosts" mode="0644"
-    file "usr/lib/cps/build-environment" mode="0644"
     file "usr/bin/egrep" mode="0755"
     file "usr/bin/fgrep" mode="0755"
 }
