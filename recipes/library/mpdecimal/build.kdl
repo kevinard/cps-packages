@@ -4,10 +4,9 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1746397500 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "system/filesystem"
-        package "build/base" bootstrap=#true
+        package "build/base"
     }
-    version "4.0.1-1" upstream-version="4.0.1"
+    version "4.0.1-2" upstream-version="4.0.1"
     manifest "package.kdl" sha256="02f5b06767e9ead029d64dcc5443896e444efb0d4338f77aa82356deac06a27d"
     source "mpdecimal-4.0.1.tar.gz" size=316268 sha256="96d33abb4bb0070c7be0fed4246cd38416188325f820468214471938545b1ac8" {
         url "https://www.bytereef.org/software/mpdecimal/releases/mpdecimal-4.0.1.tar.gz"

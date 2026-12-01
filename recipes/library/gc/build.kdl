@@ -6,7 +6,7 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1770311593 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/base"
         package "library/libatomic_ops"
     }
     version "8.2.12-1" upstream-version="8.2.12"

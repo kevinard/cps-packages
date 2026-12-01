@@ -6,7 +6,7 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1788713209 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/base"
     }
     version "2.3.0-1" upstream-version="2.3.0"
     manifest "package.kdl" sha256="636e6491c392e520820abf436d003ffb4b0968c4a5d9c693f5c88cd1308aca17"

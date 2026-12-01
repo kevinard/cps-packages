@@ -6,9 +6,13 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1790260427 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/autotools"
     }
-    version "1.53.0-1" upstream-version="1.53.0"
+    version "1.53.0-2" upstream-version="1.53.0"
+    // Its tests serve and connect on loopback.
+    sandbox {
+        allow "socket:inet" "socket:inet6" "socket:netlink-route"
+    }
     manifest "package.kdl" sha256="4f590276883cd09d8d06e8862e96369db5e3121a4f96e9ce3bd0ce95ae65b38d"
     source "libuv-v1.53.0.tar.gz" size=1391596 sha256="cb0d6dd2128d5a95bd242c6cc982a24fe608fa93da57b6b4ec763b0018c53e64" {
         url "https://dist.libuv.org/dist/v1.53.0/libuv-v1.53.0.tar.gz"

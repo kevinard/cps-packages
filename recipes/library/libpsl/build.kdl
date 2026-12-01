@@ -5,12 +5,12 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1786727303 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/meson"
         package "library/libidn2"
         package "apps/libidn2-tools"
         package "library/libunistring"
     }
-    version "0.23.3-1" upstream-version="0.23.3"
+    version "0.23.3-2" upstream-version="0.23.3"
     manifest "package.kdl" sha256="7abc85c2f8e31e4c68c47f4a324afa908eea97135c8b94e2c63568def7b306f7"
     manifest "apps-libpsl-tools.kdl" sha256="2f138c93905893ac4e43beb1f26096290392fd0a88ddec0f3cbb6073e0692628"
     source "libpsl-0.23.3.tar.gz" size=7830615 sha256="93941f85a1e7bd593fa94f299233cb5dfc91cd144fd9a78a6ceb75001c5b03be" {

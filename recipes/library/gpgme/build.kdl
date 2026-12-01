@@ -6,11 +6,12 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1795108178 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/base"
         package "apps/gnupg2"
         package "library/libassuan"
         package "library/libgpg-error"
         package "apps/libgpg-error-tools"
+        package "devel/texinfo"
     }
     version "2.3.1-1" upstream-version="2.3.1"
     manifest "package.kdl" sha256="493f632348d187ebec88c0270f60a1b83d8ba658c42860e2e573a0e2fa517ef3"

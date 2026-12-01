@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "build/autotools" publisher="canopa" summary="Autoconf, Automake, and Libtool for builds that regenerate configure" license="CC0-1.0" homepage="https://github.com/kevinard/cps-packages" {
+    require "build/base"
+    require "devel/autoconf"
+    require "devel/automake"
+    require "devel/libtool"
+    require "devel/m4"
+}

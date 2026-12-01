@@ -4,12 +4,14 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1794064475 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "system/filesystem"
         package "build/base"
         package "devel/autoconf"
         package "devel/perl"
+        package "devel/bison"
+        package "devel/flex"
+        package "devel/m4"
     }
-    version "1.20-1" upstream-version="1.20"
+    version "1.20-2" upstream-version="1.20"
     manifest "package.kdl" sha256="cae609792b6b3c7c02f4babe3c73edc83caabf1751c82b2f1852b2a39d6a6c1a"
     source "automake-1.20.tar.xz" size=1694124 sha256="f6f34dad4cbe395715762b0710f7c511e39bd5cf777e6b95818ccbecf7714248" {
         url "https://ftp.gnu.org/gnu/automake/automake-1.20.tar.xz"

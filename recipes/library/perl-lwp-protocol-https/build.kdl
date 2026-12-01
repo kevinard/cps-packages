@@ -6,10 +6,11 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1784817129 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/perl"
         package "system/make-ca"
         package "library/perl-io-socket-ssl"
         package "library/perl-libwww-perl"
+        package "devel/python"
     }
     version "6.17-1" upstream-version="6.17"
     manifest "package.kdl" sha256="918284fa5db0f66165c9654e1c81f601d055df751a182901b24c5d66b0c4e75a"

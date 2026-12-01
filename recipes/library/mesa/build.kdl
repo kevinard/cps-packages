@@ -6,7 +6,8 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1794415963 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/meson"
+        package "build/rust"
         package "library/systemd"
         package "devel/cbindgen"
         package "library/expat"
@@ -36,7 +37,6 @@ build architecture="x86_64" epoch=1794415963 {
         package "library/python-mako"
         package "library/python-packaging"
         package "library/python-yaml"
-        package "devel/rust"
         package "devel/rust-bindgen"
         package "library/spirv-llvm-translator"
         package "devel/spirv-llvm-translator"
@@ -51,6 +51,7 @@ build architecture="x86_64" epoch=1794415963 {
         package "devel/xorgproto"
         package "library/zlib"
         package "library/zstd"
+        package "devel/python"
     }
     version "26.2.7-1" upstream-version="26.2.7"
     manifest "package.kdl" sha256="8e7f7d535457a8dd218f0e58e2418addf8f9f90fd469f0124ba0c279f3d405bc"

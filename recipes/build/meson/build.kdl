@@ -1,0 +1,16 @@
+schema-version 1 kind="build-recipe"
+// A build/ metapackage: recipes request it, and no image installs it.
+build architecture="x86_64" epoch=1795996800 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "devel/meson"
+        package "devel/ninja"
+    }
+    version "1.0.0-1" upstream-version="1.0.0"
+    manifest "meson.kdl" sha256="3f542b60721660a7c152e2b98b9520f061665cf78b6f6c5bd795b915abd6f1a2"
+    script """
+    meson --version
+    ninja --version
+    """
+}

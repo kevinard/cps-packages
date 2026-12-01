@@ -6,13 +6,14 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1488368282 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/perl"
         package "library/perl-class-tiny"
         package "library/perl-file-copy-recursive"
         package "library/perl-file-sharedir"
         package "library/perl-path-tiny"
         package "library/perl-scope-guard"
         package "library/perl-test-fatal"
+        package "devel/python"
     }
     version "1.001002-1" upstream-version="1.001002"
     manifest "package.kdl" sha256="a81819b7f1f0c050ffacb996785251165a01a6f73fc493ad509df2322fe8f19a"

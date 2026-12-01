@@ -6,7 +6,7 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1785140817 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/meson"
         package "library/cairo"
         package "apps/cairo"
         package "library/freetype"
@@ -43,6 +43,8 @@ build architecture="x86_64" epoch=1785140817 {
         package "library/wlroots"
         package "apps/xwayland"
         package "library/yyjson"
+        package "devel/gettext"
+        package "devel/python"
     }
     version "0.11.0-1" upstream-version="0.11.0"
     manifest "package.kdl" sha256="3183eca0835d83386ac75700cd56b21ff07f3db536e0d07780407c0581968dce"

@@ -6,12 +6,13 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1742391802 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/perl"
         package "library/libxml2"
         package "devel/libxml2-tools"
         package "library/perl-alien-build-plugin-download-gitlab"
         package "library/perl-path-tiny"
         package "library/perl-test-simple"
+        package "devel/python"
     }
     version "0.20-1" upstream-version="0.20"
     manifest "package.kdl" sha256="4b9ad8fd13fc46b839ff517664fe3e5bb3f4cd7234bc9f25c07ce4105b200cfa"

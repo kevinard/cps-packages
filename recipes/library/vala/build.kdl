@@ -6,7 +6,7 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1774880543 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/base"
         package "library/dbus"
         package "system/dbus"
         package "library/glib"
@@ -15,6 +15,7 @@ build architecture="x86_64" epoch=1774880543 {
         package "apps/graphviz"
         package "library/libxslt"
         package "devel/libxslt-tools"
+        package "devel/python"
     }
     version "0.56.19-1" upstream-version="0.56.19"
     manifest "package.kdl" sha256="6a376617c7b2799671b7a86fd600e5138238f258589008b9853bbf32bbc64688"

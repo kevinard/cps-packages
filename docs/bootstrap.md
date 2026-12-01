@@ -73,20 +73,19 @@ catalog. When that catalog changes, for example after `--reseed` or after
 stage 1 publishes again, the next stage is discarded and starts over.
 
 A published version is immutable, so a recipe is rebuilt only when it
-changes or is *stale*: its attested toolchain used a package of its own
-stage that has since been published at another version, as after a fix to
-that package's recipe. The driver reports a stale recipe and fails it; with
-`--bump-stale` it increases the recipe's revision in `recipes/` and
-rebuilds it, and the bumps are then committed like any other rebuild. A fix
-during stage 2 thus rebuilds its dependents in stage 2 before the check
-compares them. A new version of a package that the recipe builds, or that
-a recipe after it in the build order builds, does not count. Such a package
-reaches the toolchain only through a bootstrap request, and rebuilding the
-recipe is what replaced it, so a bootstrap cycle such as `library/linux-pam`
-and `library/systemd`, or two recipes of `build/base`'s closure such as
-`devel/meson` and `library/zstd`, would otherwise rebuild forever. A fix to `devel/gcc`
-thus does not rebuild the recipes `devel/gcc` itself is built from;
-running the stages again does.
+changes or, in `self`, is *stale*: one of its bootstrap requests was absent
+when it was built, and `canopa` now publishes the package. The driver
+reports a stale recipe and fails it; with `--bump-stale` it increases the
+recipe's revision in `recipes/` and rebuilds it, and the bumps are then
+committed like any other rebuild.
+
+A new version of a package in a recipe's toolchain does not make the recipe
+stale. A package built correctly from what it had stays valid, and
+rebuilding every package whose toolchain changed would rebuild most of the
+tree for changes that rarely reach their content: nearly every toolchain
+holds `build/base`'s closure. The check finds the packages whose content
+does depend on a toolchain package, such as a static binary that links an
+older C library; bump the revision of those.
 
 ## Stage 0: the host seed
 
@@ -127,7 +126,7 @@ the cycle from an earlier build. Here, the recipe says so with a CPS
 ```kdl
 toolchain solver="sat-v2" {
     publisher "canopa" catalog-sha256="..." key-sha256="..."
-    package "build/blfs"
+    package "build/meson"
     package "library/systemd" bootstrap=#true
 }
 ```
@@ -154,17 +153,17 @@ Each cycle in the tree is one kind of bootstrap request:
 
 | Recipes | Bootstrap request | What stage 1 gets |
 | --- | --- | --- |
-| The 56 recipes in `build/base`'s own closure: GCC, Binutils, Glibc, Make, Bash, Coreutils, Python, Perl, and the libraries they link | `build/base` | the seed's `build/base`, with whatever stage 1 has already built in its place |
-| `system/glibc` | `devel/python` | the seed's Python |
+| The compiler loop: the 36 recipes of `build/base`'s runtime closure, such as GCC, Binutils, Glibc, Make, Bash, Coreutils, Perl, and the libraries they link | `build/base`, and each tool they use outside the loop, such as `devel/python`, `devel/meson`, or `devel/bison` | the seed's `build/base` and tools, with whatever stage 1 has already built in their place |
 | `library/ncurses` | `library/ncurses` | the seed's ncurses |
 | `library/linux-pam` | `library/systemd` | nothing: logind support is off |
 | `library/libva` | `library/mesa`, `apps/mesa` | nothing: no GLX support |
 | `system/blfs-shell-config` | `devel/xorg-build-config` | nothing |
 
-Every other toolchain request is ordered, including the ones that used to
-come from the seed outside `build/base`'s closure: GMP's M4, and Python for
-Ninja and zstd. The BLFS importer writes the bootstrap requests of the
-drafts: one for each build requirement that closes a cycle against
+Every other toolchain request is ordered: every recipe outside the loop
+requests `build/base`, or a [`build/` theme](../CONTRIBUTING.md#toolchains)
+that requires it, after the loop. The loop requests tools by name, not
+through a theme, because the seed publishes only `build/base` and the
+tools. The BLFS importer writes the bootstrap requests of the drafts: one for each build requirement that closes a cycle against
 canopa-linux's build order, and Linux-PAM's, whose cycle runs through
 systemd, an LFS recipe.
 
@@ -201,9 +200,10 @@ digests of every expanded manifest and payload file must be identical. The
 check builds each recipe once and signs nothing. If every output is identical, `canopa` is a fixed point: it
 builds itself. A difference, listed in `.cache/check/logs/*.compare`, means
 that a package's content depends on which stage built its inputs, usually
-because a feature was detected differently. Fix the recipe, for example
-with an explicit feature flag, bump its revision, and run stage 2 with
-`--bump-stale` and the check again.
+because a feature was detected differently, or because the package
+embeds an input that changed, as a static binary embeds its C library.
+Fix the recipe, for example with an explicit feature flag, bump its
+revision, rebuild it, and run the check again.
 
 A check of the whole staged set that passes writes
 `.cache/stage2/independent`. From then on, stages 1 and 2 and `--reseed`

@@ -4,15 +4,12 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1794500128 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "system/filesystem"
-        package "build/base"
+        package "build/meson"
         package "system/systemd"
-        package "devel/meson"
-        package "devel/ninja"
         package "library/expat"
         package "library/libcap"
     }
-    version "1.16.4-1" upstream-version="1.16.4"
+    version "1.16.4-2" upstream-version="1.16.4"
     option FULL_TESTS "0"
     manifest "library-dbus.kdl" sha256="2a5cb416b052c3922598bff52a7f974f594eac3378ffa3e17b983890545e302f"
     manifest "package.kdl" sha256="a1b9d99afea9f6ed8cb120a773d50ad92e2f881875bcb544639a34de936ffafc"

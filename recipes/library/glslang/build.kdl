@@ -6,10 +6,10 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1789148303 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
-        package "devel/cmake"
+        package "build/cmake"
         package "library/spirv-tools"
         package "devel/spirv-tools"
+        package "devel/python"
     }
     version "16.6.0-1" upstream-version="16.6.0"
     manifest "package.kdl" sha256="2b4eb6fe3d56ff2fd5ab5cdba59f95e444265338f547ab2b1c9a9a63cbf1d734"

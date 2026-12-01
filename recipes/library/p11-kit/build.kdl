@@ -5,12 +5,13 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1794493909 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/meson"
         package "library/libffi"
         package "library/libtasn1"
         package "apps/libtasn1-tools"
+        package "devel/gettext"
     }
-    version "0.26.6-1" upstream-version="0.26.6"
+    version "0.26.6-2" upstream-version="0.26.6"
     manifest "package.kdl" sha256="7131eedf05263c60ed0bb963269e72a4c92c9b1b6da70c523196d528bedc1389"
     manifest "system-p11-kit.kdl" sha256="3716ebabbc755f8f9461c10122b233c7c78198a720f1e8ed3497db1d51ca36c6"
     source "p11-kit-0.26.6.tar.xz" size=1150004 sha256="5fda95dc89964af32dbd8e01b139c166717cf96c4fee3d601bcd60bdb23d23c6" {

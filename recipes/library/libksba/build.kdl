@@ -6,11 +6,11 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1795091256 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/base"
         package "library/libgpg-error"
         package "apps/libgpg-error-tools"
     }
-    version "1.9.1-1" upstream-version="1.9.1"
+    version "1.9.1-2" upstream-version="1.9.1"
     manifest "package.kdl" sha256="94993c16885a5644e7fa92b6201e4f1dee05c24088557c76a96898b0b47a4c4e"
     source "libksba-1.9.1.tar.bz2" size=767904 sha256="9afdd398b4a076735e1e7fd29c7f6e7670b6c382aee2d3a55aa937b283f43e5b" {
         url "https://www.gnupg.org/ftp/gcrypt/libksba/libksba-1.9.1.tar.bz2"

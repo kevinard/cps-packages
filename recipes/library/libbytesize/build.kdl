@@ -6,13 +6,14 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1764852297 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/base"
         package "library/gmp"
         package "library/gmpxx"
         package "library/mpfr"
         package "library/pcre2"
         package "devel/pcre2-tools"
         package "library/python-pygments"
+        package "devel/gettext"
     }
     version "2.12-1" upstream-version="2.12"
     manifest "package.kdl" sha256="1ed956d50fa8517280e09dc54bd7208365a0ce22c1ebf003aba182a3a2aab0ff"

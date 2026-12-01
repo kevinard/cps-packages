@@ -6,7 +6,9 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1781624323 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/base"
+        package "devel/gettext"
+        package "devel/texinfo"
     }
     version "1.44-1" upstream-version="1.44"
     manifest "package.kdl" sha256="f273783200793e08ac185e50803bf5ddfa4270bdbd1eeb6a5984226d31a067af"

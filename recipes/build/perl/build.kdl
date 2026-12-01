@@ -1,0 +1,15 @@
+schema-version 1 kind="build-recipe"
+// A build/ metapackage: recipes request it, and no image installs it.
+build architecture="x86_64" epoch=1795996800 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "devel/perl"
+    }
+    version "1.0.0-1" upstream-version="1.0.0"
+    manifest "perl.kdl" sha256="6b18358fc377a85ec3a94cbb4089bf291c3f1dbdae75e24466168de5e9e72234"
+    script """
+    perl -v
+    perl -MExtUtils::MakeMaker -e 1
+    """
+}

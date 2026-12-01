@@ -6,9 +6,10 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1674381767 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/perl"
+        package "devel/python"
     }
-    version "0.002010-1" upstream-version="0.002010"
+    version "0.002010-2" upstream-version="0.002010"
     manifest "package.kdl" sha256="7b6581ff3220c856dddbb22dc46f7e81b0f5399f84bd2dbe48d2f9e807bdc93f"
     source "Test-Needs-0.002010.tar.gz" size=17455 sha256="923ffdc78fcba96609753e4bae26b0ba0186893de4a63cd5236e012c7c90e208" {
         url "https://cpan.metacpan.org/authors/id/H/HA/HAARG/Test-Needs-0.002010.tar.gz"

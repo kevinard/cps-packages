@@ -6,10 +6,11 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1788395264 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/base"
         package "system/shadow"
         package "system/util-linux"
         package "devel/xorg-build-config" bootstrap=#true
+        package "devel/python"
     }
     version "13.1-1" upstream-version="13.1"
     manifest "package.kdl" sha256="60c6766ea69b68760337a938b27dcfab64350c513fdb00dcfe7b5d7af13c150a"

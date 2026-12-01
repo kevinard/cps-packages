@@ -6,9 +6,11 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1793223920 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/base"
         package "library/ncurses"
         package "system/ncurses-tools"
+        package "devel/gettext"
+        package "devel/texinfo"
     }
     version "0.60.8.3-1" upstream-version="0.60.8.3"
     manifest "package.kdl" sha256="391e15ffb3dd38437700aad1fd7f5f6f6cf566032cfd7abe1c7fe32be7b72d17"

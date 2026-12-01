@@ -6,9 +6,10 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1723847027 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/perl"
+        package "devel/python"
     }
-    version "0.32-1" upstream-version="0.32"
+    version "0.32-2" upstream-version="0.32"
     manifest "package.kdl" sha256="88b53d3993dc42ba94402c5d2ae4605c98e798ff2c730486ad952d4215d8e9b4"
     source "Try-Tiny-0.32.tar.gz" size=36291 sha256="ef2d6cab0bad18e3ab1c4e6125cc5f695c7e459899f512451c8fa3ef83fa7fc0" {
         url "https://cpan.metacpan.org/authors/id/E/ET/ETHER/Try-Tiny-0.32.tar.gz"

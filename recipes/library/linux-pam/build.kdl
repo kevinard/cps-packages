@@ -5,15 +5,16 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1790268556 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/meson"
         package "library/gdbm"
         package "system/gdbm-tools"
         package "library/libnsl"
         package "library/libtirpc"
         package "library/libxcrypt"
         package "library/systemd" bootstrap=#true
+        package "devel/gettext"
     }
-    version "1.7.3-1" upstream-version="1.7.3"
+    version "1.7.3-2" upstream-version="1.7.3"
     manifest "package.kdl" sha256="d878deaa7e592b7767e369b0ae1fef55a60287500a88ae6acc5c89f9b018d054"
     manifest "system-linux-pam.kdl" sha256="371c92b67875c912fbddf0e2db926bff6b4805843d3bfe95991b6c57986613b8"
     source "Linux-PAM-1.7.3.tar.xz" size=515580 sha256="2ce4765fd49df6693771ef2941f81e33d8ee14b94a81a5c7b369aa3b137b85a5" {

@@ -7,12 +7,11 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1790187560 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "system/filesystem"
         package "build/base"
         package "library/libxcrypt"
         package "library/linux-pam"
     }
-    version "4.20.3-1" upstream-version="4.20.3"
+    version "4.20.3-2" upstream-version="4.20.3"
     manifest "package.kdl" sha256="bf6c9f560d4c49a3c95a96fbb40ef57718e03cbbed3d998199caba3ab0b82312"
     source "shadow-4.20.3.tar.xz" size=2331188 sha256="623be9429f64fa2165bfc5957c6a642ec309c5cf23c0d53855c99f7591922297" {
         url "https://github.com/shadow-maint/shadow/releases/download/4.20.3/shadow-4.20.3.tar.xz"

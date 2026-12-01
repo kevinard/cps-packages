@@ -6,13 +6,14 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1792439792 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/perl"
         package "library/perl-mime-base32"
         package "library/perl-test-fatal"
         package "library/perl-test-needs"
         package "library/perl-test-warnings"
+        package "devel/python"
     }
-    version "5.40-1" upstream-version="5.40"
+    version "5.40-2" upstream-version="5.40"
     manifest "package.kdl" sha256="d29a91a4d4176c9d416043d2ad2d95c35c389ab620224c7ce1f98be592145c4c"
     source "URI-5.40.tar.gz" size=140582 sha256="ef5d2ef099a1a24a6e83ffe543de73337805d3d39c00b84fa205d725ad1a1b63" {
         url "https://www.cpan.org/authors/id/O/OA/OALDERS/URI-5.40.tar.gz"

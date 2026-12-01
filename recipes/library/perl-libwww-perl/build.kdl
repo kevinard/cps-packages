@@ -6,7 +6,7 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1778586112 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/perl"
         package "library/perl-file-listing"
         package "library/perl-html-parser"
         package "library/perl-http-cookiejar"
@@ -19,6 +19,7 @@ build architecture="x86_64" epoch=1778586112 {
         package "library/perl-test-requiresinternet"
         package "library/perl-try-tiny"
         package "library/perl-www-robotrules"
+        package "devel/python"
     }
     version "6.83-1" upstream-version="6.83"
     manifest "package.kdl" sha256="8a13c07ddc47956612f2366261d89e96fe1f074cd367c81452235147fbb9751a"

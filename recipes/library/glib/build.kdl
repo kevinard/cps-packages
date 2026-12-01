@@ -6,7 +6,7 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1791301006 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/meson"
         package "library/python-docutils"
         package "library/libelf"
         package "library/libffi"
@@ -16,6 +16,7 @@ build architecture="x86_64" epoch=1791301006 {
         package "devel/pcre2-tools"
         package "system/util-linux"
         package "library/zlib"
+        package "devel/gettext"
     }
     version "2.90.1-1" upstream-version="2.90.1"
     manifest "package.kdl" sha256="4b93c7d694bf79379ffa99be1d2aaf980eb2cb6ca577744692bebbaaf59a63a1"

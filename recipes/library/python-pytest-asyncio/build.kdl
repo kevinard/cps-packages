@@ -4,7 +4,7 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1794500858 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/python"
         package "library/python-pytest"
         package "library/python-setuptools"
         package "library/python-setuptools-scm"

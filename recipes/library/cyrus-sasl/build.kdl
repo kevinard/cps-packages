@@ -6,14 +6,14 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1645222630 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/autotools"
         package "library/libxcrypt"
         package "library/lmdb"
         package "apps/lmdb"
         package "library/openssl"
         package "system/openssl"
     }
-    version "2.1.28-1" upstream-version="2.1.28"
+    version "2.1.28-2" upstream-version="2.1.28"
     manifest "package.kdl" sha256="296d221b66ad1411c6bfdd085e65f279022703e42861834a8157cb894a795802"
     manifest "system-cyrus-sasl.kdl" sha256="1f361176c5cef808e8cf79f36cf97b76dc7915d03888d818bdd72bdd6c824592"
     source "cyrus-sasl-2.1.28.tar.gz" size=4034803 sha256="7ccfc6abd01ed67c1a0924b353e526f1b766b21f42d4562ee635a8ebfc5bb38c" {

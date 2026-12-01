@@ -4,20 +4,17 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1786090800 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "system/filesystem"
         package "build/base" bootstrap=#true
-        package "system/gawk"
-        package "devel/binutils"
         package "library/gmp"
         package "library/mpfr"
         package "library/mpc"
         package "library/zstd"
         package "library/zlib"
-        package "system/glibc"
-        package "devel/linux-headers"
-        package "devel/dejagnu"
+        package "devel/dejagnu" bootstrap=#true
+        package "devel/m4" bootstrap=#true
+        package "devel/perl" bootstrap=#true
     }
-    version "16.2.0-1" upstream-version="16.2.0"
+    version "16.2.0-2" upstream-version="16.2.0"
     option FULL_TESTS "0"
     manifest "package.kdl" sha256="247b8378b53cdb09f2c318d92ffd78e09381e1962ba46b0756c241ab24dbde71"
     manifest "system-gcc-libs.kdl" sha256="f3ab50c4eccfeda57c5a05da7610bccbc5d085400e99d875c1685de6375d7cac"

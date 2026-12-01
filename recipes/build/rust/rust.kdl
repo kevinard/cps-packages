@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "build/rust" publisher="canopa" summary="Rust and Cargo" license="CC0-1.0" homepage="https://github.com/kevinard/cps-packages" {
+    require "build/base"
+    require "devel/rust"
+}

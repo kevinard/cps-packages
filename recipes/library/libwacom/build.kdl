@@ -6,7 +6,7 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1788763839 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/meson"
         package "library/glib"
         package "apps/glib"
         package "library/libevdev"
@@ -16,6 +16,7 @@ build architecture="x86_64" epoch=1788763839 {
         package "devel/libxml2-tools"
         package "library/pkgconf"
         package "library/python-pytest"
+        package "devel/python"
     }
     version "2.20.0-1" upstream-version="2.20.0"
     manifest "package.kdl" sha256="dedcfe05d0f91f3dc464b7251584f13f670a1c2f7d29769b85d3135e7d698803"

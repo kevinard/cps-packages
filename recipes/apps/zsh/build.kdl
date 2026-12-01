@@ -6,7 +6,7 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1783881774 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/base"
         package "library/gdbm"
         package "system/gdbm-tools"
         package "library/libcap"
@@ -15,6 +15,7 @@ build architecture="x86_64" epoch=1783881774 {
         package "system/ncurses-tools"
         package "library/pcre2"
         package "devel/pcre2-tools"
+        package "devel/texinfo"
     }
     version "5.9.2-1" upstream-version="5.9.2"
     manifest "package.kdl" sha256="d262da3b72717ff286d0c0765a7cd870febefbb10a0d72abb35f9dfde300c7e2"

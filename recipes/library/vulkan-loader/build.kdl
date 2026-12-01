@@ -6,14 +6,14 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1789748904 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
-        package "devel/cmake"
+        package "build/cmake"
         package "devel/git"
         package "library/libx11"
         package "library/libxcb"
         package "devel/vulkan-headers"
         package "library/wayland"
         package "devel/wayland"
+        package "devel/python"
     }
     version "1.4.363.0-1" upstream-version="1.4.363.0"
     manifest "package.kdl" sha256="f2d71593a7641fe63a4015ca8bd3b9c1a49c6d25183f91201021d1b3edeb3844"

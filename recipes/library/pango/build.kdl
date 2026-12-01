@@ -6,7 +6,7 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1785953077 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/meson"
         package "library/cairo"
         package "apps/cairo"
         package "apps/cantarell-fonts"
@@ -25,6 +25,7 @@ build architecture="x86_64" epoch=1785953077 {
         package "library/libx11"
         package "library/libxft"
         package "library/libxrender"
+        package "devel/python"
     }
     version "1.58.2-1" upstream-version="1.58.2"
     manifest "package.kdl" sha256="1039b32a384c00053207d1437a30d334cb459ba511d9943fea1ad91ec8a446cc"

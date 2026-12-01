@@ -4,11 +4,10 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1788918168 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "system/filesystem"
         package "build/base" bootstrap=#true
         package "library/ncurses"
     }
-    version "710-1" upstream-version="710"
+    version "710-2" upstream-version="710"
     manifest "package.kdl" sha256="fea256a5a17f97276cc185f266e33f2cf69e68c8770ecd976ed1c1a0f8eb6c34"
     source "less-710.tar.gz" size=1017103 sha256="d1008fb78dcae1323ddab664bcb352a61f022b1b131bd8018548e021d975ec7a" {
         url "https://www.greenwoodsoftware.com/less/less-710.tar.gz"

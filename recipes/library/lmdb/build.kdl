@@ -6,9 +6,9 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1792682456 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/base"
     }
-    version "1.0.3-1" upstream-version="1.0.3"
+    version "1.0.3-2" upstream-version="1.0.3"
     manifest "package.kdl" sha256="973d1408d21b4b53ef0e758a184386fcdbf31b430a2dd7520786fa8d353469f4"
     manifest "apps-lmdb.kdl" sha256="929d4652e7dc394df8bdb0eb7723bca23ed63062c2d4e2d0370eab397729e805"
     source "openldap-2.7.2.tgz" size=6513229 sha256="aad731aa22118ff327b9b4ddfc4b6f18ef9476586205da88a532e90940b523d2" {

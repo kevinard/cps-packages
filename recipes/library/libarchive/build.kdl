@@ -6,7 +6,7 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1793392599 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/base"
         package "library/acl"
         package "system/acl-tools"
         package "library/bzip2"
@@ -20,7 +20,7 @@ build architecture="x86_64" epoch=1793392599 {
         package "library/zlib"
         package "library/zstd"
     }
-    version "3.8.11-1" upstream-version="3.8.11"
+    version "3.8.11-2" upstream-version="3.8.11"
     manifest "package.kdl" sha256="de7ee2e86d949e1324f012dcfa558f5e7edec184a4ddf1f5f7f2d092098b050b"
     manifest "apps-libarchive-tools.kdl" sha256="098c39fb82566a158d58d2d939b37d20fe952a77a56749eb02238d7525483bde"
     source "libarchive-3.8.11.tar.xz" size=6754236 sha256="a3dc0872b1b39da34dc18ef1b944f0f11ffd37425d70ae04be679279f1cf43d2" {

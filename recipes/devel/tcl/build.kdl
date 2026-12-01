@@ -4,11 +4,10 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1778267655 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "system/filesystem"
-        package "build/base" bootstrap=#true
+        package "build/base"
         package "library/zlib"
     }
-    version "8.6.18-3" upstream-version="8.6.18"
+    version "8.6.18-4" upstream-version="8.6.18"
     manifest "library-tcl.kdl" sha256="5990880a42f4ab8262add018952f809fb107d24252b735fe7f3fe5e50ef302b4"
     manifest "package.kdl" sha256="03b5f12a637016e0ede5970a129fd76d9083f3a8192701a2cc6f5e5455ea9eb8"
     source "tcl8.6.18-src.tar.gz" size=11816279 sha256="14f9af32b1767ff718477a8f974ad03c34341097e6b43f4ce54644ee974e268e" {

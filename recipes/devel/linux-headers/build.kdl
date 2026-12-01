@@ -3,10 +3,10 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1795419111 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "system/filesystem"
         package "build/base" bootstrap=#true
+        package "devel/perl" bootstrap=#true
     }
-    version "6.12.119-1" upstream-version="6.12.119"
+    version "6.12.119-2" upstream-version="6.12.119"
     manifest "linux-headers.kdl" sha256="c8caf922930d3dff4915adc92de1279d34561d91b1777981c49cf6d2aa9d0d16"
     source "linux-6.12.119.tar.xz" size=149117636 sha256="143b287965acb9e270095b95894e59e2eba306d7e1f6b260d4ba74fca70c0333" {
         url "https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.12.119.tar.xz"

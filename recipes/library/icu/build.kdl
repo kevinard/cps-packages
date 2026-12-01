@@ -6,9 +6,10 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1792681328 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/base"
+        package "devel/python"
     }
-    version "79.1-1" upstream-version="79.1"
+    version "79.1-2" upstream-version="79.1"
     manifest "package.kdl" sha256="124f4c813d29b6ba1ca25959d7c33f86b898617575146991148a39cd97d0032a"
     manifest "devel-icu.kdl" sha256="0591817c414b59d4182826c96e6aaecf749f0a4d4ac239d827b31b1a5819d470"
     source "icu4c-79.1-sources.tgz" size=28162455 sha256="06fa63ecb521048f8082f12ad988f6b678d90cbd88aafce24cbc94902b191d99" {

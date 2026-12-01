@@ -4,11 +4,9 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1793168289 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "system/filesystem"
         package "build/base"
-        package "system/glibc"
     }
-    version "2026f-1" upstream-version="2026f"
+    version "2026f-2" upstream-version="2026f"
     manifest "package.kdl" sha256="93f302929453f8fefa39a8b606eeac0a190c79ac656180d3cec1850eb0513f0a"
     source "tzdata2026f.tar.gz" size=483310 sha256="01b4a91cec5167ed48c11e8ab78f2048cead78ce94b0cafcad0ae8c5a3044d3d" {
         url "https://data.iana.org/time-zones/releases/tzdata2026f.tar.gz"

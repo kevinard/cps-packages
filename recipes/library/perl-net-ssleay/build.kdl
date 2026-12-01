@@ -6,12 +6,17 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1774053642 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/perl"
         package "library/openssl"
         package "system/openssl"
         package "library/zlib"
+        package "devel/python"
     }
-    version "1.96-1" upstream-version="1.96"
+    version "1.96-2" upstream-version="1.96"
+    // Its tests serve and connect on loopback.
+    sandbox {
+        allow "socket:inet"
+    }
     manifest "package.kdl" sha256="fd1d8447c306c3f2b67652241c3ddf910cf98bd5cf9400f8df1d641f9b4d83c5"
     source "Net-SSLeay-1.96.tar.gz" size=668471 sha256="ab213691685fb2a576c669cbc8d9266f8165a31563ad15b7c4030b94adfc0753" {
         url "https://cpan.metacpan.org/authors/id/C/CH/CHRISN/Net-SSLeay-1.96.tar.gz"

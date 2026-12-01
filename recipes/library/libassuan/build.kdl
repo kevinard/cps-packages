@@ -6,11 +6,12 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1739882650 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/base"
         package "library/libgpg-error"
         package "apps/libgpg-error-tools"
+        package "devel/texinfo"
     }
-    version "3.0.2-1" upstream-version="3.0.2"
+    version "3.0.2-2" upstream-version="3.0.2"
     manifest "package.kdl" sha256="d4b1518676fca22aaa6e9e49c94f9603937904d0da164fdb6ad6a206dbe0b6ba"
     source "libassuan-3.0.2.tar.bz2" size=593917 sha256="d2931cdad266e633510f9970e1a2f346055e351bb19f9b78912475b8074c36f6" {
         url "https://www.gnupg.org/ftp/gcrypt/libassuan/libassuan-3.0.2.tar.bz2"

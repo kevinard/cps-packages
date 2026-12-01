@@ -6,7 +6,7 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1791258127 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/base"
         package "library/curl"
         package "apps/curl"
         package "library/gmp"
@@ -19,6 +19,7 @@ build architecture="x86_64" epoch=1791258127 {
         package "library/ncurses"
         package "system/ncurses-tools"
         package "library/readline"
+        package "devel/gettext"
     }
     version "5.13.1-1" upstream-version="5.13.1"
     manifest "package.kdl" sha256="4e288a190679bb5d82844ca451c167378ba15637460284eb9313a1c19c145792"

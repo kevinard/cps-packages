@@ -6,7 +6,7 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1741613549 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/base"
         package "library/gpm"
         package "system/gpm"
         package "library/popt"
@@ -14,6 +14,8 @@ build architecture="x86_64" epoch=1741613549 {
         package "devel/slang"
         package "library/tcl"
         package "devel/tcl"
+        package "devel/gettext"
+        package "devel/python"
     }
     version "0.52.25-1" upstream-version="0.52.25"
     manifest "package.kdl" sha256="9698972d289146f1e9f91a4bb7774c7ba25c78840b11da1589a0c5af6146e2b2"

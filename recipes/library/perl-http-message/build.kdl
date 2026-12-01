@@ -6,7 +6,7 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1780702126 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/perl"
         package "library/perl-clone"
         package "library/perl-encode-locale"
         package "library/perl-http-date"
@@ -15,6 +15,7 @@ build architecture="x86_64" epoch=1780702126 {
         package "library/perl-test-needs"
         package "library/perl-try-tiny"
         package "library/perl-uri"
+        package "devel/python"
     }
     version "7.02-1" upstream-version="7.02"
     manifest "package.kdl" sha256="a2badb2ad1eabb498a815c962e59350d627a583db1e587056d401d1cbe333dd3"

@@ -4,11 +4,10 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1794685271 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "system/filesystem"
         package "build/base"
         package "library/ncurses"
     }
-    version "9.2.1351-1" upstream-version="9.2.1351"
+    version "9.2.1351-2" upstream-version="9.2.1351"
     manifest "package.kdl" sha256="3ae04d811bcc06fb8fe1f219db66f51c7b89260637854b435f33421203f6d337"
     source "vim-9.2.1351.tar.gz" size=20439548 sha256="f5e1c90b7d64ae3349015c514bbad89df3c92dc5115513b5b71269e7c36437da" {
         url "https://codeload.github.com/vim/vim/tar.gz/refs/tags/v9.2.1351"

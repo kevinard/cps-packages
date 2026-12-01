@@ -6,11 +6,12 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1786541081 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/meson"
         package "library/python-docutils"
         package "library/glib"
         package "apps/glib"
         package "system/shared-mime-info"
+        package "devel/gettext"
     }
     version "2.44.8-1" upstream-version="2.44.8"
     manifest "package.kdl" sha256="a8cc5960e94e32b138a0dc0903070c73f4c98b8dc05bebd914710f1fddee49ef"

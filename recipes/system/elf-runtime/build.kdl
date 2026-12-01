@@ -3,9 +3,9 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1794268800 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/base"
+        package "build/minimal"
     }
-    version "1.0.0-2" upstream-version="stage0"
+    version "1.0.0-3" upstream-version="stage0"
     manifest "elf-runtime.kdl" sha256="abc742578e7a1b7d16ed589159a830ac3d5fad089b777fde0ababbf0ace9b217"
     strip #false
     script """

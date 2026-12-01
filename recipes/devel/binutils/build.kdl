@@ -4,14 +4,14 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1785020400 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "system/filesystem"
         package "build/base" bootstrap=#true
-        package "system/gawk"
         package "library/zlib"
         package "library/zstd"
-        package "devel/dejagnu"
+        package "devel/dejagnu" bootstrap=#true
+        package "devel/flex" bootstrap=#true
+        package "devel/perl" bootstrap=#true
     }
-    version "2.47-3" upstream-version="2.47"
+    version "2.47-4" upstream-version="2.47"
     option FULL_TESTS "0"
     manifest "library-binutils.kdl" sha256="44419d4e63889036ab3b3915e5c38d62e687a670d1d6a02b52561b8590ed2b38"
     manifest "package.kdl" sha256="78461fa80770db8cd4e361da1d14f12eeb913b4ae6900f1354077d0b69eea841"

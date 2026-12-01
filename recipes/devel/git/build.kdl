@@ -6,7 +6,7 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1794284256 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/base"
         package "library/curl"
         package "apps/curl"
         package "library/expat"
@@ -16,8 +16,15 @@ build architecture="x86_64" epoch=1794284256 {
         package "library/pcre2"
         package "devel/pcre2-tools"
         package "library/zlib"
+        package "devel/python"
+        package "devel/gettext"
+        package "devel/perl"
     }
-    version "2.56.1-1" upstream-version="2.56.1"
+    version "2.56.1-2" upstream-version="2.56.1"
+    // Its git daemon tests serve on loopback.
+    sandbox {
+        allow "socket:inet" "socket:inet6"
+    }
     manifest "package.kdl" sha256="fd7cb4993bda22cb683a1fc74d56caf4464abe44e8bd35b043babb04617228bc"
     source "git-2.56.1.tar.xz" size=8494608 sha256="f0b0bf89264b9bd2e1c640363e7529643989da76281600473c50745cd34a607f" {
         url "https://www.kernel.org/pub/software/scm/git/git-2.56.1.tar.xz"
@@ -44,11 +51,8 @@ build architecture="x86_64" epoch=1794284256 {
     ./configure --prefix=/usr --with-gitconfig=/etc/gitconfig --with-python=python3 --with-libpcre2
     make
     mkdir -p "$build/test-home"
-    # Coreutils 9.12's env quotes values, which t5702 does not expect.
-    export QUOTING_STYLE=literal
     run_test env HOME="$build/test-home" GIT_UNZIP=nonexist /bin/bash -c 'cd t && ./t0302-credential-store.sh -v'
     run_test env HOME="$build/test-home" GIT_UNZIP=nonexist make test -k
-    unset QUOTING_STYLE
     make DESTDIR="$DESTDIR" perllibdir=/usr/lib/perl5/5.44/site_perl install
     install -dm755 "$DESTDIR/usr/share/man" "$DESTDIR/usr/share/doc/git-2.56.1"
     tar -xf /sources/git-manpages-2.56.1.tar.xz -C "$DESTDIR/usr/share/man" --no-same-owner --no-overwrite-dir

@@ -4,10 +4,10 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1794288102 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "system/filesystem"
         package "build/base" bootstrap=#true
+        package "devel/python" bootstrap=#true
     }
-    version "1.11.1-1" upstream-version="1.11.1"
+    version "1.11.1-2" upstream-version="1.11.1"
     manifest "package.kdl" sha256="da983261f3be17f3e3dad1b0b2bfe786a30dacfbdddbe5b188d2ebed96786dad"
     manifest "system-lz4.kdl" sha256="bc3a658b645d8683d97696e53a6b7244c6cebd1e76219b0115863c64a990daba"
     source "lz4-1.11.1.tar.gz" size=553363 sha256="683fed08a844ad012196381e40badf80c0bbe4962959761416d41c9e67d77ec7" {

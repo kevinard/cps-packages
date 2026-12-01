@@ -6,10 +6,11 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1788395264 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/base"
         package "system/blfs-shell-config"
         package "system/sudo"
         package "apps/zsh"
+        package "devel/python"
     }
     version "13.1-1" upstream-version="13.1"
     manifest "package.kdl" sha256="69a329ffed5f3234d14bcda4a6f580701c4eda14cbf3bfab4b97714353043aa6"

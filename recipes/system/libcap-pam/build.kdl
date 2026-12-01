@@ -6,13 +6,13 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1775412577 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/base"
         package "library/libcap"
         package "system/libcap-tools"
         package "library/linux-pam"
         package "system/linux-pam"
     }
-    version "2.78-1" upstream-version="2.78"
+    version "2.78-2" upstream-version="2.78"
     manifest "package.kdl" sha256="3ff2d95c88f224b1caa969c0d6c8a0540ee8e6f43acd043937bb12907cfa2e01"
     source "libcap-2.78.tar.xz" size=201040 sha256="0d621e562fd932ccf67b9660fb018e468a683d7b827541df27813228c996bb11" {
         url "https://www.kernel.org/pub/linux/libs/security/linux-privs/libcap2/libcap-2.78.tar.xz"

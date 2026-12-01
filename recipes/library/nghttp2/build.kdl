@@ -5,9 +5,9 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1793624670 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/base"
     }
-    version "1.71.0-1" upstream-version="1.71.0"
+    version "1.71.0-2" upstream-version="1.71.0"
     manifest "package.kdl" sha256="b96e842c0e25084c0ca4f535227652f3f5d7255c795dc73ff767a5b5ff177eb9"
     source "nghttp2-1.71.0.tar.xz" size=1995680 sha256="c0f55121d88650e4b9227aec28cebaf664d2417ca60fe70be0f8d38829f52116" {
         url "https://github.com/nghttp2/nghttp2/releases/download/v1.71.0/nghttp2-1.71.0.tar.xz"

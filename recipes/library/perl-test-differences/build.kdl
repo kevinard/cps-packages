@@ -6,9 +6,10 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1791044313 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/perl"
         package "library/perl-capture-tiny"
         package "library/perl-text-diff"
+        package "devel/python"
     }
     version "0.73-1" upstream-version="0.73"
     manifest "package.kdl" sha256="1dd0b78908fdc320f444cde28c4f90d5b89a20631d35197f82322854a39c518d"

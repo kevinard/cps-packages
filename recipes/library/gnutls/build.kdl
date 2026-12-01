@@ -6,7 +6,7 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1795019959 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/base"
         package "library/gmp"
         package "library/gmpxx"
         package "library/libidn2"
@@ -18,10 +18,15 @@ build architecture="x86_64" epoch=1795019959 {
         package "apps/nettle"
         package "library/p11-kit"
         package "system/p11-kit"
-        // trust-store loads the system trust store through p11-kit.
         package "system/ca-certificates"
+        package "devel/gettext"
+        package "devel/texinfo"
     }
-    version "3.8.14-1" upstream-version="3.8.14"
+    version "3.8.14-2" upstream-version="3.8.14"
+    // Its TCP Fast Open test connects on loopback.
+    sandbox {
+        allow "socket:inet" "socket:inet6"
+    }
     manifest "package.kdl" sha256="ae7ec08a636624995a65dfdc7c798936b6ec70523ef8be0fe8081dec85aa7287"
     manifest "apps-gnutls.kdl" sha256="529fa76c354550b580675c44b0339e1f9e96ebe8337d50b4765d9fb77d6cebd7"
     source "gnutls-3.8.14.tar.xz" size=7375044 sha256="7e2d258071f5db9620aa7ff34259331d004f7beafa3eb18560cfaf60acfbf02a" {
@@ -41,12 +46,7 @@ build architecture="x86_64" epoch=1795019959 {
     cd "$build"
     ./configure --prefix=/usr --docdir=/usr/share/doc/gnutls-3.8.14 --with-default-trust-store-pkcs11='pkcs11:'
     make
-    # Some upstream test scripts call fgrep, which system/grep does not ship.
-    # Keep the alias local to the test environment, as gawk does.
-    mkdir /build/test-bin
-    printf '#!/bin/sh\\nexec grep -F "$@"\\n' > /build/test-bin/fgrep
-    chmod 755 /build/test-bin/fgrep
-    PATH="/build/test-bin:$PATH" run_test make check
+    run_test make check
     make DESTDIR="$DESTDIR" install
     find "$DESTDIR" -name "*.la" -delete
     if [[ -f $DESTDIR/usr/share/info/dir ]]; then unlink "$DESTDIR/usr/share/info/dir"; fi

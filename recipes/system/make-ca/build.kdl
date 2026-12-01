@@ -5,9 +5,9 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1749062027 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/base"
     }
-    version "1.16.1-1" upstream-version="1.16.1"
+    version "1.16.1-2" upstream-version="1.16.1"
     manifest "package.kdl" sha256="4fdb261792b52fd4b295ad5d66deb943d18cce81b51f11abe4621c917eba55c0"
     source "make-ca-1.16.1.tar.gz" size=38185 sha256="98c7e6fded1938b972d0177b5d5e925d318be87f84ee9e4cad680656a8c29414" {
         url "https://github.com/lfs-book/make-ca/archive/v1.16.1/make-ca-1.16.1.tar.gz"

@@ -5,9 +5,10 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1705233429 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/base"
+        package "devel/texinfo"
     }
-    version "2.15-1" upstream-version="2.15"
+    version "2.15-2" upstream-version="2.15"
     manifest "package.kdl" sha256="f52117736d27c0e931412f51163bc02eea615a166fffd8e91dca37be617fc44e"
     source "cpio-2.15.tar.bz2" size=1651320 sha256="937610b97c329a1ec9268553fb780037bcfff0dcffe9725ebc4fd9c1aa9075db" {
         url "https://ftpmirror.gnu.org/cpio/cpio-2.15.tar.bz2"

@@ -4,17 +4,15 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1790012361 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "system/filesystem"
         package "build/base"
         package "devel/bison"
         package "devel/flex"
-        package "devel/pkgconf"
         package "devel/gettext"
         package "devel/python"
         package "devel/texinfo"
         package "library/libelf"
     }
-    version "2.16-1" upstream-version="2.16"
+    version "2.16-2" upstream-version="2.16"
     manifest "package.kdl" sha256="9f6f86c54e2b62cd2da00e515436736540c96fbe3aaa76fad08a45b6bdf4abe2"
     source "grub-2.16.tar.xz" size=7938512 sha256="f0db0104927df0b9a48bc41b735c702936190d17eb2d73d3018fa77474a0cabe" {
         url "https://gitlab.freedesktop.org/api/v4/projects/26558/packages/generic/source-assets/grub-2.16/grub-2.16.tar.xz"

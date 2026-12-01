@@ -6,7 +6,8 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1792793029 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/meson"
+        package "build/rust"
         package "library/cairo"
         package "apps/cairo"
         package "devel/cargo-c"
@@ -22,9 +23,9 @@ build architecture="x86_64" epoch=1792793029 {
         package "library/pango"
         package "apps/pango"
         package "library/pkgconf"
-        package "devel/rust"
         package "library/vala"
         package "devel/vala"
+        package "devel/python"
     }
     version "2.63.4-1" upstream-version="2.63.4"
     manifest "package.kdl" sha256="e9ee429550c83ac6c73753981762a4510834dd7c4faf5288453903b5703af29a"

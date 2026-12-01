@@ -4,11 +4,12 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1632561040 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "system/filesystem"
-        package "build/base" bootstrap=#true
+        package "build/base"
         package "devel/m4"
+        package "devel/flex"
+        package "devel/perl"
     }
-    version "3.8.2-2" upstream-version="3.8.2"
+    version "3.8.2-3" upstream-version="3.8.2"
     manifest "package.kdl" sha256="e82025f39f04427ca261b78a8e87f853c3925fded90bfd59da0e9ad1eb9e2c85"
     source "bison-3.8.2.tar.xz" size=2817324 sha256="9bba0214ccf7f1079c5d59210045227bcf619519840ebfa80cd3849cff5a5bf2" {
         url "https://ftp.osuosl.org/pub/lfs/lfs-packages/13.1/bison-3.8.2.tar.xz"

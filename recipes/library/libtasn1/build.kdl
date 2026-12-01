@@ -5,9 +5,10 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1767874762 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/base"
+        package "devel/texinfo"
     }
-    version "4.21.0-1" upstream-version="4.21.0"
+    version "4.21.0-2" upstream-version="4.21.0"
     manifest "package.kdl" sha256="cbc6af77f889e65e2c49ad0342ae2090019d3c8a4194ff07751b4e7d074d76bf"
     manifest "apps-libtasn1-tools.kdl" sha256="e4d05cf50ac0edd06bdb2e72dc2bc59f8ec9d9617813a4e2100da74f70e668e4"
     source "libtasn1-4.21.0.tar.gz" size=1816537 sha256="1d8a444a223cc5464240777346e125de51d8e6abf0b8bac742ac84609167dc87" {
@@ -27,12 +28,7 @@ build architecture="x86_64" epoch=1767874762 {
     cd "$build"
     ./configure --prefix=/usr --disable-static
     make
-    # The upstream test scripts call fgrep, which system/grep does not ship.
-    # Keep the alias local to the test environment, as gawk does.
-    mkdir /build/test-bin
-    printf '#!/bin/sh\\nexec grep -F "$@"\\n' > /build/test-bin/fgrep
-    chmod 755 /build/test-bin/fgrep
-    PATH="/build/test-bin:$PATH" run_test make check
+    run_test make check
     make DESTDIR="$DESTDIR" install
     make -C doc/reference DESTDIR="$DESTDIR" install-data-local
     find "$DESTDIR" -name '*.la' -delete

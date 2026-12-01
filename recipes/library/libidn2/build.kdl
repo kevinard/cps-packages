@@ -5,10 +5,12 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1741467102 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/base"
         package "library/libunistring"
+        package "devel/gettext"
+        package "devel/texinfo"
     }
-    version "2.3.8-1" upstream-version="2.3.8"
+    version "2.3.8-2" upstream-version="2.3.8"
     manifest "package.kdl" sha256="bfaedae0d7042f09b13f7bd05a4f47046a45522e78cb98b67e48b69a7a15e649"
     manifest "apps-libidn2-tools.kdl" sha256="efabc089edef495d8d8393841076d839c4c0755161bbc2628e9aca2879a290bb"
     source "libidn2-2.3.8.tar.gz" size=2234804 sha256="f557911bf6171621e1f72ff35f5b1825bb35b52ed45325dcdee931e5d3c0787a" {

@@ -6,9 +6,9 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1789934054 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/cmake"
+        package "build/python"
         package "library/bzip2"
-        package "devel/cmake"
         package "library/python-cython"
         package "library/freetype"
         package "library/fribidi"

@@ -16,8 +16,10 @@ turns that record into recipes/CATEGORY/NAME/ drafts:
   - Templates collect the paths of canopa-linux's file list with disjoint
     patterns per package. Setuid files, non-root owners, empty directories,
     triggers, tmpfiles and sysusers declarations become explicit actions.
-  - The toolchain is build/blfs plus the recorded build requirements and the
+  - The toolchain is build/base plus the recorded build requirements and the
     packages that provided the libraries the published package linked.
+    Curation then replaces build/base with the build/ themes the recipe
+    uses, such as build/meson or build/perl.
     Against canopa-linux's build order, a build requirement that would close
     a cycle becomes a bootstrap request (docs/bootstrap.md) and a run-time
     requirement that would close one is dropped. Both are reported.
@@ -98,14 +100,11 @@ ACCOUNTS = {'0': 'root', '83': 'ldap', '27': 'polkitd'}
 EXTRA_FACETS = (('usr/lib/*.a', 'devel'), ('usr/share/gtk-doc/**', 'doc'),
                 ('usr/share/gir-1.0/**', 'devel'), ('usr/share/vala/vapi/**', 'devel'),
                 ('usr/share/vala-*/vapi/**', 'devel'))
-# The LFS packages build/blfs provides; recipes do not list them again.
-BLFS_BASE = '''devel/gcc devel/binutils devel/linux-headers devel/make devel/pkgconf devel/m4
-    devel/bison devel/flex devel/bc devel/gperf devel/perl devel/python library/python
-    devel/meson devel/ninja system/filesystem system/glibc system/gcc-libs system/bash
-    system/coreutils system/grep system/sed system/gawk system/findutils system/diffutils
-    system/tar system/gzip system/bzip2 system/xz system/zstd devel/patch devel/autoconf
-    devel/automake devel/libtool library/libltdl devel/gettext library/gettext devel/texinfo
-    devel/groff system/file library/libmagic'''.split()
+# The packages build/base provides; recipes do not list them again.
+BLFS_BASE = '''build/minimal devel/gcc devel/binutils devel/linux-headers devel/make devel/pkgconf
+    system/filesystem system/glibc system/gcc-libs system/bash system/coreutils system/grep
+    system/sed system/gawk system/findutils system/diffutils system/tar system/gzip
+    system/bzip2 system/xz system/zstd devel/patch'''.split()
 # Commands canopa-linux's VM helpers ran that no CPS build needs.
 DROP = [
     r'^#!/usr/bin/env bash$', r'^set -euo pipefail$', r'^umask 0?22$',
@@ -865,8 +864,8 @@ def write_recipe(canopa, name, data, deps, bootstrap, outputs_of, blfs_base, rep
         (recipe_dir / filename).write_text(text)
         manifest_names.append(filename)
 
-    # Toolchain: build/blfs, then this tree's names for each requirement.
-    toolchain = ['build/blfs']
+    # Toolchain: build/base, then this tree's names for each requirement.
+    toolchain = ['build/base']
     for dep in sorted(deps, key=lambda d: (d not in outputs_of, d)):
         mapped = outputs_of.get(dep)
         if not mapped:

@@ -6,7 +6,7 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1783497948 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/meson"
         package "library/libdrm"
         package "library/libx11"
         package "library/libxcb"
@@ -16,6 +16,7 @@ build architecture="x86_64" epoch=1783497948 {
         package "devel/wayland"
         package "library/mesa" bootstrap=#true
         package "apps/mesa" bootstrap=#true
+        package "devel/python"
     }
     version "2.24.1-1" upstream-version="2.24.1"
     manifest "package.kdl" sha256="23fa528656041c63998a117426033df81b491fda7d5a742c2778aba4e900fae6"

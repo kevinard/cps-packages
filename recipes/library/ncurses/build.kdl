@@ -4,11 +4,9 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1767137046 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "system/filesystem"
         package "build/base" bootstrap=#true
-        package "library/ncurses" bootstrap=#true
     }
-    version "6.6-3" upstream-version="6.6"
+    version "6.6-5" upstream-version="6.6"
     manifest "package.kdl" sha256="0208fe481cab8e3eb3ad71afbd400da5871b96c47860076aa2b4789301b29844"
     manifest "system-ncurses-tools.kdl" sha256="4a342f7e846cdf94ab9b9a461137708399dbad67050e2e4e8cb08307b4186a24"
     source "ncurses-6.6.tar.gz" size=3791150 sha256="355b4cbbed880b0381a04c46617b7656e362585d52e9cf84a67e2009b749ff11" {

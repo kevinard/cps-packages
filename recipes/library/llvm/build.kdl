@@ -7,16 +7,16 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1787685321 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
-        package "devel/cmake"
+        package "build/cmake"
         package "library/libffi"
         package "library/libxml2"
         package "devel/libxml2-tools"
         package "library/zlib"
         package "library/zstd"
+        package "devel/python"
     }
     option FULL_TESTS "0"
-    version "23.1.0-2" upstream-version="23.1.0"
+    version "23.1.0-3" upstream-version="23.1.0"
     manifest "package.kdl" sha256="4ca8f1d57775d7fc89b5e8eabcc652fc3c74c24ec4913298d3eabf045b45a796"
     manifest "devel-llvm.kdl" sha256="98d8b34a3d8d5e4cfd051a070d8acc158d0bc2fdb5def8a8b9fa05f7a1ea47b5"
     source "llvm-project-23.1.0.src.tar.xz" size=179140728 sha256="ab1f0e3ec52448c33e8782eaf0422504b87c7b016b22514653ee0d8fcee479ff" {

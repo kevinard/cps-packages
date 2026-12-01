@@ -6,8 +6,7 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1772725122 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
-        package "devel/cmake"
+        package "build/cmake"
         package "library/libjpeg"
         package "apps/libjpeg-tools"
     }

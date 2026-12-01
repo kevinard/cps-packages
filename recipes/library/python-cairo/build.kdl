@@ -6,11 +6,12 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1791140081 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/meson"
         package "library/cairo"
         package "apps/cairo"
         package "library/pkgconf"
         package "library/python-pytest"
+        package "devel/python"
     }
     version "1.29.2-1" upstream-version="1.29.2"
     manifest "package.kdl" sha256="05f68f49db5ca11acbf98d045f78fa26f06393c1be26ac976eecc288c86aab7e"

@@ -1,0 +1,15 @@
+schema-version 1 kind="build-recipe"
+// A build/ metapackage: recipes request it, and no image installs it.
+build architecture="x86_64" epoch=1795996800 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "devel/python"
+    }
+    version "1.0.0-1" upstream-version="1.0.0"
+    manifest "python.kdl" sha256="230643dc03332e2eaf9b049908cd5dcd80da08a184933d89470d1164ece1fac8"
+    script """
+    python3 --version
+    pip3 --version
+    """
+}

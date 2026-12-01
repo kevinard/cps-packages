@@ -6,12 +6,13 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1794481074 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/base"
         package "library/icu"
         package "devel/icu"
         package "library/inih"
         package "library/liburcu"
         package "system/util-linux"
+        package "devel/gettext"
     }
     version "7.3.0-1" upstream-version="7.3.0"
     manifest "package.kdl" sha256="1105f6e889612b613e8524930ac2dd9cb867b8f914d5ee83e28788978527d5ff"

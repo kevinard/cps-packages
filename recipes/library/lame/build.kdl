@@ -6,12 +6,13 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1507926710 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/base"
         package "library/libsndfile"
         package "apps/libsndfile-tools"
         package "devel/nasm"
         package "library/ncurses"
         package "system/ncurses-tools"
+        package "devel/python"
     }
     version "3.100-1" upstream-version="3.100"
     manifest "package.kdl" sha256="907da7a35bbd9eee34ea84607742825f5690a569661134c05d4706350d556658"

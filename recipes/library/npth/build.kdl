@@ -6,9 +6,9 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1731409014 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/base"
     }
-    version "1.8-1" upstream-version="1.8"
+    version "1.8-2" upstream-version="1.8"
     manifest "package.kdl" sha256="d65b5cc4697884117ff22ac706ab8ce42d337dc058e98e756335e3992b014f3a"
     source "npth-1.8.tar.bz2" size=317739 sha256="8bd24b4f23a3065d6e5b26e98aba9ce783ea4fd781069c1b35d149694e90ca3e" {
         url "https://www.gnupg.org/ftp/gcrypt/npth/npth-1.8.tar.bz2"

@@ -1,0 +1,15 @@
+schema-version 1 kind="build-recipe"
+// A build/ metapackage: recipes request it, and no image installs it.
+build architecture="x86_64" epoch=1795996800 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "devel/rust"
+    }
+    version "1.0.0-1" upstream-version="1.0.0"
+    manifest "rust.kdl" sha256="8d51d06739c7d46725d8ee2376cb4cb45da9eeedbd6059f7dae3945f97a14bf7"
+    script """
+    rustc --version
+    cargo --version
+    """
+}

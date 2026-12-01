@@ -5,7 +5,7 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1792775426 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/base"
         package "library/systemd"
         package "library/e2fsprogs"
         package "system/e2fsprogs"
@@ -13,6 +13,7 @@ build architecture="x86_64" epoch=1792775426 {
         package "system/util-linux"
         package "library/zlib"
         package "library/zstd"
+        package "devel/python"
     }
     version "7.3-1" upstream-version="7.3"
     manifest "package.kdl" sha256="b158a82a84443db677a9079c0a6628f7d220a0929efa3830edeea71b97e0b0c2"

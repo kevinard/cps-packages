@@ -5,7 +5,7 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1791957245 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/base"
         package "library/libidn2"
         package "apps/libidn2-tools"
         package "library/libpsl"
@@ -15,8 +15,13 @@ build architecture="x86_64" epoch=1791957245 {
         package "system/openssl"
         package "library/zlib"
         package "library/zstd"
+        package "devel/perl"
     }
-    version "8.23.0-1" upstream-version="8.23.0"
+    version "8.23.0-2" upstream-version="8.23.0"
+    // Its test servers listen on loopback.
+    sandbox {
+        allow "socket:inet" "socket:inet6"
+    }
     manifest "package.kdl" sha256="7ba2f3a39ff782ad5988af2a73bfc2f804bb3af47e7306740f075c4b653dd980"
     manifest "apps-curl.kdl" sha256="f8e84bd3bf2abce43e7d967ec03bb27807f5632edc990ab6261ab546807e7aed"
     source "curl-8.23.0.tar.xz" size=2990916 sha256="8dadd7d2536a314f982ad05a651b713f426bf7d02cc2c76cffb9796f2218e6c5" {

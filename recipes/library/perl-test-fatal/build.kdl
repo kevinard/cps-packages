@@ -6,10 +6,11 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1762451282 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/perl"
         package "library/perl-try-tiny"
+        package "devel/python"
     }
-    version "0.018-1" upstream-version="0.018"
+    version "0.018-2" upstream-version="0.018"
     manifest "package.kdl" sha256="b11a7b8568bad9b8637ac0972c6464ec73d60062171f1d349e8d797e14e7e0d9"
     source "Test-Fatal-0.018.tar.gz" size=22433 sha256="b8d2cccf9ee467271bc478f9cf7eba49545452be9302ae359bc538b8bf687cd6" {
         url "https://cpan.metacpan.org/authors/id/R/RJ/RJBS/Test-Fatal-0.018.tar.gz"

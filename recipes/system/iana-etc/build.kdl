@@ -4,10 +4,9 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1794130434 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "system/filesystem"
-        package "build/base"
+        package "build/minimal"
     }
-    version "20261106-1" upstream-version="20261106"
+    version "20261106-2" upstream-version="20261106"
     manifest "package.kdl" sha256="849897447ee1e10721f884ba3282eb5e78d76f4842fe35f6ba96306b48ffe053"
     source "iana-etc-20261106.tar.gz" size=611506 sha256="933a46404c521996e94d2374af5d9dfface321c522b6ee710f180326d45a60df" {
         url "https://github.com/Mic92/iana-etc/releases/download/20261106/iana-etc-20261106.tar.gz"

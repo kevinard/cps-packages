@@ -6,7 +6,7 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1795364267 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/meson"
         package "library/dbus"
         package "system/dbus"
         package "library/glib"
@@ -21,6 +21,7 @@ build architecture="x86_64" epoch=1795364267 {
         package "library/pkgconf"
         package "apps/xauth"
         package "apps/xorg-server"
+        package "devel/python"
     }
     version "2.62.2-1" upstream-version="2.62.2"
     manifest "package.kdl" sha256="81c497ab2fb3378df745fe5b5f4940c5cabf36c398fc214f7cd947b83618a97e"

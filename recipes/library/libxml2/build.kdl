@@ -6,12 +6,12 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1788539039 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/meson"
         package "library/icu"
         package "devel/icu"
         package "library/readline"
     }
-    version "2.15.4-1" upstream-version="2.15.4"
+    version "2.15.4-2" upstream-version="2.15.4"
     manifest "package.kdl" sha256="966d159bb61103d689ff6d81ac7a36e40a79d387c4f8fe7df47330bc20a8a715"
     manifest "devel-libxml2-tools.kdl" sha256="2c830b78d6c663cca6130afa83ed9f18a9d7364f0ffdc896a25525427e332627"
     source "libxml2-2.15.4.tar.xz" size=3177444 sha256="98087fd181d9070724f3fbc65c7377db03038eb92bd882374daff44940138821" {

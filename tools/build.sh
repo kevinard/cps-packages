@@ -43,11 +43,11 @@
 # catalog changes, the stage is discarded and starts over.
 #
 # A published version is immutable, so a recipe is rebuilt only when it
-# changes or is stale: its toolchain used a package of its own stage that
-# has since been published at another version, as after a fix to the
-# package's recipe, or (in self) it was built without a bootstrap request
-# that canopa now has. A stale recipe needs a new revision; --bump-stale
-# makes it in recipes/, where it is to be committed.
+# changes or, in self, is stale: it was built without a bootstrap request
+# that canopa now has. A new version of a package in its toolchain does not
+# make it stale; the check finds the packages whose content depends on one.
+# A stale recipe needs a new revision; --bump-stale makes it in recipes/,
+# where it is to be committed.
 #
 # Outputs, all under the git-ignored .cache/:
 #   keys/        throwaway seed, bootstrap, canopa, and builder keys
@@ -278,15 +278,13 @@ build_one() {
         return 1
     fi
     # A published version keeps its exact catalog pins. Advancing this
-    # stage's catalog with an unrelated package (or this recipe's own
-    # output) must not rebuild the same version with a different signed
-    # attestation. A new version of a package that its toolchain used makes
-    # it stale instead, and a stale recipe needs a new revision.
+    # stage's catalog, even with a new version of a package that its
+    # toolchain used, must not rebuild the same version with a different
+    # signed attestation.
     recipe_sha=$(sha "$recipe")
     input_sha=$(printf '%s\n%s\n' "$recipe_sha" "$previous_catalog" | sha256sum | cut -d' ' -f1)
-    # From canopa alone, a published recipe is up to date until it changes;
-    # in a stage, until it or the previous stage changes. Either way it must
-    # not be stale.
+    # From canopa alone, a published recipe is up to date until it changes
+    # or is stale; in a stage, until it or the previous stage changes.
     local fresh=false
     if [[ $stage != self && -d $bundle && -f $bundle.inputs && $(cat "$bundle.inputs") == "$input_sha" ]] \
         && { [[ $stage == check ]] || [[ -f $bundle.published ]]; }; then
@@ -300,10 +298,8 @@ build_one() {
     [[ $stage != self || ! -f $bundle.published || ! -f $bundle.recipe ]] \
         || [[ $(cat "$bundle.recipe") != "$recipe_sha" ]] || fresh=true
     if $fresh; then
-        local stale_flags=() reasons
-        [[ $stage != self ]] || stale_flags=(--absent)
-        reasons=$(python3 "$top/tools/stage.py" stale "$bundle" "$publisher" "$dir/bundles" \
-            "$order_file" "$recipe" "${stale_flags[@]}")
+        local reasons=
+        [[ $stage != self ]] || reasons=$(python3 "$top/tools/stage.py" stale "$bundle" "$dir/bundles")
         if [[ -z $reasons ]]; then
             up_to_date+=("$dir_")
             return 0
@@ -453,8 +449,8 @@ run_stage() {
     order_file=$(mktemp "$dir/.recipe-order.XXXXXXXX")
     "$cps" recipe order --json "$work" > "$order_file"
     mapfile -t order < <(python3 "$top/tools/stage.py" plan "$order_file" "$work" "${scope[@]}" "${selected[@]}")
-    # build_one reads the order file for its stale checks.
-    ((${#order[@]})) || { rm -f -- "$order_file"; die "stage $stage has no recipes to build"; }
+    rm -f -- "$order_file"
+    ((${#order[@]})) || die "stage $stage has no recipes to build"
     built=() published=() up_to_date=() failed=() skipped=() identical=() different=()
     stale=() bumped=() without=()
     for recipe in "${order[@]}"; do
@@ -469,7 +465,6 @@ run_stage() {
             $keep_going || break
         fi
     done
-    rm -f -- "$order_file"
     printf '\nstage %s\n' "$stage"
     summary published: "${published[@]}"
     summary up-to-date: "${up_to_date[@]}"

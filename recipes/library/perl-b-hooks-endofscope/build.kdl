@@ -6,11 +6,12 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1709251818 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/perl"
         package "library/perl-module-implementation"
         package "library/perl-sub-exporter-progressive"
         package "library/perl-try-tiny"
         package "library/perl-variable-magic"
+        package "devel/python"
     }
     version "0.28-1" upstream-version="0.28"
     manifest "package.kdl" sha256="93df7be3976133efa6b8db78cc19016e14c9d5d84bf9228578945a32a3711423"

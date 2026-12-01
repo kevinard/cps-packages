@@ -10,8 +10,7 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1791856129 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
-        package "devel/cmake"
+        package "build/cmake"
         package "library/curl"
         package "library/libssh2"
         package "library/llvm"
@@ -22,7 +21,7 @@ build architecture="x86_64" epoch=1791856129 {
         package "library/zlib"
     }
     option FULL_TESTS "0"
-    version "1.99.1-2" upstream-version="1.99.1"
+    version "1.99.1-3" upstream-version="1.99.1"
     manifest "package.kdl" sha256="58e8ffed67c8e33944b78f99d7bde843229e8ddfc25c19f187944aa6c722fad3"
     source "bootstrap.toml" size=779 sha256="3026f7d7f3fe06e511078ac4f0c9dd2ffba8d64d3682c98885e8fb01aa42b79a"
     source "rustc-1.99.1-src.tar.xz" size=265270392 sha256="6451598a99e77f07571960f6b21d577399d3a30f33e80cbd2e3a4aae6535d265" {

@@ -6,11 +6,12 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1770319125 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/base"
         package "library/gmp"
         package "library/gmpxx"
+        package "devel/m4"
     }
-    version "4.0-1" upstream-version="4.0"
+    version "4.0-2" upstream-version="4.0"
     manifest "package.kdl" sha256="183b3ba2a93c953e5ba89ed03060bb4359612c56c17ab7f39540b981031605c0"
     manifest "apps-nettle.kdl" sha256="354903f5969336eb45ebc03ed3e2a13df1ff4555a745f13b4d5d8bcbd79cf3ad"
     source "nettle-4.0.tar.gz" size=2630735 sha256="3addbc00da01846b232fb3bc453538ea5468da43033f21bb345cb1e9073f5094" {

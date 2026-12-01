@@ -6,13 +6,14 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1718104494 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/perl"
         package "library/libxml2"
         package "devel/libxml2-tools"
         package "library/libxslt"
         package "devel/libxslt-tools"
         package "library/perl-xml-libxml"
         package "library/zlib"
+        package "devel/python"
     }
     version "2.003000-1" upstream-version="2.003000"
     manifest "package.kdl" sha256="18aa8ef592302c46d0e370ba2ba7351c29e410985512553a759054b3f8db49f5"

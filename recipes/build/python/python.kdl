@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "build/python" publisher="canopa" summary="Python and pip for building Python modules" license="CC0-1.0" homepage="https://github.com/kevinard/cps-packages" {
+    require "build/base"
+    require "devel/python"
+}

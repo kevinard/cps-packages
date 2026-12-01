@@ -21,7 +21,7 @@ and [concepts](https://github.com/kevinard/cps/blob/main/docs/concepts.md).
   | `system/` | The base OS: layout, runtime, init, kernel, core tools, CPS | `system/filesystem`, `system/systemd`, `system/cps` |
   | `library/` | Shared libraries other packages link against | `library/sqlite`, `library/libseccomp` |
   | `devel/` | Compilers, build systems, and other development tools | `devel/gcc`, `devel/meson` |
-  | `build/` | Toolchain bundles that recipes request and no image installs | `build/base`, `build/blfs` |
+  | `build/` | Build metapackages that recipes request and no image installs | `build/base`, `build/meson` |
   | `apps/` | Everything else that users install | |
 
 - Every package template names publisher `canopa`, and every toolchain pins
@@ -43,6 +43,44 @@ and [concepts](https://github.com/kevinard/cps/blob/main/docs/concepts.md).
 An unchanged published recipe keeps the toolchain catalog pins used for
 that build. To rebuild it against an updated Canopa dependency, bump its
 revision; adding an unrelated recipe does not replace its attestation.
+
+## Toolchains
+
+A recipe requests the `build/` metapackages that match how the software
+builds, and names every other tool and library it uses. Several themes can
+be combined; each requires `build/base`, so a recipe never lists `build/base`
+next to one.
+
+| Metapackage | Provides | For |
+| --- | --- | --- |
+| `build/minimal` | Shell, coreutils, sed, grep, gawk, find, diff, tar and the decompressors, make, patch | Recipes that copy prebuilt files or write text, with no compiler |
+| `build/base` | `build/minimal`, GCC, binutils, glibc and Linux headers, pkgconf | C and C++, including `./configure && make` |
+| `build/autotools` | Autoconf, Automake, Libtool, m4 | Recipes that regenerate `configure` |
+| `build/meson` | Meson, Ninja | Meson |
+| `build/cmake` | CMake, Ninja | CMake |
+| `build/python` | Python, pip | Python modules; request the build backend (setuptools, flit-core, hatchling…) as well |
+| `build/perl` | Perl | Perl modules |
+| `build/rust` | Rust, Cargo | Cargo |
+
+- Request what the build uses beyond its themes: `devel/gettext` when the
+  package installs translations, `devel/texinfo` when it installs info
+  pages, and `devel/perl`, `devel/python`, `devel/bison`, `devel/flex`,
+  `devel/groff`, and so on when its build or tests run them. A tool that
+  `configure` only probes for is the easy one to miss: without it, the
+  feature is left out, and a template's `collect` rule usually fails.
+- Do not list a package that a requested theme already provides.
+- `build/minimal` also ships what the build sandbox does not: `/etc/passwd`,
+  `/etc/group`, and `/etc/hosts` for CPS's `builder` identity, `egrep` and
+  `fgrep`, and build environment defaults in `usr/lib/cps/build-environment`
+  (`QUOTING_STYLE=literal`).
+- The recipes of `build/base`'s own runtime closure, the compiler loop,
+  request `build/base` and each tool outside the loop with `bootstrap=#true`,
+  by name rather than through a theme; see
+  [docs/bootstrap.md](docs/bootstrap.md#build-cycles).
+- Builds default to UNIX sockets only. A recipe whose tests serve on
+  loopback, or need another default restriction lifted, says so:
+  `sandbox { allow "socket:inet" "socket:inet6" }`. CPS documents the names
+  it accepts in its build manual.
 
 ## Pins
 

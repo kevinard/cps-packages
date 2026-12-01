@@ -6,7 +6,7 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1785542400 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/base"
         package "library/bzip2"
         package "library/icu"
         package "devel/icu"
@@ -16,6 +16,7 @@ build architecture="x86_64" epoch=1785542400 {
         package "library/xz"
         package "library/zlib"
         package "library/zstd"
+        package "devel/python"
     }
     version "1.92.0-1" upstream-version="1.92.0"
     manifest "package.kdl" sha256="3bee865717a0f4585b49530809cd0e2f7b4fc2213a7d3fe136d380b01e534aa1"

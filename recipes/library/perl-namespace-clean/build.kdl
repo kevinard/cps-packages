@@ -6,9 +6,10 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1463538312 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/perl"
         package "library/perl-b-hooks-endofscope"
         package "library/perl-package-stash"
+        package "devel/python"
     }
     version "0.27-1" upstream-version="0.27"
     manifest "package.kdl" sha256="7ba300540bddc45ed6f904d06c1e50693d30952af6fee87d7459fc65b8981c06"

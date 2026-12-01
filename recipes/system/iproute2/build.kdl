@@ -4,12 +4,13 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1792550020 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "system/filesystem"
         package "build/base"
         package "library/libelf"
         package "library/libcap"
+        package "devel/bison"
+        package "devel/flex"
     }
-    version "7.3.0-1" upstream-version="7.3.0"
+    version "7.3.0-2" upstream-version="7.3.0"
     manifest "package.kdl" sha256="cb2ca19b95e8b4cac8fa027f7f3bed680bf390827bbddc7d9b2bd7040315b52e"
     source "iproute2-7.3.0.tar.xz" size=975960 sha256="5c1789d290bba048a6135ed1ab81b0402dd0fb528d1f1421765c42b1fc3d6289" {
         url "https://cdn.kernel.org/pub/linux/utils/net/iproute2/iproute2-7.3.0.tar.xz"

@@ -5,10 +5,12 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1793214006 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/base"
         package "library/zlib"
+        package "devel/gettext"
+        package "devel/python"
     }
-    version "2.10.4-1" upstream-version="2.10.4"
+    version "2.10.4-2" upstream-version="2.10.4"
     manifest "package.kdl" sha256="f570744b79f9360a3b9745e03cd3d5acb25aadfe70eb5cbd04aa3c96d3c2e1bb"
     manifest "system-cracklib.kdl" sha256="1ce250daeea931bba31c299537fa67b664962feed16b77c6df81005b5524058b"
     source "cracklib-2.10.4.tar.xz" size=468168 sha256="503573391cfea3e1fca0b7ea0011c887f87f49cf2a97db9a54f92094e604b82b" {

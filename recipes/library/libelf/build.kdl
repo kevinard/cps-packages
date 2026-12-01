@@ -4,14 +4,14 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1792454241 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "system/filesystem"
         package "build/base"
         package "library/zlib"
         package "library/bzip2"
         package "library/xz"
         package "library/zstd"
+        package "devel/m4"
     }
-    version "0.197-1" upstream-version="0.197"
+    version "0.197-2" upstream-version="0.197"
     option FULL_TESTS "0"
     manifest "package.kdl" sha256="be70b75e1072ececffe6ab4bfd2bb2e430db98266d4f7694c7c63295ac048811"
     source "elfutils-0.197.tar.bz2" size=12225442 sha256="1fdf525f22dcf796d99a99ba3ea00a1f7b1ae5421bc62e8443a708920b99b904" {

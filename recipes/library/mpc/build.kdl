@@ -3,12 +3,11 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1776344713 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "system/filesystem"
         package "build/base" bootstrap=#true
         package "library/gmp"
         package "library/mpfr"
     }
-    version "1.4.1-1" upstream-version="1.4.1"
+    version "1.4.1-2" upstream-version="1.4.1"
     manifest "mpc.kdl" sha256="9cb5df9f2c234450dedd4709ada6460e8a60c0e0acae1819dc17341c850d501c"
     discard "usr/lib/*.la"
     source "mpc-1.4.1.tar.xz" size=531992 sha256="91204cd32f164bd3b7c992d4a6a8ce6519511aadab30f78b6982d0bf8d73e931" {

@@ -4,12 +4,12 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1792380765 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "system/filesystem"
         package "build/base" bootstrap=#true
-        package "devel/meson"
-        package "devel/ninja"
+        package "devel/meson" bootstrap=#true
+        package "devel/ninja" bootstrap=#true
+        package "devel/python" bootstrap=#true
     }
-    version "3.0.10-1" upstream-version="3.0.10"
+    version "3.0.10-2" upstream-version="3.0.10"
     manifest "package.kdl" sha256="f93cfcbcee47b62e22149a85d07904f15a21b7cfe168d2c9b706462092af293c"
     manifest "library-pkgconf.kdl" sha256="1d30b93203e6747b37c92355663651425a407065bed9dd1c2137055c7cdd8e15"
     source "pkgconf-3.0.10.tar.xz" size=429268 sha256="9371b2f6372da574d4c6dc96fe9b1463037bcf6afcb6671c1555afde7b17e2de" {

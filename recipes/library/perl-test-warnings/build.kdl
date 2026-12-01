@@ -6,9 +6,10 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1738456026 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/perl"
+        package "devel/python"
     }
-    version "0.038-1" upstream-version="0.038"
+    version "0.038-2" upstream-version="0.038"
     manifest "package.kdl" sha256="7cefa6f28ea28da3b52c1501de0c31ffe8c636776f4fbb531fcc12aae2da6569"
     source "Test-Warnings-0.038.tar.gz" size=45021 sha256="3da27e003a3c3cafed3c09b42be05cf9bdbff0bee5c8590a731b02853880a273" {
         url "https://cpan.metacpan.org/authors/id/E/ET/ETHER/Test-Warnings-0.038.tar.gz"

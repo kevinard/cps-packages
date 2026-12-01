@@ -6,12 +6,17 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1782470188 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/perl"
         package "system/make-ca"
         package "library/perl-net-ssleay"
         package "library/perl-uri"
+        package "devel/python"
     }
-    version "2.099-1" upstream-version="2.099"
+    version "2.099-2" upstream-version="2.099"
+    // Its tests serve and connect on loopback.
+    sandbox {
+        allow "socket:inet" "socket:inet6"
+    }
     manifest "package.kdl" sha256="3a8122b7d23be83654e71a12ecac55f11e8584cc23d4b6a930328e357f43102b"
     source "IO-Socket-SSL-2.099.tar.gz" size=282192 sha256="a0be800ff4852b1567ee5500e772417ad7a360abff80c01b5b875c15d44be832" {
         url "https://www.cpan.org/authors/id/S/SU/SULLR/IO-Socket-SSL-2.099.tar.gz"

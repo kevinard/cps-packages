@@ -5,15 +5,20 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1792682456 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/autotools"
         package "library/cyrus-sasl"
         package "system/cyrus-sasl"
         package "library/libxcrypt"
         package "library/openssl"
         package "system/openssl"
         package "system/util-linux"
+        package "devel/groff"
     }
-    version "2.7.2-1" upstream-version="2.7.2"
+    version "2.7.2-2" upstream-version="2.7.2"
+    // Its tests serve and connect on loopback.
+    sandbox {
+        allow "socket:inet" "socket:inet6"
+    }
     manifest "package.kdl" sha256="57dd969be0fc5525f1cb75741046ebabca07db97f35c21c93d838c09fee8586a"
     manifest "system-openldap.kdl" sha256="8d004d755edc4811c37d6aeb4966d0b24836e3f9279d000d526efddb3efa4569"
     source "openldap-2.7.2.tgz" size=6513229 sha256="aad731aa22118ff327b9b4ddfc4b6f18ef9476586205da88a532e90940b523d2" {

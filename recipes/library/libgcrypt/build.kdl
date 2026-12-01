@@ -6,11 +6,12 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1789125624 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/base"
         package "library/libgpg-error"
         package "apps/libgpg-error-tools"
+        package "devel/texinfo"
     }
-    version "1.12.4-1" upstream-version="1.12.4"
+    version "1.12.4-2" upstream-version="1.12.4"
     manifest "package.kdl" sha256="a2733519180d65b33926544fa77d647accb49e55847d0240e18db84f1d7b90ba"
     manifest "apps-libgcrypt-tools.kdl" sha256="fdb41b109d3cc0fa7f28cc80424a17490af03991f18486750297b3d451441a95"
     source "libgcrypt-1.12.4.tar.bz2" size=4473329 sha256="d77f68f48879510e79a2f65977ccc68981781ea0923e5bdffac2a193ea3d660e" {

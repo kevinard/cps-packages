@@ -4,14 +4,13 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1780875963 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "system/filesystem"
         package "build/base"
         package "library/zlib"
         package "library/bzip2"
         package "library/xz"
         package "library/zstd"
     }
-    version "5.48-2" upstream-version="5.48"
+    version "5.48-3" upstream-version="5.48"
     manifest "package.kdl" sha256="4453f3b4e3b22a6f0f7d450ed528c78fb55074e76cc8bcb25e455866c03620b3"
     manifest "system-file.kdl" sha256="42c0abe40966fd2db78e0bce74d72758dc96a0e49551198ccd6786990638821d"
     source "file-5.48.tar.gz" size=2693209 sha256="ed14656883b23a364b4057c05595d93252da9bc473d30106519519d0da141283" {

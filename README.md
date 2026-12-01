@@ -12,8 +12,9 @@ Packages never ship files under `/var`.
 
 Source recipes cover all 82 final-system entries from the Canopa LFS build.
 The [migration guide](docs/lfs-migration.md) records the package splits,
-source updates, and test scope. `build/base` provides a Canopa-only C/C++
-toolchain. The tree builds in [stages](docs/bootstrap.md), from a host seed
+source updates, and test scope. The `build/` metapackages provide build
+environments: `build/base` for C and C++, and themes on top of it for
+Meson, CMake, Autotools, Python, Perl, and Rust. The tree builds in [stages](docs/bootstrap.md), from a host seed
 to a `canopa` repository that rebuilds itself.
 
 The 593 packages of the Canopa BLFS build are imported as 592 recipe drafts
@@ -33,7 +34,7 @@ says how they were made, how to build them, and what each needs first.
 | `.cache/` | Everything a build produces. Git-ignored. |
 
 Categories: `system/` (the base OS), `library/` (shared libraries),
-`devel/` (compilers and build tools), `build/` (toolchain bundles that only
+`devel/` (compilers and build tools), `build/` (build metapackages that only
 recipes request), and `apps/` (everything else). Recipes are found by
 `cps recipe order`, so the layout needs no index file.
 
@@ -81,9 +82,9 @@ mode for after the check.
 Rerunning it skips published recipes whose source pins, templates, recipe,
 and previous-stage catalog are unchanged. Their exact toolchain catalog pins
 stay frozen with that build, so adding an unrelated package does not change
-an existing version's attestation. A recipe whose toolchain used a package
-of its stage that was since republished is stale; the driver fails it, or
-with `--bump-stale` bumps its revision in `recipes/` and rebuilds it. The bootstrap worker configuration
+an existing version's attestation, and a new version of a toolchain package
+does not rebuild the recipes built with the old one; the check finds the
+packages whose content depends on it. The bootstrap worker configuration
 in `tools/bootstrap-worker.kdl` allows long compiler/libc builds and their
 diagnostic logs; set `CPS_WORKER_CONFIG` to use different worker limits.
 Name recipes to build only those, as

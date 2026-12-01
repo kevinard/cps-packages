@@ -1,0 +1,16 @@
+schema-version 1 kind="build-recipe"
+// A build/ metapackage: recipes request it, and no image installs it.
+build architecture="x86_64" epoch=1795996800 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "devel/cmake"
+        package "devel/ninja"
+    }
+    version "1.0.0-1" upstream-version="1.0.0"
+    manifest "cmake.kdl" sha256="717603c0009b19e05012460785934a9519aea53de503cbba9571ae927206066b"
+    script """
+    cmake --version
+    ninja --version
+    """
+}

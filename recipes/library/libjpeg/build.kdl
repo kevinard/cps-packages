@@ -6,8 +6,7 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1793032299 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
-        package "devel/cmake"
+        package "build/cmake"
         package "devel/nasm"
     }
     version "3.2.1-1" upstream-version="3.2.1"

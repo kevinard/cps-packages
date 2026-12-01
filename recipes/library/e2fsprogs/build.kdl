@@ -4,12 +4,11 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1772817456 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "system/filesystem"
         package "build/base"
         package "devel/texinfo"
         package "system/util-linux"
     }
-    version "1.47.4-1" upstream-version="1.47.4"
+    version "1.47.4-2" upstream-version="1.47.4"
     manifest "package.kdl" sha256="44dd354630e1b7b4c52899a6d6b915885e716c049d818ae36e59d7e1183830e8"
     manifest "system-e2fsprogs.kdl" sha256="8183a2c7c76022980273f6465a2929b277dec28cc30473048ed733999f821784"
     source "e2fsprogs-1.47.4.tar.gz" size=10106395 sha256="2cec05f39c20ee621f14926195664e66e6017190ac8e4bbdb16d86082e43c5da" {

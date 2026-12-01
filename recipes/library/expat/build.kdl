@@ -4,10 +4,9 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1793611115 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "system/filesystem"
-        package "build/base" bootstrap=#true
+        package "build/base"
     }
-    version "2.10.0-1" upstream-version="2.10.0"
+    version "2.10.0-2" upstream-version="2.10.0"
     manifest "package.kdl" sha256="614550030146400bea9237a15932361cddb7f7f1eab936b9cac59a050f7ebd0f"
     manifest "system-expat-tools.kdl" sha256="d4be19d4a35f53294e9e4288f496502d8d8c223ee8da2889e99f4f4b28160d2b"
     source "expat-2.10.0.tar.xz" size=543404 sha256="c624ba2998fc65df1163a49641ff3f9ab73138b11641d92c86bee0fb01b1bc7f" {

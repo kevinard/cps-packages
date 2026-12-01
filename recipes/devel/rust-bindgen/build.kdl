@@ -6,10 +6,10 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1788861152 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/rust"
         package "library/llvm"
         package "devel/llvm"
-        package "devel/rust"
+        package "devel/python"
     }
     version "0.73.2-1" upstream-version="0.73.2"
     manifest "package.kdl" sha256="5fbf14b5a787a3fa9a4751a8f614b840730f1519cdc7251d3667325f79e7aa55"

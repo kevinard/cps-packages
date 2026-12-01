@@ -6,12 +6,12 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1729065801 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/base"
         package "library/openssl"
         package "system/openssl"
         package "library/zlib"
     }
-    version "1.11.1-1" upstream-version="1.11.1"
+    version "1.11.1-2" upstream-version="1.11.1"
     manifest "package.kdl" sha256="99902b2fc6cdbb9b8de792f8ae02ca4d8a3c5d803aa76ef84a8f50d0bcbb963f"
     source "libssh2-1.11.1.tar.gz" size=1093012 sha256="d9ec76cbe34db98eec3539fe2c899d26b0c837cb3eb466a56b0f109cabf658f7" {
         url "https://www.libssh2.org/download/libssh2-1.11.1.tar.gz"

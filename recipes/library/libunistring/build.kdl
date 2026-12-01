@@ -5,9 +5,9 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1792273851 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/base"
     }
-    version "1.5-1" upstream-version="1.5"
+    version "1.5-2" upstream-version="1.5"
     manifest "package.kdl" sha256="8c28f18569da7cffc46b9c26b32ef9c775293528259b91549572313a4a2c86e6"
     source "libunistring-1.5.tar.xz" size=2856424 sha256="fe89007a8a414ae4790b816b86859e877d3ab135db3c37f06541ff7e85ac344b" {
         url "https://ftpmirror.gnu.org/libunistring/libunistring-1.5.tar.xz"

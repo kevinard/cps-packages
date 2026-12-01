@@ -6,7 +6,7 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1791543358 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/meson"
         package "library/cairo"
         package "apps/cairo"
         package "library/glib"
@@ -17,6 +17,7 @@ build architecture="x86_64" epoch=1791543358 {
         package "library/python-pytest"
         package "apps/xauth"
         package "apps/xorg-server"
+        package "devel/python"
     }
     version "3.58.1-1" upstream-version="3.58.1"
     manifest "package.kdl" sha256="71407791a2f50cffcc2d47cf6c7c4225b1b1926c813d79cceb9fc637a4f34cfb"

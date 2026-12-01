@@ -6,7 +6,7 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1792077750 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/meson"
         package "library/duktape"
         package "library/expat"
         package "system/expat-tools"
@@ -21,6 +21,8 @@ build architecture="x86_64" epoch=1792077750 {
         package "system/linux-pam"
         package "library/systemd"
         package "system/systemd"
+        package "devel/gettext"
+        package "devel/python"
     }
     version "128-1" upstream-version="128"
     manifest "package.kdl" sha256="ba33b2407f4c6271a839e32b7f75eb9d6a76760857ae02be6abf2e09ebfcfde7"

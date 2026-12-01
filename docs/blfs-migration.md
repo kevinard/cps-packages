@@ -52,8 +52,11 @@ copies the test environments canopa-linux generated; replace them as
   sysusers declarations become explicit actions. Static archives,
   `gtk-doc`, GIR, and Vala API files get facets. Requirements that only
   name a linked library are dropped, since publication generates them.
-- **Toolchain.** Every recipe requests [`build/blfs`](../recipes/build/blfs),
-  which is `build/base` plus Autotools, gettext, Texinfo, groff, and `file`.
+- **Toolchain.** Every recipe requested `build/blfs`, which was `build/base`
+  plus Autotools, gettext, Texinfo, groff, and `file`. Each recipe now
+  requests the [`build/` themes](../CONTRIBUTING.md#toolchains) its script
+  uses, gettext when it installs translations, Texinfo when it installs
+  info pages, and the other tools its script calls.
   It also requests the build requirements canopa-linux recorded for the
   package and the providers of every library its published package linked.
 - **Scripts.** The script keeps canopa-linux's recorded commands. Its VM

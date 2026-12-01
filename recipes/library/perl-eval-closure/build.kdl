@@ -6,9 +6,10 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1464496990 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/perl"
         package "library/perl-test-fatal"
         package "library/perl-test-requires"
+        package "devel/python"
     }
     version "0.14-1" upstream-version="0.14"
     manifest "package.kdl" sha256="0eecd1fb643c9a394cd91232cba7b1e8d1e4c0bcb482971c76ce9ef08bb39686"

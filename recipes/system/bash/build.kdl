@@ -4,14 +4,12 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1751292331 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "system/filesystem"
         package "build/base" bootstrap=#true
-        package "system/glibc"
-        package "system/coreutils"
         package "library/readline"
         package "library/ncurses"
+        package "devel/bison" bootstrap=#true
     }
-    version "5.3-2" upstream-version="5.3"
+    version "5.3-3" upstream-version="5.3"
     option FULL_TESTS "0"
     manifest "package.kdl" sha256="a1d05f512c4ff01d4c99032f7ef240761b95296cc36ea464d180414fd4286f1d"
     source "bash-5.3.tar.gz" size=11355854 sha256="0d5cd86965f869a26cf64f4b71be7b96f90a3ba8b3d74e27e8e9d9d5550f31ba" {

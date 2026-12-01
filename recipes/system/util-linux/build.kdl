@@ -8,9 +8,9 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1789987631 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/base" bootstrap=#true
+        package "build/base"
     }
-    version "2.42.4-5" upstream-version="2.42.4"
+    version "2.42.4-6" upstream-version="2.42.4"
     manifest "util-linux.kdl" sha256="0a761593be714fd2e42b7721980b7fef18725c808423bd6a4854a946d9ad7cb9"
     discard "usr/lib/*.la"
     source "util-linux-2.42.4.tar.xz" size=10729748 sha256="fbd62a100ab7bb8746ba0661255c3c48185b1e9021507c624da01fbc696330ec" {

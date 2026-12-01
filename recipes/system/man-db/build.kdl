@@ -4,13 +4,13 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1746190604 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "system/filesystem"
         package "build/base"
         package "library/libpipeline"
         package "library/gdbm"
         package "devel/groff"
+        package "devel/flex"
     }
-    version "2.13.1-1" upstream-version="2.13.1"
+    version "2.13.1-2" upstream-version="2.13.1"
     manifest "package.kdl" sha256="2ed8986d594f3d0204f9096e6395ad11602283b4bb562a614ac2ff7cfd715e9a"
     source "man-db-2.13.1.tar.xz" size=2110328 sha256="8afebb6f7eb6bb8542929458841f5c7e6f240e30c86358c1fbcefbea076c87d9" {
         url "https://download-mirror.savannah.gnu.org/releases/man-db/man-db-2.13.1.tar.xz"

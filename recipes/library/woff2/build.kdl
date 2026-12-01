@@ -6,10 +6,9 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1510597888 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
+        package "build/cmake"
         package "library/brotli"
         package "apps/brotli"
-        package "devel/cmake"
     }
     version "1.0.2-1" upstream-version="1.0.2"
     manifest "package.kdl" sha256="dde9acb71c00a01f231733dbf6a37f9b97f2adb3a15dedb5bfc2531428455f05"

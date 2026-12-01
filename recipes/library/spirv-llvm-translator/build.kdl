@@ -6,14 +6,14 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1790688916 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/blfs"
-        package "devel/cmake"
+        package "build/cmake"
         package "library/libxml2"
         package "devel/libxml2-tools"
         package "library/llvm"
         package "devel/llvm"
         package "library/spirv-tools"
         package "devel/spirv-tools"
+        package "devel/python"
     }
     version "23.1.2-1" upstream-version="23.1.2"
     manifest "package.kdl" sha256="2431a162a90c976e73144b35c5610ed969983dc975ea3afd9cd73ded83257216"

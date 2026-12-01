@@ -4,8 +4,9 @@ build architecture="x86_64" epoch=1744167227 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/base" bootstrap=#true
+        package "devel/perl" bootstrap=#true
     }
-    version "3.12.0-2" upstream-version="3.12"
+    version "3.12.0-3" upstream-version="3.12"
     manifest "diffutils.kdl" sha256="7c256ceef07ac1441462c76ade3411b4a6e682fa41ef4e88f610cd909dd72e8a"
     source "diffutils-3.12.tar.xz" size=1938800 sha256="7c8b7f9fc8609141fdea9cece85249d308624391ff61dedaf528fcb337727dfd" {
         url "https://ftp.gnu.org/gnu/diffutils/diffutils-3.12.tar.xz"
