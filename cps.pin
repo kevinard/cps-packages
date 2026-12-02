@@ -3,6 +3,6 @@
 # recipes track one commit and bump it deliberately; see CONTRIBUTING.md.
 #
 # Read by tools/cps.sh (POSIX sh: KEY=value, no spaces around "=").
-CPS_COMMIT=9e5bd2b6c5ac5f75682e514d09a45ba340c1cee6
+CPS_COMMIT=bdffd8e6fa3840d676e978686e03e5d4db5c43ca
 # Default source for tools/cps.sh; override with CPS_SOURCE=PATH-or-URL.
 CPS_URL=https://github.com/kevinard/cps.git

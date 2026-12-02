@@ -67,7 +67,9 @@ tools/check.sh                     # what CI checks: pins, build order, lint
 4. For each stage, it stages `recipes/` with the stage's publishers, and
    for each recipe in `cps recipe order` order pins the toolchain to the
    stage's catalogs with `cps recipe repin`, fetches sources, runs
-   `cps build --check-reproducible` with a signed attestation, checks that
+   `cps build --key` for a signed attestation (pass `--check-reproducible`
+   to run a second build synchronously, or verify asynchronously via
+   `cps repo reproducibility`), checks that
    the attestation used this stage's packages, approves the recipe digest
    in the stage's publish policy, and runs `cps publish bundle`. Stage 1
    publishes as `bootstrap` from the seed, stage 2 as `canopa` from stage 1,

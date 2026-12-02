@@ -217,6 +217,10 @@ stage 1, stage 2 (`canopa` itself), and the check. `.cache/stage0` and
 **`--stage self`** needs that mark. It builds new and changed recipes,
 every recipe unless some are named, with toolchains from `canopa` alone and
 publishes them to `canopa`, the way the distribution builds from then on.
+Each build runs once and signs a provenance attestation by default (leaving
+its catalog reproducibility status `unverified` until verified asynchronously
+with `cps repo reproducibility verify`, or marked `non-reproducible`); pass
+`--check-reproducible` to run a second sandbox build synchronously.
 This is where the drafts outside the staged set are built for the first
 time. Bootstrap requests resolve to the package's earlier
 build in `canopa` itself, like Arch's `pam` and the `systemd-libs` already

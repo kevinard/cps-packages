@@ -10,7 +10,8 @@
 #            canopa only -> publisher "canopa"
 #
 # usage: tools/build.sh [--stage 1|2|check|self] [--all] [--keep-going]
-#                       [--bump-stale] [--reseed] [--rebootstrap] [CATEGORY/NAME...]
+#                       [--bump-stale] [--check-reproducible] [--reseed]
+#                       [--rebootstrap] [CATEGORY/NAME...]
 #
 # Without --stage, stage 1, stage 2, and the check run in turn, and a stage
 # with failures stops the run. The earlier stages exist only to reach a
@@ -30,6 +31,10 @@
 #   --keep-going   build the remaining recipes of a stage after a failure
 #   --bump-stale   bump the revision of stale recipes in recipes/ and rebuild
 #                  them (see below) instead of failing
+#   --check-reproducible
+#                  build each published recipe twice synchronously before
+#                  signing (default: single-run signed build; verify later
+#                  with `cps repo reproducibility`)
 #   --reseed       rebuild the stage0 seed. Its catalog changes, so every
 #                  stage starts over.
 #   --rebootstrap  start over after canopa became independent: discard
@@ -73,6 +78,7 @@ reseed=false
 rebootstrap=false
 keep_going=false
 bump_stale=false
+check_reproducible=false
 everything=()
 stages=(1 2 check)
 selected=()
@@ -80,6 +86,7 @@ while (($#)); do
     case $1 in
         --all) everything=(--all) ;;
         --bump-stale) bump_stale=true ;;
+        --check-reproducible) check_reproducible=true ;;
         --rebootstrap) rebootstrap=true ;;
         --stage)
             [[ ${2:-} == @(1|2|check|self) ]] || die '--stage takes 1, 2, check, or self'
@@ -349,12 +356,14 @@ build_one() {
     fi
     rm -rf -- "$staging"
     rm -rf -- "$bundle" "$bundle.published" "$bundle.inputs"
-    # The check needs no second run: stage 2 already proved each build
-    # reproducible, and the check compares against that build. It publishes
-    # nothing, so it signs no attestation either; cps build signs only
-    # builds it repeated.
-    local signing=(--check-reproducible --key "$keys/builder.der")
-    [[ $stage != check ]] || signing=()
+    # Publishing stages build once and sign a provenance attestation by default;
+    # --check-reproducible runs a second sandbox build synchronously before
+    # signing. The check stage compares against stage 2 and publishes nothing.
+    local signing=()
+    if [[ $stage != check ]]; then
+        signing=(--key "$keys/builder.der")
+        ! $check_reproducible || signing=(--check-reproducible "${signing[@]}")
+    fi
     if ! "$cps" build --toolchain-config "$(toolchain_config "${publishers[@]}")" --source-cache "$cache/sources" \
         --output "$bundle" "${signing[@]}" "$recipe" >> "$log" 2>&1; then
         note "build failed for $dir_; last lines of $log:"
