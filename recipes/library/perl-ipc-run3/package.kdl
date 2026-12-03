@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "library/perl-ipc-run3" publisher="canopa" summary="Perl IPC::Run3 module" license="LicenseRef-IPC-Run3" homepage="https://metacpan.org/release/IPC-Run3" {
+package "library/perl-ipc-run3" publisher="canopa" summary="Perl IPC::Run3 module" license="GPL-1.0-or-later OR Artistic-1.0-Perl OR BSD-2-Clause" homepage="https://metacpan.org/release/IPC-Run3" {
     require "devel/perl"
     require "system/bash"
     dir "usr/lib/perl5/5.44/core_perl" mode="0755"

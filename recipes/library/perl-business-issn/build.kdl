@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/perl-business-issn 1.008-1 (BLFS 13.1-systemd,
-// batch perl-data). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch perl-data).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/perl-modules.html#perl-business-issn
 build architecture="x86_64" epoch=1737983311 {
     toolchain solver="sat-v2" {
@@ -9,7 +8,7 @@ build architecture="x86_64" epoch=1737983311 {
         package "build/perl"
         package "devel/python"
     }
-    version "1.008-2" upstream-version="1.008"
+    version "1.008-3" upstream-version="1.008"
     manifest "package.kdl" sha256="6ff8688c73e3f46aed0f2f331cb4ebb00407c15baa84a035e608a29c61b38010"
     source "Business-ISSN-1.008.tar.gz" size=12332 sha256="b16b3a1b0e53cd45ed3328906d33ad4d59a13b57abf341424553aecf3e443aac" {
         url "https://www.cpan.org/authors/id/B/BR/BRIANDFOY/Business-ISSN-1.008.tar.gz"
@@ -27,7 +26,8 @@ build architecture="x86_64" epoch=1737983311 {
     mkdir -p "$build"
     tar -xf Business-ISSN-1.008.tar.gz -C "$build" --strip-components=1
     cd "$build"
-    perl Makefile.PL
+    # Keep site manuals distinct from dual-life modules in the Perl core.
+    perl Makefile.PL MAN3EXT=3pm
     make
     run_test make test TEST_VERBOSE=1
     make DESTDIR="$DESTDIR" install

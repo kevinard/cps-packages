@@ -7,6 +7,10 @@
 
 ## Build
 
+`Makefile.PL` runs with `MAN3EXT=3pm`, so the manual pages are `*.3pm`,
+distinct from the `*.3` pages of Perl's core modules, which a dual-life
+module would otherwise collide with.
+
 - The package requires a compiler, `make` and the shell tools at run time:
   Config::AutoConf runs compiler checks for the modules that use it.
 - MakeMaker writes `$DESTDIR` into the `.packlist`; an inline Python

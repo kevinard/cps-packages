@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/perl-text-glob 0.11-1 (BLFS 13.1-systemd,
-// batch perl-data). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch perl-data).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/perl-deps.html#perl-text-glob
 build architecture="x86_64" epoch=1488992160 {
     toolchain solver="sat-v2" {
@@ -9,7 +8,7 @@ build architecture="x86_64" epoch=1488992160 {
         package "build/perl"
         package "devel/python"
     }
-    version "0.11-1" upstream-version="0.11"
+    version "0.11-2" upstream-version="0.11"
     manifest "package.kdl" sha256="91ef60941b001f6596d1bfd5a782628ed848768f28ae509f1c4e4a6412df12b2"
     source "Text-Glob-0.11.tar.gz" size=4862 sha256="069ccd49d3f0a2dedb115f4bdc9fbac07a83592840953d1fcdfc39eb9d305287" {
         url "https://cpan.metacpan.org/authors/id/R/RC/RCLAMP/Text-Glob-0.11.tar.gz"
@@ -27,7 +26,8 @@ build architecture="x86_64" epoch=1488992160 {
     mkdir -p "$build"
     tar -xf Text-Glob-0.11.tar.gz -C "$build" --strip-components=1
     cd "$build"
-    perl Makefile.PL
+    # Keep site manuals distinct from dual-life modules in the Perl core.
+    perl Makefile.PL MAN3EXT=3pm
     make
     run_test make test TEST_VERBOSE=1
     make DESTDIR="$DESTDIR" install

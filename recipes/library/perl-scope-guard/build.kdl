@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/perl-scope-guard 0.21-2 (BLFS 13.1-systemd,
-// batch perl-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch perl-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/perl-deps.html#perl-scope-guard
 build architecture="x86_64" epoch=1437344002 {
     toolchain solver="sat-v2" {
@@ -9,7 +8,7 @@ build architecture="x86_64" epoch=1437344002 {
         package "build/perl"
         package "devel/python"
     }
-    version "0.21-1" upstream-version="0.21"
+    version "0.21-2" upstream-version="0.21"
     manifest "package.kdl" sha256="7d4a07e7cbb7dde3b9583a80fab90fb22daf677cf3af958ee0506b7ab20bb432"
     source "Scope-Guard-0.21.tar.gz" size=4377 sha256="8c9b1bea5c56448e2c3fadc65d05be9e4690a3823a80f39d2f10fdd8f777d278" {
         url "https://cpan.metacpan.org/authors/id/C/CH/CHOCOLATE/Scope-Guard-0.21.tar.gz"
@@ -27,7 +26,8 @@ build architecture="x86_64" epoch=1437344002 {
     mkdir -p "$build"
     tar -xf Scope-Guard-0.21.tar.gz -C "$build" --strip-components=1
     cd "$build"
-    perl Makefile.PL
+    # Keep site manuals distinct from dual-life modules in the Perl core.
+    perl Makefile.PL MAN3EXT=3pm
     make
     run_test make test
     make DESTDIR="$DESTDIR" install

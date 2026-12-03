@@ -8,6 +8,10 @@
 
 ## Build
 
+`Build.PL` runs with `--config man3ext=3pm`, so the manual pages are
+`*.3pm`, distinct from the `*.3` pages of Perl's core modules, which a
+dual-life module would otherwise collide with.
+
 The tarball has no license file; its `README` carries the copyright and
 license statement, so the script installs it as the license text.
 

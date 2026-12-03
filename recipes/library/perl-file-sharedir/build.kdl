@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/perl-file-sharedir 1.118-1 (BLFS 13.1-systemd,
-// batch perl-data). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch perl-data).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/perl-deps.html#perl-file-sharedir
 build architecture="x86_64" epoch=1603260759 {
     toolchain solver="sat-v2" {
@@ -11,7 +10,7 @@ build architecture="x86_64" epoch=1603260759 {
         package "library/perl-file-sharedir-install"
         package "devel/python"
     }
-    version "1.118-1" upstream-version="1.118"
+    version "1.118-2" upstream-version="1.118"
     manifest "package.kdl" sha256="7b5c682a0d065925e6c8955312b19882dd75bc24e50de2e435eae01df55de685"
     source "File-ShareDir-1.118.tar.gz" size=29631 sha256="3bb2a20ba35df958dc0a4f2306fc05d903d8b8c4de3c8beefce17739d281c958" {
         url "https://cpan.metacpan.org/authors/id/R/RE/REHSACK/File-ShareDir-1.118.tar.gz"
@@ -29,7 +28,8 @@ build architecture="x86_64" epoch=1603260759 {
     mkdir -p "$build"
     tar -xf File-ShareDir-1.118.tar.gz -C "$build" --strip-components=1
     cd "$build"
-    perl Makefile.PL
+    # Keep site manuals distinct from dual-life modules in the Perl core.
+    perl Makefile.PL MAN3EXT=3pm
     make
     run_test make test TEST_VERBOSE=1
     make DESTDIR="$DESTDIR" install

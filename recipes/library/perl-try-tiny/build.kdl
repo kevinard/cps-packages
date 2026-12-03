@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/perl-try-tiny 0.32-2 (BLFS 13.1-systemd,
-// batch perl-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch perl-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/perl-deps.html#perl-try-tiny
 build architecture="x86_64" epoch=1723847027 {
     toolchain solver="sat-v2" {
@@ -9,7 +8,7 @@ build architecture="x86_64" epoch=1723847027 {
         package "build/perl"
         package "devel/python"
     }
-    version "0.32-2" upstream-version="0.32"
+    version "0.32-3" upstream-version="0.32"
     manifest "package.kdl" sha256="88b53d3993dc42ba94402c5d2ae4605c98e798ff2c730486ad952d4215d8e9b4"
     source "Try-Tiny-0.32.tar.gz" size=36291 sha256="ef2d6cab0bad18e3ab1c4e6125cc5f695c7e459899f512451c8fa3ef83fa7fc0" {
         url "https://cpan.metacpan.org/authors/id/E/ET/ETHER/Try-Tiny-0.32.tar.gz"
@@ -27,7 +26,8 @@ build architecture="x86_64" epoch=1723847027 {
     mkdir -p "$build"
     tar -xf Try-Tiny-0.32.tar.gz -C "$build" --strip-components=1
     cd "$build"
-    perl Makefile.PL
+    # Keep site manuals distinct from dual-life modules in the Perl core.
+    perl Makefile.PL MAN3EXT=3pm
     make
     run_test make test
     make DESTDIR="$DESTDIR" install

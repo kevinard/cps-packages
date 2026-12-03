@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/perl-sub-exporter-progressive 0.001013-2 (BLFS 13.1-systemd,
-// batch perl-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch perl-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/perl-deps.html#perl-sub-exporter-progressive
 build architecture="x86_64" epoch=1477064909 {
     toolchain solver="sat-v2" {
@@ -9,7 +8,7 @@ build architecture="x86_64" epoch=1477064909 {
         package "build/perl"
         package "devel/python"
     }
-    version "0.001013-1" upstream-version="0.001013"
+    version "0.001013-2" upstream-version="0.001013"
     manifest "package.kdl" sha256="7152c87688c43d447c39648e01912a34b3e1b735a694a78a7d55b2c039b91748"
     source "Sub-Exporter-Progressive-0.001013.tar.gz" size=13468 sha256="d535b7954d64da1ac1305b1fadf98202769e3599376854b2ced90c382beac056" {
         url "https://cpan.metacpan.org/authors/id/F/FR/FREW/Sub-Exporter-Progressive-0.001013.tar.gz"
@@ -27,7 +26,8 @@ build architecture="x86_64" epoch=1477064909 {
     mkdir -p "$build"
     tar -xf Sub-Exporter-Progressive-0.001013.tar.gz -C "$build" --strip-components=1
     cd "$build"
-    perl Makefile.PL
+    # Keep site manuals distinct from dual-life modules in the Perl core.
+    perl Makefile.PL MAN3EXT=3pm
     make
     run_test make test
     make DESTDIR="$DESTDIR" install

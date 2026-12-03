@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/perl-test-requiresinternet 0.05-1 (BLFS 13.1-systemd,
-// batch perl-data). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch perl-data).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/perl-deps.html#perl-test-requiresinternet
 build architecture="x86_64" epoch=1432604293 {
     toolchain solver="sat-v2" {
@@ -9,7 +8,7 @@ build architecture="x86_64" epoch=1432604293 {
         package "build/perl"
         package "devel/python"
     }
-    version "0.05-1" upstream-version="0.05"
+    version "0.05-2" upstream-version="0.05"
     manifest "package.kdl" sha256="24665bb98783f171337fc4e6233f05e0399e3ebc864e2b693f790bb4d849b054"
     source "Test-RequiresInternet-0.05.tar.gz" size=11029 sha256="bba7b32a1cc0d58ce2ec20b200a7347c69631641e8cae8ff4567ad24ef1e833e" {
         url "https://cpan.metacpan.org/authors/id/M/MA/MALLEN/Test-RequiresInternet-0.05.tar.gz"
@@ -27,7 +26,8 @@ build architecture="x86_64" epoch=1432604293 {
     mkdir -p "$build"
     tar -xf Test-RequiresInternet-0.05.tar.gz -C "$build" --strip-components=1
     cd "$build"
-    perl Makefile.PL
+    # Keep site manuals distinct from dual-life modules in the Perl core.
+    perl Makefile.PL MAN3EXT=3pm
     make
     run_test make test TEST_VERBOSE=1
     make DESTDIR="$DESTDIR" install

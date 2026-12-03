@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/perl-config-autoconf 0.320-1 (BLFS 13.1-systemd,
-// batch perl-data). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch perl-data).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/perl-deps.html#perl-config-autoconf
 build architecture="x86_64" epoch=1624611190 {
     toolchain solver="sat-v2" {
@@ -11,7 +10,7 @@ build architecture="x86_64" epoch=1624611190 {
         package "library/perl-file-slurper"
         package "devel/python"
     }
-    version "0.320-1" upstream-version="0.320"
+    version "0.320-2" upstream-version="0.320"
     manifest "package.kdl" sha256="c2adf22e0b8f15bac2f81cf45b9230c1f11ef6c014c193a1acd51ab280d70e7d"
     source "Config-AutoConf-0.320.tar.gz" size=52267 sha256="bb57a958ef49d3f7162276dae14a7bd5af43fd1d8513231af35d665459454023" {
         url "https://cpan.metacpan.org/authors/id/A/AM/AMBS/Config-AutoConf-0.320.tar.gz"
@@ -29,7 +28,8 @@ build architecture="x86_64" epoch=1624611190 {
     mkdir -p "$build"
     tar -xf Config-AutoConf-0.320.tar.gz -C "$build" --strip-components=1
     cd "$build"
-    perl Makefile.PL
+    # Keep site manuals distinct from dual-life modules in the Perl core.
+    perl Makefile.PL MAN3EXT=3pm
     make
     run_test make test TEST_VERBOSE=1
     make DESTDIR="$DESTDIR" install

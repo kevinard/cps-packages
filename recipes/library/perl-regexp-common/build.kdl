@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/perl-regexp-common 2024080801-1 (BLFS 13.1-systemd,
-// batch perl-data). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch perl-data).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/perl-modules.html#perl-regexp-common
 build architecture="x86_64" epoch=1723137038 {
     toolchain solver="sat-v2" {
@@ -9,7 +8,7 @@ build architecture="x86_64" epoch=1723137038 {
         package "build/perl"
         package "devel/python"
     }
-    version "2024080801-1" upstream-version="2024080801"
+    version "2024080801-2" upstream-version="2024080801"
     manifest "package.kdl" sha256="e9bc13dde29f9e7c4ef00ef8998dc842c485343c168471ee3d6bf195e6d7d29a"
     source "Regexp-Common-2024080801.tar.gz" size=238498 sha256="0677afaec8e1300cefe246b4d809e75cdf55e2cc0f77c486d13073b69ab4fbdd" {
         url "https://www.cpan.org/authors/id/A/AB/ABIGAIL/Regexp-Common-2024080801.tar.gz"
@@ -27,7 +26,8 @@ build architecture="x86_64" epoch=1723137038 {
     mkdir -p "$build"
     tar -xf Regexp-Common-2024080801.tar.gz -C "$build" --strip-components=1
     cd "$build"
-    perl Makefile.PL
+    # Keep site manuals distinct from dual-life modules in the Perl core.
+    perl Makefile.PL MAN3EXT=3pm
     make
     run_test make test TEST_VERBOSE=1
     make DESTDIR="$DESTDIR" install

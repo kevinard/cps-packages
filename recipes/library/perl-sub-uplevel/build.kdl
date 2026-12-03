@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/perl-sub-uplevel 0.2800-2 (BLFS 13.1-systemd,
-// batch perl-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch perl-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/perl-deps.html#perl-sub-uplevel
 build architecture="x86_64" epoch=1491067890 {
     toolchain solver="sat-v2" {
@@ -9,7 +8,7 @@ build architecture="x86_64" epoch=1491067890 {
         package "build/perl"
         package "devel/python"
     }
-    version "0.2800-1" upstream-version="0.2800"
+    version "0.2800-2" upstream-version="0.2800"
     manifest "package.kdl" sha256="fa9cd1e66b3a8dadd834bdb3cb92f3a02e83ba011398b3e0abe6785d8d695b8b"
     source "Sub-Uplevel-0.2800.tar.gz" size=28361 sha256="b4f3f63b80f680a421332d8851ddbe5a8e72fcaa74d5d1d98f3c8cc4a3ece293" {
         url "https://cpan.metacpan.org/authors/id/D/DA/DAGOLDEN/Sub-Uplevel-0.2800.tar.gz"
@@ -27,7 +26,8 @@ build architecture="x86_64" epoch=1491067890 {
     mkdir -p "$build"
     tar -xf Sub-Uplevel-0.2800.tar.gz -C "$build" --strip-components=1
     cd "$build"
-    perl Makefile.PL
+    # Keep site manuals distinct from dual-life modules in the Perl core.
+    perl Makefile.PL MAN3EXT=3pm
     make
     run_test make test
     make DESTDIR="$DESTDIR" install

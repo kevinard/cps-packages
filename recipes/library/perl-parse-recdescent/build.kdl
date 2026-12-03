@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/perl-parse-recdescent 1.967015-1 (BLFS 13.1-systemd,
-// batch perl-data). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch perl-data).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/perl-modules.html#perl-parse-recdescent
 build architecture="x86_64" epoch=1491317610 {
     toolchain solver="sat-v2" {
@@ -9,7 +8,7 @@ build architecture="x86_64" epoch=1491317610 {
         package "build/perl"
         package "devel/python"
     }
-    version "1.967015-1" upstream-version="1.967015"
+    version "1.967015-2" upstream-version="1.967015"
     manifest "package.kdl" sha256="c1d83c8f3ebb2cf860eb96e8a8adc5e9cc2f72d2f6403f410e969b7d12b0cc81"
     source "Parse-RecDescent-1.967015.tar.gz" size=176996 sha256="1943336a4cb54f1788a733f0827c0c55db4310d5eae15e542639c9dd85656e37" {
         url "https://www.cpan.org/authors/id/J/JT/JTBRAUN/Parse-RecDescent-1.967015.tar.gz"
@@ -27,7 +26,8 @@ build architecture="x86_64" epoch=1491317610 {
     mkdir -p "$build"
     tar -xf Parse-RecDescent-1.967015.tar.gz -C "$build" --strip-components=1
     cd "$build"
-    perl Makefile.PL
+    # Keep site manuals distinct from dual-life modules in the Perl core.
+    perl Makefile.PL MAN3EXT=3pm
     make
     run_test make test TEST_VERBOSE=1
     make DESTDIR="$DESTDIR" install

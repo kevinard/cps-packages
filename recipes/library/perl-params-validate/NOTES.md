@@ -10,3 +10,9 @@
 The installer writes the XS module's `.so` read-only, and CPS strips
 binaries in place, so the script makes the installed `.so` files writable
 (`chmod u+w`).
+
+## Build
+
+`Build.PL` runs with `--config man3ext=3pm`, so the manual pages are
+`*.3pm`, distinct from the `*.3` pages of Perl's core modules, which a
+dual-life module would otherwise collide with.

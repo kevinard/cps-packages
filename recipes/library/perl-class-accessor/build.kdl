@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/perl-class-accessor 0.51-1 (BLFS 13.1-systemd,
-// batch perl-data). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch perl-data).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/perl-modules.html#perl-class-accessor
 build architecture="x86_64" epoch=1508691653 {
     toolchain solver="sat-v2" {
@@ -9,7 +8,7 @@ build architecture="x86_64" epoch=1508691653 {
         package "build/perl"
         package "devel/python"
     }
-    version "0.51-2" upstream-version="0.51"
+    version "0.51-3" upstream-version="0.51"
     manifest "package.kdl" sha256="f8b6b2d0e9531687e4b0cec12f6525f65cdad2e8ddd712a96a7db2fc4a8146c5"
     source "Class-Accessor-0.51.tar.gz" size=13013 sha256="bf12a3e5de5a2c6e8a447b364f4f5a050bf74624c56e315022ae7992ff2f411c" {
         url "https://www.cpan.org/authors/id/K/KA/KASEI/Class-Accessor-0.51.tar.gz"
@@ -27,7 +26,8 @@ build architecture="x86_64" epoch=1508691653 {
     mkdir -p "$build"
     tar -xf Class-Accessor-0.51.tar.gz -C "$build" --strip-components=1
     cd "$build"
-    perl Makefile.PL
+    # Keep site manuals distinct from dual-life modules in the Perl core.
+    perl Makefile.PL MAN3EXT=3pm
     make
     run_test make test TEST_VERBOSE=1
     make DESTDIR="$DESTDIR" install

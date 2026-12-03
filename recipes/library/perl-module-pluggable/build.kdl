@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/perl-module-pluggable 6.3-1 (BLFS 13.1-systemd,
-// batch perl-data). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch perl-data).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/perl-deps.html#perl-module-pluggable
 build architecture="x86_64" epoch=1736539527 {
     toolchain solver="sat-v2" {
@@ -9,7 +8,7 @@ build architecture="x86_64" epoch=1736539527 {
         package "build/perl"
         package "devel/python"
     }
-    version "6.3-1" upstream-version="6.3"
+    version "6.3-2" upstream-version="6.3"
     manifest "package.kdl" sha256="834b2599510ce3ae7c406ff820d0af7eadee64d8676fe03479317e78f010c801"
     source "Module-Pluggable-6.3.tar.gz" size=29053 sha256="58512bb9c654746d0937770b98b559b30872d85ac24073485e5830890dd1b2a0" {
         url "https://cpan.metacpan.org/authors/id/S/SI/SIMONW/Module-Pluggable-6.3.tar.gz"
@@ -27,7 +26,8 @@ build architecture="x86_64" epoch=1736539527 {
     mkdir -p "$build"
     tar -xf Module-Pluggable-6.3.tar.gz -C "$build" --strip-components=1
     cd "$build"
-    perl Makefile.PL
+    # Keep site manuals distinct from dual-life modules in the Perl core.
+    perl Makefile.PL MAN3EXT=3pm
     make
     run_test make test TEST_VERBOSE=1
     make DESTDIR="$DESTDIR" install

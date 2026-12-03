@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/perl-number-compare 0.03-1 (BLFS 13.1-systemd,
-// batch perl-data). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch perl-data).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/perl-deps.html#perl-number-compare
 build architecture="x86_64" epoch=1316615086 {
     toolchain solver="sat-v2" {
@@ -9,7 +8,7 @@ build architecture="x86_64" epoch=1316615086 {
         package "build/perl"
         package "devel/python"
     }
-    version "0.03-1" upstream-version="0.03"
+    version "0.03-2" upstream-version="0.03"
     manifest "package.kdl" sha256="9fff8a0adcf7c93bb197b0d1c7cb4c4933e73097515d34956cf31558988a53c8"
     source "Number-Compare-0.03.tar.gz" size=2572 sha256="83293737e803b43112830443fb5208ec5208a2e6ea512ed54ef8e4dd2b880827" {
         url "https://cpan.metacpan.org/authors/id/R/RC/RCLAMP/Number-Compare-0.03.tar.gz"
@@ -27,7 +26,8 @@ build architecture="x86_64" epoch=1316615086 {
     mkdir -p "$build"
     tar -xf Number-Compare-0.03.tar.gz -C "$build" --strip-components=1
     cd "$build"
-    perl Makefile.PL
+    # Keep site manuals distinct from dual-life modules in the Perl core.
+    perl Makefile.PL MAN3EXT=3pm
     make
     run_test make test TEST_VERBOSE=1
     make DESTDIR="$DESTDIR" install

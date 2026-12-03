@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/perl-exporter-tiny 1.006003-1 (BLFS 13.1-systemd,
-// batch perl-data). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch perl-data).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/perl-deps.html#perl-exporter-tiny
 build architecture="x86_64" epoch=1765115064 {
     toolchain solver="sat-v2" {
@@ -9,7 +8,7 @@ build architecture="x86_64" epoch=1765115064 {
         package "build/perl"
         package "devel/python"
     }
-    version "1.006003-1" upstream-version="1.006003"
+    version "1.006003-2" upstream-version="1.006003"
     manifest "package.kdl" sha256="3b74f3c9e20d794af17a36d81e75f8f926c590acd82f9d74ea28de7b7293f5ac"
     source "Exporter-Tiny-1.006003.tar.gz" size=92909 sha256="6499f09a6432cf87b133fb9580a8a9a9a6c566821346b1fdee95f7b64c0317b1" {
         url "https://cpan.metacpan.org/authors/id/T/TO/TOBYINK/Exporter-Tiny-1.006003.tar.gz"
@@ -27,7 +26,8 @@ build architecture="x86_64" epoch=1765115064 {
     mkdir -p "$build"
     tar -xf Exporter-Tiny-1.006003.tar.gz -C "$build" --strip-components=1
     cd "$build"
-    perl Makefile.PL
+    # Keep site manuals distinct from dual-life modules in the Perl core.
+    perl Makefile.PL MAN3EXT=3pm
     make
     run_test make test TEST_VERBOSE=1
     make DESTDIR="$DESTDIR" install

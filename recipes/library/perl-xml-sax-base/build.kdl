@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/perl-xml-sax-base 1.09-1 (BLFS 13.1-systemd,
-// batch perl-data). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch perl-data).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/perl-deps.html#perl-xml-sax-base
 build architecture="x86_64" epoch=1491210011 {
     toolchain solver="sat-v2" {
@@ -9,7 +8,7 @@ build architecture="x86_64" epoch=1491210011 {
         package "build/perl"
         package "devel/python"
     }
-    version "1.09-1" upstream-version="1.09"
+    version "1.09-2" upstream-version="1.09"
     manifest "package.kdl" sha256="e52ebbce00108eb3e76bf57003c0f283c01cc4027ebdc04a8a0d094e20c82f52"
     source "XML-SAX-Base-1.09.tar.gz" size=28215 sha256="66cb355ba4ef47c10ca738bd35999723644386ac853abbeb5132841f5e8a2ad0" {
         url "https://cpan.metacpan.org/authors/id/G/GR/GRANTM/XML-SAX-Base-1.09.tar.gz"
@@ -27,7 +26,8 @@ build architecture="x86_64" epoch=1491210011 {
     mkdir -p "$build"
     tar -xf XML-SAX-Base-1.09.tar.gz -C "$build" --strip-components=1
     cd "$build"
-    perl Makefile.PL
+    # Keep site manuals distinct from dual-life modules in the Perl core.
+    perl Makefile.PL MAN3EXT=3pm
     make
     run_test make test TEST_VERBOSE=1
     make DESTDIR="$DESTDIR" install

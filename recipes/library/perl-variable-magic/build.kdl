@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/perl-variable-magic 0.64-2 (BLFS 13.1-systemd,
-// batch perl-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch perl-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/perl-deps.html#perl-variable-magic
 build architecture="x86_64" epoch=1710803736 {
     toolchain solver="sat-v2" {
@@ -9,7 +8,7 @@ build architecture="x86_64" epoch=1710803736 {
         package "build/perl"
         package "devel/python"
     }
-    version "0.64-1" upstream-version="0.64"
+    version "0.64-2" upstream-version="0.64"
     manifest "package.kdl" sha256="1dc63c6700ad2f2b56a7e432c1dcbb632465927b8065a07a4d25b1a6b408fb0e"
     source "Variable-Magic-0.64.tar.gz" size=76158 sha256="9f7853249c9ea3b4df92fb6b790c03a60680fc029f44c8bf9894dccf019516bd" {
         url "https://cpan.metacpan.org/authors/id/V/VP/VPIT/Variable-Magic-0.64.tar.gz"
@@ -27,7 +26,8 @@ build architecture="x86_64" epoch=1710803736 {
     mkdir -p "$build"
     tar -xf Variable-Magic-0.64.tar.gz -C "$build" --strip-components=1
     cd "$build"
-    perl Makefile.PL
+    # Keep site manuals distinct from dual-life modules in the Perl core.
+    perl Makefile.PL MAN3EXT=3pm
     make
     run_test make test
     make DESTDIR="$DESTDIR" install

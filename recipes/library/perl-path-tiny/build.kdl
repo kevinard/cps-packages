@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/perl-path-tiny 0.150-2 (BLFS 13.1-systemd,
-// batch perl-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch perl-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/perl-deps.html#perl-path-tiny
 build architecture="x86_64" epoch=1753109904 {
     toolchain solver="sat-v2" {
@@ -9,7 +8,7 @@ build architecture="x86_64" epoch=1753109904 {
         package "build/perl"
         package "devel/python"
     }
-    version "0.150-1" upstream-version="0.150"
+    version "0.150-2" upstream-version="0.150"
     manifest "package.kdl" sha256="94ebb2125e7e4f9cc73c930b1be7c6651635a1e81bba230c27a86e106d1b2bd2"
     source "Path-Tiny-0.150.tar.gz" size=105901 sha256="ff20713d1a14d257af9c78209001f40dc177e4b9d1496115cbd8726d577946c7" {
         url "https://cpan.metacpan.org/authors/id/D/DA/DAGOLDEN/Path-Tiny-0.150.tar.gz"
@@ -27,7 +26,8 @@ build architecture="x86_64" epoch=1753109904 {
     mkdir -p "$build"
     tar -xf Path-Tiny-0.150.tar.gz -C "$build" --strip-components=1
     cd "$build"
-    perl Makefile.PL
+    # Keep site manuals distinct from dual-life modules in the Perl core.
+    perl Makefile.PL MAN3EXT=3pm
     make
     run_test make test
     make DESTDIR="$DESTDIR" install

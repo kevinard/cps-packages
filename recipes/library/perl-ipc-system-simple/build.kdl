@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/perl-ipc-system-simple 1.30-1 (BLFS 13.1-systemd,
-// batch perl-data). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch perl-data).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/perl-deps.html#perl-ipc-system-simple
 build architecture="x86_64" epoch=1585013649 {
     toolchain solver="sat-v2" {
@@ -9,7 +8,7 @@ build architecture="x86_64" epoch=1585013649 {
         package "build/perl"
         package "devel/python"
     }
-    version "1.30-1" upstream-version="1.30"
+    version "1.30-2" upstream-version="1.30"
     manifest "package.kdl" sha256="119cecde0ea7e7033fb02948053abb8e68c4c8c8b1007cc5eabe1f6923d76a5f"
     source "IPC-System-Simple-1.30.tar.gz" size=31902 sha256="22e6f5222b505ee513058fdca35ab7a1eab80539b98e5ca4a923a70a8ae9ba9e" {
         url "https://cpan.metacpan.org/authors/id/J/JK/JKEENAN/IPC-System-Simple-1.30.tar.gz"
@@ -27,7 +26,8 @@ build architecture="x86_64" epoch=1585013649 {
     mkdir -p "$build"
     tar -xf IPC-System-Simple-1.30.tar.gz -C "$build" --strip-components=1
     cd "$build"
-    perl Makefile.PL
+    # Keep site manuals distinct from dual-life modules in the Perl core.
+    perl Makefile.PL MAN3EXT=3pm
     make
     run_test make test TEST_VERBOSE=1
     make DESTDIR="$DESTDIR" install

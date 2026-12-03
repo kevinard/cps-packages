@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/perl-test-command 0.11-1 (BLFS 13.1-systemd,
-// batch perl-data). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch perl-data).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/perl-modules.html#perl-test-command
 build architecture="x86_64" epoch=1367260818 {
     toolchain solver="sat-v2" {
@@ -9,7 +8,7 @@ build architecture="x86_64" epoch=1367260818 {
         package "build/perl"
         package "devel/python"
     }
-    version "0.11-1" upstream-version="0.11"
+    version "0.11-2" upstream-version="0.11"
     manifest "package.kdl" sha256="f8620f778ac5fbe11a9698d8e39b3159b05211bec4df0c54c610bb2f2c17664c"
     source "Test-Command-0.11.tar.gz" size=10811 sha256="28a3fc6fea73a19f563f11bd0f28186756d4c74207be6deacaad26d2081b9533" {
         url "https://www.cpan.org/authors/id/D/DA/DANBOO/Test-Command-0.11.tar.gz"
@@ -27,7 +26,8 @@ build architecture="x86_64" epoch=1367260818 {
     mkdir -p "$build"
     tar -xf Test-Command-0.11.tar.gz -C "$build" --strip-components=1
     cd "$build"
-    perl Makefile.PL
+    # Keep site manuals distinct from dual-life modules in the Perl core.
+    perl Makefile.PL MAN3EXT=3pm
     make
     run_test make test TEST_VERBOSE=1
     make DESTDIR="$DESTDIR" install

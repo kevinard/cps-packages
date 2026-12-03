@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/perl-data-uniqid 0.12-2 (BLFS 13.1-systemd,
-// batch perl-data). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch perl-data).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/perl-modules.html#perl-data-uniqid
 build architecture="x86_64" epoch=1262704977 {
     toolchain solver="sat-v2" {
@@ -33,7 +32,8 @@ build architecture="x86_64" epoch=1262704977 {
     mkdir -p "$build"
     tar -xf Data-Uniqid-0.12.tar.gz -C "$build" --strip-components=1
     cd "$build"
-    perl Makefile.PL
+    # Keep site manuals distinct from dual-life modules in the Perl core.
+    perl Makefile.PL MAN3EXT=3pm
     make
     # test.pl requires every octet of the hostname's IPv4 address to be
     # nonzero. Run the unchanged tests in a private user/UTS/network/mount

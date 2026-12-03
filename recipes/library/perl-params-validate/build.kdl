@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/perl-params-validate 1.31-1 (BLFS 13.1-systemd,
-// batch perl-network). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch perl-network).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/perl-deps.html#perl-params-validate
 build architecture="x86_64" epoch=1666458931 {
     toolchain solver="sat-v2" {
@@ -13,7 +12,7 @@ build architecture="x86_64" epoch=1666458931 {
         package "library/perl-test-requires"
         package "devel/python"
     }
-    version "1.31-1" upstream-version="1.31"
+    version "1.31-2" upstream-version="1.31"
     manifest "package.kdl" sha256="75f46fdfcc71f45c2a94efc3226516d4a23e176e47ff6b7adc4fb12c627d7046"
     source "Params-Validate-1.31.tar.gz" size=213438 sha256="1bf2518ef2c4869f91590e219f545c8ef12ed53cf313e0eb5704adf7f1b2961e" {
         url "https://cpan.metacpan.org/authors/id/D/DR/DROLSKY/Params-Validate-1.31.tar.gz"
@@ -31,7 +30,8 @@ build architecture="x86_64" epoch=1666458931 {
     mkdir -p "$build"
     tar -xf Params-Validate-1.31.tar.gz -C "$build" --strip-components=1
     cd "$build"
-    perl Build.PL
+    # Keep site manuals distinct from dual-life modules in the Perl core.
+    perl Build.PL --config man3ext=3pm
     ./Build
     run_test ./Build test --verbose
     ./Build install --destdir "$DESTDIR"

@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/perl-sort-key 1.33-1 (BLFS 13.1-systemd,
-// batch perl-data). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch perl-data).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/perl-modules.html#perl-sort-key
 build architecture="x86_64" epoch=1398772432 {
     toolchain solver="sat-v2" {
@@ -9,7 +8,7 @@ build architecture="x86_64" epoch=1398772432 {
         package "build/perl"
         package "devel/python"
     }
-    version "1.33-1" upstream-version="1.33"
+    version "1.33-2" upstream-version="1.33"
     manifest "package.kdl" sha256="1ac5b96cb1d1dd605d505f5388c50178e051620836a83009351ef2edd4f585c4"
     source "Sort-Key-1.33.tar.gz" size=58324 sha256="ed6a4ccfab094c9cd164f564024e98bd21d94f4312ccac4d6246d22b34081acf" {
         url "https://www.cpan.org/authors/id/S/SA/SALVA/Sort-Key-1.33.tar.gz"
@@ -27,7 +26,8 @@ build architecture="x86_64" epoch=1398772432 {
     mkdir -p "$build"
     tar -xf Sort-Key-1.33.tar.gz -C "$build" --strip-components=1
     cd "$build"
-    perl Makefile.PL
+    # Keep site manuals distinct from dual-life modules in the Perl core.
+    perl Makefile.PL MAN3EXT=3pm
     make
     run_test make test TEST_VERBOSE=1
     make DESTDIR="$DESTDIR" install

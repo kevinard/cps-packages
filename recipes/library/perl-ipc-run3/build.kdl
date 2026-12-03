@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/perl-ipc-run3 0.049-1 (BLFS 13.1-systemd,
-// batch perl-data). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch perl-data).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/perl-modules.html#perl-ipc-run3
 build architecture="x86_64" epoch=1705785144 {
     toolchain solver="sat-v2" {
@@ -9,8 +8,8 @@ build architecture="x86_64" epoch=1705785144 {
         package "build/perl"
         package "devel/python"
     }
-    version "0.049-1" upstream-version="0.049"
-    manifest "package.kdl" sha256="d2831abda0e5cf22c95683bcbfb3b033bea26fc432cf830d77fdeb748cc76066"
+    version "0.049-2" upstream-version="0.049"
+    manifest "package.kdl" sha256="8dc3f17c68d5e61c3b6437c1440c30b63002891e6cbbca2e51f8c6628228339b"
     source "IPC-Run3-0.049.tar.gz" size=20660 sha256="9d048ae7b9ae63871bae976ba01e081d887392d904e5d48b04e22d35ed22011a" {
         url "https://www.cpan.org/authors/id/R/RJ/RJBS/IPC-Run3-0.049.tar.gz"
     }
@@ -27,7 +26,8 @@ build architecture="x86_64" epoch=1705785144 {
     mkdir -p "$build"
     tar -xf IPC-Run3-0.049.tar.gz -C "$build" --strip-components=1
     cd "$build"
-    perl Makefile.PL
+    # Keep site manuals distinct from dual-life modules in the Perl core.
+    perl Makefile.PL MAN3EXT=3pm
     make
     run_test make test TEST_VERBOSE=1
     make DESTDIR="$DESTDIR" install

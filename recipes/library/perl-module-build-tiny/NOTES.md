@@ -8,6 +8,11 @@
 
 ## Build
 
+Module::Build::Tiny names manual pages with Perl's own `man3ext` and
+ignores `--config man3ext=3pm`, so the script renames them to `*.3pm` in
+`blib` before installing. That keeps them distinct from the `*.3` pages of
+Perl's core modules, which a dual-life module would otherwise collide with.
+
 `Build.PL` loads the module's own dependencies from the toolchain:
 `perl-extutils-config`, `perl-extutils-helpers` and
 `perl-extutils-installpaths`. The manifest also requires GCC, binutils,

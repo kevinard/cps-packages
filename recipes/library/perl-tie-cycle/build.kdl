@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/perl-tie-cycle 1.233-1 (BLFS 13.1-systemd,
-// batch perl-data). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch perl-data).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/perl-deps.html#perl-tie-cycle
 build architecture="x86_64" epoch=1767799619 {
     toolchain solver="sat-v2" {
@@ -9,7 +8,7 @@ build architecture="x86_64" epoch=1767799619 {
         package "build/perl"
         package "devel/python"
     }
-    version "1.233-1" upstream-version="1.233"
+    version "1.233-2" upstream-version="1.233"
     manifest "package.kdl" sha256="9f841695f1ae616cbf4e2a13fd7324320273e64e9b31e76fed981a460473c4ef"
     source "Tie-Cycle-1.233.tar.gz" size=12703 sha256="043d0bef0afba404eaff236a400a17265cbb609aa2112743212e1f9ee29039f1" {
         url "https://cpan.metacpan.org/authors/id/B/BR/BRIANDFOY/Tie-Cycle-1.233.tar.gz"
@@ -27,7 +26,8 @@ build architecture="x86_64" epoch=1767799619 {
     mkdir -p "$build"
     tar -xf Tie-Cycle-1.233.tar.gz -C "$build" --strip-components=1
     cd "$build"
-    perl Makefile.PL
+    # Keep site manuals distinct from dual-life modules in the Perl core.
+    perl Makefile.PL MAN3EXT=3pm
     make
     run_test make test TEST_VERBOSE=1
     make DESTDIR="$DESTDIR" install

@@ -30,6 +30,11 @@ The `Configure` line is LFS's (system zlib and bzip2, versioned
 the build host or time. The script checks that `config.sh` kept that
 `cf_time`.
 
+Core module manual pages keep Perl's default `.3` suffix. Every
+`perl-*` module recipe installs its pages as `.3pm`, so a dual-life module
+that ships a newer version of a core module never owns the same page as
+Perl.
+
 ## Tests
 
 `make minitest_notty` runs Perl's minimal harness, not the full

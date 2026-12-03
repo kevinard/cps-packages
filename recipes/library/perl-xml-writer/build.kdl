@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/perl-xml-writer 0.900-1 (BLFS 13.1-systemd,
-// batch perl-data). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch perl-data).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/perl-modules.html#perl-xml-writer
 build architecture="x86_64" epoch=1601988045 {
     toolchain solver="sat-v2" {
@@ -9,7 +8,7 @@ build architecture="x86_64" epoch=1601988045 {
         package "build/perl"
         package "devel/python"
     }
-    version "0.900-1" upstream-version="0.900"
+    version "0.900-2" upstream-version="0.900"
     manifest "package.kdl" sha256="6265fa3d1c56e622babc77d49d8154dea281a51d96fe4b2631c40e7c0350ac72"
     source "XML-Writer-0.900.tar.gz" size=29817 sha256="73c8f5bd3ecf2b350f4adae6d6676d52e08ecc2d7df4a9f089fa68360d400d1f" {
         url "https://www.cpan.org/authors/id/J/JO/JOSEPHW/XML-Writer-0.900.tar.gz"
@@ -27,7 +26,8 @@ build architecture="x86_64" epoch=1601988045 {
     mkdir -p "$build"
     tar -xf XML-Writer-0.900.tar.gz -C "$build" --strip-components=1
     cd "$build"
-    perl Makefile.PL
+    # Keep site manuals distinct from dual-life modules in the Perl core.
+    perl Makefile.PL MAN3EXT=3pm
     make
     run_test make test TEST_VERBOSE=1
     make DESTDIR="$DESTDIR" install

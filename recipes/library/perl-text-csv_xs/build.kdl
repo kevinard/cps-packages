@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/perl-text-csv_xs 1.62-1 (BLFS 13.1-systemd,
-// batch perl-data). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch perl-data).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/perl-deps.html#perl-text-csv_xs
 build architecture="x86_64" epoch=1777450707 {
     toolchain solver="sat-v2" {
@@ -9,7 +8,7 @@ build architecture="x86_64" epoch=1777450707 {
         package "build/perl"
         package "devel/python"
     }
-    version "1.62-1" upstream-version="1.62"
+    version "1.62-2" upstream-version="1.62"
     manifest "package.kdl" sha256="7785cba006e5ebd8b9e3bbf0536d405c4ec6a364aa78e9c3095c8f107be54c08"
     source "Text-CSV_XS-1.62.tgz" size=286929 sha256="1710693eddaefdd56e74da42baa9ed676e7eaed28ebd303ad23c982fef2b1415" {
         url "https://cpan.metacpan.org/authors/id/H/HM/HMBRAND/Text-CSV_XS-1.62.tgz"
@@ -27,7 +26,8 @@ build architecture="x86_64" epoch=1777450707 {
     mkdir -p "$build"
     tar -xf Text-CSV_XS-1.62.tgz -C "$build" --strip-components=1
     cd "$build"
-    perl Makefile.PL
+    # Keep site manuals distinct from dual-life modules in the Perl core.
+    perl Makefile.PL MAN3EXT=3pm
     make
     run_test make test TEST_VERBOSE=1
     make DESTDIR="$DESTDIR" install

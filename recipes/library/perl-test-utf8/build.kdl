@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/perl-test-utf8 1.03-1 (BLFS 13.1-systemd,
-// batch perl-data). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch perl-data).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/perl-deps.html#perl-test-utf8
 build architecture="x86_64" epoch=1731598997 {
     toolchain solver="sat-v2" {
@@ -9,7 +8,7 @@ build architecture="x86_64" epoch=1731598997 {
         package "build/perl"
         package "devel/python"
     }
-    version "1.03-1" upstream-version="1.03"
+    version "1.03-2" upstream-version="1.03"
     manifest "package.kdl" sha256="8c401f22ff526fe7e9bb2c0424b18409bfa11b970dac6c6141ec9b9693676e83"
     source "Test-utf8-1.03.tar.gz" size=33813 sha256="a24737b31ec016189a16c7f0e4de2ff0cbd705ccaef7066387195139c5bc2439" {
         url "https://cpan.metacpan.org/authors/id/S/SC/SCHWIGON/Test-utf8-1.03.tar.gz"
@@ -27,7 +26,8 @@ build architecture="x86_64" epoch=1731598997 {
     mkdir -p "$build"
     tar -xf Test-utf8-1.03.tar.gz -C "$build" --strip-components=1
     cd "$build"
-    perl Makefile.PL
+    # Keep site manuals distinct from dual-life modules in the Perl core.
+    perl Makefile.PL MAN3EXT=3pm
     make
     run_test make test TEST_VERBOSE=1
     make DESTDIR="$DESTDIR" install

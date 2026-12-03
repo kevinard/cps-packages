@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/perl-parse-yapp 1.21-1 (BLFS 13.1-systemd,
-// batch perl-data). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch perl-data).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/perl-modules.html#perl-parse-yapp
 build architecture="x86_64" epoch=1501833758 {
     toolchain solver="sat-v2" {
@@ -9,7 +8,7 @@ build architecture="x86_64" epoch=1501833758 {
         package "build/perl"
         package "devel/python"
     }
-    version "1.21-1" upstream-version="1.21"
+    version "1.21-2" upstream-version="1.21"
     manifest "package.kdl" sha256="14d6812f51c37a660dbdaf76cd5a94b192a8f72ea205184f4fcd316e41702b04"
     source "Parse-Yapp-1.21.tar.gz" size=108661 sha256="3810e998308fba2e0f4f26043035032b027ce51ce5c8a52a8b8e340ca65f13e5" {
         url "https://www.cpan.org/authors/id/W/WB/WBRASWELL/Parse-Yapp-1.21.tar.gz"
@@ -27,7 +26,8 @@ build architecture="x86_64" epoch=1501833758 {
     mkdir -p "$build"
     tar -xf Parse-Yapp-1.21.tar.gz -C "$build" --strip-components=1
     cd "$build"
-    perl Makefile.PL
+    # Keep site manuals distinct from dual-life modules in the Perl core.
+    perl Makefile.PL MAN3EXT=3pm
     make
     run_test make test TEST_VERBOSE=1
     make DESTDIR="$DESTDIR" install

@@ -13,6 +13,10 @@
 
 ## Build
 
+`Build.PL` runs with `--config man3ext=3pm`, so the manual pages are
+`*.3pm`, distinct from the `*.3` pages of Perl's core modules, which a
+dual-life module would otherwise collide with.
+
 The version is the BLFS development book's (r13.1-712), newer than the
 13.1 page above; see `docs/blfs-migration.md`.
 

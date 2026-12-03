@@ -8,6 +8,10 @@
 
 ## Build
 
+`Makefile.PL` runs with `MAN3EXT=3pm`, so the manual pages are `*.3pm`,
+distinct from the `*.3` pages of Perl's core modules, which a dual-life
+module would otherwise collide with.
+
 The manifest requires GCC, binutils, make, bash and coreutils, the tools
 Module::Build runs to compile a distribution's C and XS code.
 

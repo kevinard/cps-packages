@@ -7,6 +7,10 @@
 
 ## Build
 
+`Makefile.PL` runs with `MAN3EXT=3pm`, so the manual pages are `*.3pm`,
+distinct from the `*.3` pages of Perl's core modules, which a dual-life
+module would otherwise collide with.
+
 MakeMaker writes `$DESTDIR` into the `.packlist`; an inline Python script
 (hence `devel/python` in the toolchain) strips the prefix and checks every
 entry against the staged files.

@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/perl-test-exception 0.43-2 (BLFS 13.1-systemd,
-// batch perl-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch perl-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/perl-deps.html#perl-test-exception
 build architecture="x86_64" epoch=1451418852 {
     toolchain solver="sat-v2" {
@@ -10,7 +9,7 @@ build architecture="x86_64" epoch=1451418852 {
         package "library/perl-sub-uplevel"
         package "devel/python"
     }
-    version "0.43-1" upstream-version="0.43"
+    version "0.43-2" upstream-version="0.43"
     manifest "package.kdl" sha256="3cdcc16932bb37314afdb9713a4576f9d7480a3b279ae7cce3804c3f17ae4f43"
     source "Test-Exception-0.43.tar.gz" size=15204 sha256="156b13f07764f766d8b45a43728f2439af81a3512625438deab783b7883eb533" {
         url "https://cpan.metacpan.org/authors/id/E/EX/EXODIST/Test-Exception-0.43.tar.gz"
@@ -28,7 +27,8 @@ build architecture="x86_64" epoch=1451418852 {
     mkdir -p "$build"
     tar -xf Test-Exception-0.43.tar.gz -C "$build" --strip-components=1
     cd "$build"
-    perl Makefile.PL
+    # Keep site manuals distinct from dual-life modules in the Perl core.
+    perl Makefile.PL MAN3EXT=3pm
     make
     run_test make test
     make DESTDIR="$DESTDIR" install

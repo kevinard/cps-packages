@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/perl-mro-compat 0.15-2 (BLFS 13.1-systemd,
-// batch perl-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch perl-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/perl-deps.html#perl-mro-compat
 build architecture="x86_64" epoch=1641482502 {
     toolchain solver="sat-v2" {
@@ -9,7 +8,7 @@ build architecture="x86_64" epoch=1641482502 {
         package "build/perl"
         package "devel/python"
     }
-    version "0.15-1" upstream-version="0.15"
+    version "0.15-2" upstream-version="0.15"
     manifest "package.kdl" sha256="03a694a00005a04401287bebe76dda20b84c8ed34284ba511d197b0c759e78fb"
     source "MRO-Compat-0.15.tar.gz" size=16504 sha256="0d4535f88e43babd84ab604866215fc4d04398bd4db7b21852d4a31b1c15ef61" {
         url "https://cpan.metacpan.org/authors/id/H/HA/HAARG/MRO-Compat-0.15.tar.gz"
@@ -27,7 +26,8 @@ build architecture="x86_64" epoch=1641482502 {
     mkdir -p "$build"
     tar -xf MRO-Compat-0.15.tar.gz -C "$build" --strip-components=1
     cd "$build"
-    perl Makefile.PL
+    # Keep site manuals distinct from dual-life modules in the Perl core.
+    perl Makefile.PL MAN3EXT=3pm
     make
     run_test make test
     make DESTDIR="$DESTDIR" install

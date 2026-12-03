@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/perl-mime-base32 1.303-1 (BLFS 13.1-systemd,
-// batch perl-data). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch perl-data).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/perl-deps.html#perl-mime-base32
 build architecture="x86_64" epoch=1495126878 {
     toolchain solver="sat-v2" {
@@ -9,7 +8,7 @@ build architecture="x86_64" epoch=1495126878 {
         package "build/perl"
         package "devel/python"
     }
-    version "1.303-2" upstream-version="1.303"
+    version "1.303-3" upstream-version="1.303"
     manifest "package.kdl" sha256="9d59b15e477b52d54e495cb14dec54451d5fbcca8e9a59292ccc6e379ab54496"
     source "MIME-Base32-1.303.tar.gz" size=14121 sha256="ab21fa99130e33a0aff6cdb596f647e5e565d207d634ba2ef06bdbef50424e99" {
         url "https://cpan.metacpan.org/authors/id/R/RE/REHSACK/MIME-Base32-1.303.tar.gz"
@@ -27,7 +26,8 @@ build architecture="x86_64" epoch=1495126878 {
     mkdir -p "$build"
     tar -xf MIME-Base32-1.303.tar.gz -C "$build" --strip-components=1
     cd "$build"
-    perl Makefile.PL
+    # Keep site manuals distinct from dual-life modules in the Perl core.
+    perl Makefile.PL MAN3EXT=3pm
     make
     run_test make test TEST_VERBOSE=1
     make DESTDIR="$DESTDIR" install

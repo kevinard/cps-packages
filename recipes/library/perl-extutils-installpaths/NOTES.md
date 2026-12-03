@@ -8,6 +8,10 @@
 
 ## Build
 
+`Makefile.PL` runs with `MAN3EXT=3pm`, so the manual pages are `*.3pm`,
+distinct from the `*.3` pages of Perl's core modules, which a dual-life
+module would otherwise collide with.
+
 ExtUtils::InstallPaths loads ExtUtils::Config, both in its tests and at
 runtime, so the toolchain requests `perl-extutils-config` and the
 manifest requires it. The imported draft had neither, and its tests

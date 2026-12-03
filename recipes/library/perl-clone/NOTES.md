@@ -7,6 +7,10 @@
 
 ## Build
 
+`Makefile.PL` runs with `MAN3EXT=3pm`, so the manual pages are `*.3pm`,
+distinct from the `*.3` pages of Perl's core modules, which a dual-life
+module would otherwise collide with.
+
 - XS module: MakeMaker installs the `.so` read-only, and CPS strips it in
   place, so the script makes it writable (`chmod u+w`).
 - MakeMaker writes `$DESTDIR` into the `.packlist`; an inline Python

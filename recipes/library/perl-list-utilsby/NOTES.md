@@ -8,6 +8,10 @@
 
 ## Build
 
+`Makefile.PL` runs with `MAN3EXT=3pm`, so the manual pages are `*.3pm`,
+distinct from the `*.3` pages of Perl's core modules, which a dual-life
+module would otherwise collide with.
+
 Upstream's `META.json` names Module::Build as its configure requirement,
 and a dependency scan of the perl drafts flagged it as missing. The
 tarball also ships a `Makefile.PL`, which the recipe runs, so the
