@@ -1,0 +1,146 @@
+Subject: Run packaging's tests without pretend and tomli-w installed
+Origin: Canopa CPS recipe (local)
+Upstream-Status: Not submitted (packaging-specific test selection)
+
+Canopa does not package pretend or tomli-w, two test-only dependencies.
+Five test modules import them, and test_specifiers.py imports
+test_version.py, so without them collection fails. Skip the tests that use
+them instead.
+
+--- a/tests/test_manylinux.py
++++ b/tests/test_manylinux.py
+@@ -15,7 +15,10 @@
+ if typing.TYPE_CHECKING:
+     from collections.abc import Generator
+ 
+-import pretend
++try:
++    import pretend
++except ImportError:
++    pretend = None
+ import pytest
+ 
+ from packaging import _manylinux
+@@ -147,7 +150,10 @@
+ 
+ @pytest.mark.parametrize(
+     "failure",
+-    [pretend.raiser(ValueError), pretend.raiser(OSError), lambda _: "XXX"],
++    [
++        *([pretend.raiser(ValueError), pretend.raiser(OSError)] if pretend else []),
++        lambda _: "XXX",
++    ],
+ )
+ def test_glibc_version_string_confstr_fail(
+     monkeypatch: pytest.MonkeyPatch, failure: typing.Callable[[int], str | None]
+--- a/tests/test_musllinux.py
++++ b/tests/test_musllinux.py
+@@ -4,7 +4,10 @@
+ import subprocess
+ import typing
+ 
+-import pretend
++try:
++    import pretend
++except ImportError:
++    pretend = None
+ import pytest
+ 
+ from packaging import _musllinux
+@@ -68,6 +71,7 @@
+     ],
+     ids=["does-not-exist", "glibc", "x86_64", "i386", "aarch64"],
+ )
++@pytest.mark.skipif(pretend is None, reason="pretend is not installed")
+ def test_get_musl_version(
+     monkeypatch: pytest.MonkeyPatch,
+     executable: pathlib.Path,
+--- a/tests/test_pylock.py
++++ b/tests/test_pylock.py
+@@ -6,7 +6,10 @@
+ from typing import Any
+ 
+ import pytest
+-import tomli_w
++try:
++    import tomli_w
++except ImportError:
++    tomli_w = None
+ 
+ from packaging.markers import Marker
+ from packaging.pylock import (
+@@ -43,6 +46,7 @@
+     assert is_valid_pylock_path(Path(file_name)) is valid
+ 
+ 
++@pytest.mark.skipif(tomli_w is None, reason="tomli_w is not installed")
+ def test_toml_roundtrip() -> None:
+     pep751_example = (
+         Path(__file__).parent / "pylock" / "pylock.spec-example.toml"
+--- a/tests/test_tags.py
++++ b/tests/test_tags.py
+@@ -21,7 +21,10 @@
+ import types
+ import typing
+ 
+-import pretend
++try:
++    import pretend
++except ImportError:
++    pretend = None
+ import pytest
+ 
+ from packaging import tags
+@@ -494,6 +497,7 @@
+             assert "macosx_12_0_arm64" in platforms
+             assert "macosx_12_0_universal2" in platforms
+ 
++    @pytest.mark.skipif(pretend is None, reason="pretend is not installed")
+     def test_no_mac_ver_when_both_args_given(
+         self, monkeypatch: pytest.MonkeyPatch
+     ) -> None:
+@@ -670,12 +674,14 @@
+         tags._manylinux._get_glibc_version.cache_clear()  # type: ignore[attr-defined]
+         tags._manylinux._get_manylinux_module.cache_clear()  # type: ignore[attr-defined]
+ 
++    @pytest.mark.skipif(pretend is None, reason="pretend is not installed")
+     def test_get_config_var_does_not_log(self, monkeypatch: pytest.MonkeyPatch) -> None:
+         debug = pretend.call_recorder(lambda *a: None)
+         monkeypatch.setattr(tags.logger, "debug", debug)
+         tags._get_config_var("missing")
+         assert debug.calls == []
+ 
++    @pytest.mark.skipif(pretend is None, reason="pretend is not installed")
+     def test_get_config_var_does_log(self, monkeypatch: pytest.MonkeyPatch) -> None:
+         debug = pretend.call_recorder(lambda *a: None)
+         monkeypatch.setattr(tags.logger, "debug", debug)
+@@ -890,6 +896,7 @@
+         ],
+     )
+     @pytest.mark.parametrize("cross32", [True, False], ids=["cross", "native"])
++    @pytest.mark.skipif(pretend is None, reason="pretend is not installed")
+     def test_linux_platforms_musllinux(
+         self,
+         monkeypatch: pytest.MonkeyPatch,
+--- a/tests/test_version.py
++++ b/tests/test_version.py
+@@ -10,7 +10,10 @@
+ import sys
+ import typing
+ 
+-import pretend
++try:
++    import pretend
++except ImportError:
++    pretend = None
+ import pytest
+ 
+ from packaging._structures import Infinity, NegativeInfinity
+@@ -905,6 +908,7 @@
+         assert method(Version("1"), 1) is NotImplemented
+ 
+     @pytest.mark.parametrize(("op", "expected"), [("eq", False), ("ne", True)])
++    @pytest.mark.skipif(pretend is None, reason="pretend is not installed")
+     def test_compare_other(self, op: str, expected: bool) -> None:
+         other = pretend.stub(**{f"__{op}__": lambda _: NotImplemented})
+ 

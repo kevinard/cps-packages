@@ -5,8 +5,10 @@ build architecture="x86_64" epoch=1793135245 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/python"
+        package "library/python-pytest" bootstrap=#true
+        package "library/python-testpath" bootstrap=#true
     }
-    version "4.2.0-3" upstream-version="4.2.0"
+    version "4.2.0-4" upstream-version="4.2.0"
     manifest "package.kdl" sha256="b9ac7d370d254b99bb8e4bab7287ce498f3496bcdcf61985c71d4ca38513dc8d"
     source "flit_core-4.2.0.tar.gz" size=59707 sha256="84e4e4d8fdd45ba2613800a3ebc6834de26d47ec9746efc3719f94181137b460" {
         url "https://pypi.org/packages/source/f/flit-core/flit_core-4.2.0.tar.gz"
@@ -23,7 +25,13 @@ build architecture="x86_64" epoch=1793135245 {
     
     pip3 install --root="$DESTDIR" --no-compile --no-index --find-links dist flit_core
     
-    PYTHONPATH="$DESTDIR/usr/lib/python3.15/site-packages" python3 -P -c 'import flit_core; assert flit_core.__version__'
+    # pytest and testpath are built from this package, so they are bootstrap
+    # requests, and the tests run once canopa has published pytest.
+    if python3 -c 'import pytest' 2>/dev/null; then
+        PYTHONPATH="$DESTDIR/usr/lib/python3.15/site-packages" PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python3 -P -m pytest tests_core
+    else
+        echo 'pytest is not published yet: the tests do not run'
+    fi
 
     # LFS removes libtool archives and the generated shared Info index.
     find "$DESTDIR" -name '*.la' -delete

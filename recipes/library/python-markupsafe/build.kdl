@@ -5,9 +5,10 @@ build architecture="x86_64" epoch=1790980979 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/python"
+        package "library/python-pytest" bootstrap=#true
         package "library/python-setuptools"
     }
-    version "3.0.4-4" upstream-version="3.0.4"
+    version "3.0.4-5" upstream-version="3.0.4"
     manifest "package.kdl" sha256="b6907d08ce43f0a16a253ba8870fdb1eec58276fc43c0185d6e69285f27f874c"
     source "markupsafe-3.0.4.tar.gz" size=153777 sha256="2e9ad7dd851bf45fab9f75cbff4cb493fee9979e8d8c7c9c3ee119022518edd6" {
         url "https://files.pythonhosted.org/packages/38/9b/e422a865e1d5d57d0e509b4e0bf1c1a70a7f6382c29a5aa428df994c8bc8/markupsafe-3.0.4.tar.gz"
@@ -25,7 +26,14 @@ build architecture="x86_64" epoch=1790980979 {
     # Install the built wheel even when the toolchain already has the package.
     pip3 install --ignore-installed --no-deps --root="$DESTDIR" --no-compile --no-index --find-links dist Markupsafe
     
-    PYTHONPATH="$DESTDIR/usr/lib/python3.15/site-packages" python3 -P -c 'from markupsafe import escape; assert str(escape("<Canopa>")) == "&lt;Canopa&gt;"'
+    # pytest's build closure needs this package (through git and systemd),
+    # so it is a bootstrap request, and the tests run once canopa has
+    # published it.
+    if python3 -c 'import pytest' 2>/dev/null; then
+        PYTHONPATH="$DESTDIR/usr/lib/python3.15/site-packages" PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python3 -P -m pytest
+    else
+        echo 'pytest is not published yet: the tests do not run'
+    fi
 
     # LFS removes libtool archives and the generated shared Info index.
     find "$DESTDIR" -name '*.la' -delete

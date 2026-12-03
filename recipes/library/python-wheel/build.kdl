@@ -7,6 +7,8 @@ build architecture="x86_64" epoch=1786485709 {
         package "build/python"
         package "library/python-flit-core"
         package "library/python-packaging"
+        package "library/python-pytest" bootstrap=#true
+        package "library/python-setuptools" bootstrap=#true
     }
     version "0.48.0-3" upstream-version="0.48.0"
     manifest "package.kdl" sha256="b3e836eeabb88e562b248d321e698d7e159d1e05f6095aa68d62b3b172d99089"
@@ -25,7 +27,14 @@ build architecture="x86_64" epoch=1786485709 {
     
     pip3 install --root="$DESTDIR" --no-compile --no-index --find-links dist wheel
     
-    PYTHONPATH="$DESTDIR/usr/lib/python3.15/site-packages" python3 -P -c 'import wheel; assert wheel.__version__'
+    # pytest and setuptools are built from this package, so they are
+    # bootstrap requests, and the tests run once canopa has published pytest.
+    # pyproject.toml's testpaths names a missing "test" directory.
+    if python3 -c 'import pytest' 2>/dev/null; then
+        PYTHONPATH="$DESTDIR/usr/lib/python3.15/site-packages" PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python3 -P -m pytest tests
+    else
+        echo 'pytest is not published yet: the tests do not run'
+    fi
 
     # LFS removes libtool archives and the generated shared Info index.
     find "$DESTDIR" -name '*.la' -delete
