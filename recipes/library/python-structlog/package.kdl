@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/python-structlog" publisher="canopa" summary="Structured logging for Python" license="MIT OR Apache-2.0" homepage="https://www.structlog.org/" {
+    require "library/python"
+    require "devel/python"
+    collect "usr/**"
+}

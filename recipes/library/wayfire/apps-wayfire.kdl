@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/wayfire" publisher="canopa" summary="wayfire from BLFS 13.1-systemd (tools)" license="NOASSERTION" homepage="https://www.linuxfromscratch.org/blfs/" {
+package "apps/wayfire" publisher="canopa" summary="Wayfire, a modular 3D Wayland compositor" license="MIT" homepage="https://wayfire.org/" {
     require "system/glibc"
     require "library/wayfire" version="={version}"
     collect "usr/bin/**"

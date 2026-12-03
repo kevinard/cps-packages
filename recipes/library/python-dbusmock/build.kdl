@@ -1,0 +1,41 @@
+schema-version 1 kind="build-recipe"
+// A test dependency of library/libei, library/upower and library/polkit,
+// written for this tree.
+build architecture="x86_64" epoch=1769784456 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/python"
+        package "library/python-setuptools"
+        package "library/python-setuptools-scm"
+        package "library/python-dbus"
+        package "library/python-gobject"
+        package "library/python-pytest"
+        package "system/dbus"
+        package "apps/glib"
+        package "system/systemd"
+    }
+    version "0.38.1-1" upstream-version="0.38.1"
+    manifest "package.kdl" sha256="27ca207495a7e3302adef6725a7a43d5b76255cdb0a4f3d555fd647cd242fffd"
+    source "python_dbusmock-0.38.1.tar.gz" size=108144 sha256="221b65e1c2e48de9fd11bf7e8c165adaf91648f49a11f390d086a498386f2984" {
+        url "https://files.pythonhosted.org/packages/7b/56/fb685394b46925ea4bd0ff09ad2d772820734bdf96583468c5cf0f767ca0/python_dbusmock-0.38.1.tar.gz"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    build=/build/python-dbusmock
+    mkdir -p "$build/test-home"
+    tar -xf /sources/python_dbusmock-0.38.1.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" python_dbusmock
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/python-dbusmock/COPYING"
+    # The tests run against the built wheel. Each starts private session and
+    # system buses with dbus-daemon; template tests whose client tool is not
+    # in the toolchain skip themselves. test_dbusmock_test_template runs
+    # upower without that check, and upower's recipe needs this one.
+    python3 -m venv --system-site-packages "$build/testenv"
+    "$build/testenv/bin/python3" -m pip install --no-index --no-deps --no-compile --ignore-installed dist/*.whl
+    env HOME="$build/test-home" TZ=UTC SKIP_STATIC_CHECKS=1 "$build/testenv/bin/python3" -m pytest -ra \\
+        --deselect tests/test_api_pytest.py::test_dbusmock_test_template
+    """
+}

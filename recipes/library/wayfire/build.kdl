@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/wayfire 0.11.0-1 (BLFS 13.1-systemd,
-// batch wayland-compositor-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch wayland-compositor-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/wayfire.html#wayfire
 build architecture="x86_64" epoch=1785140817 {
     toolchain solver="sat-v2" {
@@ -43,90 +42,34 @@ build architecture="x86_64" epoch=1785140817 {
         package "library/wlroots"
         package "apps/xwayland"
         package "library/yyjson"
+        package "devel/doctest"
         package "devel/gettext"
         package "devel/python"
     }
     version "0.11.0-1" upstream-version="0.11.0"
-    manifest "package.kdl" sha256="3183eca0835d83386ac75700cd56b21ff07f3db536e0d07780407c0581968dce"
-    manifest "apps-wayfire.kdl" sha256="9fc9b61ddafa56a4ff6ffc03b4540c9d3cab507bb3cb067e76965c00a18c1671"
+    manifest "package.kdl" sha256="c337277f81a0304a4c4eb8a1349df66bf85e8f904855a626e7bbf825338402ff"
+    manifest "apps-wayfire.kdl" sha256="170895811660aeeedb591c327f9811c613bed94a9387903e6a2f4884d058baed"
     source "wayfire-0.11.0.tar.xz" size=1045204 sha256="29dc95468c4f954341c9ecbad889b661eb849bdb96fb47e19c9d6edc8d49640b" {
         url "https://github.com/WayfireWM/wayfire/releases/download/v0.11.0/wayfire-0.11.0.tar.xz"
     }
     script """
-    set -o pipefail
-    mkdir -p /build/evidence
-    # canopa-linux ran these steps as an unprivileged "builder" user and kept
-    # their logs; CPS builds run unprivileged and keep the build log.
-    as_builder() { "$@"; }
-    # BLFS 13.1-systemd Wayfire 0.11.0, with the bundled upstream unit tests enabled.
-    ulimit -c 0
-    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
-
-    archive=wayfire-0.11.0.tar.xz
-    source_dir=/build/wayfire
-    # TODO(import): needs an input that existed only in the canopa-linux VM
-    fixture=/canopa/bootstrap/wayfire-doctest
-    # TODO(import): needs an input that existed only in the canopa-linux VM
-    inputs=/canopa/inputs
-    cd /sources
-    printf '%s  %s\\n' '29dc95468c4f954341c9ecbad889b661eb849bdb96fb47e19c9d6edc8d49640b' "$archive" | sha256sum -c -
-    test ! -e "$source_dir"
-    export PKG_CONFIG_PATH="$fixture/lib/pkgconfig"
-    pkg-config --exact-version=2.4.12 doctest
-    pkg-config --exact-version=0.13.0 yyjson
-    pkg-config --exact-version=0.20.2 wlroots-0.20
-    test "$(pkg-config --variable=have_xwayland wlroots-0.20)" = true
-
-    evidence=/build/evidence
-    mkdir "$source_dir"
-    tar -xf "/sources/$archive" -C "$source_dir" --strip-components=1
-    cd "$source_dir"
-    verify=(python3 -B "$inputs/verify-wayfire-source-and-tests.py")
-    "${verify[@]}" source "/sources/$archive" "$source_dir" "$evidence/source-before.json"
-
-    install -dm755 "$source_dir/test-locale"
-    localedef --no-archive -i fr_FR -f UTF-8 "$source_dir/test-locale/fr_FR.UTF-8"
-    export LOCPATH="$source_dir/test-locale"
-    LC_ALL=fr_FR.UTF-8 locale decimal_point > "$evidence/locale-decimal-point.txt"
-    grep -qx , "$evidence/locale-decimal-point.txt"
-    install -dm700 -o builder -g builder "$source_dir/test-runtime"
-
-    as_builder meson setup build --prefix=/usr --buildtype=release --wrap-mode=nofallback \\
+    tar -xf "$CPS_SOURCES/wayfire-0.11.0.tar.xz"
+    cd wayfire-0.11.0
+    # wf-config's locale test needs a locale whose decimal point is a comma.
+    install -d test-locale
+    localedef --no-archive -i fr_FR -f UTF-8 "$PWD/test-locale/fr_FR.UTF-8"
+    meson setup out --prefix=/usr --libdir=lib --buildtype=release --wrap-mode=nofallback \\
         -Duse_system_wlroots=enabled -Duse_system_wfconfig=disabled -Dxwayland=enabled \\
         -Dtests=enabled -Dwf-config:tests=enabled -Dwf-config:locale_test=true -Dwf-touch:tests=enabled
-    as_builder ninja -j "$CPS_BUILD_JOBS" -C build
-    meson introspect --tests build > "$evidence/meson-declared-tests.json"
-    meson introspect --dependencies build > "$evidence/meson-configured-dependencies.json"
-    meson introspect --buildoptions build > "$evidence/meson-configured-options.json"
-
-    status=0
-    as_builder meson test -C build --no-rebuild --num-processes 1 --print-errorlogs > "$evidence/tests.log" 2>&1 || status=$?
-    printf '%s\\n' "$status" > "$evidence/upstream-exit-status.txt"
-    cat "$evidence/tests.log"
-    cp build/meson-logs/testlog.{txt,json} "$evidence/"
-    "${verify[@]}" source "/sources/$archive" "$source_dir" "$evidence/source-after.json"
-    cmp "$evidence/source-before.json" "$evidence/source-after.json"
-    "${verify[@]}" suite "$inputs/wayfire-source-review.json" "$evidence/meson-declared-tests.json" "$evidence/testlog.json" "$evidence/test-results.json"
-    test "$status" -eq 0
-
-    DESTDIR="$DESTDIR" ninja -C build install
-    rm -f "$DESTDIR/usr/lib/libwftouch.a" "$DESTDIR/usr/lib/libwayfire-"{move-drag-interface,workspace-wall}.a
+    ninja -C out -j "$CPS_BUILD_JOBS"
+    LOCPATH="$PWD/test-locale" meson test -C out --no-rebuild --print-errorlogs
+    DESTDIR="$DESTDIR" meson install -C out --no-rebuild
+    # Static helper archives that only the in-tree plugins link against.
+    rm "$DESTDIR/usr/lib/libwftouch.a" "$DESTDIR"/usr/lib/libwayfire-{move-drag-interface,workspace-wall}.a
     install -Dm644 wayfire.ini "$DESTDIR/usr/share/wayfire/wayfire.ini"
     install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/wayfire/LICENSE"
-    find "$DESTDIR" -type d -exec chmod 755 {} +
-
-    # Canopa has a merged /usr: sbin directories merge into usr/bin.
-    for directory in bin sbin usr/sbin; do
-        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
-            install -d "$DESTDIR/usr/bin"
-            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
-            rm -rf "$DESTDIR/$directory"
-        fi
+    for sub in wf-config wf-json wf-touch wf-utils; do
+        install -Dm644 "subprojects/$sub/LICENSE" "$DESTDIR/usr/share/licenses/wayfire/LICENSE.$sub"
     done
-    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
-        install -d "$DESTDIR/usr/lib"
-        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
-        rm -rf "$DESTDIR/usr/lib64"
-    fi
     """
 }

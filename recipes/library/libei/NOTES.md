@@ -20,8 +20,10 @@ and `apps/libei-tools` (the debugging tools).
 
 ## Tests
 
-`ninja test` runs the C suites. The Python protocol tests need
-`structlog` and `python-dbusmock`, which the tree does not package; the
-script edits `test/meson.build` so those modules are optional instead of
-required when tests are enabled, and the protocol tests are skipped.
-Adding recipes for the two modules would turn them on.
+`ninja test` runs the C suites and the Python ones: the protocol and
+scanner tests, which need `library/python-structlog` (and
+`library/python-yaml` for the scanner's YAML extra-data test), and the oeffis
+tests, which mock the RemoteDesktop portal with
+`library/python-dbusmock` on a private session bus (`system/dbus`
+provides `dbus-daemon`). The valgrind variant of the protocol test is
+not run: the toolchain has no valgrind.

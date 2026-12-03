@@ -11,6 +11,13 @@ The recipe publishes `library/umockdev` (the libraries, preload library,
 headers, GIR and Vala API files) and `devel/umockdev` (the
 `umockdev-*` tools).
 
+Both are `LGPL-2.1-or-later`, per `COPYING`, the README and the source
+headers. The one BSD-3-Clause file, `src/pcap-usb-1.11.h`, is only
+compiled against libpcap older than 1.11.
+
+`library/libgudev` requests this package with `bootstrap=#true` for its
+tests, since this recipe builds against libgudev.
+
 ## Tests
 
 `ninja test` runs all seven suites, except two checks in

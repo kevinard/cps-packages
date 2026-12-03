@@ -26,8 +26,12 @@ starts, and removes it.
 
 `ninja test` runs after installation inside `dbus-run-session`, with
 `LC_ALL=C` and `MESON_TESTTHREADS=1`, so the toolchain requests
-`system/dbus`. The self test passes. The Python integration test skips
-itself, probably because `python-dbusmock` is not in the tree.
+`system/dbus`. It runs the self test and each case of
+`src/linux/integration-test.py` as its own test: the cases run upowerd
+under `umockdev-wrapper` against a private system bus from
+`library/python-dbusmock`, and import `library/python-packaging`.
+Meson lists the cases at configure time by importing the script, so
+without dbusmock there were none.
 
 canopa-linux ran the suite through a VM-only harness with a private
 Python prefix, a pytest observer and a test directory on `/dev/shm`;

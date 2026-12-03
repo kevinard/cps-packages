@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "library/wayfire" publisher="canopa" summary="wayfire from BLFS 13.1-systemd (library)" license="NOASSERTION" homepage="https://www.linuxfromscratch.org/blfs/" {
+package "library/wayfire" publisher="canopa" summary="Wayfire compositor library, plugins and default configuration" license="MIT" homepage="https://wayfire.org/" {
     collect "usr/include/**"
     collect "usr/lib/**"
     collect "usr/share/licenses/**"

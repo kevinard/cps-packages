@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Curated from canopa-linux system/wayfire-plugins-extra 0.11.2-1 (BLFS 13.1-systemd,
-// batch wayfire-plugins-extra). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch wayfire-plugins-extra).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/wayfire-plugins-extra.html#wayfire-plugins-extra
 build architecture="x86_64" epoch=1785542400 {
     toolchain solver="sat-v2" {
@@ -26,6 +25,7 @@ build architecture="x86_64" epoch=1785542400 {
         package "devel/wayland"
         package "devel/wayland-protocols"
         package "library/wlroots"
+        package "devel/gettext"
     }
     version "0.11.2-1" upstream-version="0.11.2"
     manifest "package.kdl" sha256="a52c511527ae8c25783d7a5a137149b03e122cbff69213fa66b11333b91fef89"
@@ -33,35 +33,16 @@ build architecture="x86_64" epoch=1785542400 {
         url "https://github.com/WayfireWM/wayfire-plugins-extra/releases/download/v0.11.2/wayfire-plugins-extra-0.11.2.tar.xz"
     }
     script """
-    set -o pipefail
-    run_test() { "$@"; }
-    # Instructions: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/wayfire-plugins-extra.html#wayfire-plugins-extra
-    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
-    build=/build/wayfire-plugins-extra
-    mkdir -p "$build"
-    tar -xf /sources/wayfire-plugins-extra-0.11.2.tar.xz -C "$build" --strip-components=1
-    cd "$build"
-    meson setup build --prefix=/usr --buildtype=release
-    ninja -C build -j "$CPS_BUILD_JOBS"
+    tar -xf "$CPS_SOURCES/wayfire-plugins-extra-0.11.2.tar.xz"
+    cd wayfire-plugins-extra-0.11.2
+    meson setup out --prefix=/usr --libdir=lib --buildtype=release --wrap-mode=nodownload
+    ninja -C out -j "$CPS_BUILD_JOBS"
     # The release declares no Meson tests.
-    DESTDIR="$DESTDIR" ninja -C build install
-    for plugin in autorotate-iio extra-animations glib-main-loop; do
+    DESTDIR="$DESTDIR" meson install -C out --no-rebuild
+    # These plugins are built only when their optional dependencies are found.
+    for plugin in autorotate-iio glib-main-loop; do
         test -s "$DESTDIR/usr/lib/wayfire/lib$plugin.so"
     done
     install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/wayfire-plugins-extra/LICENSE"
-
-    # Canopa has a merged /usr: sbin directories merge into usr/bin.
-    for directory in bin sbin usr/sbin; do
-        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
-            install -d "$DESTDIR/usr/bin"
-            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
-            rm -rf "$DESTDIR/$directory"
-        fi
-    done
-    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
-        install -d "$DESTDIR/usr/lib"
-        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
-        rm -rf "$DESTDIR/usr/lib64"
-    fi
     """
 }

@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/libgudev 238-1 (BLFS 13.1-systemd,
-// batch device-data-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch device-data-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libgudev.html#libgudev
 build architecture="x86_64" epoch=1688482494 {
     toolchain solver="sat-v2" {
@@ -10,6 +9,9 @@ build architecture="x86_64" epoch=1688482494 {
         package "library/systemd"
         package "library/glib"
         package "apps/glib"
+        // For the tests. umockdev builds against libgudev, so this request
+        // takes the previous build and adds no build-order edge.
+        package "library/umockdev" bootstrap=#true
     }
     version "238-2" upstream-version="238"
     manifest "package.kdl" sha256="64d9107b55e56a8d0cb42cf6f615e80ee80d1855001a96bd383f2da71931e95e"
@@ -18,9 +20,6 @@ build architecture="x86_64" epoch=1688482494 {
     }
     script """
     set -o pipefail
-    # canopa-linux ran these steps as an unprivileged "builder" user and kept
-    # their logs; CPS builds run unprivileged and keep the build log.
-    run_test() { "$@"; }
     # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libgudev.html#libgudev
     export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
     cd /sources
@@ -30,11 +29,10 @@ build architecture="x86_64" epoch=1688482494 {
     cd "$build"
     mkdir build
     cd build
+    # tests=auto: stage 1 has no umockdev to test with.
     meson setup --prefix=/usr --buildtype=release ..
     ninja
-    # The tests need umockdev, which itself builds against libgudev, so
-    # Meson does not build them and this runs nothing.
-    run_test ninja test
+    ninja test
     DESTDIR="$DESTDIR" ninja install
     cd "$build"
     for license in LICENSE LICENSES LICENSE.* LICENCE LICENCE.* COPYING COPYING.* Copyright COPYRIGHT COPYRIGHT.* NOTICE NOTICE.*; do

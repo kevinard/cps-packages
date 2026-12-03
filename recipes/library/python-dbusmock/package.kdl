@@ -1,0 +1,9 @@
+schema-version 1 kind="package-manifest"
+package "library/python-dbusmock" publisher="canopa" summary="Mock D-Bus objects for tests" license="LGPL-3.0-or-later" homepage="https://github.com/martinpitt/python-dbusmock" {
+    require "library/python"
+    require "devel/python"
+    require "library/python-dbus"
+    require "library/python-gobject"
+    require "system/dbus"
+    collect "usr/**"
+}

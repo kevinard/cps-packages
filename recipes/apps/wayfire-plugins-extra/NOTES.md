@@ -10,9 +10,14 @@
 canopa-linux built this through a VM build helper and applied
 `glib-main-loop-borrowed-reference.patch`, which existed only in its
 VM. The recipe uses plain Meson commands and builds without that patch
-(`docs/blfs-migration.md`). After the install, the script checks that
-the `autorotate-iio`, `extra-animations` and `glib-main-loop` plugins
-were built.
+(`docs/blfs-migration.md`).
+
+The `autorotate-iio` and `glib-main-loop` plugins are built only when
+`giomm-2.4` (`library/glibmm`) is found, so the script checks that they
+were installed. The translations are compiled with `msgfmt`, so the
+toolchain requests `devel/gettext`. The optional `wayfire_shadows`,
+`focus_request`, `pixdecor` and `filters` subprojects are off (their
+wraps download from git).
 
 ## Tests
 

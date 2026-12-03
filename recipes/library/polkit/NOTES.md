@@ -30,9 +30,18 @@ The recipe publishes two packages:
 
 ## Tests
 
-Not run. They need a running system D-Bus and logind, which the sandbox
-does not have. canopa-linux deferred them to a booted system too, with a
-private dbus-python, dbusmock and PyGObject.
+`meson test` runs the unit tests (`test/polkit`) and the JavaScript
+authority test (`test/polkitbackend`). Each runs through
+`test/wrapper.py`, which bind-mounts `test/data/etc` over `/etc` in a new
+user and mount namespace, so the recipe allows `user-namespaces` and the
+toolchain requests `system/util-linux` for `mount`. The authority test
+gets a private system bus from `library/python-dbusmock` and
+`system/dbus`. The wrapper exits 77, a skip, when it cannot set up the
+namespace, so the script fails the build when any test was skipped.
+
+The integration tests in `test/integration` (pkexec, dfuzzer, systemd)
+are not run: they are tmt plans for a booted, privileged system with a
+running polkitd.
 
 ## Workarounds
 

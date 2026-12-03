@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/umockdev 0.19.8-1 (BLFS 13.1-systemd,
-// batch device-development-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch device-development-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/umockdev.html#umockdev
 build architecture="x86_64" epoch=1794775590 {
     toolchain solver="sat-v2" {
@@ -19,8 +18,8 @@ build architecture="x86_64" epoch=1794775590 {
         package "devel/python"
     }
     version "0.20.0-2" upstream-version="0.20.0"
-    manifest "package.kdl" sha256="a21b347e39621bd0b014c3f6590a3bcca0db8f3e067e757dedcb05b228a7355e"
-    manifest "devel-umockdev.kdl" sha256="5d3c1f56297145242a6e686d76c25b25efe6b3728cded4e0edc919b8f5abcb54"
+    manifest "package.kdl" sha256="77f87663efde074b01267a2916d493576df3a19aebd3f0d0bfd8d147fd7893d2"
+    manifest "devel-umockdev.kdl" sha256="36d2e4fd0268d702b91e133494df4082fc105f81ed6b9a7a5204d3eb43e56394"
     source "umockdev-0.20.0.tar.xz" size=508476 sha256="c6ea246c457d29d5892c6622bf4812737aee975153497f3462c572e61b0404be" {
         url "https://github.com/martinpitt/umockdev/releases/download/0.20.0/umockdev-0.20.0.tar.xz"
     }
