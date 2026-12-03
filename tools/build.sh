@@ -15,9 +15,8 @@
 #
 # Without --stage, stage 1, stage 2, and the check run in turn, and a stage
 # with failures stops the run. The earlier stages exist only to reach a
-# canopa that builds itself, so they build only the staged recipes: every
-# recipe that is not an unbuilt draft ("Not built in this tree yet"), with
-# everything those need. Named recipes, with everything they need, replace
+# canopa that builds itself, so they build only the staged recipes: those
+# listed in staged-recipes.txt, with everything they need. Named recipes, with everything they need, replace
 # that set; --all stages every recipe. Each stage builds them in
 # `cps recipe order`; recipes that are templates (*.in) are skipped.
 #
@@ -27,7 +26,7 @@
 # 2 refuse to run, and the seed and stage 1 can be deleted.
 #
 #   --stage S      run only stage 1, stage 2, the check, or self
-#   --all          stage every recipe, drafts included
+#   --all          stage every recipe, not only the staged ones
 #   --keep-going   build the remaining recipes of a stage after a failure
 #   --bump-stale   bump the revision of stale recipes in recipes/ and rebuild
 #                  them (see below) instead of failing

@@ -44,15 +44,15 @@ Without `--stage`, the driver runs stage 1, stage 2, and the check in
 turn, and stops after a stage with failures.
 
 The earlier stages exist only to reach a `canopa` that builds itself, so
-they build only the *staged recipes*: every recipe that is not an unbuilt
-draft (its header says "Not built in this tree yet"), and everything those
-need. A recipe needs the recipes it follows in `cps recipe order` and the
+they build only the *staged recipes*: those listed in
+[`staged-recipes.txt`](../staged-recipes.txt), and everything they need.
+A recipe needs the recipes it follows in `cps recipe order` and the
 producers of its bootstrap requests, which must be in `canopa` before
 `self` can satisfy those requests. Today that is 139 of the 685 recipes:
 the LFS tree with CPS, and the 46 drafts it needs, such as Linux-PAM, its
 policy packages, and LLVM and Rust for CPS. Named recipes, with everything
-they need, replace that set, and `--all` stages every recipe. Removing the
-draft line from a recipe that builds adds it to the staged set.
+they need, replace that set, and `--all` stages every recipe. To add a
+recipe to the staged set, list it there.
 
 Everything goes to the git-ignored `.cache/`:
 
@@ -159,6 +159,7 @@ Each cycle in the tree is one kind of bootstrap request:
 | `library/linux-pam` | `library/systemd` | nothing: logind support is off |
 | `library/libva` | `library/mesa`, `apps/mesa` | nothing: no GLX support |
 | `system/blfs-shell-config` | `devel/xorg-build-config` | nothing |
+| `library/libgudev` | `library/umockdev`, which links it | nothing: the tests are not built |
 
 Every other toolchain request is ordered: every recipe outside the loop
 requests `build/base`, or a [`build/` theme](../CONTRIBUTING.md#toolchains)

@@ -100,6 +100,10 @@ Most build failures come from one of these:
 - Only what the toolchain requests is installed. A tool `configure` only
   probes for is easy to miss, and a test runner such as
   `dbus-run-session` needs its package (`system/dbus`) in the toolchain.
+- The toolchain can already hold an older build of the package itself,
+  for example through pytest. `pip3 install --root` then reports it as
+  satisfied and installs nothing, so Python recipes pass
+  `--ignore-installed`. Check that a bundle has more than its licenses.
 - MakeMaker installs XS modules read-only, and CPS strips them in place:
   Perl recipes with C code run `chmod u+w` on their `.so` files.
 
@@ -115,10 +119,11 @@ these recipes were imported from: `/build/evidence` copies, `run_test`
 and `as_builder` wrappers, review scripts. The wrappers just run the
 command; remove the evidence steps when you touch a recipe.
 
-The header comment "Not built in this tree yet" marks an imported draft,
-and `tools/stage.py` uses it to choose the default build set. Many
-published recipes still carry it. Don't remove it in passing: it is a
-recipe change, so a published version needs a bump and a rebuild.
+The header comment "Not built in this tree yet" dates from the BLFS
+import and is only a comment; `staged-recipes.txt` chooses what the
+bootstrap stages build. Remove it when you are changing a recipe anyway,
+never on its own: any recipe change needs a bump and a rebuild of a
+published version.
 
 ## Git
 

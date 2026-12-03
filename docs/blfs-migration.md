@@ -18,9 +18,9 @@ build order for the whole tree, `tools/lint.sh` passes, every script parses
 with `bash -n`, and every patch applies to its archive without fuzz. Build
 runs (`tools/build.sh --stage self`) validate them, as they did the LFS
 import, and most are now built and published. The header comment
-`Not built in this tree yet` marks a draft; replace it once a recipe has
-built reproducibly. Editing the header changes the recipe, so a published
-version needs a revision bump.
+`Not built in this tree yet` dates from the import and is only a comment:
+remove it when you next change a recipe that has built. Editing the header
+changes the recipe, so a published version needs a revision bump.
 
 [The inventory](blfs-packages.tsv) maps every canopa-linux package to its
 recipe, the packages the recipe produces, and its version here.
@@ -171,8 +171,8 @@ tools/build.sh --keep-going
 This runs the [stages](bootstrap.md#running-the-stages), which build only
 the drafts that the LFS tree and CPS need, three times each: in stage 1,
 in stage 2, and in the check. `tools/build.sh --stage self` then builds the
-other drafts once, from `canopa` alone. Remove a draft's "Not built in this
-tree yet" line once it builds reproducibly.
+other drafts once, from `canopa` alone. `staged-recipes.txt` lists the
+recipes the stages start from.
 
 LLVM, Rust, Mesa, and Boost with their full test targets may need more time
 than the four hours `tools/bootstrap-worker.kdl` grants; set

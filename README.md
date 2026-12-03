@@ -31,6 +31,7 @@ build them, and what each needs first.
 | `tools/` | The build, pin, and check scripts. |
 | `docs/` | [Bootstrap stages](docs/bootstrap.md), [LFS recipe migration](docs/lfs-migration.md), [BLFS import](docs/blfs-migration.md), [accounts that own packaged files](docs/accounts.md), and [CPS on other distributions](docs/foreign-distros.md). |
 | `cps.pin` | The exact CPS commit this tree is written for. |
+| `staged-recipes.txt` | The recipes the [bootstrap stages](docs/bootstrap.md) build. |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Recipe conventions and policy. |
 | `.cache/` | Everything a build produces. Git-ignored. |
 

@@ -11,8 +11,8 @@ usage: tools/stage.py plan ORDER_JSON WORK [--all] [CATEGORY/NAME...]
 plan: print the recipes of `cps recipe order --json` output that a stage
 builds, in build order: the targets and everything they need, that is the
 recipes they follow and the producers of their bootstrap requests. The
-targets are the named recipes; without names, every recipe that is not an
-unbuilt draft ("Not built in this tree yet"); with --all, every recipe.
+targets are the named recipes; without names, the recipes listed in
+staged-recipes.txt; with --all, every recipe.
 
 attestation: every ordinary (ordered) toolchain request of the bundle's
 recipe must resolve from PUBLISHER, the stage's own publisher. With
@@ -24,8 +24,8 @@ bootstrap requests.
 compare: the two bundles must have the same expanded manifests and payload
 files, compared by SHA-256. Prints the files that differ.
 
-published: write BUNDLES/../published.tsv, the package versions that the
-published bundles under BUNDLES provide.
+published: write BUNDLES/../published.tsv, every package version in the
+stage's repository, BUNDLES/../repo.
 
 stale: a published bundle is stale when one of its bootstrap requests was
 absent and BUNDLES now publish the package, as a draft built before the
@@ -43,7 +43,7 @@ import re
 import sys
 from pathlib import Path
 
-DRAFT = 'Not built in this tree yet'
+STAGED = Path(__file__).resolve().parent.parent / 'staged-recipes.txt'
 
 
 def statement(bundle):
@@ -73,12 +73,13 @@ def plan(order_json, work, everything, targets):
 
     by_dir = {recipe_dir(entry): entry for entry in order}
     producer = {package: recipe_dir(entry) for entry in order for package in entry['packages']}
+    if not targets:
+        targets = list(by_dir) if everything else [
+            line for line in STAGED.read_text().splitlines()
+            if line and not line.startswith('#')]
     for target in targets:
         if target not in by_dir:
             sys.exit(f'no recipe {target}')
-    if not targets:
-        targets = [d for d, entry in by_dir.items()
-                   if everything or DRAFT not in Path(entry['recipe']).read_text()]
     wanted, pending = set(), list(targets)
     while pending:
         current = pending.pop()
@@ -141,16 +142,17 @@ def compare(bundle, other):
 
 
 def published(bundles):
-    bundles = Path(bundles)
-    rows = []
-    for stamp in sorted(bundles.glob('*.published')):
-        bundle = bundles / stamp.name.removesuffix('.published')
-        for manifest in sorted((bundle / 'manifests').rglob('*.kdl')):
-            head = manifest.read_text().splitlines()[1]
-            match = re.match(r'package "([^"]+)" .*? version="([^"]+)"', head)
-            if match:
-                rows.append(f'{match.group(1)}\t{match.group(2)}\n')
-    (bundles.parent / 'published.tsv').write_text(''.join(rows))
+    # Read the repository, not the bundles: a rebuild that fails to publish
+    # has already replaced the bundle of the version that is published.
+    stage = Path(bundles).parent
+    rows = set()
+    for manifest in (stage / 'repo' / 'manifests').iterdir():
+        with manifest.open() as f:
+            f.readline()
+            match = re.match(r'package "([^"]+)" .*? version="([^"]+)"', f.readline())
+        if match:
+            rows.add(f'{match.group(1)}\t{match.group(2)}\n')
+    (stage / 'published.tsv').write_text(''.join(sorted(rows)))
     return []
 
 
