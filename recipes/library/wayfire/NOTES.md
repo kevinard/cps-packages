@@ -12,6 +12,9 @@ The recipe publishes `library/wayfire` and `apps/wayfire`.
 
 ## Build
 
+`library/wayfire` requires `devel/glm`: its installed headers include GLM,
+so plugins built against it (`apps/wayfire-plugins-extra`) need it.
+
 Meson uses the system wlroots (`library/wlroots`) and the bundled
 wf-config, wf-json, wf-touch and wf-utils subprojects, with XWayland
 support. `--wrap-mode=nofallback` keeps wf-json on the system yyjson

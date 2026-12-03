@@ -46,8 +46,8 @@ build architecture="x86_64" epoch=1785140817 {
         package "devel/gettext"
         package "devel/python"
     }
-    version "0.11.0-1" upstream-version="0.11.0"
-    manifest "package.kdl" sha256="c337277f81a0304a4c4eb8a1349df66bf85e8f904855a626e7bbf825338402ff"
+    version "0.11.0-2" upstream-version="0.11.0"
+    manifest "package.kdl" sha256="638bde2b2717b3dd33a0a646da862e13dbf030b706afcaaeb7266ecbf0df2805"
     manifest "apps-wayfire.kdl" sha256="170895811660aeeedb591c327f9811c613bed94a9387903e6a2f4884d058baed"
     source "wayfire-0.11.0.tar.xz" size=1045204 sha256="29dc95468c4f954341c9ecbad889b661eb849bdb96fb47e19c9d6edc8d49640b" {
         url "https://github.com/WayfireWM/wayfire/releases/download/v0.11.0/wayfire-0.11.0.tar.xz"
