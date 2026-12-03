@@ -12,7 +12,7 @@ build architecture="x86_64" epoch=1789663219 {
         package "library/openssl"
         package "system/openssl"
     }
-    version "5.82-1" upstream-version="5.82"
+    version "5.82-2" upstream-version="5.82"
     manifest "package.kdl" sha256="29d2feb190b83ab47a04e9bfb8ce5fbe45d2175681e9ba096be81183f067834e"
     source "stunnel-5.82.tar.gz" size=963237 sha256="8e7438ccd6b3a2ab05182d0846e112a56a7f557ecdee40de07bf67820008bef7" {
         url "https://www.stunnel.org/downloads/stunnel-5.82.tar.gz"
@@ -59,7 +59,7 @@ build architecture="x86_64" epoch=1789663219 {
     ;accept = 443
     ;connect = 80
     EOF
-    # Certificates are host secrets: installed probes generate disposable ones.
+    # Certificates are host secrets, so none is shipped.
     rm -rf "$DESTDIR/var"
 
     for license in LICENSE LICENSES LICENSE.* LICENCE LICENCE.* COPYING COPYING.* Copyright COPYRIGHT COPYRIGHT.*; do
@@ -68,22 +68,6 @@ build architecture="x86_64" epoch=1789663219 {
     done
     find "$DESTDIR" -name '*.la' -delete
     rm -f "$DESTDIR/usr/share/info/dir"
-    if ! getent group stunnel >/dev/null; then
-     test -z "$(getent group 51)"
-     groupadd -g 51 stunnel
-    fi
-    if ! getent passwd stunnel >/dev/null; then
-     test -z "$(getent passwd 51)"
-     useradd -c "stunnel Daemon" -d /var/lib/stunnel -g stunnel -s /bin/false -u 51 stunnel
-    fi
-    test "$(id -u stunnel):$(id -g stunnel)" = 51:51
-    # TODO(import): writes into the build root, which is read-only in CPS;
-    # provide this file from a package in the toolchain or point the build at it.
-    install -dm750 -o stunnel -g stunnel /var/lib/stunnel/run
-    # TODO(import): changes accounts or ownership on the build host; CPS builds
-    # run unprivileged, and manifests name owners (docs/accounts.md).
-    chown stunnel:stunnel /var/lib/stunnel
-    chmod 0750 /var/lib/stunnel
 
     # Canopa has a merged /usr: sbin directories merge into usr/bin.
     for directory in bin sbin usr/sbin; do

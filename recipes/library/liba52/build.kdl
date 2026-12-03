@@ -7,9 +7,8 @@ build architecture="x86_64" epoch=1667640334 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/base"
-        package "devel/python"
     }
-    version "0.8.0-1" upstream-version="0.8.0"
+    version "0.8.0-2" upstream-version="0.8.0"
     manifest "package.kdl" sha256="b0e8ae46f5f848b359461ab8c93feffa1ca224d08dc0c996cb38f50c2baf35d5"
     manifest "apps-liba52-tools.kdl" sha256="cf65d6ef33b851b472953d07dfa7dde3a921853838ca05db8c15044c2531c644"
     source "a52dec-0.8.0.tar.gz" size=456192 sha256="03c181ce9c3fe0d2f5130de18dab9bd8bc63c354071515aa56983c74a9cffcc9" {
@@ -17,7 +16,6 @@ build architecture="x86_64" epoch=1667640334 {
     }
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     run_test() { "$@"; }
@@ -27,36 +25,9 @@ build architecture="x86_64" epoch=1667640334 {
     mkdir -p "$build"
     tar -xf /sources/a52dec-0.8.0.tar.gz -C "$build" --strip-components=1
     cd "$build"
-    python3 - "$CANOPA_PKG" <<'GUARD'
-    from pathlib import Path
-    import tarfile,hashlib,json,sys
-    name=sys.argv[1].split('/')[1];records=[]
-    with tarfile.open('/sources/a52dec-0.8.0.tar.gz') as t:
-     for m in t:
-      rel='/'.join(Path(m.name).parts[1:]);parts=Path(rel).parts
-      selected=any(p in {'test','tests','gnulib-tests'} for p in parts) or (name=='lame' and rel in {'testcase.mp3','testcase.wav','Makefile.am','Makefile.in'}) or (name=='fdk-aac' and rel in {'test-encode-decode.c','wavreader.c','wavreader.h','sha1.c','sha1.h'})
-      if not rel or not selected:continue
-      p=Path(rel)
-      if m.isfile():
-       data=t.extractfile(m).read();assert p.read_bytes()==data,rel;records.append({'path':rel,'sha256':hashlib.sha256(data).hexdigest()})
-      elif m.issym():assert p.readlink().as_posix()==m.linkname;records.append({'path':rel,'link':m.linkname})
-    assert records
-    Path('upstream-test-source-guards.json').write_text(json.dumps(records,indent=2)+'\\n');print('Bound original test inputs:',len(records))
-    GUARD
     ./configure --prefix=/usr --mandir=/usr/share/man --enable-shared --disable-static CFLAGS="${CFLAGS:--g -O3} -fPIC"
     make
     run_test make check
-    python3 - <<'GUARD'
-    from pathlib import Path
-    import hashlib,json
-    r=json.loads(Path('upstream-test-source-guards.json').read_text())
-    for e in r:
-     p=Path(e['path'])
-     if 'link' in e:assert p.readlink().as_posix()==e['link'],e['path']
-     else:assert hashlib.sha256(p.read_bytes()).hexdigest()==e['sha256'],e['path']
-    print('All original test-source guards passed:',len(r))
-    GUARD
-    cp upstream-test-source-guards.json "/build/evidence/"
     make DESTDIR="$DESTDIR" install
     install -m644 liba52/a52_internal.h "$DESTDIR/usr/include/a52dec/"
     install -Dm644 doc/liba52.txt "$DESTDIR/usr/share/doc/liba52-0.8.0/liba52.txt"

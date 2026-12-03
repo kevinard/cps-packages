@@ -1,5 +1,5 @@
 schema-version 1 kind="build-recipe"
-// Imported from canopa-linux system/mesa 26.1.7-1 (BLFS 13.1-systemd,
+// Curated from canopa-linux system/mesa 26.1.7-1 (BLFS 13.1-systemd,
 // batch mesa-foundation). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/mesa.html#mesa
@@ -7,6 +7,8 @@ build architecture="x86_64" epoch=1794415963 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/meson"
+        package "devel/bison"
+        package "devel/flex"
         package "build/rust"
         package "library/systemd"
         package "devel/cbindgen"
@@ -53,9 +55,9 @@ build architecture="x86_64" epoch=1794415963 {
         package "library/zstd"
         package "devel/python"
     }
-    version "26.2.7-1" upstream-version="26.2.7"
-    manifest "package.kdl" sha256="8e7f7d535457a8dd218f0e58e2418addf8f9f90fd469f0124ba0c279f3d405bc"
-    manifest "apps-mesa.kdl" sha256="07537d80f1d4036d35983d29a41d2d8e7fbd5401d4238cd829355b84ce774b72"
+    version "26.2.7-2" upstream-version="26.2.7"
+    manifest "package.kdl" sha256="40aa39371b7a026f4674470145f54ba2506775a03ee8cd52c4e39a3f118a0347"
+    manifest "apps-mesa.kdl" sha256="f9b9326e6f6077eeae96e80e48e127db9b2860c90229d0162585e84cd0043302"
     source "mesa-26.2.7.tar.xz" size=68767300 sha256="04294f75d22e9f61cd1e050206bc48b3d39366e788f1803a3368e3d5a872ce18" {
         url "https://archive.mesa3d.org/mesa-26.2.7.tar.xz"
     }
@@ -155,7 +157,6 @@ build architecture="x86_64" epoch=1794415963 {
     }
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     run_builder() { "$@"; }
@@ -163,7 +164,6 @@ build architecture="x86_64" epoch=1794415963 {
     # BLFS13.1 original sources; compilation and complete original suites as builder.
     export MESON_TESTTHREADS=2
     export CTEST_PARALLEL_LEVEL=2 CTEST_OUTPUT_ON_FAILURE=1 LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
-    export PATH=/opt/rustc/bin:/usr/bin:/usr/sbin
     ulimit -c 0
     cd /sources
     build=/build/mesa
@@ -203,34 +203,20 @@ build architecture="x86_64" epoch=1794415963 {
     install -m644 /sources/mesa-original-wrap-xml-1.2.1.tar.gz subprojects/packagecache/xml-1.2.1.tar.gz
     install -m644 /sources/mesa-original-wrap-zerocopy-0.8.13.tar.gz subprojects/packagecache/zerocopy-0.8.13.tar.gz
     install -m644 /sources/mesa-original-wrap-zerocopy-derive-0.8.13.tar.gz subprojects/packagecache/zerocopy-derive-0.8.13.tar.gz
-    run_builder env http_proxy=http://127.0.0.1:9 https_proxy=http://127.0.0.1:9 HTTP_PROXY=http://127.0.0.1:9 HTTPS_PROXY=http://127.0.0.1:9 ALL_PROXY=http://127.0.0.1:9 NO_PROXY= no_proxy= meson subprojects download --sourcedir "$build" -j2 Vulkan-Profiles bitflags-2-rs cfg-if-1-rs equivalent-1-rs errno-0.3-rs hashbrown-0.14-rs indexmap-2-rs libc-0.2-rs log-0.4-rs once_cell-1-rs paste-1-rs pest-2-rs pest_derive-2-rs pest_generator-2-rs pest_meta-2-rs proc-macro2-1-rs quote-1-rs remain-0.2-rs roxmltree-0.20-rs rustc-hash-2-rs rustix-1-rs syn-2-rs thiserror-2-rs thiserror-impl-2-rs ucd-trie-0.1-rs unicode-ident-1-rs windows-link-0.2-rs windows-sys-0.6-rs xml-rs zerocopy-0.8-rs zerocopy-derive-0.8-rs > "/build/evidence/original-subproject-preparation.log" 2>&1
+    run_builder env http_proxy=http://127.0.0.1:9 https_proxy=http://127.0.0.1:9 HTTP_PROXY=http://127.0.0.1:9 HTTPS_PROXY=http://127.0.0.1:9 ALL_PROXY=http://127.0.0.1:9 NO_PROXY= no_proxy= meson subprojects download --sourcedir "$build" -j2 Vulkan-Profiles bitflags-2-rs cfg-if-1-rs equivalent-1-rs errno-0.3-rs hashbrown-0.14-rs indexmap-2-rs libc-0.2-rs log-0.4-rs once_cell-1-rs paste-1-rs pest-2-rs pest_derive-2-rs pest_generator-2-rs pest_meta-2-rs proc-macro2-1-rs quote-1-rs remain-0.2-rs roxmltree-0.20-rs rustc-hash-2-rs rustix-1-rs syn-2-rs thiserror-2-rs thiserror-impl-2-rs ucd-trie-0.1-rs unicode-ident-1-rs windows-link-0.2-rs windows-sys-0.6-rs xml-rs zerocopy-0.8-rs zerocopy-derive-0.8-rs
     export XORG_PREFIX=/usr
     # Exact book selection plus a prefilled original-source-only cache and no downloads.
     run_builder meson setup build --prefix="$XORG_PREFIX" --buildtype=release -D platforms=x11,wayland -D gallium-drivers=auto -D vulkan-drivers=auto -D valgrind=disabled -D video-codecs=all -D libunwind=disabled --wrap-mode=nodownload
     run_builder ninja -C build -j "$CPS_BUILD_JOBS"
-    cp build/meson-info/intro-buildoptions.json "/build/evidence/production-buildoptions.json"
     # The full original book test configuration/target, with bounded worker count.
     run_builder meson configure build -D build-tests=true
     run_builder ninja -C build -j "$CPS_BUILD_JOBS"
-    run_builder meson introspect --tests build > "/build/evidence/meson-declared-tests.json"
-    status=0
-    run_test ninja -C build test || status=$?
-    printf '%s\\n' "$status" > "/build/evidence/upstream-exit-status.txt"
-    for item in testlog.json testlog.txt testlog.junit.xml;do
-     [[ ! -f build/meson-logs/$item ]] || cp "build/meson-logs/$item" "/build/evidence/"
-    done
-    cp build/meson-info/intro-buildoptions.json "/build/evidence/testing-buildoptions.json"
-    cp build/meson-info/intro-dependencies.json "/build/evidence/configured-dependencies.json"
-    test "$status" -eq 0
+    run_test ninja -C build test
     DESTDIR="$DESTDIR" ninja -C build install
     install -dm755 "$DESTDIR/usr/share/doc/mesa-26.2.7"
     cp -a docs/. "$DESTDIR/usr/share/doc/mesa-26.2.7/"
-    # TODO(import): needs an input that existed only in the canopa-linux VM
-    python3 -B /canopa/inputs/preserve-mesa-original-licenses.py "$build" "$DESTDIR"
+    install -Dm644 "$build/docs/license.rst" "$DESTDIR/usr/share/licenses/mesa/license.rst"
     find "$DESTDIR" -name '*.la' -delete
-    # TODO(import): changes accounts or ownership on the build host; CPS builds
-    # run unprivileged, and manifests name owners (docs/accounts.md).
-    chown -hR 0:0 "$DESTDIR"
     find "$DESTDIR" -type d -exec chmod 755 {} +
 
     # Canopa has a merged /usr: sbin directories merge into usr/bin.

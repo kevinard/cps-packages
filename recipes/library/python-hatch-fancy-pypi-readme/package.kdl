@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "library/python-hatch-fancy-pypi-readme" publisher="canopa" summary="Hatch plugin to assemble Python package long descriptions" license="MIT" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/python-dependencies.html#hatch-fancy-pypi-readme" {
+package "library/python-hatch-fancy-pypi-readme" publisher="canopa" summary="Hatch plugin to assemble Python package long descriptions" license="MIT" homepage="https://github.com/hynek/hatch-fancy-pypi-readme" {
     require "library/python"
     require "devel/python"
     require "library/python-hatchling"

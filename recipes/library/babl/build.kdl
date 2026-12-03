@@ -11,15 +11,14 @@ build architecture="x86_64" epoch=1786127299 {
         package "apps/glib"
         package "library/lcms2"
     }
-    version "0.1.128-1" upstream-version="0.1.128"
-    manifest "package.kdl" sha256="0ba95ff7709a027c34a735bfeca612328e6d74e9d4ef16a7504d225bbadbe74c"
-    manifest "apps-babl.kdl" sha256="a70c8dea21fecaf995c06c1d072659013573bcae1a636aabf347c4a819ef8923"
+    version "0.1.128-2" upstream-version="0.1.128"
+    manifest "package.kdl" sha256="d3acc27829bb00cf89060ac52d4a72771881e7b4aac121bfcde73f72d681b658"
+    manifest "apps-babl.kdl" sha256="a6e8e4c45fee72292be97595c79bdcd109e8c0fade23cbfd01a4d2065eb19990"
     source "babl-0.1.128.tar.xz" size=332976 sha256="e676507b421d414d49db8627415dc1eadbd787536baa7d6fe94a1f1971cbe73e" {
         url "https://download.gimp.org/pub/babl/0.1/babl-0.1.128.tar.xz"
     }
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     run_test() { "$@"; }
@@ -35,10 +34,7 @@ build architecture="x86_64" epoch=1786127299 {
     cd bld
     meson setup --prefix=/usr --buildtype=release ..
     ninja -j "$CPS_BUILD_JOBS"
-    meson introspect --tests > "/build/evidence/meson-declared-tests.json"
-    meson introspect --buildoptions > "/build/evidence/meson-build-options.json"
     run_test ninja test
-    cp meson-logs/testlog.txt meson-logs/testlog.json "/build/evidence/"
     DESTDIR="$DESTDIR" ninja install
     install -dm755 "$DESTDIR/usr/share/gtk-doc/html/babl/graphics"
     install -m644 ../docs/*.{css,html} "$DESTDIR/usr/share/gtk-doc/html/babl/"

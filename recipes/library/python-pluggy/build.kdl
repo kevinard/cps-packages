@@ -11,8 +11,8 @@ build architecture="x86_64" epoch=1747312186 {
         package "library/python-setuptools"
         package "library/python-setuptools-scm"
     }
-    version "1.6.0-1" upstream-version="1.6.0"
-    manifest "package.kdl" sha256="1856789d04cd82f8df54349e2513bfc5acd27cc6398c1a012d95f44c66f0dab9"
+    version "1.6.0-3" upstream-version="1.6.0"
+    manifest "package.kdl" sha256="36324e6050bf67240e462e28912ee40f59037e122f429672b855cfd494f62120"
     source "pluggy-1.6.0.tar.gz" size=69412 sha256="7dcc130b76258d33b90f61b658791dede3486c3e6bfb003ee5c9bfb396dd22f3" {
         url "https://files.pythonhosted.org/packages/source/p/pluggy/pluggy-1.6.0.tar.gz"
     }

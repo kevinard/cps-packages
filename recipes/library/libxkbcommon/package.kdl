@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "library/libxkbcommon" publisher="canopa" summary="Xorg libxkbcommon server/input/session component (library)" license="LicenseRef-libxkbcommon-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libxkbcommon.html#libxkbcommon" {
+package "library/libxkbcommon" publisher="canopa" summary="Xorg libxkbcommon server/input/session component (library)" license="LicenseRef-libxkbcommon-Notices" homepage="https://xkbcommon.org/" {
     collect "usr/include/**"
     collect "usr/lib/**"
     collect "usr/share/licenses/**"

@@ -10,7 +10,7 @@ build architecture="x86_64" epoch=1580601600 {
         package "library/python-hatchling"
         package "library/python-pytest" bootstrap=#true
     }
-    version "2.21.0-1" upstream-version="2.21.0"
+    version "2.21.0-2" upstream-version="2.21.0"
     manifest "package.kdl" sha256="7530ca73ed656765ef698e24a69e70819f65196fbbe2c1622d5b8fd7f8afbf97"
     source "pygments-2.21.0.tar.gz" size=5005329 sha256="610ca751c9bc2492b38eb9a38a7fbc93edbbb2d7182edaf34e66ae493dee5c8c" {
         url "https://files.pythonhosted.org/packages/source/P/Pygments/pygments-2.21.0.tar.gz"

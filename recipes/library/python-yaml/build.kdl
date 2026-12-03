@@ -1,5 +1,5 @@
 schema-version 1 kind="build-recipe"
-// Imported from canopa-linux system/pyyaml 6.0.3-1 (BLFS 13.1-systemd,
+// Curated from canopa-linux system/pyyaml 6.0.3-1 (BLFS 13.1-systemd,
 // batch python-compiler-support). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/python-modules.html#PyYAML
@@ -13,14 +13,13 @@ build architecture="x86_64" epoch=1795216442 {
         package "library/python-setuptools"
         package "library/python-wheel"
     }
-    version "6.0.4-1" upstream-version="6.0.4"
-    manifest "package.kdl" sha256="3d4343145c7eccaaa72b3fad70c3cb3e9cd362e457b6ab7c7a2391d534c61a56"
+    version "6.0.4-2" upstream-version="6.0.4"
+    manifest "package.kdl" sha256="0a59f11730aa913a80e100be86303f6f49f0bfb580494431ccf118b4dca9f4f3"
     source "pyyaml-6.0.4.tar.gz" size=136336 sha256="e24bf71af8a432d7808fabff134d38dfe16d3cbb41f2873bb4b1e42422de0a1a" {
         url "https://files.pythonhosted.org/packages/source/P/PyYAML/pyyaml-6.0.4.tar.gz"
     }
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     run_test() { "$@"; }
@@ -38,12 +37,11 @@ build architecture="x86_64" epoch=1795216442 {
      [[ ! -f "$notice" ]] || install -Dm644 "$notice" "$DESTDIR/usr/share/licenses/pyyaml/${notice##*/}"
     done
     # The book tests the installed distribution. Use the exact staged wheel payload.
-    # TODO(import): installs into the build root, which is read-only in CPS;
-    # build the bootstrap half as its own recipe or point the build at $DESTDIR.
-    cp -a "$DESTDIR"/. /
+    # The build root is read-only: put the staged payload first on the paths.
+    site=$(python3 -c 'import sysconfig; print(sysconfig.get_path("platlib"))')
+    export PYTHONPATH="$DESTDIR$site" PATH="$DESTDIR/usr/bin:$PATH"
     python3 -c 'import yaml; assert yaml.__with_libyaml__; from yaml import CLoader,CDumper; print(yaml.__version__)'
-    run_test python3 -m pytest --junitxml="$build/pytest-junit.xml"
-    cp pytest-junit.xml "/build/evidence/"
+    run_test python3 -m pytest
 
     # Canopa has a merged /usr: sbin directories merge into usr/bin.
     for directory in bin sbin usr/sbin; do

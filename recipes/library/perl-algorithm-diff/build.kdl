@@ -9,10 +9,10 @@ build architecture="x86_64" epoch=1607898484 {
         package "build/perl"
         package "devel/python"
     }
-    version "1.201-1" upstream-version="1.201"
+    version "1.201-2" upstream-version="1.201"
     manifest "package.kdl" sha256="15787c236fd7ef28e123aa5df0e3d04c113a78ef1888c50df569aee17a218a21"
     source "Algorithm-Diff-1.201.tar.gz" size=30047 sha256="0022da5982645d9ef0207f3eb9ef63e70e9713ed2340ed7b3850779b0d842a7d" {
-        url "https://cpan.metacpan.org/authors/id/R/RJ/RJBS//Algorithm-Diff-1.201.tar.gz"
+        url "https://cpan.metacpan.org/authors/id/R/RJ/RJBS/Algorithm-Diff-1.201.tar.gz"
     }
     script """
     set -o pipefail

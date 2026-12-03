@@ -10,8 +10,8 @@ build architecture="x86_64" epoch=1794740251 {
         package "library/lm-sensors"
         package "system/lm-sensors"
     }
-    version "12.8.1-1" upstream-version="12.8.1"
-    manifest "package.kdl" sha256="325ae605fc332d64474f720c1957fadf08d51b89fe0fb580fb6dee329f18d408"
+    version "12.8.1-2" upstream-version="12.8.1"
+    manifest "package.kdl" sha256="2b6ab93236c745c57ffed2db78093ffb7bb191bff118f184e7b0c957491a13ce"
     source "sysstat-12.8.1.tar.xz" size=952368 sha256="d068da50bca2c7aa866d03d4d468dd902c2abb1292832ce3ed4e11366058ba57" {
         url "https://sysstat.github.io/sysstat-packages/sysstat-12.8.1.tar.xz"
     }
@@ -32,7 +32,7 @@ build architecture="x86_64" epoch=1794740251 {
         --with-systemdsystemunitdir=/usr/lib/systemd/system \\
         --with-systemdsleepdir=/usr/lib/systemd/system-sleep
     make
-    # Test note from canopa-linux: The book states that its test suite does not work. No upstream passes claimed. Installed live CPU/process/disk reporting, binary activity-file round trips, tmpfiles and native service acceptance are required.
+    # No tests: the book states that the test suite does not work.
     make DESTDIR="$DESTDIR" install
     sed -i '/^Also=/d' "$DESTDIR/usr/lib/systemd/system/sysstat.service"
     # Statistics are mutable runtime data. Keep the staged /var tree empty.

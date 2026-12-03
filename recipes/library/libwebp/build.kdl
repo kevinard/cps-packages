@@ -16,9 +16,9 @@ build architecture="x86_64" epoch=1752094414 {
         package "library/tiff"
         package "apps/tiff"
     }
-    version "1.6.0-1" upstream-version="1.6.0"
-    manifest "package.kdl" sha256="275efbb5dbc365363266f7ca301ec930255fe6280c145248566a10fb359555a7"
-    manifest "apps-libwebp-tools.kdl" sha256="a9cff1b127d9c3ca5f0eb1ac015f5a749e77d26c0b18e7466c2428eb795f2f2c"
+    version "1.6.0-2" upstream-version="1.6.0"
+    manifest "package.kdl" sha256="53b55c55fcc53290998df085d3738bcda971e08bd864ddf5eef9d627fc6eaf3e"
+    manifest "apps-libwebp-tools.kdl" sha256="11c26c1085234ecbb96ef96c33c0e48a17a2e39a3957ddaa59714cec30929b06"
     source "libwebp-1.6.0.tar.gz" size=4296070 sha256="e4ab7009bf0629fd11982d4c2aa83964cf244cffba7347ecd39019a9e38c4564" {
         url "https://storage.googleapis.com/downloads.webmproject.org/releases/webp/libwebp-1.6.0.tar.gz"
     }
@@ -27,7 +27,6 @@ build architecture="x86_64" epoch=1752094414 {
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     run_test() { "$@"; }
-    # Reviewed original BLFS13.1 source, configuration and full upstream target.
     export CTEST_PARALLEL_LEVEL=1 LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
     ulimit -c 0
     cd /sources
@@ -43,7 +42,7 @@ build architecture="x86_64" epoch=1752094414 {
                 --enable-swap-16bit-csp \\
                 --disable-static
     make
-    # Test note from canopa-linux: BLFS13.1: This package does not come with a test suite.' 'No upstream executable pass claimed. Exact original source/build inputs and independent installed/native/composed lossless roundtrip, decoder, mux and public API acceptance are mandatory.
+    # libwebp has no test suite.
     make DESTDIR="$DESTDIR" install
     cd "$build"
     for notice in COPYING COPYING.* COPYING-* LICENSE LICENSE.* LICENSE-*;do

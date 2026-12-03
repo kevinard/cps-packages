@@ -1,5 +1,5 @@
 schema-version 1 kind="build-recipe"
-// Imported from canopa-linux system/libjxl 0.12.0-1 (BLFS 13.1-systemd,
+// Curated from canopa-linux system/libjxl 0.12.0-1 (BLFS 13.1-systemd,
 // batch rust-graphics-inputs-foundation). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libjxl.html#libjxl
@@ -11,7 +11,11 @@ build architecture="x86_64" epoch=1794395810 {
         package "apps/brotli"
         package "library/giflib"
         package "apps/giflib"
-        package "devel/git"
+        package "devel/asciidoc"
+        package "devel/docbook-xml"
+        package "devel/docbook-xsl"
+        package "devel/libxml2-tools"
+        package "devel/libxslt-tools"
         package "library/highway"
         package "library/lcms2"
         package "library/libjpeg"
@@ -23,9 +27,9 @@ build architecture="x86_64" epoch=1794395810 {
         package "library/zlib"
         package "devel/python"
     }
-    version "0.13.0-1" upstream-version="0.13.0"
-    manifest "package.kdl" sha256="c5b06f68f2a7dbca3959a4b4f46b372f80baf18f32ba9bf461a8179233279242"
-    manifest "apps-libjxl-tools.kdl" sha256="483c591195731b6734fc555f265d910319628837af782a3fbf74f4f0f1964780"
+    version "0.13.0-2" upstream-version="0.13.0"
+    manifest "package.kdl" sha256="ec6db98f3cf27ef3e03b693081b83bf1eecda4a24e97e9b57e5938262bd900f4"
+    manifest "apps-libjxl-tools.kdl" sha256="32fda4efacf9681dfcf287fc0c281a8f65bc21b612376caa2f1c8292c3f0bb22"
     source "libjxl-0.13.0.tar.gz" size=1734982 sha256="24d18c9af2d1f5a17730b3f8d3f70a5c16e5ac303f5d9d5fe9dc00cf7ca82af2" {
         url "https://codeload.github.com/libjxl/libjxl/tar.gz/refs/tags/v0.13.0"
     }
@@ -37,14 +41,12 @@ build architecture="x86_64" epoch=1794395810 {
     }
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     run_builder() { "$@"; }
     run_test() { "$@"; }
-    # BLFS13.1 original sources; compilation and complete original suites as builder.
     export CTEST_PARALLEL_LEVEL=2 CTEST_OUTPUT_ON_FAILURE=1 LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
-    export PATH=/opt/rustc/bin:/usr/bin:/usr/sbin
+    export PATH=/usr/bin:/usr/sbin
     ulimit -c 0
     cd /sources
 
@@ -57,38 +59,27 @@ build architecture="x86_64" epoch=1794395810 {
     tar -xf /sources/googletest-6910c9d9165801d8827d628cb72eb7ea9dd538c5.tar.gz -C third_party/googletest --strip-components=1
     install -dm755 testdata
     tar -xf /sources/libjxl-testdata-73695d303670c90e4d506ea89d9901b081385089.tar.gz -C testdata --strip-components=1
-    # Exact book production configuration, using the already accepted system libraries.
+    # a2x builds the man pages with xmllint and the DocBook stylesheets. Build
+    # toolchains do not run docbook-xml's xml-catalog trigger, so point libxml2
+    # at the catalog fragments directly.
+    export XML_CATALOG_FILES="$(echo /usr/share/xml/catalog.d/*.xml) /etc/xml/catalog"
     run_builder cmake -S . -B build -D CMAKE_INSTALL_PREFIX=/usr -D CMAKE_BUILD_TYPE=Release -D BUILD_TESTING=OFF -D BUILD_SHARED_LIBS=ON -D JPEGXL_ENABLE_SKCMS=OFF -D JPEGXL_ENABLE_SJPEG=OFF -D JPEGXL_ENABLE_PLUGINS=OFF -D JPEGXL_INSTALL_JARDIR=/usr/share/java -G Ninja
     run_builder ninja -C build -j "$CPS_BUILD_JOBS"
-    cp build/CMakeCache.txt "/build/evidence/production-CMakeCache.txt"
-    # Independent complete original suite with exact original deps.sh test support.
-    # No test source is changed or filtered; production payload comes only from build/.
+    # A separate tree runs the tests; the payload comes only from build/.
     run_builder cmake -S . -B build-tests -D CMAKE_INSTALL_PREFIX=/usr -D CMAKE_BUILD_TYPE=Release -D BUILD_TESTING=ON -D BUILD_SHARED_LIBS=ON -D JPEGXL_ENABLE_SKCMS=OFF -D JPEGXL_ENABLE_SJPEG=OFF -D JPEGXL_ENABLE_PLUGINS=OFF -D JPEGXL_INSTALL_JARDIR=/usr/share/java -G Ninja
     run_builder ninja -C build-tests -j "$CPS_BUILD_JOBS"
     cd build-tests
-    run_builder ctest --show-only=json-v1 > "/build/evidence/ctest-declared-tests.json"
-    status=0
-    # Reuse the original-source NumPy built for the sealed PyParsing suite.
-    # Only the test subprocess receives the private interpreter path.
-    # TODO(import): needs an input that existed only in the canopa-linux VM
-    private_python=/build/pyparsing/testenv/bin
-    run_builder "$private_python/python3" -B -c 'import numpy; assert numpy.__version__ == "2.5.2"; print(numpy.__file__)' > "/build/evidence/testing-private-numpy.txt"
-    run_test env PATH="$private_python:$PATH" ninja test || status=$?
-    printf '%s\\n' "$status" > "/build/evidence/upstream-exit-status.txt"
-    [[ ! -f Testing/Temporary/LastTest.log ]] || cp Testing/Temporary/LastTest.log "/build/evidence/"
-    cp CMakeCache.txt "/build/evidence/testing-CMakeCache.txt"
-    test "$status" -eq 0
+    run_test ninja test
     cd "$build/build"
     DESTDIR="$DESTDIR" ninja install
 
     cd "$build"
-    # TODO(import): needs an input that existed only in the canopa-linux VM
-    python3 -B /canopa/inputs/preserve-rust-tools-mesa-original-licenses.py "$name" "$build" "$DESTDIR"
+    for license in LICENSE LICENSE-* LICENSE.* LICENCE COPYING COPYING.* NOTICE; do
+     [[ -f "$license" ]] || continue
+     install -Dm644 "$license" "$DESTDIR/usr/share/licenses/$name/$license"
+    done
     find "$DESTDIR" -name '*.la' -delete
     rm -f "$DESTDIR/usr/share/info/dir"
-    # TODO(import): changes accounts or ownership on the build host; CPS builds
-    # run unprivileged, and manifests name owners (docs/accounts.md).
-    chown -hR 0:0 "$DESTDIR"
     find "$DESTDIR" -type d -exec chmod 755 {} +
 
     # Canopa has a merged /usr: sbin directories merge into usr/bin.

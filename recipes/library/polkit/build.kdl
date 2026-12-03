@@ -17,6 +17,8 @@ build architecture="x86_64" epoch=1792077750 {
         package "system/libpwquality-tools"
         package "library/libxslt"
         package "devel/libxslt-tools"
+        package "devel/docbook-xml"
+        package "devel/docbook-xsl"
         package "library/linux-pam"
         package "system/linux-pam"
         package "library/systemd"
@@ -35,17 +37,13 @@ build architecture="x86_64" epoch=1792077750 {
     # BLFS13.1-systemd Polkit, updated to128 for sa-13.1-072.
     export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
     cd /sources
-    printf '%s\\n' '6edb06bf1448e49e428f9597a97af6a05d62146dd0b58f86eeaebcee3f5ecfaa  polkit-128.tar.gz' | sha256sum --check
-    if ! getent group polkitd >/dev/null; then groupadd -g27 polkitd; fi
-    if ! getent passwd polkitd >/dev/null; then useradd -c 'PolicyKit Daemon Owner' -d /etc/polkit-1 -u27 -g polkitd -s /bin/false polkitd; fi
-    test "$(id -u polkitd):$(id -g polkitd)" = 27:27
     build=/build/polkit
     mkdir -p "$build"
     tar -xf /sources/polkit-128.tar.gz -C "$build" --strip-components=1
     cd "$build"
-    # Build-only Python tools are isolated and never enter the CPS payload.
-    export PATH=/home/builder/canopa-polkit-test-venv/bin:/usr/bin:/usr/sbin
-    python3 -c 'import dbus,dbusmock,gi; assert dbus.__version__ == "1.5.1" and gi.__version__ == "3.56.3"'
+    # Build toolchains do not run docbook-xml's xml-catalog trigger, so
+    # point libxml2 at the catalog fragments directly.
+    export XML_CATALOG_FILES="$(echo /usr/share/xml/catalog.d/*.xml) /etc/xml/catalog"
     meson setup build --prefix=/usr --buildtype=release \\
      -D man=true -D session_tracking=logind -D tests=true \\
      -D authfw=pam -D pam_prefix=/etc/pam.d -D introspection=true -D polkitd_uid=27 -D os_type=lfs
@@ -57,7 +55,8 @@ build architecture="x86_64" epoch=1792077750 {
     g polkitd 27
     u! polkitd 27:27 "PolicyKit Daemon Owner" /etc/polkit-1 /bin/false
     EOF
-    # Test note from canopa-linux: The unchanged complete ninja test target is deferred to native boot with the system D-Bus daemon and PAM-enabled Systemd active. Private source-built dbus-python1.5.1, dbusmock0.38.1 and PyGObject3.56.3 provide test-only prerequisites; no bootstrap module is counted as a final book package. Signing/sealing requires native upstream and service/PAM/account acceptance.
+    # The test suite needs a running system D-Bus and logind, which the
+    # sandbox does not have.
     find "$DESTDIR" -name '*.la' -delete
     rm -rf "$DESTDIR/var"
 

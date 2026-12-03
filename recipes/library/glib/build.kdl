@@ -1,5 +1,5 @@
 schema-version 1 kind="build-recipe"
-// Imported from canopa-linux system/glib 2.90.1-1 (BLFS 13.1-systemd,
+// Curated from canopa-linux system/glib 2.90.1-1 (BLFS 13.1-systemd,
 // batch documentation-glib). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/glib2.html#glib2
@@ -8,6 +8,9 @@ build architecture="x86_64" epoch=1791301006 {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/meson"
         package "library/python-docutils"
+        package "library/python-setuptools"
+        package "devel/bison"
+        package "devel/flex"
         package "library/libelf"
         package "library/libffi"
         package "library/libxslt"
@@ -31,7 +34,6 @@ build architecture="x86_64" epoch=1791301006 {
     source "0002-gobject-introspection-1-86-0-setuptools84-test-mock-1.patch" size=1264 sha256="a458389db5767da832f153120df136d9a3e5921daeaeb19b6741572e85c926d1"
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     run_test() { "$@"; }
@@ -44,30 +46,33 @@ build architecture="x86_64" epoch=1791301006 {
     cd "$build"
     patch --batch --forward --fuzz=0 -p1 -i /sources/0001-glib-skip-warnings-1.patch
     meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload -Dintrospection=disabled -Dglib_debug=disabled -Dman-pages=enabled -Dsysprof=disabled
-    ninja -C build -j "$CPS_BUILD_JOBS"
-    DESTDIR="$DESTDIR" ninja -C build install
-    # The book requires an installed minimal GLib before GI, then installed GI before final GLib.
-    # Both bootstrap payloads belong to this same staged final package; preserve their logs.
-    # TODO(import): installs into the build root, which is read-only in CPS;
-    # build the bootstrap half as its own recipe or point the build at $DESTDIR.
-    cp -a "$DESTDIR"/. /
+    ninja -C build
+    # The book installs a minimal GLib, builds GI against it, then rebuilds
+    # GLib with introspection. The build root is read-only, so the first two
+    # installs go to a private prefix that is not packaged.
+    stage=/build/stage
+    use_stage() {
+        DESTDIR="$stage" ninja -C "$1" install
+        sed -i "s|^prefix=/usr$|prefix=$stage/usr|" "$stage"/usr/lib/pkgconfig/*.pc
+    }
+    export PATH="$stage/usr/bin:$PATH" LD_LIBRARY_PATH="$stage/usr/lib" PKG_CONFIG_PATH="$stage/usr/lib/pkgconfig"
+    use_stage build
     tar -xf /sources/gobject-introspection-1.86.0.tar.xz -C build
     patch -d build/gobject-introspection-1.86.0 --batch --forward --fuzz=0 -p1 -i /sources/0002-gobject-introspection-1-86-0-setuptools84-test-mock-1.patch
     meson setup build/gobject-introspection-1.86.0 build/gi-build --prefix=/usr --buildtype=release --wrap-mode=nodownload
-    ninja -C build/gi-build -j "$CPS_BUILD_JOBS"
-    DESTDIR="$DESTDIR" ninja -C build/gi-build install
-    # TODO(import): installs into the build root, which is read-only in CPS;
-    # build the bootstrap half as its own recipe or point the build at $DESTDIR.
-    cp -a "$DESTDIR"/. /
-    meson configure build -Dintrospection=enabled
-    ninja -C build -j "$CPS_BUILD_JOBS"
-    DESTDIR="$DESTDIR" ninja -C build install
-    # TODO(import): installs into the build root, which is read-only in CPS;
-    # build the bootstrap half as its own recipe or point the build at $DESTDIR.
-    cp -a "$DESTDIR"/. /
+    ninja -C build/gi-build
+    use_stage build/gi-build
+    # Meson keeps the pkg-config path from the first setup.
+    meson configure build -Dintrospection=enabled -Dpkg_config_path="$PKG_CONFIG_PATH"
+    ninja -C build
+    # GI's tests load the GLib typelibs.
+    use_stage build
     unset GLIB_LOG_LEVEL
-    run_test ninja -C build/gi-build test
-    printf '%s\\n' 'Full GLib target is deferred until shared-mime-info and desktop-file-utils are installed, as explicitly required by the BLFS dependency cycle.' >> "/build/evidence/tests.log"
+    run_test env XDG_DATA_DIRS="$stage/usr/share:/usr/share" GI_TYPELIB_PATH="$stage/usr/lib/girepository-1.0" ninja -C build/gi-build test
+    # The full GLib suite needs shared-mime-info and desktop-file-utils,
+    # which depend on GLib.
+    DESTDIR="$DESTDIR" ninja -C build install
+    DESTDIR="$DESTDIR" ninja -C build/gi-build install
     install -dm755 "$DESTDIR/usr/share/licenses/glib" "$DESTDIR/usr/lib/gio/modules" "$DESTDIR/usr/share/glib-2.0/schemas"
     cp -a LICENSES "$DESTDIR/usr/share/licenses/glib/"
     install -m644 build/gobject-introspection-1.86.0/COPYING* "$DESTDIR/usr/share/licenses/glib/"

@@ -7,6 +7,8 @@ build architecture="x86_64" epoch=1774880543 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/base"
+        package "devel/bison"
+        package "devel/flex"
         package "library/dbus"
         package "system/dbus"
         package "library/glib"
@@ -17,15 +19,14 @@ build architecture="x86_64" epoch=1774880543 {
         package "devel/libxslt-tools"
         package "devel/python"
     }
-    version "0.56.19-1" upstream-version="0.56.19"
-    manifest "package.kdl" sha256="6a376617c7b2799671b7a86fd600e5138238f258589008b9853bbf32bbc64688"
-    manifest "devel-vala.kdl" sha256="705b0ef1eb450517b5248cbbd1ce17f10b70f3b51d2352ce3c718aa24cb713cd"
+    version "0.56.19-3" upstream-version="0.56.19"
+    manifest "package.kdl" sha256="564872357cac62a64b130bac3ed9501d44e93ae2e9c7fb4262c2cdf49157f3c7"
+    manifest "devel-vala.kdl" sha256="ccef1ab6146c669469362e3b0413aec489ef05195ed696697c0c78aa1a8da880"
     source "vala-0.56.19.tar.xz" size=4007612 sha256="5ad7cbbfcc0de61b403d6797c9ef60455bfbebd8e162aec33b5b0b097adfb9d5" {
         url "https://download.gnome.org/sources/vala/0.56/vala-0.56.19.tar.xz"
     }
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     run_root_test() { "$@"; }
@@ -41,16 +42,12 @@ build architecture="x86_64" epoch=1774880543 {
     make
     # The original complete make check runs within a private D-Bus session.
     run_test dbus-run-session -- make check
-    find "$build" -type f \\( -name '*.trs' -o -name 'test-suite.log' \\) -print0 | tar --null -T - -czf "/build/evidence/automake-test-results.tar.gz"
     DESTDIR="$DESTDIR" make install
     cd "$build"
-    python3 -B - vala "$build" "$DESTDIR" <<'NOTICES'
-    from pathlib import Path
-    import hashlib,json,shutil,sys
-    name,folder,payload=sys.argv[1:];root=Path(folder);payload=Path(payload)
-    for row in json.loads(Path('/canopa/inputs/device-development-license-review.json').read_text())[name]:
-     p=root/row['path'];assert hashlib.sha256(p.read_bytes()).hexdigest()==row['sha256'];dest=payload/'usr/share/licenses'/name/row['path'];dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(p,dest);dest.chmod(0o644)
-    NOTICES
+    for license in LICENSE LICENSES LICENSE.* LICENCE LICENCE.* COPYING COPYING.* Copyright COPYRIGHT COPYRIGHT.* NOTICE NOTICE.*; do
+     [[ -f "$build/$license" ]] || continue
+     install -Dm644 "$build/$license" "$DESTDIR/usr/share/licenses/vala/${license##*/}"
+    done
     find "$DESTDIR" -name '*.la' -delete
     find "$DESTDIR" -type d -name __pycache__ -prune -exec rm -rf {} +
     rm -f "$DESTDIR/usr/share/info/dir"

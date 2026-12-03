@@ -14,9 +14,10 @@ build architecture="x86_64" epoch=1738522185 {
         package "devel/util-macros"
         package "devel/xorg-build-config"
         package "devel/xorgproto"
+        package "devel/gettext"
     }
-    version "1.0.10-1" upstream-version="1.0.10"
-    manifest "package.kdl" sha256="08827167c57c1b06b8bf0ef073fa163494c2304e13d7d7dd99e36ac5c00fe4b9"
+    version "1.0.10-2" upstream-version="1.0.10"
+    manifest "package.kdl" sha256="5b79df96c520fd66adf46010f8aac2acb3754b232fdd780014a53a0b81d5b908"
     source "xhost-1.0.10.tar.xz" size=137076 sha256="a8afd70059479c712948b895e41c35a4a8bfcede3ba2d5a4b855c88bbb725be1" {
         url "https://xorg.freedesktop.org/archive/individual/app/xhost-1.0.10.tar.xz"
     }
@@ -39,7 +40,7 @@ build architecture="x86_64" epoch=1738522185 {
     # Keep package-generated indexes outside static payload ownership for the CPS aggregate trigger.
     # The xorg-font-indexes trigger of apps/mkfontscale generates the font
     # indexes, so the package does not ship the ones its install made.
-    find "$DESTDIR/usr/share/fonts" \\( -name fonts.dir -o -name fonts.scale -o -name encodings.dir \\) -delete
+    [[ ! -d "$DESTDIR/usr/share/fonts" ]] || find "$DESTDIR/usr/share/fonts" \\( -name fonts.dir -o -name fonts.scale -o -name encodings.dir \\) -delete
     install -Dm644 'AUTHORS' "$DESTDIR/usr/share/licenses/xhost/AUTHORS"
     install -Dm644 'COPYING' "$DESTDIR/usr/share/licenses/xhost/COPYING"
     find "$DESTDIR" -name '*.la' -delete

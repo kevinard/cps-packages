@@ -14,7 +14,7 @@ build architecture="x86_64" epoch=1792682456 {
         package "system/util-linux"
         package "devel/groff"
     }
-    version "2.7.2-2" upstream-version="2.7.2"
+    version "2.7.2-3" upstream-version="2.7.2"
     // Its tests serve and connect on loopback.
     sandbox {
         allow "socket:inet" "socket:inet6"
@@ -44,7 +44,6 @@ build architecture="x86_64" epoch=1792682456 {
     autoconf
     # The book disables LDAP_DEBUG, but test065-proxyauthz requires its
     # CACHING BIND log messages. Retain upstream logging so every test can run.
-    # The failed book-configured attempt is preserved for comparison.
     ./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --libexecdir=/usr/lib --disable-static --with-tls=openssl --with-cyrus-sasl --without-systemd --enable-dynamic --enable-crypt --enable-spasswd --enable-slapd --enable-modules --enable-rlookups --enable-backends=mod --disable-sql --disable-wt --enable-overlays=mod
     make depend
     make

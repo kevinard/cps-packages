@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/smproxy" publisher="canopa" summary="Xorg smproxy application/font collection member" license="LicenseRef-smproxy-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7app.html#xorg7-app" {
+package "apps/smproxy" publisher="canopa" summary="Session manager proxy for X clients without session support" license="LicenseRef-smproxy-Notices" homepage="https://gitlab.freedesktop.org/xorg/app/smproxy" {
     require "system/glibc"
     collect "usr/**"
 }

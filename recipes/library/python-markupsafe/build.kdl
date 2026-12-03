@@ -1,13 +1,13 @@
 schema-version 1 kind="build-recipe"
-// Converted from Canopa LFS 13.1-systemd; redirected archives use the
-// byte-verified LFS source mirror. Security updates are recorded in the migration guide.
+// Converted from Canopa LFS 13.1-systemd. Security updates are recorded in
+// the migration guide.
 build architecture="x86_64" epoch=1790980979 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/python"
         package "library/python-setuptools"
     }
-    version "3.0.4-3" upstream-version="3.0.4"
+    version "3.0.4-4" upstream-version="3.0.4"
     manifest "package.kdl" sha256="b6907d08ce43f0a16a253ba8870fdb1eec58276fc43c0185d6e69285f27f874c"
     source "markupsafe-3.0.4.tar.gz" size=153777 sha256="2e9ad7dd851bf45fab9f75cbff4cb493fee9979e8d8c7c9c3ee119022518edd6" {
         url "https://files.pythonhosted.org/packages/38/9b/e422a865e1d5d57d0e509b4e0bf1c1a70a7f6382c29a5aa428df994c8bc8/markupsafe-3.0.4.tar.gz"

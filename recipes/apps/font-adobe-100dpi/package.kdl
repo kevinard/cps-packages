@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/font-adobe-100dpi" publisher="canopa" summary="Xorg font-adobe-100dpi application/font collection member" license="LicenseRef-font-adobe-100dpi-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7legacy.html#xorg7-legacy" {
+package "apps/font-adobe-100dpi" publisher="canopa" summary="Adobe 100 dpi bitmap fonts for X" license="LicenseRef-font-adobe-100dpi-Notices" homepage="https://gitlab.freedesktop.org/xorg/font/adobe-100dpi" {
     require "apps/mkfontscale"
     require "system/font-cache-config"
     collect "usr/**"

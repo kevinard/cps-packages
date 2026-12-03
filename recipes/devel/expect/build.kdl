@@ -1,17 +1,17 @@
 schema-version 1 kind="build-recipe"
-// Converted from Canopa LFS 13.1-systemd; redirected archives use the
-// byte-verified LFS source mirror. Security updates are recorded in the migration guide.
+// Converted from Canopa LFS 13.1-systemd. Security updates are recorded in
+// the migration guide.
 build architecture="x86_64" epoch=1517752543 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/base"
         package "devel/tcl"
     }
-    version "5.45.4-6" upstream-version="5.45.4"
+    version "5.45.4-7" upstream-version="5.45.4"
     manifest "library-expect.kdl" sha256="067da35506fadb1d77255422da777fca0927ad4bbd65d46361df59d07277694c"
     manifest "package.kdl" sha256="88d1a7e651fe2631b379948cc60e5b31531272283a85c005ccd2c9971682bc96"
     source "expect5.45.4.tar.gz" size=632363 sha256="49a7da83b0bdd9f46d04a04deec19c7767bb9a323e40c4781f89caf760b92c34" {
-        url "https://ftp.osuosl.org/pub/lfs/lfs-packages/13.1/expect5.45.4.tar.gz"
+        url "https://downloads.sourceforge.net/project/expect/Expect/5.45.4/expect5.45.4.tar.gz"
     }
     source "0001-expect-5-45-4-gcc15-1.patch" size=12343 sha256="7bd33d08e1b87aeb1f2f76a86d680d4a120bf8619f1bdee0af19ccab8ee320e8"
     script """

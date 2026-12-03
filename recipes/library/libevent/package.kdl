@@ -1,6 +1,5 @@
 schema-version 1 kind="package-manifest"
 package "library/libevent" publisher="canopa" summary="Asynchronous event, buffer, HTTP and DNS libraries (library)" license="BSD-3-Clause AND ISC AND MIT" homepage="https://libevent.org/" {
-    require "library/python"
     collect "usr/include/**"
     collect "usr/lib/**"
     collect "usr/share/**"

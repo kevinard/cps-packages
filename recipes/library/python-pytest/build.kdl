@@ -15,7 +15,7 @@ build architecture="x86_64" epoch=1793136164 {
         package "library/python-setuptools-scm"
         package "library/python-xmlschema"
     }
-    version "9.2.0-1" upstream-version="9.2.0"
+    version "9.2.0-2" upstream-version="9.2.0"
     manifest "package.kdl" sha256="a77aefbd570bbc4a75f2405591c8a1caff9b8f511f16ac4dfb8e4b3bc5802a3e"
     source "pytest-9.2.0.tar.gz" size=1797555 sha256="97c4f3b1f3c7414aa36465e09b8220f1d03627993bd51b1282e193753c80557b" {
         url "https://files.pythonhosted.org/packages/source/p/pytest/pytest-9.2.0.tar.gz"
@@ -23,7 +23,6 @@ build architecture="x86_64" epoch=1793136164 {
     source "0001-pytest-optional-test-deps.patch" size=2965 sha256="a7382f9a5d4eb230cd4b1a9afc66a7795c09630c9af286b06825b3a0fb46bfb8"
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     run_test() { "$@"; }
@@ -51,8 +50,7 @@ build architecture="x86_64" epoch=1793136164 {
     mkdir -p "$build/test-home"
     run_test "$build/testenv/bin/python3" -m pip install --no-index --no-deps --no-compile --ignore-installed dist/*.whl
     run_test "$build/testenv/bin/python3" -c 'import multiprocessing; lock=multiprocessing.Lock(); assert lock.acquire(timeout=1); lock.release(); print("Unprivileged POSIX semaphore creation passed.")'
-    run_test env HOME="$build/test-home" TZ=UTC PATH="$build/testenv/bin:/usr/bin:/usr/sbin" VIRTUAL_ENV="$build/testenv" "$build/testenv/bin/python3" -m pytest --junitxml="$build/pytest-junit.xml"
-    install -m644 "$build/pytest-junit.xml" "/build/evidence/pytest-junit.xml"
+    run_test env HOME="$build/test-home" TZ=UTC PATH="$build/testenv/bin:/usr/bin:/usr/sbin" VIRTUAL_ENV="$build/testenv" "$build/testenv/bin/python3" -m pytest
 
     # Canopa has a merged /usr: sbin directories merge into usr/bin.
     for directory in bin sbin usr/sbin; do

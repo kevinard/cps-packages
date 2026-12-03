@@ -1,4 +1,6 @@
 schema-version 1 kind="package-manifest"
-package "library/python-dbus" publisher="canopa" summary="dbus-python from BLFS 13.1-systemd" license="NOASSERTION" homepage="https://www.linuxfromscratch.org/blfs/" {
+package "library/python-dbus" publisher="canopa" summary="Python bindings for D-Bus" license="MIT AND (GPL-2.0-or-later OR AFL-2.1)" homepage="https://gitlab.freedesktop.org/dbus/dbus-python" {
+    require "library/python"
+    require "devel/python"
     collect "usr/**"
 }

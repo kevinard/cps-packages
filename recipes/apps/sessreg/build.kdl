@@ -12,8 +12,8 @@ build architecture="x86_64" epoch=1747587160 {
         package "devel/xorg-build-config"
         package "devel/xorgproto"
     }
-    version "1.1.4-1" upstream-version="1.1.4"
-    manifest "package.kdl" sha256="e9bb7363a221aada25ad11b2a9ba5a9e17d122044e0bee7d35f03dc49676e706"
+    version "1.1.4-3" upstream-version="1.1.4"
+    manifest "package.kdl" sha256="720efc119c575db8b3a72ba5f0b48554d7ec36da61612c0ae77c1a2862758271"
     source "sessreg-1.1.4.tar.xz" size=136868 sha256="4e85b52f4f65a93449753bfb00ceb5d77f3317e24d07dc23147f2f116c785350" {
         url "https://xorg.freedesktop.org/archive/individual/app/sessreg-1.1.4.tar.xz"
     }
@@ -36,7 +36,7 @@ build architecture="x86_64" epoch=1747587160 {
     # Keep package-generated indexes outside static payload ownership for the CPS aggregate trigger.
     # The xorg-font-indexes trigger of apps/mkfontscale generates the font
     # indexes, so the package does not ship the ones its install made.
-    find "$DESTDIR/usr/share/fonts" \\( -name fonts.dir -o -name fonts.scale -o -name encodings.dir \\) -delete
+    [[ ! -d "$DESTDIR/usr/share/fonts" ]] || find "$DESTDIR/usr/share/fonts" \\( -name fonts.dir -o -name fonts.scale -o -name encodings.dir \\) -delete
     install -Dm644 'COPYING' "$DESTDIR/usr/share/licenses/sessreg/COPYING"
     install -Dm644 'AUTHORS' "$DESTDIR/usr/share/licenses/sessreg/AUTHORS"
     find "$DESTDIR" -name '*.la' -delete

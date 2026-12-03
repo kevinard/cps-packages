@@ -16,8 +16,8 @@ build architecture="x86_64" epoch=1747609709 {
         package "devel/xorg-build-config"
         package "devel/xorgproto"
     }
-    version "1.0.9-1" upstream-version="1.0.9"
-    manifest "package.kdl" sha256="92bae40ca0ec21b3367ce0f7ba10128580ddfb4db06f87e2f7e6f6d071d43807"
+    version "1.0.9-2" upstream-version="1.0.9"
+    manifest "package.kdl" sha256="65cc91d49aac257d959cb6e0e64ac389fbacf53b15461d5fe85defe7be781959"
     source "xcursorgen-1.0.9.tar.xz" size=126956 sha256="0cc9e156ac84ca16ea902710af35e0faffa51d13797071e3b4b6cc7cbd493bbc" {
         url "https://xorg.freedesktop.org/archive/individual/app/xcursorgen-1.0.9.tar.xz"
     }
@@ -40,7 +40,7 @@ build architecture="x86_64" epoch=1747609709 {
     # Keep package-generated indexes outside static payload ownership for the CPS aggregate trigger.
     # The xorg-font-indexes trigger of apps/mkfontscale generates the font
     # indexes, so the package does not ship the ones its install made.
-    find "$DESTDIR/usr/share/fonts" \\( -name fonts.dir -o -name fonts.scale -o -name encodings.dir \\) -delete
+    [[ ! -d "$DESTDIR/usr/share/fonts" ]] || find "$DESTDIR/usr/share/fonts" \\( -name fonts.dir -o -name fonts.scale -o -name encodings.dir \\) -delete
     install -Dm644 'AUTHORS' "$DESTDIR/usr/share/licenses/xcursorgen/AUTHORS"
     install -Dm644 'COPYING' "$DESTDIR/usr/share/licenses/xcursorgen/COPYING"
     find "$DESTDIR" -name '*.la' -delete

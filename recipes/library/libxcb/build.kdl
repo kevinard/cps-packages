@@ -1,5 +1,5 @@
 schema-version 1 kind="build-recipe"
-// Imported from canopa-linux system/libxcb 1.17.0-1 (BLFS 13.1-systemd,
+// Curated from canopa-linux system/libxcb 1.17.0-1 (BLFS 13.1-systemd,
 // batch xorg-foundation). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/libxcb.html#libxcb
@@ -23,7 +23,6 @@ build architecture="x86_64" epoch=1713193783 {
     }
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     run_test() { "$@"; }
@@ -36,17 +35,8 @@ build architecture="x86_64" epoch=1713193783 {
     cd "$build"
     ./configure $XORG_CONFIG --without-doxygen --docdir='${datadir}'/doc/libxcb-1.17.0
     LC_ALL=en_US.UTF-8 make
-    status=0
-    run_test make check || status=$?
-    printf '%s\\n' "$status" > "/build/evidence/upstream-exit-status.txt"
-    find . -type f \\( -name test-suite.log -o -name '*.trs' -o -name 'CheckLog*' -o -name '*.log' \\) -print0 | tar --null -T - -cJf "/build/evidence/automake-full-logs.tar.xz"
-    test "$status" -eq 0
-    test -x tests/check_all
-    grep -Eq "^# TOTAL: +1$" "/build/evidence/tests.log"
+    run_test make check
     make DESTDIR="$DESTDIR" install
-    # TODO(import): changes accounts or ownership on the build host; CPS builds
-    # run unprivileged, and manifests name owners (docs/accounts.md).
-    chown -R root:root "$DESTDIR$XORG_PREFIX/share/doc/libxcb-1.17.0"
     cd "$build"
     for license in LICENSE LICENSE.* LICENSE-* LICENCE LICENCE.* COPYING COPYING.* COPYING-* Copyright COPYRIGHT COPYRIGHT.* NOTICE NOTICE.*; do
      [[ -f "$license" ]] || continue

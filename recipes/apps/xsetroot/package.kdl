@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/xsetroot" publisher="canopa" summary="Xorg xsetroot application/font collection member" license="LicenseRef-xsetroot-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7app.html#xorg7-app" {
+package "apps/xsetroot" publisher="canopa" summary="Set the X root window parameters" license="LicenseRef-xsetroot-Notices" homepage="https://gitlab.freedesktop.org/xorg/app/xsetroot" {
     require "system/glibc"
     collect "usr/**"
 }

@@ -10,6 +10,7 @@ build architecture="x86_64" epoch=1790655833 {
         package "system/util-linux"
         package "library/libgcrypt"
         package "apps/libgcrypt-tools"
+        package "apps/libgpg-error-tools"
         package "library/gnutls"
         package "apps/gnutls"
     }
@@ -32,7 +33,7 @@ build architecture="x86_64" epoch=1790655833 {
     tar -xf /sources/ntfs-3g_ntfsprogs-2026.9.28.tgz -C "$build" --strip-components=1
     cd "$build"
     # --enable-crypto (ntfsdecrypt) needs GnuTLS as well as libgcrypt.
-    ./configure --prefix=/usr --disable-static --enable-crypto --with-fuse=internal --docdir=/usr/share/doc/ntfs-3g-2026.9.28
+    ./configure --prefix=/usr --disable-static --enable-crypto --with-fuse=internal --disable-ldconfig --docdir=/usr/share/doc/ntfs-3g-2026.9.28
     make
     make DESTDIR="$DESTDIR" install
     # Normalize the upstream root directories into the merged-/usr layout.

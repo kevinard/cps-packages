@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/xrdb" publisher="canopa" summary="Xorg xrdb application/font collection member" license="LicenseRef-xrdb-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7app.html#xorg7-app" {
+package "apps/xrdb" publisher="canopa" summary="X resource database utility" license="LicenseRef-xrdb-Notices" homepage="https://gitlab.freedesktop.org/xorg/app/xrdb" {
     require "system/glibc"
     collect "usr/**"
 }

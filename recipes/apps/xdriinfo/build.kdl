@@ -15,8 +15,8 @@ build architecture="x86_64" epoch=1753572996 {
         package "devel/xorg-build-config"
         package "devel/xorgproto"
     }
-    version "1.0.8-1" upstream-version="1.0.8"
-    manifest "package.kdl" sha256="9038d919a16803df8608c0ae035c9211de626ed93cb4bfce1d568955db2cb7db"
+    version "1.0.8-2" upstream-version="1.0.8"
+    manifest "package.kdl" sha256="bb3ba630bd78c226eba274dad50a6516d1eaabcd29ed7bc4ab318192c690fa5a"
     source "xdriinfo-1.0.8.tar.xz" size=123872 sha256="00463056435b82261c227ad0de1873fd4536101607fbc57540e28e4a0a9b71f7" {
         url "https://xorg.freedesktop.org/archive/individual/app/xdriinfo-1.0.8.tar.xz"
     }
@@ -39,7 +39,7 @@ build architecture="x86_64" epoch=1753572996 {
     # Keep package-generated indexes outside static payload ownership for the CPS aggregate trigger.
     # The xorg-font-indexes trigger of apps/mkfontscale generates the font
     # indexes, so the package does not ship the ones its install made.
-    find "$DESTDIR/usr/share/fonts" \\( -name fonts.dir -o -name fonts.scale -o -name encodings.dir \\) -delete
+    [[ ! -d "$DESTDIR/usr/share/fonts" ]] || find "$DESTDIR/usr/share/fonts" \\( -name fonts.dir -o -name fonts.scale -o -name encodings.dir \\) -delete
     install -Dm644 'AUTHORS' "$DESTDIR/usr/share/licenses/xdriinfo/AUTHORS"
     install -Dm644 'COPYING' "$DESTDIR/usr/share/licenses/xdriinfo/COPYING"
     find "$DESTDIR" -name '*.la' -delete

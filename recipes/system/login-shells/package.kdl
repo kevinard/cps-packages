@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "system/login-shells" publisher="canopa" summary="Book login-shell registrations for the composed shell profile" license="MIT" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/dash.html" {
+package "system/login-shells" publisher="canopa" summary="/etc/shells, the list of valid login shells" license="MIT" homepage="https://github.com/kevinard/cps-packages" {
     require "system/bash"
     require "apps/dash"
     require "apps/tcsh"

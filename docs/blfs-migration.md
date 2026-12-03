@@ -11,14 +11,16 @@ inventory is identified by its digest,
 `b23ad8d9d2167ffe05a17c114351098d826a38ac69b69a237b9c56a15898d048`
 (`blfs/13.1-systemd.tsv`).
 
-**None of these recipes has been built in this tree.** They have passed the
-offline checks only: every manifest and source pin was checked against the
-local source cache, `cps recipe order` finds a build order for the whole
-tree, `tools/lint.sh` passes, every script parses with `bash -n`, and every
-patch applies without fuzz. The
-first build run is where they get validated, as the LFS import was. Build
-them from the first BLFS batch up, fix what fails, and replace the header
-comment `Not built in this tree yet` once a recipe has built reproducibly.
+When they were imported, none of these recipes had been built in this
+tree. They had passed the offline checks only: every manifest and source
+pin was checked against the local source cache, `cps recipe order` finds a
+build order for the whole tree, `tools/lint.sh` passes, every script parses
+with `bash -n`, and every patch applies to its archive without fuzz. Build
+runs (`tools/build.sh --stage self`) validate them, as they did the LFS
+import, and most are now built and published. The header comment
+`Not built in this tree yet` marks a draft; replace it once a recipe has
+built reproducibly. Editing the header changes the recipe, so a published
+version needs a revision bump.
 
 [The inventory](blfs-packages.tsv) maps every canopa-linux package to its
 recipe, the packages the recipe produces, and its version here.
@@ -77,6 +79,8 @@ copies the test environments canopa-linux generated; replace them as
   newest member time of the main archive.
 
 Every checked-in patch was dry-run against its archive with `--fuzz=0`.
+Applied in order, gpm's second patch needs fuzz on top of its first, as in
+the book.
 canopa-linux applied three with fuzz: the GLib, NSS, and GPT fdisk patches
 were rebased onto the released sources after the import, and their headers
 say so. Rerunning the importer would bring back the originals.
@@ -177,36 +181,38 @@ than the four hours `tools/bootstrap-worker.kdl` grants; set
 ## What needs work before or during the first build
 
 The importer marks every command it could not translate with a
-`TODO(import)` comment line above it. 36 recipes still have one. The
-seven that the bootstrap stages build were resolved for the first run; each
-now says so in its header ("Curated from canopa-linux"):
+`TODO(import)` comment line above it. One recipe still has one:
 
-- **Inputs that existed only in the VM** (`/canopa/inputs`, `/canopa/bootstrap`):
-  license-notice installers, a Rust bootstrap configuration, private test
-  frameworks, Xvfb test drivers, and build helpers. `apps/glib-networking`,
-  `apps/gsettings-desktop-schemas`, `apps/mkfontscale`,
-  `apps/wayfire-plugins-extra`, `apps/xwayland`, `devel/cargo-c`,
-  `devel/cbindgen`, `devel/docbook-xml`, `devel/docbook-xsl`,
-  `devel/rust-bindgen`, `library/at-spi2-core`, `library/boost`,
-  `library/glibmm`, `library/graphene`, `library/libei`, `library/libepoxy`,
-  `library/libjxl`, `library/libva`, `library/libwacom`, `library/libxkbcommon`,
-  `library/mesa`, `library/python-cairo`, `library/python-dbus`,
-  `library/python-gobject`, `library/python-meson-python`,
-  `library/python-pyparsing`, `library/upower`, `library/wayfire`,
-  `system/font-cache-config`.
-- **Bootstrap installs into the build root**, which is read-only here
-  (`cp -a "$DESTDIR"/. /`): `library/glib` (GLib and GObject Introspection
-  build each other), `library/at-spi2-core`, `library/python-cython`, `library/python-dbus`,
-  `library/python-meson-python`, `library/python-yaml`.
-- **Other writes to the build root's `/etc`, `/usr`, or `/var`:**
-  `system/stunnel`.
-- **Accounts and ownership changed on the build host** (`useradd`,
-  `chown`): `apps/xauth`, `devel/cargo-c`, `devel/cbindgen`,
-  `devel/rust-bindgen`, `library/libjxl`, `library/libva`, `library/libxcb`,
-  `library/mesa`, `system/stunnel`.
-  The manifests already name the owners; the build needs none of these.
-- **Another package's build tree:** `library/libjxl` (the pyparsing test
-  environment) and `library/spirv-llvm-translator` (LLVM's test tools).
+- `library/wayfire` takes doctest, yyjson, and wlroots from a VM fixture
+  and checks its source with a VM-only script. `library/yyjson` and
+  `library/wlroots` now have recipes; doctest does not.
+
+The others are curated ("Curated from canopa-linux" in the header):
+
+- VM-only helpers (license-notice installers, pytest observers, evidence
+  and test-source guards, build helpers) are replaced by their plain
+  commands. Recipes that sourced a helper now pin their source tarball.
+- `library/glib` installs the minimal GLib and GObject Introspection of the
+  book's bootstrap into a private prefix under `/build`, not the read-only
+  root, and packages only the final GLib with introspection. Its
+  `NOTES.md` explains the steps.
+- Build toolchains do not run triggers, so `apps/xdg-user-dirs`,
+  `library/polkit`, and `system/shared-mime-info` point
+  `XML_CATALOG_FILES` at the DocBook catalog fragments themselves, and
+  `apps/glib-networking` compiles the installed GSettings schemas into a
+  private directory for its tests.
+- Tests of an installed payload put `$DESTDIR` first on `PYTHONPATH`,
+  `PATH`, or `GSETTINGS_SCHEMA_DIR` rather than copying it into the root.
+- `chown`, `useradd`, and writes under `/var` are gone: manifests name
+  owners, and `sysusers.d` and `tmpfiles.d` create accounts and state.
+- The tree has no Xvfb, xts, or piglit, so the suites that need an X server
+  skip; `library/libxkbcommon` excludes its X11 suite, which errors instead.
+  `library/spirv-llvm-translator` runs no lit suite, as in the book:
+  `devel/llvm` does not ship LLVM's private test tools.
+- The sandbox's `/sys` is an empty directory, not sysfs, so
+  `library/umockdev` drops the two tests that need the real one.
+- `apps/wayfire-plugins-extra` builds without canopa-linux's
+  `glib-main-loop-borrowed-reference.patch`, which existed only in the VM.
 
 Five packages were still in progress in canopa-linux and have no published
 build to take library dependencies from: `library/python-typogrify`,

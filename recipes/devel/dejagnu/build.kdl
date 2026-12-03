@@ -1,16 +1,16 @@
 schema-version 1 kind="build-recipe"
-// Converted from Canopa LFS 13.1-systemd; redirected archives use the
-// byte-verified LFS source mirror. Security updates are recorded in the migration guide.
+// Converted from Canopa LFS 13.1-systemd. Security updates are recorded in
+// the migration guide.
 build architecture="x86_64" epoch=1623898533 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/base"
         package "devel/expect"
     }
-    version "1.6.3-2" upstream-version="1.6.3"
+    version "1.6.3-3" upstream-version="1.6.3"
     manifest "package.kdl" sha256="61d9a03df61eaa62d052d1632cdbc3abdea902da8d6349c95181f350eeca0fa9"
     source "dejagnu-1.6.3.tar.gz" size=622059 sha256="87daefacd7958b4a69f88c6856dbd1634261963c414079d0c371f589cd66a2e3" {
-        url "https://ftp.osuosl.org/pub/lfs/lfs-packages/13.1/dejagnu-1.6.3.tar.gz"
+        url "https://ftp.gnu.org/gnu/dejagnu/dejagnu-1.6.3.tar.gz"
     }
     script """
     export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"

@@ -1,5 +1,5 @@
 schema-version 1 kind="build-recipe"
-// Imported from canopa-linux system/gsettings-desktop-schemas 50.1-1 (BLFS 13.1-systemd,
+// Curated from canopa-linux system/gsettings-desktop-schemas 50.1-1 (BLFS 13.1-systemd,
 // batch wayfire-plugins-extra). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/gnome/gsettings-desktop-schemas.html#gsettings-desktop-schemas
@@ -11,24 +11,27 @@ build architecture="x86_64" epoch=1785542400 {
         package "apps/glib"
         package "library/pkgconf"
     }
-    version "50.1-1" upstream-version="50.1"
-    manifest "package.kdl" sha256="40155ebeb619bb26f70a2b483ef5d1f012ebb4a1a4d97099f8a8a088bdcf3437"
+    version "50.1-2" upstream-version="50.1"
+    manifest "package.kdl" sha256="07859e9b2996574c255bef40828ce38514a9404874990be8e93b99775a04dc1c"
+    source "gsettings-desktop-schemas-50.1.tar.xz" size=896852 sha256="0a2aa25082672585d16fcdab61c7b0e33f035fb87476505c794f29565afa485b" {
+        url "https://download.gnome.org/sources/gsettings-desktop-schemas/50/gsettings-desktop-schemas-50.1.tar.xz"
+    }
     script """
     set -o pipefail
-    # BLFS 13.1-systemd GSettings desktop schemas with GLib introspection.
-    # TODO(import): needs an input that existed only in the canopa-linux VM
-    source /canopa/inputs/wayfire-plugins-build-common.sh
-    begin_release system/gsettings-desktop-schemas gsettings-desktop-schemas-50.1.tar.xz \\
-        0a2aa25082672585d16fcdab61c7b0e33f035fb87476505c794f29565afa485b "${BASH_SOURCE[0]}"
+    run_test() { "$@"; }
+    # Instructions: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/gnome/gsettings-desktop-schemas.html#gsettings-desktop-schemas
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    build=/build/gsettings-desktop-schemas
+    mkdir -p "$build"
+    tar -xf /sources/gsettings-desktop-schemas-50.1.tar.xz -C "$build" --strip-components=1
+    cd "$build"
     sed -i -r 's:"(/system):"/org/gnome\\1:g' schemas/*.in
-    prepare_builder_tree
-    build_meson -Dintrospection=true
-    require_no_meson_suite 'This package does not come with a test suite.'
-    stage_meson
+    meson setup build --prefix=/usr --buildtype=release -Dintrospection=true
+    ninja -C build -j "$CPS_BUILD_JOBS"
+    # This package does not come with a test suite.
+    DESTDIR="$DESTDIR" ninja -C build install
     glib-compile-schemas --strict --dry-run "$DESTDIR/usr/share/glib-2.0/schemas"
-    verify_source source-after.json --book-gsettings-transform
-    finish_release COPYING
-    glib-compile-schemas --strict /usr/share/glib-2.0/schemas
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/gsettings-desktop-schemas/COPYING"
 
     # Canopa has a merged /usr: sbin directories merge into usr/bin.
     for directory in bin sbin usr/sbin; do

@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/font-daewoo-misc" publisher="canopa" summary="Xorg font-daewoo-misc application/font collection member" license="LicenseRef-font-daewoo-misc-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7legacy.html#xorg7-legacy" {
+package "apps/font-daewoo-misc" publisher="canopa" summary="Daewoo Korean bitmap fonts for X" license="LicenseRef-font-daewoo-misc-Notices" homepage="https://gitlab.freedesktop.org/xorg/font/daewoo-misc" {
     require "apps/mkfontscale"
     require "system/font-cache-config"
     collect "usr/**"

@@ -7,20 +7,14 @@ build architecture="x86_64" epoch=1639131919 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/minimal"
-        package "library/fontconfig"
-        package "apps/fontconfig"
-        package "library/freetype"
-        package "library/harfbuzz"
-        package "apps/harfbuzz"
     }
-    version "0.303.1-1" upstream-version="0.303.1"
-    manifest "package.kdl" sha256="19c94a54f2635ac3c0950c1f6e3e82f016fe6ac8f4ab79f9364135759bb8abf7"
+    version "0.303.1-2" upstream-version="0.303.1"
+    manifest "package.kdl" sha256="0f120a1f7ba31d0c829c17c3a852c26a2d7b4595ee645935153560eefd95d552"
     source "cantarell-fonts-0.303.1.tar.xz" size=338316 sha256="f9463a0659c63e57e381fdd753cf1929225395c5b49135989424761830530411" {
         url "https://download.gnome.org/sources/cantarell-fonts/0.303/cantarell-fonts-0.303.1.tar.xz"
     }
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
     cd /sources
     build=/build/cantarell-fonts
@@ -32,9 +26,6 @@ build architecture="x86_64" epoch=1639131919 {
     for notice in LICENSE COPYING AUTHORS README README.md;do
      [[ ! -f "$notice" ]] || install -Dm644 "$notice" "$DESTDIR/usr/share/licenses/cantarell-fonts/$notice"
     done
-    printf '%s
-    ' 'Font release data, installed according to the BLFS TTF/OTF guidance. No upstream executable suite or program pass claimed. Original font binaries, every supplied variation and license notices are retained; installed Fontconfig/FreeType/HarfBuzz checks are mandatory.' > "/build/evidence/test-note.txt"
-    fc-cache -v /usr/share/fonts/cantarell
 
     # Canopa has a merged /usr: sbin directories merge into usr/bin.
     for directory in bin sbin usr/sbin; do

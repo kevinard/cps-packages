@@ -14,8 +14,8 @@ build architecture="x86_64" epoch=1769364684 {
         package "devel/xorg-build-config"
         package "devel/xorgproto"
     }
-    version "1.0.7-1" upstream-version="1.0.7"
-    manifest "package.kdl" sha256="5e7e77713d5a7b78f453495c65da9f1b63fef505c7b6f7b9bc60df143bec30e5"
+    version "1.0.7-2" upstream-version="1.0.7"
+    manifest "package.kdl" sha256="0fd005957c6f89cf4cb69b0a8aad1b16df19327195adbbef0ef975f4e6442389"
     source "xkill-1.0.7.tar.xz" size=127388 sha256="5ff264bc4eebc0459255a92036dc8dc84b6d48caef8509f88a783beaadea750b" {
         url "https://xorg.freedesktop.org/archive/individual/app/xkill-1.0.7.tar.xz"
     }
@@ -38,7 +38,7 @@ build architecture="x86_64" epoch=1769364684 {
     # Keep package-generated indexes outside static payload ownership for the CPS aggregate trigger.
     # The xorg-font-indexes trigger of apps/mkfontscale generates the font
     # indexes, so the package does not ship the ones its install made.
-    find "$DESTDIR/usr/share/fonts" \\( -name fonts.dir -o -name fonts.scale -o -name encodings.dir \\) -delete
+    [[ ! -d "$DESTDIR/usr/share/fonts" ]] || find "$DESTDIR/usr/share/fonts" \\( -name fonts.dir -o -name fonts.scale -o -name encodings.dir \\) -delete
     install -Dm644 'COPYING' "$DESTDIR/usr/share/licenses/xkill/COPYING"
     find "$DESTDIR" -name '*.la' -delete
     rm -f "$DESTDIR/usr/share/info/dir"

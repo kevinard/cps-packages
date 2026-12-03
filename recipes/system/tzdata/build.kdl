@@ -1,12 +1,12 @@
 schema-version 1 kind="build-recipe"
-// Converted from Canopa LFS 13.1-systemd; redirected archives use the
-// byte-verified LFS source mirror. Security updates are recorded in the migration guide.
+// Converted from Canopa LFS 13.1-systemd. Security updates are recorded in
+// the migration guide.
 build architecture="x86_64" epoch=1793168289 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/base"
     }
-    version "2026f-2" upstream-version="2026f"
+    version "2026f-4" upstream-version="2026f"
     manifest "package.kdl" sha256="93f302929453f8fefa39a8b606eeac0a190c79ac656180d3cec1850eb0513f0a"
     source "tzdata2026f.tar.gz" size=483310 sha256="01b4a91cec5167ed48c11e8ab78f2048cead78ce94b0cafcad0ae8c5a3044d3d" {
         url "https://data.iana.org/time-zones/releases/tzdata2026f.tar.gz"
@@ -24,15 +24,18 @@ build architecture="x86_64" epoch=1793168289 {
     ZONEINFO="$DESTDIR/usr/share/zoneinfo"
     mkdir -pv $ZONEINFO/{posix,right}
     
+    # Fat zone files list every transition through 2037; slim ones, zic's
+    # default, leave out what the POSIX TZ footer implies, and some readers,
+    # such as python-dateutil, ignore that footer.
     for tz in etcetera southamerica northamerica europe africa antarctica  \\
               asia australasia backward; do
-        zic -L /dev/null   -d $ZONEINFO       ${tz}
-        zic -L /dev/null   -d $ZONEINFO/posix ${tz}
-        zic -L leapseconds -d $ZONEINFO/right ${tz}
+        zic -b fat -L /dev/null   -d $ZONEINFO       ${tz}
+        zic -b fat -L /dev/null   -d $ZONEINFO/posix ${tz}
+        zic -b fat -L leapseconds -d $ZONEINFO/right ${tz}
     done
     
     cp -v zone.tab zone1970.tab iso3166.tab $ZONEINFO
-    zic -d $ZONEINFO -p America/New_York
+    zic -b fat -d $ZONEINFO -p America/New_York
     unset ZONEINFO tz
     
     # LFS removes libtool archives and the generated shared Info index.

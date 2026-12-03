@@ -15,6 +15,7 @@ build architecture="x86_64" epoch=1789618942 {
         package "library/mtdev"
         package "apps/mtdev"
         package "library/pkgconf"
+        package "library/python-pytest"
         package "library/python-yaml"
         package "library/systemd"
         package "system/systemd"
@@ -22,15 +23,14 @@ build architecture="x86_64" epoch=1789618942 {
         package "devel/xorg-build-config"
         package "devel/xorgproto"
     }
-    version "1.32.0-1" upstream-version="1.32.0"
-    manifest "package.kdl" sha256="e5d36f15cc3a9e7cda3acacb0da0d944b342e7bed37a334cadf3b8064f53518c"
-    manifest "apps-libinput-tools.kdl" sha256="fcaf5858e8a00d8950ee0788eb4692166298b02beac3870a7ebc401b644c6975"
+    version "1.32.0-2" upstream-version="1.32.0"
+    manifest "package.kdl" sha256="01f1d391cd45df888d1ddcf0a8cb61da15290e3e8281701c5a4bad997e261980"
+    manifest "apps-libinput-tools.kdl" sha256="3621bc844d94d8cbcc985db08a1b96e70b9e7583b82ab759cba6162e3d71dd7b"
     source "libinput-1.32.0.tar.gz" size=1193963 sha256="7dd6c1ca964c86eb6810ccd6639cda634e68bdca43bf3afec39e94e942fac8d4" {
         url "https://gitlab.freedesktop.org/libinput/libinput/-/archive/1.32.0/libinput-1.32.0.tar.gz"
     }
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     as_builder() { "$@"; }
@@ -49,20 +49,12 @@ build architecture="x86_64" epoch=1789618942 {
     cd build
     as_builder meson setup .. --prefix=/usr --buildtype=release -D debug-gui=false -D tests=true -D libwacom=false -D udev-dir=/usr/lib/udev
     as_builder ninja -j "$CPS_BUILD_JOBS"
-    meson introspect --tests > "/build/evidence/meson-declared-tests.json"
-    status=0
-    run_test ninja test || status=$?
-    for log in meson-logs/testlog.txt meson-logs/testlog.json;do
-     [[ ! -f "$log" ]] || cp "$log" "/build/evidence/"
-    done
-    printf '%s\\n' "$status" > "/build/evidence/upstream-exit-status.txt"
-    test "$status" -eq 0
-    # The original root-tagged suite runs after staging against installed quirks and live udev.
+    # The root suite needs installed quirks, udev, and a seat.
+    run_test meson test --no-rebuild --print-errorlogs --no-suite root
     DESTDIR="$DESTDIR" ninja install
     # The book installs generated HTML only when the optional documentation build is enabled.
     cd "$build"
     install -Dm644 'COPYING' "$DESTDIR/usr/share/licenses/libinput/COPYING"
-    install -Dm644 'doc/api/style/LICENSE' "$DESTDIR/usr/share/licenses/libinput/doc__api__style__LICENSE"
     find "$DESTDIR" -name '*.la' -delete
     rm -f "$DESTDIR/usr/share/info/dir"
     find "$DESTDIR" -type d -exec chmod 755 {} +

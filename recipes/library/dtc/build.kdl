@@ -7,6 +7,8 @@ build architecture="x86_64" epoch=1779936045 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/meson"
+        package "devel/bison"
+        package "devel/flex"
         package "library/libyaml"
         package "devel/python"
     }

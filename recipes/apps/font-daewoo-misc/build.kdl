@@ -15,8 +15,8 @@ build architecture="x86_64" epoch=1677543044 {
         package "devel/xorg-build-config"
         package "devel/xorgproto"
     }
-    version "1.0.4-1" upstream-version="1.0.4"
-    manifest "package.kdl" sha256="5e5434d1925da9769073ed10bbfd379673b63fe8c5b7e89f60bdff4efbcba55c"
+    version "1.0.4-2" upstream-version="1.0.4"
+    manifest "package.kdl" sha256="c9378de28f01b1f64c6158f4cfe6ca352a4dbf5fec58d1faca7242d697f68b79"
     source "font-daewoo-misc-1.0.4.tar.xz" size=493896 sha256="f63c8b3dc8f30098cb868b7db2c2c0c8b5b3fd2cefd044035697a43d4c7a4f31" {
         url "https://xorg.freedesktop.org/archive/individual/font/font-daewoo-misc-1.0.4.tar.xz"
     }
@@ -39,7 +39,7 @@ build architecture="x86_64" epoch=1677543044 {
     # Keep package-generated indexes outside static payload ownership for the CPS aggregate trigger.
     # The xorg-font-indexes trigger of apps/mkfontscale generates the font
     # indexes, so the package does not ship the ones its install made.
-    find "$DESTDIR/usr/share/fonts" \\( -name fonts.dir -o -name fonts.scale -o -name encodings.dir \\) -delete
+    [[ ! -d "$DESTDIR/usr/share/fonts" ]] || find "$DESTDIR/usr/share/fonts" \\( -name fonts.dir -o -name fonts.scale -o -name encodings.dir \\) -delete
     install -Dm644 'COPYING' "$DESTDIR/usr/share/licenses/font-daewoo-misc/COPYING"
     find "$DESTDIR" -name '*.la' -delete
     rm -f "$DESTDIR/usr/share/info/dir"

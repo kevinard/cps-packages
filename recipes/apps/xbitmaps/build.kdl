@@ -10,14 +10,13 @@ build architecture="x86_64" epoch=1777147028 {
         package "devel/util-macros"
         package "devel/xorg-build-config"
     }
-    version "1.1.4-1" upstream-version="1.1.4"
-    manifest "package.kdl" sha256="908eb534c2f14d19c4e59ba5e2197cd68f15f93df4d4943a9eb212699c657e36"
+    version "1.1.4-2" upstream-version="1.1.4"
+    manifest "package.kdl" sha256="47cad767f696bb93e080be927cae3c09e909be2d254ee60b06ad8a2cb53c54da"
     source "xbitmaps-1.1.4.tar.xz" size=114616 sha256="895722f136e21e728c52f2d99fd2dae95018b9ddad1bac1f29d61bcd6593721d" {
         url "https://xorg.freedesktop.org/archive/individual/data/xbitmaps-1.1.4.tar.xz"
     }
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     run_test() { "$@"; }
@@ -30,11 +29,7 @@ build architecture="x86_64" epoch=1777147028 {
     cd "$build"
     ./configure $XORG_CONFIG
     make
-    status=0
-    run_test make check || status=$?
-    printf '%s\\n' "$status" > "/build/evidence/upstream-exit-status.txt"
-    find . -type f \\( -name test-suite.log -o -name '*.trs' -o -name '*.log' \\) -print0 | tar --null -T - -cJf "/build/evidence/automake-full-logs.tar.xz"
-    test "$status" -eq 0
+    run_test make check
     make DESTDIR="$DESTDIR" install
     # Test note from canopa-linux: The unchanged upstream configured check target declares no executable suite. Installed APIs/data are accepted independently; no upstream executable pass claimed.
     cd "$build"

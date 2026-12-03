@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "devel/spirv-tools" publisher="canopa" summary="SPIR-V assembler, disassembler, optimizer and validator (tools)" license="LicenseRef-spirv-tools-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/spirv-tools.html#spirv-tools" {
+package "devel/spirv-tools" publisher="canopa" summary="SPIR-V assembler, disassembler, optimizer and validator (tools)" license="LicenseRef-spirv-tools-Notices" homepage="https://github.com/KhronosGroup/SPIRV-Tools" {
     require "system/glibc"
     require "apps/less"
     require "system/bash"

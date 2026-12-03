@@ -14,14 +14,13 @@ build architecture="x86_64" epoch=1730848516 {
         package "devel/xorg-build-config"
         package "devel/xorgproto"
     }
-    version "1.2.3-1" upstream-version="1.2.3"
+    version "1.2.3-2" upstream-version="1.2.3"
     manifest "package.kdl" sha256="6b2e50e06ba97637eb333300e3b01c0a8a9e65c07a2c27914567c34ce0c0763d"
     source "libXcursor-1.2.3.tar.xz" size=292764 sha256="fde9402dd4cfe79da71e2d96bb980afc5e6ff4f8a7d74c159e1966afb2b2c2c0" {
         url "https://xorg.freedesktop.org/archive/individual/lib/libXcursor-1.2.3.tar.xz"
     }
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     run_test() { "$@"; }
@@ -34,11 +33,7 @@ build architecture="x86_64" epoch=1730848516 {
     cd "$build"
     ./configure $XORG_CONFIG --docdir="$XORG_PREFIX/share/doc/libXcursor-1.2.3"
     make
-    status=0
-    run_test make check || status=$?
-    printf '%s\\n' "$status" > "/build/evidence/upstream-exit-status.txt"
-    find . -type f \\( -name test-suite.log -o -name '*.trs' -o -name '*.log' \\) -print0 | tar --null -T - -cJf "/build/evidence/automake-full-logs.tar.xz"
-    test "$status" -eq 0
+    run_test make check
     make DESTDIR="$DESTDIR" install
     # Test note from canopa-linux: The unchanged configured upstream check target completed; this release declares no executable suite.
     cd "$build"

@@ -12,7 +12,7 @@ build architecture="x86_64" epoch=1786133523 {
         package "library/python-pytest" bootstrap=#true
         package "library/python-setuptools"
     }
-    version "2.2.4-1" upstream-version="2.2.4"
+    version "2.2.4-2" upstream-version="2.2.4"
     manifest "package.kdl" sha256="075ffa53ec72d0a44949a5e56408b770666a3df549217aa201eb9496f634938d"
     source "vcs_versioning-2.2.4.tar.gz" size=145243 sha256="ed718fdee42170e128a8add6f23f53aa64dc7d9ab2de87d3083a691df881a809" {
         url "https://files.pythonhosted.org/packages/source/v/vcs_versioning/vcs_versioning-2.2.4.tar.gz"

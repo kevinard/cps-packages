@@ -1,5 +1,5 @@
 schema-version 1 kind="build-recipe"
-// Imported from canopa-linux system/docbook-xsl 1.79.2-1 (BLFS 13.1-systemd,
+// Curated from canopa-linux system/docbook-xsl 1.79.2-1 (BLFS 13.1-systemd,
 // batch documentation-glib). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/pst/docbook-xsl.html#docbook-xsl
@@ -13,7 +13,7 @@ build architecture="x86_64" epoch=1481323653 {
         package "library/libxslt"
         package "devel/libxslt-tools"
     }
-    version "1.79.2-1" upstream-version="1.79.2"
+    version "1.79.2-2" upstream-version="1.79.2"
     manifest "package.kdl" sha256="fc0085c889b1891aec1932f60b9c27475bd63b9e3dc9fc34f4a3310cbd2a1ca9"
     source "docbook-xsl-nons-1.79.2.tar.bz2" size=23400667 sha256="ee8b9eca0b7a8f89075832a2da7534bce8c5478fc8fc2676f512d5d87d832102" {
         url "https://github.com/docbook/xslt10-stylesheets/releases/download/release/1.79.2/docbook-xsl-nons-1.79.2.tar.bz2"
@@ -24,7 +24,6 @@ build architecture="x86_64" epoch=1481323653 {
     }
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     run_test() { "$@"; }
@@ -54,10 +53,7 @@ build architecture="x86_64" epoch=1481323653 {
     install -Dm644 COPYING "$DESTDIR/usr/share/licenses/docbook-xsl/COPYING"
     install -Dm644 doc/LICENSE "$DESTDIR/usr/share/licenses/docbook-xsl/LICENSE-doc"
     install -Dm644 extensions/LICENSE.txt "$DESTDIR/usr/share/licenses/docbook-xsl/LICENSE-extensions"
-    printf '%s\\n' 'BLFS states this distribution has no meaningful runnable suite with its selected dependencies; installed offline XML/XSLT checks follow.' > "/build/evidence/tests.log"
 
-    # TODO(import): needs an input that existed only in the canopa-linux VM
-    /usr/libexec/canopa/xml-catalog
 
     # Canopa has a merged /usr: sbin directories merge into usr/bin.
     for directory in bin sbin usr/sbin; do

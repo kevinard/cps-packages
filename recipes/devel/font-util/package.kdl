@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "devel/font-util" publisher="canopa" summary="Xorg font-util application/font collection member" license="LicenseRef-font-util-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7font.html#xorg7-font" {
+package "devel/font-util" publisher="canopa" summary="Xorg font-util application/font collection member" license="LicenseRef-font-util-Notices" homepage="https://gitlab.freedesktop.org/xorg/font/util" {
     require "system/glibc"
     collect "usr/**"
 }

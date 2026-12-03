@@ -9,7 +9,7 @@ build architecture="x86_64" epoch=1716644072 {
         package "build/base"
         package "devel/texinfo"
     }
-    version "2.8-1" upstream-version="2.8"
+    version "2.8-2" upstream-version="2.8"
     manifest "package.kdl" sha256="69fc855c66d116d8c36e3d532adc5caf47bd559b0802157d4fbccbf5da2d8c2f"
     manifest "apps-gsl.kdl" sha256="5fe14bff54605daa13c3ebbff2b76d0d49f6b75b532668fc79b621fdaee2831b"
     source "gsl-2.8.tar.gz" size=8997136 sha256="6a99eeed15632c6354895b1dd542ed5a855c0f15d9ad1326c6fe2b2c9e423190" {
@@ -17,7 +17,6 @@ build architecture="x86_64" epoch=1716644072 {
     }
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     run_test() { "$@"; }
@@ -32,7 +31,6 @@ build architecture="x86_64" epoch=1716644072 {
     make
     run_test make check
     make DESTDIR="$DESTDIR" install
-    printf '%s\\n' 'Optional HTML manual generation requires the later Sphinx documentation group.' > "/build/evidence/optional-features.txt"
     find "$DESTDIR" -name "*.la" -delete
     if [[ -f $DESTDIR/usr/share/info/dir ]]; then unlink "$DESTDIR/usr/share/info/dir"; fi
 

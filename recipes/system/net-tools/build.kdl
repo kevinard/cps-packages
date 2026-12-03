@@ -24,6 +24,8 @@ build architecture="x86_64" epoch=1609975361 {
     export BINDIR=/usr/bin SBINDIR=/usr/bin
     (set +o pipefail; yes "" | make config)
     sed -e /ROM/s/1/0/ -e /X25/s/1/0/ -e /ROSE/s/1/0/ -i config.h
+    # The install target does not wait for the programs it installs.
+    make
     make DESTDIR="$PWD/install" install
     rm install/usr/bin/{nis,yp}domainname
     rm install/usr/bin/{hostname,dnsdomainname,domainname,ifconfig}

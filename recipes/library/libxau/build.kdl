@@ -10,14 +10,13 @@ build architecture="x86_64" epoch=1734139994 {
         package "devel/xorg-build-config"
         package "devel/xorgproto"
     }
-    version "1.0.12-1" upstream-version="1.0.12"
+    version "1.0.12-2" upstream-version="1.0.12"
     manifest "package.kdl" sha256="43f81750356bb0db103a2bace95013f9224ac7a3b78f2f389e06ba0d7a905e3e"
     source "libXau-1.0.12.tar.xz" size=282624 sha256="74d0e4dfa3d39ad8939e99bda37f5967aba528211076828464d2777d477fc0fb" {
         url "https://xorg.freedesktop.org/archive/individual/lib/libXau-1.0.12.tar.xz"
     }
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     run_test() { "$@"; }
@@ -30,11 +29,7 @@ build architecture="x86_64" epoch=1734139994 {
     cd "$build"
     ./configure $XORG_CONFIG
     make
-    status=0
-    run_test make check || status=$?
-    printf '%s\\n' "$status" > "/build/evidence/upstream-exit-status.txt"
-    find . -type f \\( -name test-suite.log -o -name '*.trs' -o -name 'CheckLog*' -o -name '*.log' \\) -print0 | tar --null -T - -cJf "/build/evidence/automake-full-logs.tar.xz"
-    test "$status" -eq 0
+    run_test make check
     test -x Autest
     make DESTDIR="$DESTDIR" install
     cd "$build"

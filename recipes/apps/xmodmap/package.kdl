@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/xmodmap" publisher="canopa" summary="Xorg xmodmap application/font collection member" license="LicenseRef-xmodmap-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7app.html#xorg7-app" {
+package "apps/xmodmap" publisher="canopa" summary="Modify X keymaps and pointer button mappings" license="LicenseRef-xmodmap-Notices" homepage="https://gitlab.freedesktop.org/xorg/app/xmodmap" {
     require "system/glibc"
     collect "usr/**"
 }

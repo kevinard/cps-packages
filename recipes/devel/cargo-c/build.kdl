@@ -1,5 +1,5 @@
 schema-version 1 kind="build-recipe"
-// Imported from canopa-linux system/cargo-c 0.10.24-1 (BLFS 13.1-systemd,
+// Curated from canopa-linux system/cargo-c 0.10.24-1 (BLFS 13.1-systemd,
 // batch rust-graphics-inputs-foundation). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/cargo-c.html#cargo-c
@@ -18,8 +18,8 @@ build architecture="x86_64" epoch=1795514211 {
         package "library/zlib"
         package "devel/python"
     }
-    version "0.10.28-1" upstream-version="0.10.28"
-    manifest "package.kdl" sha256="6146cfe29d0b60e53103d12454b7bb4812381686815ae3231d70790158388042"
+    version "0.10.28-2" upstream-version="0.10.28"
+    manifest "package.kdl" sha256="128fb1eeed90a6c5bd2bd6b31a2fade656b8ab2ed7a6a2d16d1cd67ea1efb51b"
     source "cargo-c-0.10.28.tar.gz" size=47555 sha256="1069764333ff3ef36b8822be6a058d5241b4d12884ac003e7d66695a8a1238e9" {
         url "https://codeload.github.com/lu-zero/cargo-c/tar.gz/refs/tags/v0.10.28"
     }
@@ -30,14 +30,10 @@ build architecture="x86_64" epoch=1795514211 {
     }
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
-    run_builder() { "$@"; }
     run_test() { "$@"; }
-    # BLFS13.1 original sources; compilation and complete original suites as builder.
     export CTEST_PARALLEL_LEVEL=2 CTEST_OUTPUT_ON_FAILURE=1 LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
-    export PATH=/opt/rustc/bin:/usr/bin:/usr/sbin
     ulimit -c 0
     cd /sources
 
@@ -57,28 +53,20 @@ build architecture="x86_64" epoch=1795514211 {
     install -dm755 "$CARGO_HOME"
     cp "$fixture/cargo-home/config.toml" "$CARGO_HOME/config.toml"
     export LIBSSH2_SYS_USE_PKG_CONFIG=1 LIBSQLITE3_SYS_USE_PKG_CONFIG=1
-    run_builder cargo --version > "/build/evidence/target-cargo-version.txt"
-    run_builder rustc --version > "/build/evidence/target-rustc-version.txt"
     # Offline/locked and two jobs constrain resources and provenance, not suite selection.
-    run_builder cargo build --release --locked --offline
-    run_builder cargo test --release --locked --offline --no-fail-fast -- --list > "/build/evidence/cargo-declared-tests.log" 2>&1
-    status=0
-    run_test cargo test --release --locked --offline --no-fail-fast -- --test-threads=2 || status=$?
-    printf '%s\\n' "$status" > "/build/evidence/upstream-exit-status.txt"
-    # Book-documented failures still stop for concrete complete-result review.
-    test "$status" -eq 0
+    cargo build --release --locked --offline
+    run_test cargo test --release --locked --offline --no-fail-fast -- --test-threads=2
     install -dm755 "$DESTDIR/usr/bin"
     install -m755 target/release/cargo-{capi,cbuild,cinstall,ctest} "$DESTDIR/usr/bin/"
     unset LIBSSH2_SYS_USE_PKG_CONFIG LIBSQLITE3_SYS_USE_PKG_CONFIG
 
     cd "$build"
-    # TODO(import): needs an input that existed only in the canopa-linux VM
-    python3 -B /canopa/inputs/preserve-rust-tools-mesa-original-licenses.py "$name" "$build" "$DESTDIR"
+    for license in LICENSE LICENSE-* LICENSE.* LICENCE COPYING COPYING.* NOTICE; do
+     [[ -f "$license" ]] || continue
+     install -Dm644 "$license" "$DESTDIR/usr/share/licenses/$name/$license"
+    done
     find "$DESTDIR" -name '*.la' -delete
     rm -f "$DESTDIR/usr/share/info/dir"
-    # TODO(import): changes accounts or ownership on the build host; CPS builds
-    # run unprivileged, and manifests name owners (docs/accounts.md).
-    chown -hR 0:0 "$DESTDIR"
     find "$DESTDIR" -type d -exec chmod 755 {} +
 
     # Canopa has a merged /usr: sbin directories merge into usr/bin.

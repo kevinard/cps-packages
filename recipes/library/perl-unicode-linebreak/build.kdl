@@ -8,11 +8,10 @@ build architecture="x86_64" epoch=1546060639 {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/perl"
         package "library/perl-mime-charset"
-        package "apps/wget"
         package "devel/python"
     }
-    version "2019.001-1" upstream-version="2019.001"
-    manifest "package.kdl" sha256="6e2865be5d8e153f2672d04822702e8da74e7ff77169dfaa92a10730bae353f5"
+    version "2019.001-2" upstream-version="2019.001"
+    manifest "package.kdl" sha256="e9e963de953b55eabb811e999d69a0c91c7a79ebcad51c1e263ba10de6be4f0a"
     source "Unicode-LineBreak-2019.001.tar.gz" size=312225 sha256="486762e4cacddcc77b13989f979a029f84630b8175e7fef17989e157d4b6318a" {
         url "https://www.cpan.org/authors/id/N/NE/NEZUMI/Unicode-LineBreak-2019.001.tar.gz"
     }
@@ -34,7 +33,8 @@ build architecture="x86_64" epoch=1546060639 {
     mkdir -p "$build"
     tar -xf Unicode-LineBreak-2019.001.tar.gz -C "$build" --strip-components=1
     cd "$build"
-    # Exact official Unicode8corpora are source-locked rather than fail-soft HTTP wildcard downloads.
+    # The Unicode 8.0.0 test files that t/00*BreakTest.t need; the tarball
+    # ships none, and the tests skip without them.
     install -m644 /sources/Unicode-8.0.0-LineBreakTest.txt test-data/LineBreakTest.txt
     install -m644 /sources/Unicode-8.0.0-GraphemeBreakTest.txt test-data/GraphemeBreakTest.txt
     # Explicitly include the trusted source root for old bundled Module::Install backends.
@@ -47,11 +47,13 @@ build architecture="x86_64" epoch=1546060639 {
         install -Dm644 "$license" "$DESTDIR/usr/share/licenses/perl-unicode-linebreak/${license##*/}"
     done
     install -Dm644 README "$DESTDIR/usr/share/licenses/perl-unicode-linebreak/README"
-    install -Dm644 ARTISTIC "$DESTDIR/usr/share/licenses/perl-unicode-linebreak/ARTISTIC"
+    install -Dm644 GPL "$DESTDIR/usr/share/licenses/perl-unicode-linebreak/GPL"
     install -Dm644 sombok/README "$DESTDIR/usr/share/licenses/perl-unicode-linebreak/sombok/README"
     install -Dm644 sombok/COPYING "$DESTDIR/usr/share/licenses/perl-unicode-linebreak/sombok/COPYING"
     install -Dm644 sombok/ARTISTIC "$DESTDIR/usr/share/licenses/perl-unicode-linebreak/sombok/ARTISTIC"
     find "$DESTDIR" -name perllocal.pod -delete
+    # MakeMaker installs XS modules read-only; CPS strips them in place.
+    find "$DESTDIR" -type f -name '*.so' -exec chmod u+w {} +
     # MakeMaker records DESTDIR in .packlist entries. Retain per-module records
     # with final installed paths; verify each entry against the staged payload.
     python3 - "$DESTDIR" <<'PYPACKLIST'

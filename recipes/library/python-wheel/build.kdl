@@ -1,6 +1,6 @@
 schema-version 1 kind="build-recipe"
-// Converted from Canopa LFS 13.1-systemd; redirected archives use the
-// byte-verified LFS source mirror. Security updates are recorded in the migration guide.
+// Converted from Canopa LFS 13.1-systemd. Security updates are recorded in
+// the migration guide.
 build architecture="x86_64" epoch=1786485709 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
@@ -8,7 +8,7 @@ build architecture="x86_64" epoch=1786485709 {
         package "library/python-flit-core"
         package "library/python-packaging"
     }
-    version "0.48.0-2" upstream-version="0.48.0"
+    version "0.48.0-3" upstream-version="0.48.0"
     manifest "package.kdl" sha256="b3e836eeabb88e562b248d321e698d7e159d1e05f6095aa68d62b3b172d99089"
     source "wheel-0.48.0.tar.gz" size=66471 sha256="94800765601e9171bf5d58d066e640662842bcedcbab982b2c90787a2c987322" {
         url "https://files.pythonhosted.org/packages/d0/20/50ed6bdf27dec98b568a8ae25dc599f35baa3d9709f9e83fd1edb56b9a90/wheel-0.48.0.tar.gz"

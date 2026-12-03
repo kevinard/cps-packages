@@ -12,11 +12,10 @@ build architecture="x86_64" epoch=1429557452 {
         package "apps/libjpeg-tools"
         package "library/zlib"
     }
-    version "2.0.3-1" upstream-version="2.0.3"
+    version "2.0.3-2" upstream-version="2.0.3"
     manifest "package.kdl" sha256="797c8e27c47e34c09c54574d1d1ee4c1fdb9f1bdfa77cda1a1f3673068a1327d"
     source "libmng-2.0.3.tar.xz" size=951808 sha256="4a462fdd48d4bc82c1d7a21106c8a18b62f8cc0042454323058e6da0dbb57dd3" {
-        url "https://downloads.sourceforge.net/libmng/libmng-2.0.3.tar.xz"
-        url "https://ftp.osuosl.org/pub/blfs/conglomeration/libmng/libmng-2.0.3.tar.xz"
+        url "https://downloads.sourceforge.net/project/libmng/libmng-devel/2.0.3/libmng-2.0.3.tar.xz"
     }
     script """
     set -o pipefail

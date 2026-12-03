@@ -1,5 +1,5 @@
 schema-version 1 kind="build-recipe"
-// Imported from canopa-linux system/xwayland 24.1.13-1 (BLFS 13.1-systemd,
+// Curated from canopa-linux system/xwayland 24.1.13-1 (BLFS 13.1-systemd,
 // batch xwayland-original). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/xwayland.html#xwayland
@@ -64,68 +64,42 @@ build architecture="x86_64" epoch=1794322482 {
         package "apps/xset"
         package "devel/xtrans"
     }
-    version "24.1.15-1" upstream-version="24.1.15"
-    manifest "package.kdl" sha256="a9817372a158a42585929f7f7929afdd77940359d30c26c6448827f39a43380c"
+    version "24.1.15-2" upstream-version="24.1.15"
+    manifest "package.kdl" sha256="e20e7cba202e6acb77ec7bf0181edf1a9358a4970b252c722f6d9889782df462"
     source "xwayland-24.1.15.tar.xz" size=1307812 sha256="7311b4bcda22cfc19cb99680eb1c35cfc1ea885981310639f0429fe2948c122e" {
         url "https://xorg.freedesktop.org/archive/individual/xserver/xwayland-24.1.15.tar.xz"
     }
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     as_builder() { "$@"; }
     run_test() { "$@"; }
-    #!/bin/bash
-    # system/xwayland 24.1.15-1; original book sources and complete upstream Meson/Piglit targets.
+    # system/xwayland 24.1.15-1; original book sources and upstream Meson tests.
     export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 MAKEFLAGS=-j2
     ulimit -c 0
     source /etc/profile.d/xorg.sh
     test "$XORG_PREFIX" = /usr
-    frameworks=/sources/blfs-bootstrap/xwayland-tests
-    # TODO(import): needs an input that existed only in the canopa-linux VM
-    prefix=/canopa/bootstrap/xwayland-tests
-    export PATH="$prefix/bin:/usr/bin:/usr/sbin" LD_LIBRARY_PATH="$prefix/lib"
-    export XTEST_DIR="$frameworks/xts" PIGLIT_DIR="$frameworks/piglit" XDG_RUNTIME_DIR="$frameworks/runtime"
-    test -z "${PIGLIT_ARGS:-}" && test -z "${TRAVIS_BUILD_DIR:-}"
     cd /sources
     build=/build/xwayland
     mkdir -p "$build"
     tar -xf /sources/xwayland-24.1.15.tar.xz -C "$build" --strip-components=1
     cd "$build"
-    cp meson.build "/build/evidence/original-meson.build"
-    # This exact book command is a verified no-op in this release; do not invent a source transformation.
-    sed -i '/install_man/,$d' meson.build
-    cmp meson.build "/build/evidence/original-meson.build"
     as_builder mkdir build
     cd build
     as_builder meson setup .. --prefix=/usr --buildtype=release -D xkb_output_dir=/var/lib/xkb
     as_builder ninja -j "$CPS_BUILD_JOBS"
-    meson introspect --tests > "/build/evidence/meson-declared-tests.json"
-    status=0
-    run_test env XTEST_DIR="$XTEST_DIR" PIGLIT_DIR="$PIGLIT_DIR" ninja test || status=$?
-    for log in meson-logs/testlog.txt meson-logs/testlog.json;do
-     [[ ! -f "$log" ]] || cp "$log" "/build/evidence/"
-    done
-    printf '%s\\n' "$status" > "/build/evidence/upstream-exit-status.txt"
-    # Preserve completed and failed original runtime results before inspecting the raw exit status.
-    if [[ -d test/piglit-results ]];then
-     tar -cJf "/build/evidence/piglit-original-runtime-results.tar.xz" -C "$build/build" meson-info meson-logs test/piglit-results
-    fi
-    for pair in 'weston:weston-book9-xwayland-tests-04d3ae265d8d.tar.gz' 'piglit:piglit-xwayland-tests-d2615737c1fd.tar.gz' 'xts:xts-xwayland-tests-6cf94400a09a.tar.gz' 'rendercheck:rendercheck-xwayland-tests-e83fe0d92e2a.tar.gz';do
-     name=${pair%%:*};archive=${pair#*:}
-    done
-    test "$status" -eq 0
+    # Without the xts and piglit frameworks, the X protocol suites skip.
+    run_test ninja test
     DESTDIR="$DESTDIR" ninja install
-    # The book requires Xorg Server to own Xserver.1; its stale source edit is a no-op after upstream moved the install rule.
-    test -f "$DESTDIR/usr/share/man/man1/Xserver.1"
-    mv "$DESTDIR/usr/share/man/man1/Xserver.1" "/build/evidence/upstream-shared-Xserver.1"
-    printf '%s\\n' 'Exact book top-level sed is a no-op in24.1.15; original man/meson.build remains unchanged. Upstream Xserver.1 retained as stage evidence, outside payload, because canonical Xorg Server owns the installed manual. Xwayland.1 remains in the payload.' > "/build/evidence/shared-manual-ownership.txt"
+    # apps/xorg-server owns Xserver.1. The book's sed on meson.build that drops
+    # it no longer matches this release, so remove the installed copy instead.
+    rm "$DESTDIR/usr/share/man/man1/Xserver.1"
     # The default install also emits a registry used only with X_REGISTRY_REQUEST.
-    # Preserve Xorg Server's canonical path and retain Xwayland's upstream file as evidence.
+    # apps/xorg-server owns protocol.txt.
     grep -qx '#undef X_REGISTRY_REQUEST' include/dix-config.h
     cmp "$DESTDIR/usr/lib/xorg/protocol.txt" "$build/dix/protocol.txt"
-    mv "$DESTDIR/usr/lib/xorg/protocol.txt" "/build/evidence/upstream-shared-protocol.txt"
+    rm "$DESTDIR/usr/lib/xorg/protocol.txt"
     rmdir "$DESTDIR/usr/lib/xorg"
     cd "$build"
     install -Dm644 COPYING "$DESTDIR/usr/share/licenses/xwayland/COPYING"

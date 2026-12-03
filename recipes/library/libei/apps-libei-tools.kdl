@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/libei-tools" publisher="canopa" summary="libei from BLFS 13.1-systemd (tools)" license="NOASSERTION" homepage="https://www.linuxfromscratch.org/blfs/" {
+package "apps/libei-tools" publisher="canopa" summary="Emulated input debugging tools" license="MIT" homepage="https://gitlab.freedesktop.org/libinput/libei" {
     require "system/glibc"
     require "library/libei" version="={version}"
     collect "usr/bin/**"

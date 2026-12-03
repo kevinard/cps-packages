@@ -1,13 +1,13 @@
 schema-version 1 kind="build-recipe"
-// Converted from Canopa LFS 13.1-systemd; redirected archives use the
-// byte-verified LFS source mirror. Security updates are recorded in the migration guide.
+// Converted from Canopa LFS 13.1-systemd. Security updates are recorded in
+// the migration guide.
 build architecture="x86_64" epoch=1775412572 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/base"
         package "devel/perl"
     }
-    version "2.78-3" upstream-version="2.78"
+    version "2.78-4" upstream-version="2.78"
     manifest "package.kdl" sha256="c780574ddb003799e7bc20a7f4fce5cfc4c9626d086bb056d149ff3152770a05"
     manifest "system-libcap-tools.kdl" sha256="1942407d34036c3be7969eac1bf3a992963fe3d6256edf9817327ac9540f7395"
     source "libcap-2.78.tar.xz" size=201040 sha256="0d621e562fd932ccf67b9660fb018e468a683d7b827541df27813228c996bb11" {

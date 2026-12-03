@@ -14,6 +14,11 @@ build architecture="x86_64" epoch=1784215515 {
         package "devel/libxml2-tools"
     }
     version "1.26.0-1" upstream-version="1.26.0"
+    // The test runner ptraces itself to detect a debugger and turns its
+    // FD leak checks off, failing sanity-test, when it cannot.
+    sandbox {
+        allow "syscall:ptrace"
+    }
     manifest "package.kdl" sha256="f1b75d67848c56f3c0450803eea07fb434a7e9da1365fb4832ca3350cca33ffc"
     manifest "devel-wayland.kdl" sha256="4f5763192727d1982a4a71672020ea240a94509480290c8135531fa903ca50c7"
     source "wayland-1.26.0.tar.xz" size=612384 sha256="64176eaa46e4969903e286f8e5ef8331affc17fdf03ac9b58381d2b23162b7a3" {

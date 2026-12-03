@@ -1,6 +1,6 @@
 schema-version 1 kind="build-recipe"
-// Converted from Canopa LFS 13.1-systemd; redirected archives use the
-// byte-verified LFS source mirror. Security updates are recorded in the migration guide.
+// Converted from Canopa LFS 13.1-systemd. Security updates are recorded in
+// the migration guide.
 build architecture="x86_64" epoch=1739923464 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
@@ -10,11 +10,11 @@ build architecture="x86_64" epoch=1739923464 {
         package "library/xz"
         package "library/lz4"
     }
-    version "1.5.7-2" upstream-version="1.5.7"
+    version "1.5.7-4" upstream-version="1.5.7"
     manifest "package.kdl" sha256="852c1025b6343b80d51dc4a9ffd910f7651d3e56e9d7d07b1eada65ea63b4781"
     manifest "system-zstd.kdl" sha256="004d4d8d89a0ac52a3cc3e7d553a055d8a774a5a857d6721471561912fd92b0f"
     source "zstd-1.5.7.tar.gz" size=2434947 sha256="eb33e51f49a15e023950cd7825ca74a4a2b43db8354825ac24fc1b7ee09e6fa3" {
-        url "https://ftp.osuosl.org/pub/lfs/lfs-packages/13.1/zstd-1.5.7.tar.gz"
+        url "https://github.com/facebook/zstd/releases/download/v1.5.7/zstd-1.5.7.tar.gz"
     }
     source "0001-elf-test-diagnostic.patch" size=928 sha256="6b4ae34f630cd0657e075e7ee4f19ef4e2742f980984ce2204fa971eb89c1959"
     script """

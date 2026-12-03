@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/xmessage" publisher="canopa" summary="Xorg xmessage application/font collection member" license="LicenseRef-xmessage-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7app.html#xorg7-app" {
+package "apps/xmessage" publisher="canopa" summary="Display a message or query in an X window" license="LicenseRef-xmessage-Notices" homepage="https://gitlab.freedesktop.org/xorg/app/xmessage" {
     require "system/glibc"
     collect "etc/**"
     collect "usr/**"

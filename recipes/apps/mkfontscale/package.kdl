@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/mkfontscale" publisher="canopa" summary="Xorg mkfontscale application/font collection member" license="LicenseRef-mkfontscale-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7app.html#xorg7-app" {
+package "apps/mkfontscale" publisher="canopa" summary="Create X font directory index files" license="LicenseRef-mkfontscale-Notices" homepage="https://gitlab.freedesktop.org/xorg/app/mkfontscale" {
     require "system/glibc"
     require "system/bash"
     dir "usr/share/fonts" mode="0755"

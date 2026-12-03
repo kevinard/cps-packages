@@ -7,6 +7,7 @@ build architecture="x86_64" epoch=1773582546 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/base"
+        package "devel/m4"
         package "library/check"
         package "devel/check"
         package "library/libyaml"

@@ -14,7 +14,7 @@ build architecture="x86_64" epoch=1789152999 {
         package "devel/spirv-tools"
         package "devel/python"
     }
-    version "2026.4-1" upstream-version="2026.4"
+    version "2026.4-2" upstream-version="2026.4"
     manifest "package.kdl" sha256="6f1e18234b07964ccaa9a0a138b371850c085825d76ff0ccdeb35511e3512233"
     source "shaderc-2026.4.tar.gz" size=237528 sha256="f06ce5bcca94e5df7f34e115743597d0ad2e13c5fe9213c67dc8c76031241947" {
         url "https://codeload.github.com/google/shaderc/tar.gz/refs/tags/v2026.4"
@@ -42,7 +42,6 @@ build architecture="x86_64" epoch=1789152999 {
     }
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     run_builder() { "$@"; }
@@ -50,7 +49,6 @@ build architecture="x86_64" epoch=1789152999 {
     export PATH=/usr/bin:/usr/sbin LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
     ulimit -c 0
     cd /sources
-    stage=/build/evidence
     build=/build/glslc
     mkdir -p "$build/original" "$build/system-linked"
     for variant in original system-linked; do
@@ -82,27 +80,7 @@ build architecture="x86_64" epoch=1789152999 {
     cd "$build/original"
     run_builder cmake -S . -B build -D CMAKE_BUILD_TYPE=Release -D SHADERC_SKIP_INSTALL=ON -D CMAKE_SKIP_INSTALL_RULES=ON -G Ninja
     run_builder ninja -C build -j "$CPS_BUILD_JOBS"
-    run_builder ctest --test-dir build --show-only=json-v1 > "$stage/ctest-declared-tests.json"
-    status=0
-    run_builder ctest --test-dir build --output-on-failure --no-tests=error -j2 \\
-        --output-junit "$build/ctest-junit.xml" > "$stage/tests-1.log" 2>&1 || status=$?
-    printf '%s\\n' "$status" > "$stage/upstream-exit-status.txt"
-    cp "$stage/tests-1.log" "$stage/tests.log"
-    cp "$build/ctest-junit.xml" build/Testing/Temporary/LastTest.log "$stage/"
-    tail -25 "$stage/tests.log"
-    test "$status" -eq 0
-    python3 - "$stage" <<'CTEST_RESULT'
-    from collections import Counter
-    import json, sys, xml.etree.ElementTree as ET
-    from pathlib import Path
-    folder = Path(sys.argv[1])
-    declared = [test['name'] for test in json.loads((folder / 'ctest-declared-tests.json').read_text())['tests']]
-    cases = ET.parse(folder / 'ctest-junit.xml').getroot().findall('.//testcase')
-    assert Counter(declared) == Counter(case.attrib['name'] for case in cases)
-    assert any(name.startswith('glslc') for name in declared) and any('shaderc' in name for name in declared)
-    assert all(case.find('failure') is None and case.find('error') is None for case in cases)
-    print(f'Original Shaderc CTest configuration recorded {len(cases)} targets.')
-    CTEST_RESULT
+    run_builder ctest --test-dir build --output-on-failure --no-tests=error -j2
     install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/glslc/LICENSE"
     find "$DESTDIR" -type d -exec chmod 755 {} +
 

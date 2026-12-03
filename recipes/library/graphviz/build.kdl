@@ -7,6 +7,9 @@ build architecture="x86_64" epoch=1795227502 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/cmake"
+        package "library/libltdl"
+        package "devel/bison"
+        package "devel/flex"
         package "library/aalib"
         package "apps/aalib"
         package "library/cairo"
@@ -33,15 +36,14 @@ build architecture="x86_64" epoch=1795227502 {
         package "library/zlib"
         package "devel/python"
     }
-    version "16.1.2-1" upstream-version="16.1.2"
-    manifest "package.kdl" sha256="53e6547a83aa0f7ea75473869ef86c308b54584ee9f66add4b9b2348a8ca3ac8"
-    manifest "apps-graphviz.kdl" sha256="7530d9db556c2b472c84e27435ae1894fc9eb8dc1e3f217e26682423543c2481"
+    version "16.1.2-4" upstream-version="16.1.2"
+    manifest "package.kdl" sha256="b2f6358992f69049f1e1d3c51c2ee87caeefea05609b9a70b9c1527631706f70"
+    manifest "apps-graphviz.kdl" sha256="7a407a6c4999db38f7d1c99511043f8bd1d913177e1b653d23518d58dd61d56f"
     source "graphviz-16.1.2.tar.bz2" size=36630918 sha256="3b4788642c123657fd1b3e177dc31e4948f6c334dfdaee3ade73927554d7746c" {
         url "https://gitlab.com/graphviz/graphviz/-/archive/16.1.2/graphviz-16.1.2.tar.bz2"
     }
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     run_root_test() { "$@"; }
@@ -65,26 +67,18 @@ build architecture="x86_64" epoch=1795227502 {
 
     make
     DESTDIR="$DESTDIR" make install
-    # Preserve the exact original install-generated registry, then let the image trigger own it.
-    test -s "$DESTDIR/usr/lib/graphviz/config8"
-    cp "$DESTDIR/usr/lib/graphviz/config8" "/build/evidence/graphviz-stage-generated-config8.txt"
+    # The install runs dot -c; the graphviz-plugins trigger owns its output.
     rm "$DESTDIR/usr/lib/graphviz/config8"
     # Test note from canopa-linux: This package does not come with a test suite that provides meaningful results. No executable upstream pass is claimed; installed independent acceptance is required.
     cd "$build"
-    python3 -B - graphviz "$build" "$DESTDIR" <<'NOTICES'
-    from pathlib import Path
-    import hashlib,json,shutil,sys
-    name,folder,payload=sys.argv[1:];root=Path(folder);payload=Path(payload)
-    for row in json.loads(Path('/canopa/inputs/device-development-license-review.json').read_text())[name]:
-     p=root/row['path'];assert hashlib.sha256(p.read_bytes()).hexdigest()==row['sha256'];dest=payload/'usr/share/licenses'/name/row['path'];dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(p,dest);dest.chmod(0o644)
-    NOTICES
+    for license in LICENSE LICENSES LICENSE.* LICENCE LICENCE.* COPYING COPYING.* Copyright COPYRIGHT COPYRIGHT.* NOTICE NOTICE.*; do
+     [[ -f "$build/$license" ]] || continue
+     install -Dm644 "$build/$license" "$DESTDIR/usr/share/licenses/graphviz/${license##*/}"
+    done
     find "$DESTDIR" -name '*.la' -delete
     find "$DESTDIR" -type d -name __pycache__ -prune -exec rm -rf {} +
     rm -f "$DESTDIR/usr/share/info/dir"
     find "$DESTDIR" -type d -exec chmod 755 {} +
-    # Builder-only generation uses the same original command as the CMake installer.
-    dot -c
-    test -s /usr/lib/graphviz/config8
 
     # Canopa has a merged /usr: sbin directories merge into usr/bin.
     for directory in bin sbin usr/sbin; do

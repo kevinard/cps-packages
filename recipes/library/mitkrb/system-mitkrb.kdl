@@ -10,7 +10,8 @@ package "system/mitkrb" publisher="canopa" summary="MIT Kerberos authentication 
     require "library/mitkrb" version="={version}"
     file "usr/bin/ksu" mode="4755"
     collect "usr/bin/**"
-    collect "usr/lib/tmpfiles.d/**"
+    file "usr/lib/tmpfiles.d/mitkrb.conf" mode="0644"
+    tmpfiles "mitkrb.conf"
     collect "usr/share/man/man1/**"
     collect "usr/share/man/man8/**"
 }

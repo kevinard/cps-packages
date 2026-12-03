@@ -17,8 +17,8 @@ build architecture="x86_64" epoch=1747606744 {
         package "devel/xorg-build-config"
         package "devel/xorgproto"
     }
-    version "1.0.8-1" upstream-version="1.0.8"
-    manifest "package.kdl" sha256="2a9dc02b9f5da47ebfd19a45d833ec2ec37b0a2a3f8bba7a2c5db6ffe0b5d4a7"
+    version "1.0.8-2" upstream-version="1.0.8"
+    manifest "package.kdl" sha256="fe0d88e54214016cf4b8e7c2e187c3b132fea5dfffe06a578fa464d5d732fc3b"
     source "smproxy-1.0.8.tar.xz" size=133180 sha256="fee584eae2ec1ce2d178d72d3b484920271ba68a27935769cefbafbc3a2ff6c8" {
         url "https://xorg.freedesktop.org/archive/individual/app/smproxy-1.0.8.tar.xz"
     }
@@ -41,7 +41,7 @@ build architecture="x86_64" epoch=1747606744 {
     # Keep package-generated indexes outside static payload ownership for the CPS aggregate trigger.
     # The xorg-font-indexes trigger of apps/mkfontscale generates the font
     # indexes, so the package does not ship the ones its install made.
-    find "$DESTDIR/usr/share/fonts" \\( -name fonts.dir -o -name fonts.scale -o -name encodings.dir \\) -delete
+    [[ ! -d "$DESTDIR/usr/share/fonts" ]] || find "$DESTDIR/usr/share/fonts" \\( -name fonts.dir -o -name fonts.scale -o -name encodings.dir \\) -delete
     install -Dm644 'COPYING' "$DESTDIR/usr/share/licenses/smproxy/COPYING"
     find "$DESTDIR" -name '*.la' -delete
     rm -f "$DESTDIR/usr/share/info/dir"

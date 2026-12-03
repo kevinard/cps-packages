@@ -6,6 +6,11 @@ build architecture="x86_64" epoch=1792775426 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/base"
+        package "library/python-setuptools"
+        // The tests check for file, getfacl, and udevadm before deciding to skip.
+        package "system/acl-tools"
+        package "system/file"
+        package "system/systemd"
         package "library/systemd"
         package "library/e2fsprogs"
         package "system/e2fsprogs"

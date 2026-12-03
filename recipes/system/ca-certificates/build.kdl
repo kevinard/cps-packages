@@ -10,26 +10,25 @@ build architecture="x86_64" epoch=1785542400 {
         package "system/p11-kit"
         package "system/openssl"
     }
-    version "20261116-2" upstream-version="20261116"
+    version "20261116-3" upstream-version="20261116"
     manifest "package.kdl" sha256="d9d469692a523fd8f66895fc8b9687852dbb7d7bc8a5201866b70fe31ed8f5e3"
     source "certdata-20261116.txt" size=1338990 sha256="6d177e33ab54b338edfee24dc3868585833636716a320a725137ab4a15927292" {
         url "https://raw.githubusercontent.com/mozilla/nss/8c60e757c30b1b239bae46532b4f6d4ebb1e1cad/lib/ckfw/builtins/certdata.txt"
     }
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     # Departure: use a hash-pinned current Mozilla snapshot, generated offline.
     # sa-13.1-085: compromised eMudhra roots must be absent.
     cd /sources
     # Give this immutable input a reproducible revision label.
-    { printf '# Revision:20261116\\n'; cat certdata-20261116.txt; } > "/build/evidence/certdata.txt"
+    { printf '# Revision:20261116\\n'; cat certdata-20261116.txt; } > /build/certdata.txt
     # make-ca writes the anchors to $DESTDIR, and p11-kit's trust extracts the
     # bundles from them. A user module config points the trust module there,
     # in place of the system's /etc/pki/anchors.
     mkdir -p "$HOME/.config/pkcs11/modules"
     printf '%s\\n' 'module: p11-kit-trust.so' 'trust-policy: yes' "x-init-reserved: paths=$DESTDIR/etc/pki/anchors" \\
         > "$HOME/.config/pkcs11/modules/p11-kit-trust.module"
-    make-ca -f -C "/build/evidence/certdata.txt" -D "$DESTDIR"
+    make-ca -f -C /build/certdata.txt -D "$DESTDIR"
     test -s "$DESTDIR/etc/pki/tls/certs/ca-bundle.crt"
     test "$(grep -c 'BEGIN CERTIFICATE' "$DESTDIR/etc/pki/tls/certs/ca-bundle.crt")" -gt 100
     ! grep -Eq 'emSign Root CA - (G3|C1)|emSign ECC Root CA - C3' "$DESTDIR/etc/ssl/certdata.txt"

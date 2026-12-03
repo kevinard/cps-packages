@@ -15,7 +15,7 @@ build architecture="x86_64" epoch=1397762495 {
     version "1.0.3-1" upstream-version="1.0.3"
     manifest "package.kdl" sha256="a1c88a632cca8c404a601e3eb207ec289f8bd7bd634c61d5867d5ff4b4c4202d"
     source "liboauth-1.0.3.tar.gz" size=504950 sha256="0df60157b052f0e774ade8a8bac59d6e8d4b464058cc55f9208d72e41156811f" {
-        url "https://downloads.sourceforge.net/liboauth/liboauth-1.0.3.tar.gz"
+        url "https://downloads.sourceforge.net/project/liboauth/liboauth-1.0.3.tar.gz"
     }
     source "0001-liboauth-1-0-3-openssl-1-1-0-3.patch" size=5090 sha256="a6d5cb0863b959ba6b5dc61f8c57404b73386b3f5626ed45232ca6d3f84bca01"
     script """

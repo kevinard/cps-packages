@@ -10,18 +10,16 @@ build architecture="x86_64" epoch=1696147393 {
         package "library/libxslt"
         package "devel/libxslt-tools"
     }
-    version "2.12.1-1" upstream-version="2.12.1"
-    manifest "package.kdl" sha256="060a116d3b4924f9893a839d63f16086adae0db2e2aaed4a7f75ce8a796bb6d5"
+    version "2.12.1-2" upstream-version="2.12.1"
+    manifest "package.kdl" sha256="3eccf6dbd62b673573079ee6449df39ddbae59e30230026f4bfb8727a68d3002"
     source "libsigc++-2.12.1.tar.xz" size=5041732 sha256="a9dbee323351d109b7aee074a9cb89ca3e7bcf8ad8edef1851f4cf359bd50843" {
         url "https://download.gnome.org/sources/libsigc++/2.12/libsigc++-2.12.1.tar.xz"
     }
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     run_test() { "$@"; }
-    # Reviewed original BLFS13.1 source, configuration and full upstream target.
     export CTEST_PARALLEL_LEVEL=1 LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
     ulimit -c 0
     cd /sources
@@ -34,10 +32,7 @@ build architecture="x86_64" epoch=1696147393 {
     cd bld
     meson setup --prefix=/usr --buildtype=release ..
     ninja -j "$CPS_BUILD_JOBS"
-    meson introspect --tests > "/build/evidence/meson-declared-tests.json"
-    meson introspect --buildoptions > "/build/evidence/meson-build-options.json"
     run_test ninja test
-    cp meson-logs/testlog.txt meson-logs/testlog.json "/build/evidence/"
     DESTDIR="$DESTDIR" ninja install
     cd "$build"
     for notice in COPYING COPYING.* COPYING-* LICENSE LICENSE.* LICENSE-*;do

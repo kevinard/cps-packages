@@ -21,6 +21,7 @@ build architecture="x86_64" epoch=1794321915 {
         package "library/libxdmcp"
         package "library/libxext"
         package "library/libxfont2"
+        package "library/libxkbfile"
         package "library/libxshmfence"
         package "library/mesa"
         package "apps/mesa"
@@ -33,20 +34,20 @@ build architecture="x86_64" epoch=1794321915 {
         package "library/systemd"
         package "system/systemd"
         package "devel/util-macros"
+        package "apps/xkbcomp"
         package "system/xkeyboard-config"
         package "devel/xorg-build-config"
         package "devel/xorgproto"
         package "devel/xtrans"
     }
-    version "21.1.26-1" upstream-version="21.1.26"
-    manifest "package.kdl" sha256="59b6aeb8d776a18d577bba376bd76bb689fa3c7de4009024c2fe4505738b3fb4"
+    version "21.1.26-2" upstream-version="21.1.26"
+    manifest "package.kdl" sha256="aa59ef5d0b980e9504c21c7660e0705acb6db626ec3c020f177bc5132afe29e3"
     source "xorg-server-21.1.26.tar.xz" size=5091024 sha256="c8609f9cdafde14de7ec7cb406dac9507add1d536df8d3c3e3d3d9c1cd864066" {
         url "https://xorg.freedesktop.org/archive/individual/xserver/xorg-server-21.1.26.tar.xz"
     }
     source "0001-xorg-server-21-1-26-tearfree-backport-1.patch" size=121909 sha256="b346f08dfe4588df6ffcef245815469d2d3f34f61b8ce98bdf0eee6db0ca8350"
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     as_builder() { "$@"; }
@@ -67,14 +68,7 @@ build architecture="x86_64" epoch=1794321915 {
     cd build
     as_builder meson setup .. --prefix=/usr --localstatedir=/var -D glamor=true -D xkb_output_dir=/var/lib/xkb
     as_builder ninja -j "$CPS_BUILD_JOBS"
-    meson introspect --tests > "/build/evidence/meson-declared-tests.json"
-    status=0
-    run_test ninja test || status=$?
-    for log in meson-logs/testlog.txt meson-logs/testlog.json;do
-     [[ ! -f "$log" ]] || cp "$log" "/build/evidence/"
-    done
-    printf '%s\\n' "$status" > "/build/evidence/upstream-exit-status.txt"
-    test "$status" -eq 0
+    run_test ninja test
     DESTDIR="$DESTDIR" ninja install
     install -dm755 "$DESTDIR/etc/X11/xorg.conf.d" "$DESTDIR/usr/lib/tmpfiles.d"
     printf '%s\\n' 'd /var/lib/xkb 0755 root root -' > "$DESTDIR/usr/lib/tmpfiles.d/xorg-server.conf"

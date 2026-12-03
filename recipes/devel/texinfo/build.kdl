@@ -1,6 +1,6 @@
 schema-version 1 kind="build-recipe"
-// Converted from Canopa LFS 13.1-systemd; redirected archives use the
-// byte-verified LFS source mirror. Security updates are recorded in the migration guide.
+// Converted from Canopa LFS 13.1-systemd. Security updates are recorded in
+// the migration guide.
 build architecture="x86_64" epoch=1772473014 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
@@ -8,10 +8,10 @@ build architecture="x86_64" epoch=1772473014 {
         package "devel/perl"
         package "library/ncurses"
     }
-    version "7.3-2" upstream-version="7.3"
+    version "7.3-4" upstream-version="7.3"
     manifest "package.kdl" sha256="31bbc4433aeb417fbb6d5646baff6263f8e99386a47f59fa1aba9029b7bbffb4"
     source "texinfo-7.3.tar.xz" size=6940392 sha256="51f74eb0f51cfa9873b85264dfdd5d46e8957ec95b88f0fb762f63d9e164c72e" {
-        url "https://ftp.osuosl.org/pub/lfs/lfs-packages/13.1/texinfo-7.3.tar.xz"
+        url "https://ftp.gnu.org/gnu/texinfo/texinfo-7.3.tar.xz"
     }
     script """
     export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"
@@ -21,7 +21,7 @@ build architecture="x86_64" epoch=1772473014 {
     tar -xf "$CPS_SOURCES/texinfo-7.3.tar.xz"
     cd "texinfo-7.3"
     # CPS cannot infer a provider for Perl's private library without a SONAME.
-    # Use a path-named DT_NEEDED entry; the manifest requires system/perl.
+    # Use a path-named DT_NEEDED entry; the manifest requires devel/perl.
     sed -i 's|^perl_conf_LIBS="-L${PERL_CONF_archlibexp}/CORE $PERL_CONF_libperl"$|perl_conf_LIBS="${PERL_CONF_archlibexp}/CORE/libperl.so"|' tta/configure
     
     ./configure --prefix=/usr

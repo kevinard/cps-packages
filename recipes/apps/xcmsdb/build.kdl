@@ -13,8 +13,8 @@ build architecture="x86_64" epoch=1728755529 {
         package "devel/xorg-build-config"
         package "devel/xorgproto"
     }
-    version "1.0.7-1" upstream-version="1.0.7"
-    manifest "package.kdl" sha256="c51476641a6c8e1475ccc9441cd7743a92a8a24a62ed7c8ab9bd41cbd59da9d4"
+    version "1.0.7-2" upstream-version="1.0.7"
+    manifest "package.kdl" sha256="572eafcc48e77750f05391dd3f9d15838d9b707a424d30f61c8d89adf06c6f7f"
     source "xcmsdb-1.0.7.tar.xz" size=142356 sha256="5ec4068e488187b05ea92ee1362c96b78a90f19ccc7a1844c5921d70626bbc38" {
         url "https://xorg.freedesktop.org/archive/individual/app/xcmsdb-1.0.7.tar.xz"
     }
@@ -37,7 +37,7 @@ build architecture="x86_64" epoch=1728755529 {
     # Keep package-generated indexes outside static payload ownership for the CPS aggregate trigger.
     # The xorg-font-indexes trigger of apps/mkfontscale generates the font
     # indexes, so the package does not ship the ones its install made.
-    find "$DESTDIR/usr/share/fonts" \\( -name fonts.dir -o -name fonts.scale -o -name encodings.dir \\) -delete
+    [[ ! -d "$DESTDIR/usr/share/fonts" ]] || find "$DESTDIR/usr/share/fonts" \\( -name fonts.dir -o -name fonts.scale -o -name encodings.dir \\) -delete
     install -Dm644 'COPYING' "$DESTDIR/usr/share/licenses/xcmsdb/COPYING"
     find "$DESTDIR" -name '*.la' -delete
     rm -f "$DESTDIR/usr/share/info/dir"

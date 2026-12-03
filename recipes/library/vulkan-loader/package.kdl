@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "library/vulkan-loader" publisher="canopa" summary="Khronos Vulkan loader and platform dispatch library" license="LicenseRef-vulkan-loader-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/vulkan-loader.html#vulkan-loader" {
+package "library/vulkan-loader" publisher="canopa" summary="Khronos Vulkan loader and platform dispatch library" license="LicenseRef-vulkan-loader-Notices" homepage="https://github.com/KhronosGroup/Vulkan-Loader" {
     require "library/wayland"
     require "devel/wayland"
     require "library/libxcb"

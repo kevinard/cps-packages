@@ -13,6 +13,7 @@ build architecture="x86_64" epoch=1764852297 {
         package "library/pcre2"
         package "devel/pcre2-tools"
         package "library/python-pygments"
+        package "library/python-packaging"
         package "devel/gettext"
     }
     version "2.12-1" upstream-version="2.12"
@@ -29,7 +30,6 @@ build architecture="x86_64" epoch=1764852297 {
     }
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     run_test() { "$@"; }
@@ -43,16 +43,13 @@ build architecture="x86_64" epoch=1764852297 {
     ./configure --prefix=/usr
     make
     private=/build/blfs-private/libbytesize-test-python
-    test ! -e "$private"
     mkdir -p "$private/polib" "$private/pocketlint"
     tar -xf /sources/polib-1.2.0.tar.gz -C "$private/polib" --strip-components=1
     tar -xf /sources/pocketlint-0.26.tar.gz -C "$private/pocketlint" --strip-components=1
-    cp tests/Makefile "/build/evidence/configured-tests-Makefile"
-    cp tests/libbytesize_unittest.py "/build/evidence/declared-libbytesize-tests.py"
-    cp tests/lbs_py_override_unittest.py "/build/evidence/declared-override-tests.py"
-    cp tests/libbytesize_unittest.sh "/build/evidence/declared-test-driver.sh"
-    run_test env PYTHONPATH="$private/polib:$private/pocketlint" make check
-    find . -type f \\( -name test-suite.log -o -name '*.trs' -o -name '*.log' \\) -print0 | tar --null -T - -cJf "/build/evidence/automake-full-logs.tar.xz"
+    if ! run_test env PYTHONPATH="$private/polib:$private/pocketlint" make check; then
+        cat tests/test-suite.log
+        exit 1
+    fi
     make DESTDIR="$DESTDIR" install
     cd "$build"
     for license in LICENSE LICENSES LICENSE.* LICENCE LICENCE.* COPYING COPYING.* Copyright COPYRIGHT COPYRIGHT.* NOTICE NOTICE.*; do

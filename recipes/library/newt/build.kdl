@@ -17,18 +17,14 @@ build architecture="x86_64" epoch=1741613549 {
         package "devel/gettext"
         package "devel/python"
     }
-    version "0.52.25-1" upstream-version="0.52.25"
-    manifest "package.kdl" sha256="9698972d289146f1e9f91a4bb7774c7ba25c78840b11da1589a0c5af6146e2b2"
-    manifest "apps-newt.kdl" sha256="eb1dce4eb16efcc2b70aa117fc5684a75978086120fca630575c910be5ef8bed"
+    version "0.52.25-2" upstream-version="0.52.25"
+    manifest "package.kdl" sha256="beb42a8a34f1448e1721f99f99a59a9b23572e3d142ff5f983b9e0a4f5b232c3"
+    manifest "apps-newt.kdl" sha256="020b76080ee12143ddef2e4c415852d5dbc5212e1f58d65d548b82e41896c8b8"
     source "newt-0.52.25.tar.gz" size=176729 sha256="ef0ca9ee27850d1a5c863bb7ff9aa08096c9ed312ece9087b30f3a426828de82" {
         url "https://ftp.osuosl.org/pub/blfs/conglomeration/newt/newt-0.52.25.tar.gz"
     }
     script """
     set -o pipefail
-    # canopa-linux ran these steps as an unprivileged "builder" user and kept
-    # their logs; CPS builds run unprivileged and keep the build log.
-    run_root_test() { "$@"; }
-    run_test() { "$@"; }
     export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
     ulimit -c 0
     cd /sources
@@ -43,18 +39,15 @@ build architecture="x86_64" epoch=1741613549 {
 
     ./configure --prefix=/usr      \\
                 --with-gpm-support \\
-                --with-python=python3.15 &&
+                --with-python=python$(python3 -c 'import sys; print("%d.%d" % sys.version_info[:2])') &&
     make
     DESTDIR="$DESTDIR" make install
     # Test note from canopa-linux: This package does not come with a test suite. No executable upstream pass is claimed; installed independent acceptance is required.
     cd "$build"
-    python3 -B - newt "$build" "$DESTDIR" <<'NOTICES'
-    from pathlib import Path
-    import hashlib,json,shutil,sys
-    name,folder,payload=sys.argv[1:];root=Path(folder);payload=Path(payload)
-    for row in json.loads(Path('/canopa/inputs/device-development-license-review.json').read_text())[name]:
-     p=root/row['path'];assert hashlib.sha256(p.read_bytes()).hexdigest()==row['sha256'];dest=payload/'usr/share/licenses'/name/row['path'];dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(p,dest);dest.chmod(0o644)
-    NOTICES
+    for license in LICENSE LICENSES LICENSE.* LICENCE LICENCE.* COPYING COPYING.* Copyright COPYRIGHT COPYRIGHT.* NOTICE NOTICE.*; do
+     [[ -f "$build/$license" ]] || continue
+     install -Dm644 "$build/$license" "$DESTDIR/usr/share/licenses/newt/${license##*/}"
+    done
     find "$DESTDIR" -name '*.la' -delete
     find "$DESTDIR" -type d -name __pycache__ -prune -exec rm -rf {} +
     rm -f "$DESTDIR/usr/share/info/dir"

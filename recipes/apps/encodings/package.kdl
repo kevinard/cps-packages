@@ -1,4 +1,4 @@
 schema-version 1 kind="package-manifest"
-package "apps/encodings" publisher="canopa" summary="Xorg encodings application/font collection member" license="LicenseRef-encodings-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7font.html#xorg7-font" {
+package "apps/encodings" publisher="canopa" summary="Font encoding tables for X and libfontenc" license="LicenseRef-encodings-Notices" homepage="https://gitlab.freedesktop.org/xorg/font/encodings" {
     collect "usr/**"
 }

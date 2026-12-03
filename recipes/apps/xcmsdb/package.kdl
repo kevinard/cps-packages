@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/xcmsdb" publisher="canopa" summary="Xorg xcmsdb application/font collection member" license="LicenseRef-xcmsdb-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7app.html#xorg7-app" {
+package "apps/xcmsdb" publisher="canopa" summary="Device color characterization utility for X" license="LicenseRef-xcmsdb-Notices" homepage="https://gitlab.freedesktop.org/xorg/app/xcmsdb" {
     require "system/glibc"
     collect "usr/**"
 }

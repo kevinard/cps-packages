@@ -13,6 +13,10 @@ build architecture="x86_64" epoch=1659695607 {
         package "library/zlib"
     }
     version "2.3.3-1" upstream-version="2.3.3"
+    // Its socket module test opens an IPv4 socket.
+    sandbox {
+        allow "socket:inet"
+    }
     manifest "package.kdl" sha256="b8ac6f34d7c014f34ed23bd31833e0886f85c32e7a3c7f54e930d1217c429e4f"
     manifest "devel-slang.kdl" sha256="10945468ad3d5a0e2f51e999b2f3feb0beda14e8df70481354c7aed93c9d717b"
     source "slang-2.3.3.tar.bz2" size=1646311 sha256="f9145054ae131973c61208ea82486d5dd10e3c5cdad23b7c4a0617743c8f5a18" {

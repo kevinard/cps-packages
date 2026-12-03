@@ -1,10 +1,6 @@
 schema-version 1 kind="package-manifest"
-package "apps/libgusb-tools" publisher="canopa" summary="GLib USB contexts, device metadata and introspection interfaces (tools)" license="LicenseRef-libgusb-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libgusb.html#libgusb" {
+package "apps/libgusb-tools" publisher="canopa" summary="GLib USB contexts, device metadata and introspection interfaces (tools)" license="LGPL-2.1-or-later" homepage="https://github.com/hughsie/libgusb" {
     require "system/glibc"
-    require "devel/gcc"
-    require "system/gcc-libs"
-    require "devel/vala"
-    require "system/hwdata"
     require "library/libgusb" version="={version}"
     collect "usr/bin/**"
 }

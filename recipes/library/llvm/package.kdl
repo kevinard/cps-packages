@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "library/llvm" publisher="canopa" summary="LLVM23 shared compiler infrastructure, Clang and compiler-rt (library)" license="LicenseRef-llvm-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/llvm.html#llvm" {
+package "library/llvm" publisher="canopa" summary="LLVM23 shared compiler infrastructure, Clang and compiler-rt (library)" license="LicenseRef-llvm-Notices" homepage="https://llvm.org/" {
     require "library/python"
     dir "usr/include/clang/Basic/Target" mode="0755"
     dir "usr/include/clang/Basic/Target/MSP430" mode="0755"

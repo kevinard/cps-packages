@@ -10,7 +10,7 @@ build architecture="x86_64" epoch=1778123727 {
         package "library/perl-business-isbn-data"
         package "devel/python"
     }
-    version "3.014-1" upstream-version="3.014"
+    version "3.014-2" upstream-version="3.014"
     manifest "package.kdl" sha256="2fe5756270d3d46576f674b194cc449c3b645a89ebc7f7e6c99c4401fed5296a"
     source "Business-ISBN-3.014.tar.gz" size=364494 sha256="91135da48dd97fdbb40ea33306a008a2eae35ac5e3fae15fd420beab106b1e7a" {
         url "https://www.cpan.org/authors/id/B/BR/BRIANDFOY/Business-ISBN-3.014.tar.gz"
@@ -39,6 +39,8 @@ build architecture="x86_64" epoch=1778123727 {
         install -Dm644 "$license" "$DESTDIR/usr/share/licenses/perl-business-isbn/${license##*/}"
     done
     find "$DESTDIR" -name perllocal.pod -delete
+    # MakeMaker installs XS modules read-only; CPS strips them in place.
+    find "$DESTDIR" -type f -name '*.so' -exec chmod u+w {} +
     # MakeMaker records DESTDIR in .packlist entries. Retain per-module records
     # with final installed paths; verify each entry against the staged payload.
     python3 - "$DESTDIR" <<'PYPACKLIST'

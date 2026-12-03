@@ -7,20 +7,14 @@ build architecture="x86_64" epoch=1469873331 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/minimal"
-        package "library/fontconfig"
-        package "apps/fontconfig"
-        package "library/freetype"
-        package "library/harfbuzz"
-        package "apps/harfbuzz"
     }
-    version "2.37-1" upstream-version="2.37"
-    manifest "package.kdl" sha256="ee727272113329e7cf0bfdae156c27b0edf69b59d4b44fde60367c8fd783064f"
+    version "2.37-2" upstream-version="2.37"
+    manifest "package.kdl" sha256="8188e7eb9b793f78685a81150d9b9e8b8b6a83f38756f82ec69c22b8db598faa"
     source "dejavu-fonts-ttf-2.37.tar.bz2" size=5429777 sha256="fa9ca4d13871dd122f61258a80d01751d603b4d3ee14095d65453b4e846e17d7" {
         url "https://github.com/dejavu-fonts/dejavu-fonts/releases/download/version_2_37/dejavu-fonts-ttf-2.37.tar.bz2"
     }
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
     cd /sources
     build=/build/dejavu-fonts
@@ -32,9 +26,6 @@ build architecture="x86_64" epoch=1469873331 {
     for notice in LICENSE COPYING AUTHORS README README.md;do
      [[ ! -f "$notice" ]] || install -Dm644 "$notice" "$DESTDIR/usr/share/licenses/dejavu-fonts/$notice"
     done
-    printf '%s
-    ' 'Font release data, installed according to the BLFS TTF/OTF guidance. No upstream executable suite or program pass claimed. Original font binaries, every supplied variation and license notices are retained; installed Fontconfig/FreeType/HarfBuzz checks are mandatory.' > "/build/evidence/test-note.txt"
-    fc-cache -v /usr/share/fonts/dejavu
 
     # Canopa has a merged /usr: sbin directories merge into usr/bin.
     for directory in bin sbin usr/sbin; do

@@ -10,13 +10,14 @@ build architecture="x86_64" epoch=1793836646 {
         package "system/openssl"
         package "library/zlib"
     }
-    version "10.6p2-2" upstream-version="10.6p2"
+    version "10.6p2-4" upstream-version="10.6p2"
     // Its tests serve and connect on loopback.
     sandbox {
         allow "socket:inet" "socket:inet6"
     }
     manifest "package.kdl" sha256="3e4346c0e507648d156696f0a31e81197fd610109a243abd92eda92dfca03521"
     source "openssh-10.6p2.tar.gz" size=2355372 sha256="9ae44872090cf2f06b3cf9ff147e7f16f309671340763ed2f99248398ae29d5b" {
+        url "https://cdn.openbsd.org/pub/OpenBSD/OpenSSH/portable/openssh-10.6p2.tar.gz"
         url "https://ftp.openbsd.org/pub/OpenBSD/OpenSSH/portable/openssh-10.6p2.tar.gz"
     }
     source "blfs-systemd-units-20251204.tar.xz" size=10760 sha256="5d53c011c69219d62cf9abd796010064e0d27877ee41a606adf1e22465c9ebe0" {
@@ -46,7 +47,7 @@ build architecture="x86_64" epoch=1793836646 {
     # Avoid generating host-specific keys in the prototype.
     make DESTDIR="$DESTDIR" install-nokeys
     install -m755 contrib/ssh-copy-id "$DESTDIR/usr/bin"
-    install -m644 contrib/ssh-copy-id.1 "$DESTDIR/usr/share/man/man1"
+    install -Dm644 contrib/ssh-copy-id.1 "$DESTDIR/usr/share/man/man1/ssh-copy-id.1"
     install -d "$DESTDIR/usr/share/doc/openssh-10.6p2"
     install -m644 INSTALL LICENCE OVERVIEW README* "$DESTDIR/usr/share/doc/openssh-10.6p2"
     mkdir -p units
@@ -61,8 +62,8 @@ build architecture="x86_64" epoch=1793836646 {
     u sshd 50:50 "sshd PrivSep" /var/lib/sshd /bin/false
     EOF
     printf 'd /var/lib/sshd 0700 root sys -\\n' > "$DESTDIR/usr/lib/tmpfiles.d/openssh.conf"
-    # Follow the book's recommended root-login policy. Password login is disabled
-    # after provisioning a separate key-only VM build account (outside the package).
+    # No root login, as the book recommends. Password login is off too, so
+    # only key login works; that policy came with the canopa-linux import.
     printf '\\nPermitRootLogin no\\nPasswordAuthentication no\\nKbdInteractiveAuthentication no\\n' >> "$DESTDIR/etc/ssh/sshd_config"
     rm -rf "$DESTDIR/var"
     find "$DESTDIR" -name '*.la' -delete

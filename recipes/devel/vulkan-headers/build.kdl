@@ -9,14 +9,13 @@ build architecture="x86_64" epoch=1789692468 {
         package "build/cmake"
         package "devel/python"
     }
-    version "1.4.363.0-1" upstream-version="1.4.363.0"
-    manifest "package.kdl" sha256="0df19f5638e6b7ca7f5d8213e0f485512b1bdfbb88847f4625219ffc912821cb"
+    version "1.4.363.0-2" upstream-version="1.4.363.0"
+    manifest "package.kdl" sha256="77c3a1919c10a8471258cc38d7822ecc82e527438a34fcb5a9ece53855df41db"
     source "Vulkan-Headers-vulkan-sdk-1.4.363.0.tar.gz" size=3416321 sha256="4a078be12bef21cfebc09d878b77a63cff9d68f899254a0b00d0e37ef73e7f7e" {
         url "https://codeload.github.com/KhronosGroup/Vulkan-Headers/tar.gz/refs/tags/vulkan-sdk-1.4.363.0"
     }
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     run_test() { "$@"; }
@@ -32,18 +31,15 @@ build architecture="x86_64" epoch=1789692468 {
 
     cmake -D CMAKE_INSTALL_PREFIX=/usr -G Ninja .. &&
     ninja
-    ctest --show-only=json-v1 > "/build/evidence/ctest-declared-tests.json"
-    run_test ninja test
-    cp Testing/Temporary/LastTest.log "/build/evidence/"
+    # integration.install installs into a test prefix; an inherited DESTDIR
+    # would move it into the package.
+    run_test env -u DESTDIR ninja test
     DESTDIR="$DESTDIR" ninja install
     cd "$build"
-    python3 -B - vulkan-headers "$build" "$DESTDIR" <<'NOTICES'
-    from pathlib import Path
-    import hashlib,json,shutil,sys
-    name,folder,payload=sys.argv[1:];root=Path(folder);payload=Path(payload)
-    for row in json.loads(Path('/canopa/inputs/shader-loader-original-license-review.json').read_text())[name]:
-     p=root/row['path'];assert hashlib.sha256(p.read_bytes()).hexdigest()==row['sha256'];dest=payload/'usr/share/licenses'/name/row['path'];dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(p,dest);dest.chmod(0o644)
-    NOTICES
+    for license in LICENSE LICENSES LICENSE.* LICENCE LICENCE.* COPYING COPYING.* Copyright COPYRIGHT COPYRIGHT.* NOTICE NOTICE.*; do
+     [[ -f "$build/$license" ]] || continue
+     install -Dm644 "$build/$license" "$DESTDIR/usr/share/licenses/vulkan-headers/${license##*/}"
+    done
     find "$DESTDIR" -name '*.la' -delete
     find "$DESTDIR" -type d -exec chmod 755 {} +
 

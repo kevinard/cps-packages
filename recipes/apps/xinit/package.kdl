@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/xinit" publisher="canopa" summary="Xorg xinit server/input/session component" license="LicenseRef-xinit-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/xinit.html#xinit" {
+package "apps/xinit" publisher="canopa" summary="Start an X server and session (xinit, startx)" license="LicenseRef-xinit-Notices" homepage="https://gitlab.freedesktop.org/xorg/app/xinit" {
     require "system/glibc"
     require "apps/xterm"
     require "apps/xclock"

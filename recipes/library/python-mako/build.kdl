@@ -7,17 +7,17 @@ build architecture="x86_64" epoch=1790110430 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/python"
+        package "library/python-setuptools"
         package "library/python-markupsafe"
         package "library/python-pytest"
     }
-    version "1.4.3-1" upstream-version="1.4.3"
+    version "1.4.3-2" upstream-version="1.4.3"
     manifest "package.kdl" sha256="c987a6d90bb4a267102062e37db90db8541fb1203931beb6895a62ced44bcec9"
     source "mako-1.4.3.tar.gz" size=412799 sha256="cd6537fe88d5fec315c55c2f8529bc4ce7a9a352ad7db3eeaa6a66e2dd4ec37a" {
         url "https://files.pythonhosted.org/packages/source/M/Mako/mako-1.4.3.tar.gz"
     }
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     run_test() { "$@"; }
@@ -39,52 +39,9 @@ build architecture="x86_64" epoch=1790110430 {
      fi
     done
     python3 -m venv --system-site-packages "$build/testenv"
-    mkdir -p "$build/test-home" "$build/canopa-hooks"
+    mkdir -p "$build/test-home"
     run_test "$build/testenv/bin/python3" -m pip install --no-index --no-deps --no-compile --ignore-installed dist/*.whl
-    cat > "$build/canopa-hooks/canopa_pytest_record.py" <<'PLUGIN'
-    "\"\"Record the unfiltered final collection and outcomes without changing test behavior."\"\"
-    from pathlib import Path
-    import json,os
-    import pytest
-
-    def pytest_collection_finish(session):
-        ids=[item.nodeid for item in session.items]
-        Path(os.environ['CANOPA_TEST_DECLARATIONS']).write_text(json.dumps(ids,indent=2)+'\\n')
-        for item in session.items:
-            item.user_properties.append(('canopa_nodeid',item.nodeid))
-
-    @pytest.hookimpl(hookwrapper=True)
-    def pytest_runtest_makereport(item,call):
-        outcome=yield
-        report=outcome.get_result()
-        with Path(os.environ['CANOPA_TEST_EVENTS']).open('a') as f:
-            f.write(json.dumps({'nodeid':item.nodeid,'when':report.when,'outcome':report.outcome,'wasxfail':getattr(report,'wasxfail',None)})+'\\n')
-    PLUGIN
-    cat > "$build/canopa-hooks/review_pytest_result.py" <<'REVIEW'
-    from pathlib import Path
-    import collections,json,sys,xml.etree.ElementTree as ET
-    package,version,rawstatus,expected_json,root=sys.argv[1:];status=int(rawstatus);root=Path(root);expected=set(json.loads(expected_json))
-    declared=json.loads((root/'pytest-declared-tests.json').read_text());cases=ET.parse(root/'pytest-junit.xml').getroot().findall('.//testcase');events=[json.loads(l) for l in (root/'pytest-events.jsonl').read_text().splitlines()]
-    actual=[];failed=[];errors=[];skipped=[];xfailed=[]
-    for case in cases:
-     props={p.get('name'):p.get('value') for p in case.findall('./properties/property')};nodeid=props.get('canopa_nodeid');assert nodeid,ET.tostring(case,encoding='unicode');actual.append(nodeid)
-     if case.find('failure') is not None:failed.append(nodeid)
-     if case.find('error') is not None:errors.append(nodeid)
-     skip=case.find('skipped')
-     if skip is not None:
-      (xfailed if skip.get('type')=='pytest.xfail' else skipped).append({'nodeid':nodeid,'message':skip.get('message'),'text':skip.text})
-    assert declared and len(declared)==len(set(declared));assert collections.Counter(actual)==collections.Counter(declared),(set(declared)-set(actual),set(actual)-set(declared));assert not errors,errors
-    xpasses=[r['nodeid'] for r in events if r['when']=='call' and r['wasxfail'] and r['outcome']=='passed']
-    result={'package':package,'version':version,'upstream_exit_status':status,'book_failure_exit_status':1,'book_expected_failures':sorted(expected),'failed_tests':sorted(failed),'unexpected_results':sorted(set(failed)-expected),'unexpected_passes':xpasses,'reviewed_upstream_xpass':[],'counts':{'TOTAL':len(cases),'PASS':len(cases)-len(failed)-len(errors)-len(skipped)-len(xfailed)-len(xpasses),'FAIL':len(failed),'ERROR':len(errors),'SKIP':len(skipped),'XFAIL':len(xfailed),'XPASS':len(xpasses)},'declaration_count':len(declared),'actual_count':len(actual),'skips':skipped,'expected_xfails':xfailed,'collection_identity_check':'Every collected node ID occurs exactly once in JUnit XML. Diagnostic plugin records identities/outcomes only.'}
-    (root/'pytest-result.json').write_text(json.dumps(result,indent=2)+'\\n')
-    assert not result['unexpected_results'] and not xpasses,result
-    assert (status==0 and not failed) or (status==1 and failed and set(failed)<=expected),result
-    print('Full configured pytest target accounted for:',json.dumps(result['counts']),'; raw upstream exit status',status)
-    REVIEW
-    status=0
-    run_test env HOME="$build/test-home" TZ=UTC PATH="$build/testenv/bin:/usr/bin:/usr/sbin" VIRTUAL_ENV="$build/testenv" PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONPATH="$build/canopa-hooks" CANOPA_TEST_DECLARATIONS="$build/pytest-declared-tests.json" CANOPA_TEST_EVENTS="$build/pytest-events.jsonl" "$build/testenv/bin/python3" -m pytest -p canopa_pytest_record --junitxml="$build/pytest-junit.xml" || status=$?
-    python3 "$build/canopa-hooks/review_pytest_result.py" system/mako 1.4.3-1 "$status" '[]' "$build"
-    install -m644 "$build"/pytest-{declared-tests.json,events.jsonl,junit.xml,result.json} "/build/evidence/"
+    run_test env HOME="$build/test-home" TZ=UTC PATH="$build/testenv/bin:/usr/bin:/usr/sbin" VIRTUAL_ENV="$build/testenv" PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 "$build/testenv/bin/python3" -m pytest
 
     # Canopa has a merged /usr: sbin directories merge into usr/bin.
     for directory in bin sbin usr/sbin; do

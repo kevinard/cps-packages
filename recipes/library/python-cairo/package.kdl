@@ -1,4 +1,6 @@
 schema-version 1 kind="package-manifest"
-package "library/python-cairo" publisher="canopa" summary="pycairo from BLFS 13.1-systemd" license="NOASSERTION" homepage="https://www.linuxfromscratch.org/blfs/" {
+package "library/python-cairo" publisher="canopa" summary="Python bindings for the cairo graphics library" license="LGPL-2.1-only OR MPL-1.1" homepage="https://github.com/pygobject/pycairo" {
+    require "library/python"
+    require "devel/python"
     collect "usr/**"
 }

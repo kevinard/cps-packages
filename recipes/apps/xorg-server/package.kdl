@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/xorg-server" publisher="canopa" summary="Xorg xorg-server server/input/session component" license="LicenseRef-xorg-server-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/xorg-server.html#xorg-server" {
+package "apps/xorg-server" publisher="canopa" summary="Xorg X server" license="LicenseRef-xorg-server-Notices" homepage="https://gitlab.freedesktop.org/xorg/xserver" {
     require "system/glibc"
     require "system/xkeyboard-config"
     require "apps/mkfontscale"

@@ -1,4 +1,6 @@
 schema-version 1 kind="package-manifest"
-package "library/python-gobject" publisher="canopa" summary="pygobject3 from BLFS 13.1-systemd" license="NOASSERTION" homepage="https://www.linuxfromscratch.org/blfs/" {
+package "library/python-gobject" publisher="canopa" summary="Python bindings for GObject-based libraries through GObject Introspection" license="LGPL-2.1-or-later" homepage="https://gitlab.gnome.org/GNOME/pygobject" {
+    require "library/python"
+    require "devel/python"
     collect "usr/**"
 }

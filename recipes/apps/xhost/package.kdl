@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/xhost" publisher="canopa" summary="Xorg xhost application/font collection member" license="LicenseRef-xhost-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7app.html#xorg7-app" {
+package "apps/xhost" publisher="canopa" summary="Server access control program for X" license="LicenseRef-xhost-Notices" homepage="https://gitlab.freedesktop.org/xorg/app/xhost" {
     require "system/glibc"
     collect "usr/**"
 }

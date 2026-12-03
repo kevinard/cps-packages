@@ -11,14 +11,13 @@ build architecture="x86_64" epoch=1780685803 {
         package "apps/libpng-tools"
         package "library/zlib"
     }
-    version "1.6.4-1" upstream-version="1.6.4"
+    version "1.6.4-2" upstream-version="1.6.4"
     manifest "package.kdl" sha256="8b255ae01fa0469d12875ee977e361435b6f867df8c0f2df86e81e80f47e09ea"
     source "pdfio-1.6.4.tar.gz" size=6806435 sha256="1b5e5e945f4fc214b55d575554c1aec11d7ba91b397cef92ffe877462155af06" {
         url "https://github.com/michaelrsweet/pdfio/releases/download/v1.6.4/pdfio-1.6.4.tar.gz"
     }
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     run_test() { "$@"; }
@@ -31,9 +30,8 @@ build architecture="x86_64" epoch=1780685803 {
     cd "$build"
     ./configure --prefix=/usr --disable-static --enable-shared
     make
-    # Test note from canopa-linux: Book states: This package does not come with a test suite. Source actually supplies make test (testttf and testpdfio, including French locale); this unchanged supplementary target is also executed.
+    # The book lists no suite, but make test runs testttf and testpdfio.
     run_test env LD_LIBRARY_PATH="$build" make test
-    cp test.log "/build/evidence/pdfio-full-test.log"
     make BUILDROOT="$DESTDIR" install
     mv "$DESTDIR/usr/share/doc/pdfio" "$DESTDIR/usr/share/doc/pdfio-1.6.4"
     cd "$build"

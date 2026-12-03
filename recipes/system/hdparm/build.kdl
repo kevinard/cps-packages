@@ -11,7 +11,7 @@ build architecture="x86_64" epoch=1662483806 {
     version "9.65-1" upstream-version="9.65"
     manifest "package.kdl" sha256="8eb6bf19d390911028661d4ce9c084a93cdf79b91ad7ab6e931ec0dac6766fca"
     source "hdparm-9.65.tar.gz" size=140425 sha256="d14929f910d060932e717e9382425d47c2e7144235a53713d55a94f7de535a4b" {
-        url "https://downloads.sourceforge.net/hdparm/hdparm-9.65.tar.gz"
+        url "https://downloads.sourceforge.net/project/hdparm/hdparm/hdparm-9.65.tar.gz"
     }
     script """
     set -o pipefail

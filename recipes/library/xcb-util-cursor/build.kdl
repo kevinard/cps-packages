@@ -12,15 +12,15 @@ build architecture="x86_64" epoch=1756766686 {
         package "library/xcb-util-image"
         package "library/xcb-util-renderutil"
         package "devel/xorg-build-config"
+        package "devel/m4"
     }
-    version "0.1.6-1" upstream-version="0.1.6"
+    version "0.1.6-2" upstream-version="0.1.6"
     manifest "package.kdl" sha256="14bf42c494169d3ce6bae840c924888e60c9c495fec76d1230dd540feb86d30b"
     source "xcb-util-cursor-0.1.6.tar.xz" size=273084 sha256="fdeb8bd127873519be5cc70dcd0d3b5d33b667877200f9925a59fdcad8f7a933" {
         url "https://xorg.freedesktop.org/archive/individual/lib/xcb-util-cursor-0.1.6.tar.xz"
     }
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     run_test() { "$@"; }
@@ -33,13 +33,9 @@ build architecture="x86_64" epoch=1756766686 {
     cd "$build"
     ./configure $XORG_CONFIG
     make
-    status=0
-    run_test make check || status=$?
-    printf '%s\\n' "$status" > "/build/evidence/upstream-exit-status.txt"
-    find . -type f \\( -name test-suite.log -o -name '*.trs' -o -name '*.log' \\) -print0 | tar --null -T - -cJf "/build/evidence/automake-full-logs.tar.xz"
-    test "$status" -eq 0
+    run_test make check
     make DESTDIR="$DESTDIR" install
-    # Test note from canopa-linux: The unchanged upstream configured check target declares no executable suite. Installed APIs/data are accepted independently; no upstream executable pass claimed.
+    # Test note from canopa-linux: The unchanged configured upstream check target completed; this release declares no executable suite.
     cd "$build"
     for license in LICENSE LICENSE.* LICENSE-* LICENCE LICENCE.* COPYING COPYING.* COPYING-* Copyright COPYRIGHT COPYRIGHT.* NOTICE NOTICE.*;do
      [[ -f "$license" ]] || continue

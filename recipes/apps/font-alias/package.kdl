@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/font-alias" publisher="canopa" summary="Xorg font-alias application/font collection member" license="LicenseRef-font-alias-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7font.html#xorg7-font" {
+package "apps/font-alias" publisher="canopa" summary="Standard X font name aliases" license="LicenseRef-font-alias-Notices" homepage="https://gitlab.freedesktop.org/xorg/font/alias" {
     require "apps/mkfontscale"
     require "system/font-cache-config"
     collect "usr/**"

@@ -8,10 +8,10 @@ build architecture="x86_64" epoch=1788928338 {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/cmake"
     }
-    version "22.10.2-1" upstream-version="22.10.2"
+    version "22.10.2-2" upstream-version="22.10.2"
     manifest "package.kdl" sha256="b9ba85141a61a512726194da1462fa1ef14968319771168ea8700b8f2693edbf"
-    source "gmmlib-22.10.2.tar.gz" size=886820 sha256="1bbaa9b361ff30453442bd69f66cf12bfe56bc545a91b2ccb6f76cd0a55e5270" {
-        url "https://codeload.github.com/lfs-book/gmmlib/tar.gz/refs/tags/v22.10.2"
+    source "gmmlib-22.10.2.tar.gz" size=886983 sha256="94d0038ef92bb65b86d08f004197c56f8d81f82f9ac7a25c202a88afd653a30b" {
+        url "https://github.com/intel/gmmlib/archive/refs/tags/intel-gmmlib-22.10.2.tar.gz"
     }
     script """
     set -o pipefail

@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "system/xfsprogs" publisher="canopa" summary="XFS filesystem creation, checking, repair and online maintenance tools (tools)" license="GPL-2.0-only AND LGPL-2.1-only" homepage="https://www.kernel.org/pub/linux/utils/fs/xfs/xfsprogs/" {
+package "system/xfsprogs" publisher="canopa" summary="XFS filesystem creation, checking, repair and online maintenance tools (tools)" license="GPL-2.0-only AND LGPL-2.1-only" homepage="https://git.kernel.org/pub/scm/fs/xfs/xfsprogs-dev.git" {
     require "system/glibc"
     require "system/bash"
     require "system/coreutils"
@@ -7,9 +7,10 @@ package "system/xfsprogs" publisher="canopa" summary="XFS filesystem creation, c
     require "system/systemd"
     require "system/inetutils"
     require "library/xfsprogs" version="={version}"
+    file "usr/lib/tmpfiles.d/xfsprogs.conf" mode="0644"
+    tmpfiles "xfsprogs.conf"
     collect "usr/bin/**"
     collect "usr/lib/systemd/**"
-    collect "usr/lib/tmpfiles.d/**"
     collect "usr/libexec/**"
     collect "usr/share/man/man8/**"
 }

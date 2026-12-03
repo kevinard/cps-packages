@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "library/python-cython" publisher="canopa" summary="Cython Python extension compiler and development modules" license="LicenseRef-cython-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/python-modules.html#cython" {
+package "library/python-cython" publisher="canopa" summary="Cython Python extension compiler and development modules" license="Apache-2.0" homepage="https://cython.org/" {
     require "system/glibc"
     require "devel/gcc"
     require "system/gcc-libs"

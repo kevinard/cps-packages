@@ -13,7 +13,7 @@ build architecture="x86_64" epoch=1767315770 {
         package "library/libmbim"
         package "apps/libmbim-tools"
     }
-    version "1.38.0-1" upstream-version="1.38.0"
+    version "1.38.0-2" upstream-version="1.38.0"
     manifest "package.kdl" sha256="5db8ad192dd07cffd51f58c122513d88844aa3d57d81e60fe33884412cd2b098"
     manifest "apps-libqmi-tools.kdl" sha256="bff56c6658abac4e39f6a91ee86aa019ebb84ced2978b41c31b00c70659b3fbf"
     source "libqmi-1.38.0.tar.gz" size=4390286 sha256="8ee3b3a9002f2b45c825deade85710db006e01674f5f9359d351c192cc926015" {
@@ -21,7 +21,6 @@ build architecture="x86_64" epoch=1767315770 {
     }
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     run_test() { "$@"; }
@@ -34,10 +33,7 @@ build architecture="x86_64" epoch=1767315770 {
     cd "$build"
     meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload -D bash_completion=false -D qrtr=false -D man=false
     ninja -j "$CPS_BUILD_JOBS" -C build
-    meson introspect --tests build > "/build/evidence/meson-declared-tests.json"
     run_test ninja -j "$CPS_BUILD_JOBS" -C build test
-    cp build/meson-logs/testlog.json "/build/evidence/meson-testlog.json"
-    cp build/meson-logs/testlog.txt "/build/evidence/meson-testlog.txt"
     DESTDIR="$DESTDIR" ninja -j "$CPS_BUILD_JOBS" -C build install
     install -Dm644 "COPYING" "$DESTDIR/usr/share/licenses/libqmi/COPYING"
     install -Dm644 "COPYING.LIB" "$DESTDIR/usr/share/licenses/libqmi/COPYING.LIB"

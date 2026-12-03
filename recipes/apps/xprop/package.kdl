@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/xprop" publisher="canopa" summary="Xorg xprop application/font collection member" license="LicenseRef-xprop-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7app.html#xorg7-app" {
+package "apps/xprop" publisher="canopa" summary="Display X window and font properties" license="LicenseRef-xprop-Notices" homepage="https://gitlab.freedesktop.org/xorg/app/xprop" {
     require "system/glibc"
     collect "usr/**"
 }

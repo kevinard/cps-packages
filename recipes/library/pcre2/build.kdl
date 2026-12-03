@@ -1,6 +1,6 @@
 schema-version 1 kind="build-recipe"
-// Converted from Canopa LFS 13.1-systemd; redirected archives use the
-// byte-verified LFS source mirror. Security updates are recorded in the migration guide.
+// Converted from Canopa LFS 13.1-systemd. Security updates are recorded in
+// the migration guide.
 build architecture="x86_64" epoch=1790596962 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
@@ -9,11 +9,11 @@ build architecture="x86_64" epoch=1790596962 {
         package "library/bzip2"
         package "library/readline"
     }
-    version "10.49-3" upstream-version="10.49"
-    manifest "package.kdl" sha256="0e2f0c450d50795e018595add6f55504b4526a44ba59a252c31635334b169ed8"
-    manifest "devel-pcre2-tools.kdl" sha256="0fc8076a600ed7663e78df2bf2772826a91a6d4e8398e7d5c72c94a6c7f71181"
+    version "10.49-6" upstream-version="10.49"
+    manifest "package.kdl" sha256="25e6e4c9714e2f4d430f792e9e2f2419782e95077d53be563fa886d02d7dea27"
+    manifest "devel-pcre2-tools.kdl" sha256="f273bdebf508a5141e67a5558fa8e29c5c8923fd863612b36dae2a6080c00eef"
     source "pcre2-10.49.tar.gz" size=2880625 sha256="929f0b20e62879252a15886b06c89f1edef61a363cbd5826fb041080a5e557ae" {
-        url "https://deb.debian.org/debian/pool/main/p/pcre2/pcre2_10.49.orig.tar.gz"
+        url "https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.49/pcre2-10.49.tar.gz"
     }
     script """
     export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"

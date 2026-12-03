@@ -1,5 +1,7 @@
 schema-version 1 kind="package-manifest"
-package "system/ncurses-tools" publisher="canopa" summary="ncurses tools tools" license="MIT" homepage="https://invisible-island.net/ncurses/" {
+package "system/ncurses-tools" publisher="canopa" summary="ncurses terminfo and terminal control tools" license="MIT" homepage="https://invisible-island.net/ncurses/" {
+    // The tools' shell scripts need /bin/sh. system/bash would close a build
+    // cycle (bash links ncurses), so BusyBox provides it.
     require "system/busybox"
     require "system/glibc"
     require "library/ncurses"

@@ -1,6 +1,6 @@
 schema-version 1 kind="build-recipe"
-// Converted from Canopa LFS 13.1-systemd; redirected archives use the
-// byte-verified LFS source mirror. Security updates are recorded in the migration guide.
+// Converted from Canopa LFS 13.1-systemd. Security updates are recorded in
+// the migration guide.
 build architecture="x86_64" epoch=1793368372 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
@@ -12,7 +12,7 @@ build architecture="x86_64" epoch=1793368372 {
         package "devel/bison"
         package "devel/flex"
     }
-    version "34.3-2" upstream-version="34.3"
+    version "34.3-3" upstream-version="34.3"
     manifest "library-kmod.kdl" sha256="0571cc4aaded31525f43f0a0fb7d46dc67ad938f0b4ffcd3c16aad61c4bb250f"
     manifest "package.kdl" sha256="e72d42c4049667746803fa6569ee0088030cee4837c484e9424fcb8166827073"
     source "kmod-34.3.tar.xz" size=444648 sha256="985554de49c21a58abd68c6cda2251384e1e5bb08b3b14c7f02b51f4c90c2958" {

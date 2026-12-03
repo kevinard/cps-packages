@@ -16,8 +16,8 @@ build architecture="x86_64" epoch=1784479970 {
         package "devel/xorg-build-config"
         package "devel/xorgproto"
     }
-    version "1.1.7-1" upstream-version="1.1.7"
-    manifest "package.kdl" sha256="6a93ab94db54e6a17038765f144655f28ba579f84b887cf11f012aa1c2b92395"
+    version "1.1.7-2" upstream-version="1.1.7"
+    manifest "package.kdl" sha256="0b3b9b04a530cf73ee53e9a00716652d58b43938f3c54515bf2299d6a3e797ca"
     source "xwininfo-1.1.7.tar.xz" size=174060 sha256="bee14d594cc86cc59aae1015c1b452a71bf60c304131e2716ca1cf0df733b4ac" {
         url "https://xorg.freedesktop.org/archive/individual/app/xwininfo-1.1.7.tar.xz"
     }
@@ -40,7 +40,7 @@ build architecture="x86_64" epoch=1784479970 {
     # Keep package-generated indexes outside static payload ownership for the CPS aggregate trigger.
     # The xorg-font-indexes trigger of apps/mkfontscale generates the font
     # indexes, so the package does not ship the ones its install made.
-    find "$DESTDIR/usr/share/fonts" \\( -name fonts.dir -o -name fonts.scale -o -name encodings.dir \\) -delete
+    [[ ! -d "$DESTDIR/usr/share/fonts" ]] || find "$DESTDIR/usr/share/fonts" \\( -name fonts.dir -o -name fonts.scale -o -name encodings.dir \\) -delete
     install -Dm644 'COPYING' "$DESTDIR/usr/share/licenses/xwininfo/COPYING"
     find "$DESTDIR" -name '*.la' -delete
     rm -f "$DESTDIR/usr/share/info/dir"

@@ -12,14 +12,13 @@ build architecture="x86_64" epoch=1713191883 {
         package "devel/xorg-build-config"
         package "devel/python"
     }
-    version "1.17.0-1" upstream-version="1.17.0"
+    version "1.17.0-2" upstream-version="1.17.0"
     manifest "package.kdl" sha256="627d2b71eb8e40a8b7004ebd0cdceb51a42fe17488481c89e08f2bd3591899e3"
     source "xcb-proto-1.17.0.tar.xz" size=151748 sha256="2c1bacd2110f4799f74de6ebb714b94cf6f80fb112316b1219480fd22562148c" {
         url "https://xorg.freedesktop.org/archive/individual/proto/xcb-proto-1.17.0.tar.xz"
     }
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     run_test() { "$@"; }
@@ -31,11 +30,7 @@ build architecture="x86_64" epoch=1713191883 {
     tar -xf /sources/xcb-proto-1.17.0.tar.xz -C "$build" --strip-components=1
     cd "$build"
     PYTHON=python3 ./configure $XORG_CONFIG
-    status=0
-    run_test make check || status=$?
-    printf '%s\\n' "$status" > "/build/evidence/upstream-exit-status.txt"
-    find . -type f \\( -name test-suite.log -o -name '*.trs' -o -name 'CheckLog*' -o -name '*.log' \\) -print0 | tar --null -T - -cJf "/build/evidence/automake-full-logs.tar.xz"
-    test "$status" -eq 0
+    run_test make check
     make DESTDIR="$DESTDIR" install
     rm -f "$DESTDIR$XORG_PREFIX/lib/pkgconfig/xcb-proto.pc"
     cd "$build"

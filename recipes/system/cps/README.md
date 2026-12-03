@@ -16,6 +16,5 @@ Once CPS publishes release archives, pin those URLs instead.
 `tools/bump-cps.sh COMMIT` moves `cps.pin`, this recipe's `version`
 upstream string and `epoch`, and the source pins together.
 
-Runtime needs that the manifest cannot express yet: `bwrap` for builds and
-triggers. Add `require "system/bubblewrap"` once that recipe exists
-(docs/bootstrap.md).
+Builds and triggers run under `bwrap`, so the manifest requires
+`system/bubblewrap`.

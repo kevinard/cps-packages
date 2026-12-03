@@ -1,9 +1,11 @@
 schema-version 1 kind="package-manifest"
-package "library/vala" publisher="canopa" summary="Vala compiler, Valadoc and language API definitions (library)" license="LicenseRef-vala-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/vala.html#vala" {
+package "library/vala" publisher="canopa" summary="Vala compiler, Valadoc and language API definitions (library)" license="LicenseRef-vala-Notices" homepage="https://vala.dev/" {
     collect "usr/share/vala/vapi/**" facet="devel"
     collect "usr/share/vala-*/vapi/**" facet="devel"
-    collect "usr/include/**"
-    collect "usr/lib/**"
+    collect "usr/include/vala-0.56/**"
+    collect "usr/lib/libvala-0.56.so*"
+    collect "usr/lib/pkgconfig/libvala-0.56.pc"
+    collect "usr/lib/pkgconfig/vapigen*.pc"
     collect "usr/share/aclocal/**"
     collect "usr/share/devhelp/**"
     collect "usr/share/licenses/**"

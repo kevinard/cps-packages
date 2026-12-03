@@ -12,12 +12,11 @@ build architecture="x86_64" epoch=1793223920 {
         package "devel/gettext"
         package "devel/texinfo"
     }
-    version "0.60.8.3-1" upstream-version="0.60.8.3"
+    version "0.60.8.3-2" upstream-version="0.60.8.3"
     manifest "package.kdl" sha256="391e15ffb3dd38437700aad1fd7f5f6f6cf566032cfd7abe1c7fe32be7b72d17"
     manifest "apps-aspell.kdl" sha256="321b07ae0841c9482ce827dc3a117258fe721ebf165befe48b6f72afa0bb5ce1"
     source "aspell-0.60.8.3.tar.gz" size=3616417 sha256="0534eae11132405120d11e46bf595bd5dd189bc124ba77a5dd6aae861b48a162" {
         url "https://ftp.gnu.org/gnu/aspell/aspell-0.60.8.3.tar.gz"
-        url "https://ftpmirror.gnu.org/aspell/aspell-0.60.8.2.tar.gz"
     }
     script """
     set -o pipefail

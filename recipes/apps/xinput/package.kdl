@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/xinput" publisher="canopa" summary="Xorg xinput application/font collection member" license="LicenseRef-xinput-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7app.html#xorg7-app" {
+package "apps/xinput" publisher="canopa" summary="Configure and test X input devices" license="LicenseRef-xinput-Notices" homepage="https://gitlab.freedesktop.org/xorg/app/xinput" {
     require "system/glibc"
     collect "usr/**"
 }

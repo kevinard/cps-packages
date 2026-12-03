@@ -10,9 +10,9 @@ build architecture="x86_64" epoch=1789046898 {
         package "devel/spirv-headers"
         package "devel/python"
     }
-    version "1.4.363.0-1" upstream-version="1.4.363.0"
-    manifest "package.kdl" sha256="abf9864163595df190275f921f8ff0772b74db012f3e7eee3c7f57192b680005"
-    manifest "devel-spirv-tools.kdl" sha256="521d8ca9238f22a991b6113a90fd79ed904acb2f467a2cbaebd57fda2e866181"
+    version "1.4.363.0-2" upstream-version="1.4.363.0"
+    manifest "package.kdl" sha256="1a8a607d9ec4e559b13072f1a43b4e8e0e07c586a10728a04e249e3f1b54fdae"
+    manifest "devel-spirv-tools.kdl" sha256="96a9ebb3e72c0a77109999ff02c9c44adf7249a841ac06df351346b4b0a7e66c"
     source "SPIRV-Tools-vulkan-sdk-1.4.363.0.tar.gz" size=3556753 sha256="e6c83a215538fbfd265ccf398d3877985055df1273dbed73912bd05307664688" {
         url "https://codeload.github.com/KhronosGroup/SPIRV-Tools/tar.gz/refs/tags/vulkan-sdk-1.4.363.0"
     }
@@ -30,7 +30,6 @@ build architecture="x86_64" epoch=1789046898 {
     }
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     run_test() { "$@"; }
@@ -55,15 +54,14 @@ build architecture="x86_64" epoch=1789046898 {
     cd build
     cmake -D CMAKE_INSTALL_PREFIX=/usr -D CMAKE_BUILD_TYPE=Release -D SPIRV_WERROR=OFF -D BUILD_SHARED_LIBS=ON -D SPIRV_TOOLS_BUILD_STATIC=OFF -D SPIRV-Headers_SOURCE_DIR=/usr -G Ninja ..
     ninja -j "$CPS_BUILD_JOBS"
-    ctest --show-only=json-v1 > "/build/evidence/ctest-declared-tests.json"
     # Require the original C++ suite, not only the four always-enabled smoke tests.
-    python3 -B - "/build/evidence/ctest-declared-tests.json" <<'DECLARED'
+    ctest --show-only=json-v1 > declared-tests.json
+    python3 -B - declared-tests.json <<'DECLARED'
     import json,sys
     x=json.load(open(sys.argv[1]));names=[t['name'] for t in x['tests']]
     assert len(names)>10 and any('spirv_unit_tests' in n for n in names) and any('opt' in n for n in names),names
     DECLARED
     run_test ninja test
-    cp Testing/Temporary/LastTest.log "/build/evidence/ctest-last-test.log"
     DESTDIR="$DESTDIR" ninja install
     cd "$build"
     for notice in LICENSE LICENSE.* LICENSE-* COPYING COPYING.* COPYING-*;do

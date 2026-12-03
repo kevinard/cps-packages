@@ -12,7 +12,7 @@ build architecture="x86_64" epoch=1772566934 {
         package "library/perl-extutils-installpaths"
         package "devel/python"
     }
-    version "0.053-1" upstream-version="0.053"
+    version "0.053-2" upstream-version="0.053"
     manifest "package.kdl" sha256="a12821aa703643f7b2bb4bc0cf02f427f8cb0013eaba9f55949ea9b9caf4a634"
     source "Module-Build-Tiny-0.053.tar.gz" size=23043 sha256="3726d622da6f655e88fdf89e4fd597709c44970b47de65082003e8d86b5e193a" {
         url "https://cpan.metacpan.org/authors/id/L/LE/LEONT/Module-Build-Tiny-0.053.tar.gz"
@@ -34,10 +34,14 @@ build architecture="x86_64" epoch=1772566934 {
     ./Build
     run_test ./Build test
     ./Build install --destdir "$DESTDIR"
-    # perllocal.pod is a generated machine installation journal shared by every
-    # MakeMaker invocation, rather than a module-owned file. Keep the upstream
-    # source/build/test evidence in the stage and avoid a shared file owner.
+    for license in LICENSE LICENCE COPYING COPYRIGHT Copyright; do
+        [[ -f "$license" ]] || continue
+        install -Dm644 "$license" "$DESTDIR/usr/share/licenses/perl-module-build-tiny/$license"
+    done
+    # perllocal.pod is a machine-wide installation journal that no module owns.
     find "$DESTDIR" -name perllocal.pod -delete
+    # MakeMaker installs XS modules read-only; CPS strips them in place.
+    find "$DESTDIR" -type f -name '*.so' -exec chmod u+w {} +
     # MakeMaker records DESTDIR in .packlist entries. Retain per-module records
     # with final installed paths; verify each entry against the staged payload.
     python3 - "$DESTDIR" <<'PYPACKLIST'

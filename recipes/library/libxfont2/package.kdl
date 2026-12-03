@@ -1,9 +1,5 @@
 schema-version 1 kind="package-manifest"
 package "library/libxfont2" publisher="canopa" summary="Xorg libxfont2 library collection member" license="LicenseRef-Xorg-Notices" homepage="https://www.x.org/" {
-    require "library/python"
-    require "devel/python"
-    require "library/bzip2"
-    require "system/bzip2"
     require "devel/xorgproto"
     require "devel/xtrans"
     collect "usr/**"

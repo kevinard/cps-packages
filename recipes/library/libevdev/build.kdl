@@ -14,15 +14,14 @@ build architecture="x86_64" epoch=1791357114 {
         package "devel/xorg-build-config"
         package "devel/xorgproto"
     }
-    version "1.14.0-1" upstream-version="1.14.0"
-    manifest "package.kdl" sha256="d24ffccd43e2535977f76f991586c03ce7b5bcbc644a9e63c479530537b3b3fd"
-    manifest "apps-libevdev-tools.kdl" sha256="549ff5c48ddca7d0cc77aaadc2ee576822f3e8eb79ecb06d65c98cfe597d7c12"
+    version "1.14.0-2" upstream-version="1.14.0"
+    manifest "package.kdl" sha256="a405fa91a9a7eaa3f8db337e14e04f59ea684713853e82d9c6fa7e4184930492"
+    manifest "apps-libevdev-tools.kdl" sha256="0bb799ae2f1a31ee636ed6d8cb77ea0766411dc1ac563a514f5448ecefd563d3"
     source "libevdev-1.14.0.tar.xz" size=427752 sha256="5a0966c7110648665983848bad696c7acba614a2160d2865d535397101007332" {
         url "https://www.freedesktop.org/software/libevdev/libevdev-1.14.0.tar.xz"
     }
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     as_builder() { "$@"; }
@@ -42,18 +41,10 @@ build architecture="x86_64" epoch=1791357114 {
     cd build
     as_builder meson setup .. --prefix=/usr --buildtype=release -D documentation=disabled -D tests=enabled
     as_builder ninja -j "$CPS_BUILD_JOBS"
-    meson introspect --tests > "/build/evidence/meson-declared-tests.json"
-    status=0
-    run_root_test ninja test || status=$?
-    for log in meson-logs/testlog.txt meson-logs/testlog.json;do
-     [[ ! -f "$log" ]] || cp "$log" "/build/evidence/"
-    done
-    printf '%s\\n' "$status" > "/build/evidence/upstream-exit-status.txt"
-    test "$status" -eq 0
+    run_root_test ninja test
     DESTDIR="$DESTDIR" ninja install
     cd "$build"
     install -Dm644 'COPYING' "$DESTDIR/usr/share/licenses/libevdev/COPYING"
-    install -Dm644 'doc/style/LICENSE' "$DESTDIR/usr/share/licenses/libevdev/doc__style__LICENSE"
     find "$DESTDIR" -name '*.la' -delete
     rm -f "$DESTDIR/usr/share/info/dir"
     find "$DESTDIR" -type d -exec chmod 755 {} +

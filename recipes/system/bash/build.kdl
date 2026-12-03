@@ -1,6 +1,6 @@
 schema-version 1 kind="build-recipe"
-// Converted from Canopa LFS 13.1-systemd; redirected archives use the
-// byte-verified LFS source mirror. Security updates are recorded in the migration guide.
+// Converted from Canopa LFS 13.1-systemd. Security updates are recorded in
+// the migration guide.
 build architecture="x86_64" epoch=1751292331 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
@@ -9,11 +9,11 @@ build architecture="x86_64" epoch=1751292331 {
         package "library/ncurses"
         package "devel/bison" bootstrap=#true
     }
-    version "5.3-3" upstream-version="5.3"
+    version "5.3-5" upstream-version="5.3"
     option FULL_TESTS "0"
     manifest "package.kdl" sha256="a1d05f512c4ff01d4c99032f7ef240761b95296cc36ea464d180414fd4286f1d"
     source "bash-5.3.tar.gz" size=11355854 sha256="0d5cd86965f869a26cf64f4b71be7b96f90a3ba8b3d74e27e8e9d9d5550f31ba" {
-        url "https://ftp.osuosl.org/pub/lfs/lfs-packages/13.1/bash-5.3.tar.gz"
+        url "https://ftp.gnu.org/gnu/bash/bash-5.3.tar.gz"
     }
     source "0001-select-test-drivers.patch" size=636 sha256="7f0910d92b3551a4fb1e7f1be614d42dcd926bdb0c2b43af59bd4b3b685d552a"
     script """

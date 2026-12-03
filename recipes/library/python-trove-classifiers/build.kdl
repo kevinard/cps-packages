@@ -10,7 +10,7 @@ build architecture="x86_64" epoch=1780342872 {
         package "library/python-pytest" bootstrap=#true
         package "library/python-setuptools"
     }
-    version "2026.6.1.19-1" upstream-version="2026.6.1.19"
+    version "2026.6.1.19-2" upstream-version="2026.6.1.19"
     manifest "package.kdl" sha256="42c9ca0dcd99f155a6cc695411a9a5dcc4e3d9a935d485e79da9efe46c601f82"
     source "trove_classifiers-2026.6.1.19.tar.gz" size=17059 sha256="c5132b4b61a829d11cfbd2d72e97f20a45ed6edb95e45c5efdeb5e00836b2745" {
         url "https://files.pythonhosted.org/packages/source/t/trove_classifiers/trove_classifiers-2026.6.1.19.tar.gz"

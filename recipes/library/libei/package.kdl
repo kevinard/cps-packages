@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "library/libei" publisher="canopa" summary="libei from BLFS 13.1-systemd (library)" license="NOASSERTION" homepage="https://www.linuxfromscratch.org/blfs/" {
+package "library/libei" publisher="canopa" summary="Emulated input client and server libraries" license="MIT" homepage="https://gitlab.freedesktop.org/libinput/libei" {
     collect "usr/include/**"
     collect "usr/lib/**"
     collect "usr/share/**"

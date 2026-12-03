@@ -1,7 +1,9 @@
 schema-version 1 kind="build-recipe"
 // Upstream's default program set, minus what Canopa takes from elsewhere
-// (kill from coreutils; nologin from Shadow; login, su, runuser, and sulogin wait for PAM) and
-// what needs libraries not packaged yet (ncurses, libcap-ng, libsystemd).
+// (kill from coreutils; login, su, and nologin from Shadow), and what is
+// not enabled yet: runuser, sulogin, and the programs that need ncurses,
+// libcap-ng (no recipe yet), or libsystemd (systemd builds against
+// util-linux).
 // mount and umount are setuid root and wall and write setgid tty through
 // the manifest, not through make install. The package creates the tty group
 // itself, so it installs without systemd; see docs/accounts.md.
@@ -10,7 +12,7 @@ build architecture="x86_64" epoch=1789987631 {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/base"
     }
-    version "2.42.4-6" upstream-version="2.42.4"
+    version "2.42.4-7" upstream-version="2.42.4"
     manifest "util-linux.kdl" sha256="0a761593be714fd2e42b7721980b7fef18725c808423bd6a4854a946d9ad7cb9"
     discard "usr/lib/*.la"
     source "util-linux-2.42.4.tar.xz" size=10729748 sha256="fbd62a100ab7bb8746ba0661255c3c48185b1e9021507c624da01fbc696330ec" {

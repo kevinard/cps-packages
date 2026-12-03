@@ -25,14 +25,13 @@ build architecture="x86_64" epoch=1790162868 {
         package "library/zlib"
         package "devel/texinfo"
     }
-    version "2.5.24-2" upstream-version="2.5.24"
+    version "2.5.24-3" upstream-version="2.5.24"
     manifest "package.kdl" sha256="05fed6483fc1ce9b5beafbc32fe82c80b2c2061ba097a40ddd20108c282ca717"
     source "gnupg-2.5.24.tar.bz2" size=8431157 sha256="bf149d01a2b9fcc0e4589b8ae8697d3d5c557ea48ed95a3fa55dd3b1187e6039" {
         url "https://www.gnupg.org/ftp/gcrypt/gnupg/gnupg-2.5.24.tar.bz2"
     }
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     run_test() { "$@"; }
@@ -56,7 +55,6 @@ build architecture="x86_64" epoch=1790162868 {
     install -m644 doc/gnupg_nochunks.html "$DESTDIR/usr/share/doc/gnupg-2.5.24/html/gnupg.html"
     install -m644 ../doc/*.texi doc/gnupg.txt "$DESTDIR/usr/share/doc/gnupg-2.5.24"
     install -m644 doc/gnupg.html/* "$DESTDIR/usr/share/doc/gnupg-2.5.24/html"
-    printf '%s\\n' 'Optional PDF manual awaits the TeX dependency group.' > "/build/evidence/optional-features.txt"
     find "$DESTDIR" -name "*.la" -delete
     if [[ -f $DESTDIR/usr/share/info/dir ]]; then unlink "$DESTDIR/usr/share/info/dir"; fi
 

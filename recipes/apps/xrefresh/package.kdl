@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/xrefresh" publisher="canopa" summary="Xorg xrefresh application/font collection member" license="LicenseRef-xrefresh-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7app.html#xorg7-app" {
+package "apps/xrefresh" publisher="canopa" summary="Repaint all or part of an X screen" license="LicenseRef-xrefresh-Notices" homepage="https://gitlab.freedesktop.org/xorg/app/xrefresh" {
     require "system/glibc"
     collect "usr/**"
 }

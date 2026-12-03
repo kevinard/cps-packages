@@ -15,7 +15,7 @@ build architecture="x86_64" epoch=1790458509 {
         package "system/openssl"
         package "library/zlib"
     }
-    version "12.4.2-1" upstream-version="12.4.2"
+    version "12.4.2-2" upstream-version="12.4.2"
     manifest "package.kdl" sha256="60854cd019bba8290faa4569007f8131e80a106b8633753ee0cf2dd08a226ea0"
     manifest "apps-qpdf.kdl" sha256="1526df269a41286ff607437ae8085afc55df1dbebc411869ed5a2885c38db245"
     source "qpdf-12.4.2.tar.gz" size=19724355 sha256="8a58af5b6141319287c1883bec8bd1bd545b7567b7fc5e6ce5d25a1c85f36397" {
@@ -23,7 +23,6 @@ build architecture="x86_64" epoch=1790458509 {
     }
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     run_test() { "$@"; }
@@ -38,10 +37,7 @@ build architecture="x86_64" epoch=1790458509 {
     cd build
     cmake -D CMAKE_INSTALL_PREFIX=/usr -D CMAKE_BUILD_TYPE=Release -D BUILD_STATIC_LIBS=OFF -D CMAKE_INSTALL_DOCDIR=/usr/share/doc/qpdf-12.4.2 ..
     make
-    ctest --show-only=json-v1 > "/build/evidence/ctest-declared.json"
     run_test ctest --output-on-failure
-    cp Testing/Temporary/LastTest.log "/build/evidence/ctest-full.log"
-    find . -type f \\( -name '*.test-log' -o -name '*.test-log.xml' -o -name 'qtest.log' -o -name 'qtest-failures' \\) -print0 | tar --null -T - -cJf "/build/evidence/qtest-details.tar.xz"
     make DESTDIR="$DESTDIR" install
     cd "$build"
     for license in LICENSE LICENSES LICENSE.* LICENCE LICENCE.* COPYING COPYING.* Copyright COPYRIGHT COPYRIGHT.* NOTICE NOTICE.*; do

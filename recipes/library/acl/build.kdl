@@ -1,6 +1,6 @@
 schema-version 1 kind="build-recipe"
-// Converted from Canopa LFS 13.1-systemd; redirected archives use the
-// byte-verified LFS source mirror. Security updates are recorded in the migration guide.
+// Converted from Canopa LFS 13.1-systemd. Security updates are recorded in
+// the migration guide.
 build architecture="x86_64" epoch=1782731097 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
@@ -9,7 +9,7 @@ build architecture="x86_64" epoch=1782731097 {
         package "devel/m4" bootstrap=#true
         package "devel/perl" bootstrap=#true
     }
-    version "2.4.0-2" upstream-version="2.4.0"
+    version "2.4.0-3" upstream-version="2.4.0"
     manifest "package.kdl" sha256="d596b0e6194178d2bf11b1740d47630dbbb6b041a013a17ee53680051149285b"
     manifest "system-acl-tools.kdl" sha256="7d00618d913bd172fcec6419aafe2cc23f7b7410da827faf3749af1c973b629e"
     source "acl-2.4.0.tar.xz" size=384828 sha256="e661131456d2708a01c614a0f400e11d7d1bfaeb6f3e74b75bb980b72f0161a3" {

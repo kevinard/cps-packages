@@ -1,7 +1,6 @@
 schema-version 1 kind="package-manifest"
 package "apps/libdisplay-info-tools" publisher="canopa" summary="EDID and DisplayID parsing library and decoder (tools)" license="MIT" homepage="https://gitlab.freedesktop.org/emersion/libdisplay-info" {
     require "system/glibc"
-    require "system/hwdata"
     require "library/libdisplay-info" version="={version}"
     collect "usr/bin/**"
 }

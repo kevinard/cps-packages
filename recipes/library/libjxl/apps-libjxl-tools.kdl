@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/libjxl-tools" publisher="canopa" summary="JPEG XL image codecs and command-line tools (tools)" license="LicenseRef-libjxl-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libjxl.html#libjxl" {
+package "apps/libjxl-tools" publisher="canopa" summary="JPEG XL image codecs and command-line tools (tools)" license="BSD-3-Clause AND Zlib" homepage="https://github.com/libjxl/libjxl" {
     require "system/glibc"
     require "library/libjxl" version="={version}"
     collect "usr/bin/**"

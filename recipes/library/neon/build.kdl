@@ -13,14 +13,17 @@ build architecture="x86_64" epoch=1773566438 {
         package "system/openssl"
         package "library/zlib"
     }
-    version "0.37.1-1" upstream-version="0.37.1"
+    version "0.37.1-2" upstream-version="0.37.1"
+    // Its tests run HTTP servers on loopback.
+    sandbox {
+        allow "socket:inet" "socket:inet6"
+    }
     manifest "package.kdl" sha256="2c20f227e109eabf4dfe98804ac380fc4076a55746e3b1f34256d9bf4111fd5c"
     source "neon-0.37.1.tar.gz" size=979090 sha256="a99b7262525a454d1065cf76dd17240fd808dfc4ef15636990ff83a5d0d9e740" {
         url "https://notroj.github.io/neon/neon-0.37.1.tar.gz"
     }
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     run_test() { "$@"; }
@@ -33,14 +36,9 @@ build architecture="x86_64" epoch=1773566438 {
     cd "$build"
     ./configure --prefix=/usr --with-ssl --enable-shared --disable-static
     make
-    make -s -C test --eval 'canopa-declared-tests:;@printf "%s\\n" "$(TESTS)"' canopa-declared-tests > "/build/evidence/neon-declared-tests.txt"
-    status=0
-    run_test env KEEP_GOING=1 make check || status=$?
-    find test -type f \\( -name '*.log' -o -name Makefile \\) -print0 | tar --null -T - -cJf "/build/evidence/neon-test-details.tar.xz"
-    test "$status" -eq 0
+    run_test env KEEP_GOING=1 make check
     # The book makes regeneration conditional on wanting rebuilt documentation.
     # The release archive already supplies manuals; xmlto is not installed yet.
-    printf '%s\\n' 'Optional documentation regeneration deferred until xmlto is installed; release-supplied manuals are installed unchanged.' > "/build/evidence/documentation-note.txt"
     make DESTDIR="$DESTDIR" install
     install -Dm644 src/COPYING.LIB "$DESTDIR/usr/share/licenses/neon/COPYING.LIB"
     cd "$build"

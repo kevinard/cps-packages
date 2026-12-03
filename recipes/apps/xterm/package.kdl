@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/xterm" publisher="canopa" summary="Xorg xterm server/input/session component" license="LicenseRef-xterm-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/xterm.html#xterm2" {
+package "apps/xterm" publisher="canopa" summary="Terminal emulator for X" license="LicenseRef-xterm-Notices" homepage="https://invisible-island.net/xterm/" {
     require "system/glibc"
     require "apps/luit"
     require "system/font-cache-config"

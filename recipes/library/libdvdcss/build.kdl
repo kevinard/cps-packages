@@ -8,11 +8,10 @@ build architecture="x86_64" epoch=1783951771 {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/meson"
     }
-    version "1.6.0-1" upstream-version="1.6.0"
+    version "1.6.0-2" upstream-version="1.6.0"
     manifest "package.kdl" sha256="8237c3ed6b52218c14a0e7805784134023500ccf3a9f7fd62aba8c178f857192"
     source "libdvdcss-1.6.0.tar.xz" size=83640 sha256="7ea556c846b7bfc32d47b41cae56d1863a6b6d5f706bb162778d6f298490977c" {
         url "https://get.videolan.org/libdvdcss/1.6.0/libdvdcss-1.6.0.tar.xz"
-        url "https://ftp.osuosl.org/pub/blfs/conglomeration/libdvdcss/libdvdcss-1.6.0.tar.xz"
     }
     script """
     set -o pipefail

@@ -7,11 +7,12 @@ build architecture="x86_64" epoch=1740939599 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/perl"
+        package "library/perl-test-simple"
         package "library/perl-text-csv_xs"
         package "devel/python"
     }
-    version "2.06-1" upstream-version="2.06"
-    manifest "package.kdl" sha256="39cd46a33a22096c4aa2ca5fbb36d65a598f2c883e4cc96d3c4de8ef7c9ca2a5"
+    version "2.06-3" upstream-version="2.06"
+    manifest "package.kdl" sha256="727841b00b63494b26dbeb447a704f7fb60b8ba136753312763dd06fe335de2e"
     source "Text-CSV-2.06.tar.gz" size=148519 sha256="dfcaec925a788b0ba41e51bc6d16e21b0e98b4c7af9b79395090add75f5e506f" {
         url "https://www.cpan.org/authors/id/I/IS/ISHIGAKI/Text-CSV-2.06.tar.gz"
     }
@@ -38,6 +39,8 @@ build architecture="x86_64" epoch=1740939599 {
     done
     install -Dm644 README.md "$DESTDIR/usr/share/licenses/perl-text-csv/README.md"
     find "$DESTDIR" -name perllocal.pod -delete
+    # MakeMaker installs XS modules read-only; CPS strips them in place.
+    find "$DESTDIR" -type f -name '*.so' -exec chmod u+w {} +
     # MakeMaker records DESTDIR in .packlist entries. Retain per-module records
     # with final installed paths; verify each entry against the staged payload.
     python3 - "$DESTDIR" <<'PYPACKLIST'

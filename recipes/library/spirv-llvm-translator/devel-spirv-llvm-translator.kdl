@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "devel/spirv-llvm-translator" publisher="canopa" summary="Matching LLVM23 bitcode and SPIR-V translation library and tool (tools)" license="LicenseRef-spirv-llvm-translator-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/spirv-llvm-translator.html#spirv-llvm-translator" {
+package "devel/spirv-llvm-translator" publisher="canopa" summary="Matching LLVM23 bitcode and SPIR-V translation library and tool (tools)" license="LicenseRef-spirv-llvm-translator-Notices" homepage="https://github.com/KhronosGroup/SPIRV-LLVM-Translator" {
     require "system/glibc"
     require "devel/spirv-tools"
     require "devel/libxml2-tools"

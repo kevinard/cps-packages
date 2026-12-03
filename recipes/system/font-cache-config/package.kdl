@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "system/font-cache-config" publisher="canopa" summary="Image-local Fontconfig cache integration" license="LicenseRef-font-cache-config-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/TTF-and-OTF-fonts.html" {
+package "system/font-cache-config" publisher="canopa" summary="Image-local Fontconfig cache integration" license="LicenseRef-font-cache-config-Notices" homepage="https://www.linuxfromscratch.org/blfs/" {
     require "library/fontconfig"
     require "apps/fontconfig"
     require "system/bash"

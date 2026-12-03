@@ -14,7 +14,7 @@ build architecture="x86_64" epoch=1782187502 {
         package "library/python-setuptools"
         package "library/python-vcs-versioning"
     }
-    version "10.1.2-1" upstream-version="10.1.2"
+    version "10.1.2-2" upstream-version="10.1.2"
     manifest "package.kdl" sha256="1eb681dd4fe44adeb3e671ead9c3a992b81204abded45d1473d544d117992c18"
     source "setuptools_scm-10.1.2.tar.gz" size=66674 sha256="24079818acc46e99aae0d65b8d511fafe965970d9cbd060c7b9f7275ded520fb" {
         url "https://files.pythonhosted.org/packages/source/s/setuptools_scm/setuptools_scm-10.1.2.tar.gz"

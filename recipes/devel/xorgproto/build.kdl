@@ -10,14 +10,13 @@ build architecture="x86_64" epoch=1791049937 {
         package "devel/util-macros"
         package "devel/xorg-build-config"
     }
-    version "2026.1-1" upstream-version="2026.1"
+    version "2026.1-2" upstream-version="2026.1"
     manifest "package.kdl" sha256="c44ee79c9dc7516ca371ff860fa10784eb6ab57d18a69140a6be1b7bbe2e11e6"
     source "xorgproto-2026.1.tar.xz" size=771720 sha256="f9bfe4a9ed8c8ab9d2a3b0d49797f046052dadd06b7a8b45dbffaffb137e8290" {
         url "https://xorg.freedesktop.org/archive/individual/proto/xorgproto-2026.1.tar.xz"
     }
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     run_test() { "$@"; }
@@ -32,12 +31,7 @@ build architecture="x86_64" epoch=1791049937 {
     cd build
     meson setup --prefix="$XORG_PREFIX" ..
     ninja
-    meson introspect --tests > "/build/evidence/meson-declared-tests.json"
-    status=0
-    run_test meson test --print-errorlogs --num-processes 2 || status=$?
-    cp meson-logs/testlog.{txt,json} "/build/evidence/"
-    printf '%s\\n' "$status" > "/build/evidence/upstream-exit-status.txt"
-    test "$status" -eq 0
+    run_test meson test --print-errorlogs --num-processes 2
     DESTDIR="$DESTDIR" ninja install
     mv -v "$DESTDIR$XORG_PREFIX/share/doc/xorgproto" "$DESTDIR$XORG_PREFIX/share/doc/xorgproto-2026.1"
     cd "$build"

@@ -1,4 +1,4 @@
 schema-version 1 kind="package-manifest"
-package "library/wlroots" publisher="canopa" summary="wlroots from BLFS 13.1-systemd" license="NOASSERTION" homepage="https://www.linuxfromscratch.org/blfs/" {
+package "library/wlroots" publisher="canopa" summary="Modular Wayland compositor library" license="MIT" homepage="https://gitlab.freedesktop.org/wlroots/wlroots" {
     collect "usr/**"
 }

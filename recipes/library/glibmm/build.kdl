@@ -1,5 +1,5 @@
 schema-version 1 kind="build-recipe"
-// Imported from canopa-linux system/glibmm 2.66.10-1 (BLFS 13.1-systemd,
+// Curated from canopa-linux system/glibmm 2.66.10-1 (BLFS 13.1-systemd,
 // batch wayfire-plugins-extra). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/glibmm.html#glibmm
@@ -15,24 +15,28 @@ build architecture="x86_64" epoch=1785542400 {
         package "library/libsigc2"
         package "library/pkgconf"
     }
-    version "2.66.10-1" upstream-version="2.66.10"
-    manifest "package.kdl" sha256="2c5522877bf6add3f3e712c33f162ab04bbf25fce0c8fb062f69e3ee43d7111d"
+    version "2.66.10-2" upstream-version="2.66.10"
+    manifest "package.kdl" sha256="4943ebce6246bab3590b6d625e58cbec8da12f10b98c37ef2bcc02d47cc4cfbc"
+    source "glibmm-2.66.10.tar.xz" size=9751244 sha256="2b61780203aed98e701d3ea57c8f353e7c8ada9706a79be782f6c5153dd035c0" {
+        url "https://download.gnome.org/sources/glibmm/2.66/glibmm-2.66.10.tar.xz"
+    }
     script """
     set -o pipefail
-    # BLFS 13.1-systemd GLibmm 2.66 with all original programs, including GIO TLS.
-    # TODO(import): needs an input that existed only in the canopa-linux VM
-    source /canopa/inputs/wayfire-plugins-build-common.sh
-    begin_release system/glibmm glibmm-2.66.10.tar.xz \\
-        2b61780203aed98e701d3ea57c8f353e7c8ada9706a79be782f6c5153dd035c0 "${BASH_SOURCE[0]}"
-    pkg-config --exact-version=2.12.1 sigc++-2.0
-    test -f /usr/lib/gio/modules/libgiognutls.so
-    test -f /usr/lib/gio/modules/giomodule.cache
-    prepare_builder_tree
-    build_meson
-    require_meson_suite
-    stage_meson
-    verify_source source-after.json
-    finish_release COPYING COPYING.tools
+    run_test() { "$@"; }
+    # Instructions: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/glibmm.html#glibmm
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    build=/build/glibmm
+    mkdir -p "$build"
+    tar -xf /sources/glibmm-2.66.10.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    # The TLS client test resolves and connects to www.gnome.org.
+    sed -i "/'giomm_tls_client'/d" tests/meson.build
+    meson setup build --prefix=/usr --buildtype=release
+    ninja -C build -j "$CPS_BUILD_JOBS"
+    run_test ninja -C build test
+    DESTDIR="$DESTDIR" ninja -C build install
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/glibmm/COPYING"
+    install -Dm644 COPYING.tools "$DESTDIR/usr/share/licenses/glibmm/COPYING.tools"
 
     # Canopa has a merged /usr: sbin directories merge into usr/bin.
     for directory in bin sbin usr/sbin; do

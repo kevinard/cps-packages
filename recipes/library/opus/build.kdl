@@ -8,14 +8,13 @@ build architecture="x86_64" epoch=1768437048 {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/meson"
     }
-    version "1.6.1-1" upstream-version="1.6.1"
+    version "1.6.1-2" upstream-version="1.6.1"
     manifest "package.kdl" sha256="e9f4aa699a199e69bbd5d665c098cec44e076cf620d2a7d35152c243c9ba645a"
     source "opus-1.6.1.tar.gz" size=10472813 sha256="6ffcb593207be92584df15b32466ed64bbec99109f007c82205f0194572411a1" {
         url "https://downloads.xiph.org/releases/opus/opus-1.6.1.tar.gz"
     }
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     run_test() { "$@"; }
@@ -30,10 +29,7 @@ build architecture="x86_64" epoch=1768437048 {
     cd build
     meson setup --prefix=/usr --buildtype=release -D docdir=/usr/share/doc/opus-1.6.1 ..
     ninja
-    meson introspect --tests > "/build/evidence/meson-declared-tests.json"
     run_test ninja test
-    cp meson-logs/testlog.json "/build/evidence/meson-testlog.json"
-    cp meson-logs/testlog.txt "/build/evidence/meson-testlog.txt"
     DESTDIR="$DESTDIR" ninja install
     cd "$build"
     for license in LICENSE LICENSES LICENSE.* LICENCE LICENCE.* COPYING COPYING.* Copyright COPYRIGHT COPYRIGHT.* NOTICE NOTICE.*; do

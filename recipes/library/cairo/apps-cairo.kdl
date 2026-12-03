@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/cairo" publisher="canopa" summary="cairo graphics and layout library (tools)" license="LicenseRef-cairo-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/cairo.html#cairo" {
+package "apps/cairo" publisher="canopa" summary="cairo graphics and layout library (tools)" license="LicenseRef-cairo-Notices" homepage="https://www.cairographics.org/" {
     require "system/glibc"
     require "library/cairo" version="={version}"
     collect "usr/bin/**"

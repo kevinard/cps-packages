@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "library/perl-libwww-perl" publisher="canopa" summary="Perl LWP (libwww-perl module" license="Artistic-1.0-Perl OR GPL-1.0-or-later" homepage="https://github.com/libwww-perl/libwww-perl" {
+package "library/perl-libwww-perl" publisher="canopa" summary="Perl LWP (libwww-perl) module" license="Artistic-1.0-Perl OR GPL-1.0-or-later" homepage="https://github.com/libwww-perl/libwww-perl" {
     require "devel/perl"
     require "library/perl-encode-locale"
     require "library/perl-file-listing"

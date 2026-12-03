@@ -12,14 +12,13 @@ build architecture="x86_64" epoch=1780044604 {
         package "library/libpciaccess"
         package "devel/xorg-build-config"
     }
-    version "2.4.134-1" upstream-version="2.4.134"
-    manifest "package.kdl" sha256="ff5b0f5675a646cac4963a92f27d0c1fd6aed13038bc38e524e28d1d46eaf223"
+    version "2.4.134-2" upstream-version="2.4.134"
+    manifest "package.kdl" sha256="638ef21945fa5a09673e0707ddbf70d6d13b08ed665c4bd6f44983c25f8c4655"
     source "libdrm-2.4.134.tar.xz" size=437244 sha256="ac5e74d157830eb8bee44c6a6bf3ad49774ef0dd2a72bdad74a8f20308b52a95" {
         url "https://dri.freedesktop.org/libdrm/libdrm-2.4.134.tar.xz"
     }
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     run_test() { "$@"; }
@@ -34,20 +33,12 @@ build architecture="x86_64" epoch=1780044604 {
     source /etc/profile.d/xorg.sh
     meson setup --prefix="$XORG_PREFIX" --buildtype=release -D udev=true -D valgrind=disabled ..
     ninja -j "$CPS_BUILD_JOBS"
-    meson introspect --tests > "/build/evidence/meson-declared-tests.json"
-    meson introspect --buildoptions > "/build/evidence/meson-build-options.json"
-    status=0
-    run_test ninja test || status=$?
-    printf '%s
-    ' "$status" > "/build/evidence/upstream-exit-status.txt"
-    for log in meson-logs/testlog.txt meson-logs/testlog.json;do
-     [[ ! -f "$log" ]] || cp "$log" "/build/evidence/"
-    done
-    test "$status" -eq 0
+    run_test ninja test
     DESTDIR="$DESTDIR" ninja install
     cd "$build"
-    install -Dm644 /sources/libdrm-2.4.134.tar.xz "$DESTDIR/usr/share/licenses/libdrm/libdrm-2.4.134.tar.xz"
-    install -Dm644 meson.build "$DESTDIR/usr/share/licenses/libdrm/meson.build"
+    # libdrm ships no license file; its MIT notice is in the headers.
+    install -d "$DESTDIR/usr/share/licenses/libdrm"
+    sed -n '/Copyright 1999/,/DEALINGS IN THE SOFTWARE/p' xf86drm.h | cut -c4- > "$DESTDIR/usr/share/licenses/libdrm/COPYING"
     find "$DESTDIR" -name '*.la' -delete
     rm -f "$DESTDIR/usr/share/info/dir"
     find "$DESTDIR" -type d -exec chmod 755 {} +

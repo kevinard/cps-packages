@@ -13,8 +13,8 @@ build architecture="x86_64" epoch=1731543776 {
         package "devel/xorg-build-config"
         package "devel/xorgproto"
     }
-    version "1.2.8-1" upstream-version="1.2.8"
-    manifest "package.kdl" sha256="01c3d4731ddfe49b5c620bddd21fbebdfe07992faea86b7484b7740268cc90f5"
+    version "1.2.8-2" upstream-version="1.2.8"
+    manifest "package.kdl" sha256="c992836d93f00c04f455b79acb284abff2df0701be2112fcbcd66dcb47f376c9"
     source "xprop-1.2.8.tar.xz" size=147396 sha256="d689e2adb7ef7b439f6469b51cda8a7daefc83243854c2a3b8f84d0f029d67ee" {
         url "https://xorg.freedesktop.org/archive/individual/app/xprop-1.2.8.tar.xz"
     }
@@ -37,7 +37,7 @@ build architecture="x86_64" epoch=1731543776 {
     # Keep package-generated indexes outside static payload ownership for the CPS aggregate trigger.
     # The xorg-font-indexes trigger of apps/mkfontscale generates the font
     # indexes, so the package does not ship the ones its install made.
-    find "$DESTDIR/usr/share/fonts" \\( -name fonts.dir -o -name fonts.scale -o -name encodings.dir \\) -delete
+    [[ ! -d "$DESTDIR/usr/share/fonts" ]] || find "$DESTDIR/usr/share/fonts" \\( -name fonts.dir -o -name fonts.scale -o -name encodings.dir \\) -delete
     install -Dm644 'COPYING' "$DESTDIR/usr/share/licenses/xprop/COPYING"
     find "$DESTDIR" -name '*.la' -delete
     rm -f "$DESTDIR/usr/share/info/dir"

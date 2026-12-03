@@ -1,5 +1,5 @@
 schema-version 1 kind="build-recipe"
-// Imported from canopa-linux system/docbook-xml 4.5-1 (BLFS 13.1-systemd,
+// Curated from canopa-linux system/docbook-xml 4.5-1 (BLFS 13.1-systemd,
 // batch documentation-glib). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/pst/docbook.html#DocBook
@@ -7,17 +7,17 @@ build architecture="x86_64" epoch=1161868600 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/minimal"
+        package "apps/libarchive-tools"
         package "library/libxml2"
         package "devel/libxml2-tools"
     }
-    version "4.5-1" upstream-version="4.5"
+    version "4.5-2" upstream-version="4.5"
     manifest "package.kdl" sha256="dba38e2418dcb43940cf4e714b035782f24c9c9865b30217142ac9e90c7d72ea"
     source "docbook-xml-4.5.zip" size=98497 sha256="4e4e037a2b83c98c6c94818390d4bdd3f6e10f6ec62dd79188594e26190dc7b4" {
         url "https://archive.docbook.org/xml/4.5/docbook-xml-4.5.zip"
     }
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     run_test() { "$@"; }
@@ -26,7 +26,7 @@ build architecture="x86_64" epoch=1161868600 {
     cd /sources
     build=/build/docbook-xml
     mkdir -p "$build"
-    unzip -q /sources/docbook-xml-4.5.zip -d "$build"
+    bsdunzip -q /sources/docbook-xml-4.5.zip -d "$build"
     cd "$build"
     target=/usr/share/xml/docbook/xml-dtd-4.5
     install -dm755 "$DESTDIR$target" "$DESTDIR/etc/xml" "$DESTDIR/usr/share/xml/catalog.d"
@@ -51,7 +51,6 @@ build architecture="x86_64" epoch=1161868600 {
     xmlcatalog --noout --create "$DESTDIR/etc/xml/catalog"
     xmlcatalog --noout --add nextCatalog '' /usr/share/xml/catalog "$DESTDIR/etc/xml/catalog"
     install -dm755 "$DESTDIR/usr/libexec/canopa"
-    # TODO(import): needs an input that existed only in the canopa-linux VM
     cat > "$DESTDIR/usr/libexec/canopa/xml-catalog" <<'CATALOG'
     #!/usr/bin/bash
     set -euo pipefail
@@ -62,13 +61,9 @@ build architecture="x86_64" epoch=1161868600 {
      xmlcatalog --noout --add nextCatalog '' "$fragment" "$catalog"
     done
     CATALOG
-    # TODO(import): needs an input that existed only in the canopa-linux VM
     chmod 755 "$DESTDIR/usr/libexec/canopa/xml-catalog"
     install -Dm644 docbookx.dtd "$DESTDIR/usr/share/licenses/docbook-xml/docbookx.dtd"
-    printf '%s\\n' 'No upstream executable suite: the archive is a DTD/data distribution; installed offline validation is checked separately.' > "/build/evidence/tests.log"
 
-    # TODO(import): needs an input that existed only in the canopa-linux VM
-    /usr/libexec/canopa/xml-catalog
 
     # Canopa has a merged /usr: sbin directories merge into usr/bin.
     for directory in bin sbin usr/sbin; do

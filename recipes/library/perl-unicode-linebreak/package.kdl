@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "library/perl-unicode-linebreak" publisher="canopa" summary="Perl Unicode::LineBreak module" license="GPL-1.0-or-later" homepage="https://metacpan.org/release/Unicode-LineBreak" {
+package "library/perl-unicode-linebreak" publisher="canopa" summary="Perl Unicode::LineBreak module" license="Artistic-1.0-Perl OR GPL-1.0-or-later" homepage="https://metacpan.org/release/Unicode-LineBreak" {
     require "devel/perl"
     require "library/perl-mime-charset"
     dir "usr/lib/perl5/5.44/core_perl" mode="0755"

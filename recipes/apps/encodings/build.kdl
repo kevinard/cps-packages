@@ -15,14 +15,13 @@ build architecture="x86_64" epoch=1709413872 {
         package "devel/xorg-build-config"
         package "devel/xorgproto"
     }
-    version "1.1.0-1" upstream-version="1.1.0"
-    manifest "package.kdl" sha256="1493437a756118ec80c157931e1c25c3748b9cffba2c0cf36c5b942e02413b81"
+    version "1.1.0-3" upstream-version="1.1.0"
+    manifest "package.kdl" sha256="b3e2b1263c00195e9f5bd59eb8baeac714dde29b09521dc25841e505958d4b8c"
     source "encodings-1.1.0.tar.xz" size=298328 sha256="9ff13c621756cfa12e95f32ba48a5b23839e8f577d0048beda66c67dab4de975" {
         url "https://xorg.freedesktop.org/archive/individual/font/encodings-1.1.0.tar.xz"
     }
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     run_test() { "$@"; }
@@ -38,17 +37,15 @@ build architecture="x86_64" epoch=1709413872 {
     # Test note from canopa-linux: No executable test declaration in original Automake build definitions. Empty make check targets are not executed or counted as passed suites.
     make DESTDIR="$DESTDIR" install
     # The stock generator sees both source .enc files and their .gz copies.
-    # Regenerate from the staged files so every relative path resolves after installation.
+    # Regenerate from the staged files so every relative path resolves after
+    # installation. libfontenc reads encodings/encodings.dir, and the
+    # xorg-font-indexes trigger of apps/mkfontscale indexes only the font
+    # directories, so this package ships both indexes.
     encodings="$DESTDIR/usr/share/fonts/X11/encodings"
-    original_indexes="/build/evidence/original-encoding-indexes"
-    install -Dm644 "$encodings/encodings.dir" "$original_indexes/encodings.dir"
-    install -Dm644 "$encodings/large/encodings.dir" "$original_indexes/large/encodings.dir"
     (cd "$encodings" && mkfontscale -b -s -l -n -r -e . -e large .)
     (cd "$encodings/large" && mkfontscale -b -s -l -n -r -e . .)
-    # Keep package-generated indexes outside static payload ownership for the CPS aggregate trigger.
-    # The xorg-font-indexes trigger of apps/mkfontscale generates the font
-    # indexes, so the package does not ship the ones its install made.
-    find "$DESTDIR/usr/share/fonts" \\( -name fonts.dir -o -name fonts.scale -o -name encodings.dir \\) -delete
+    test -s "$encodings/encodings.dir"
+    test -s "$encodings/large/encodings.dir"
     install -Dm644 'COPYING' "$DESTDIR/usr/share/licenses/encodings/COPYING"
     find "$DESTDIR" -name '*.la' -delete
     rm -f "$DESTDIR/usr/share/info/dir"

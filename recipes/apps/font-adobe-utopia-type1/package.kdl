@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/font-adobe-utopia-type1" publisher="canopa" summary="Xorg font-adobe-utopia-type1 application/font collection member" license="LicenseRef-font-adobe-utopia-type1-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7font.html#xorg7-font" {
+package "apps/font-adobe-utopia-type1" publisher="canopa" summary="Adobe Utopia Type 1 fonts for X" license="LicenseRef-font-adobe-utopia-type1-Notices" homepage="https://gitlab.freedesktop.org/xorg/font/adobe-utopia-type1" {
     require "apps/mkfontscale"
     require "system/font-cache-config"
     collect "usr/**"

@@ -20,7 +20,7 @@ build architecture="x86_64" epoch=1793828114 {
         package "library/libseccomp"
         package "library/linux-pam"
     }
-    version "262.2.0-2" upstream-version="262.2"
+    version "262.2.0-3" upstream-version="262.2"
     manifest "library-systemd.kdl" sha256="9839f54bd9863d3e3599a60b71aed21060c80b0afb3b4e60f22585c52bdccc9c"
     manifest "systemd.kdl" sha256="666e73adbfdbd7f345922559acf0cd998ad26bb244e09756e9db950ed01a96ca"
     source "systemd-262.2.tar.gz" size=19150313 sha256="116432ee9dce9bfef4c7da7963c6de41899ab44197f2876ee99545707a5c7c1f" {
@@ -32,6 +32,7 @@ build architecture="x86_64" epoch=1793828114 {
     cd systemd-262.2
     patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0001-core-set-RUNPATH-on-libsystemd-core.patch"
     export PYTHONHASHSEED=0 PYTHONDONTWRITEBYTECODE=1
+    # -Dsbat-distro-version must match the recipe's version node.
     meson setup out --prefix=/usr --libdir=lib --wrap-mode=nodownload --buildtype=release \\
         -Dmode=release -Dsplit-bin=false -Dvcs-tag=false -Dversion-tag=v262.2 -Dtests=false -Dinstall-tests=false \\
         -Dauto_features=disabled -Dblkid=enabled -Dlibmount=enabled -Dseccomp=enabled \\
@@ -41,7 +42,7 @@ build architecture="x86_64" epoch=1793828114 {
         -Dsystem-uid-max=999 -Dsystem-gid-max=999 -Dtty-gid=5 -Dusers-gid=100 \\
         -Dnobody-user=nobody -Dnobody-group=nobody \\
         -Dsbat-distro=canopa -Dsbat-distro-summary="Canopa OS" -Dsbat-distro-pkgname=systemd \\
-        -Dsbat-distro-version=262.2.0-1 -Dsbat-distro-url=https://github.com/kevinard/cps-packages
+        -Dsbat-distro-version=262.2.0-3 -Dsbat-distro-url=https://github.com/kevinard/cps-packages
     ninja -C out -j "$CPS_BUILD_JOBS"
     DESTDIR="$DESTDIR" meson install -C out --no-rebuild --quiet
     install -Dm644 LICENSE.LGPL2.1 "$DESTDIR/usr/share/licenses/systemd/LICENSE.LGPL2.1"

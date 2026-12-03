@@ -7,6 +7,8 @@ build architecture="x86_64" epoch=1764882696 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/base"
+        package "devel/bison"
+        package "devel/flex"
     }
     version "3.12.0-1" upstream-version="3.12.0"
     manifest "package.kdl" sha256="ebbc0ee804122c6d80ef26d2247e3718c96edf899b3215200599d48dd1c0caa3"

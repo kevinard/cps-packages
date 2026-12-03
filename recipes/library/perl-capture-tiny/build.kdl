@@ -9,7 +9,7 @@ build architecture="x86_64" epoch=1734614137 {
         package "build/perl"
         package "devel/python"
     }
-    version "0.50-1" upstream-version="0.50"
+    version "0.50-3" upstream-version="0.50"
     manifest "package.kdl" sha256="6e34621ed30763f89c0fbcd37e29e3f495ad9a37aae7308d193c3a486880e8ec"
     source "Capture-Tiny-0.50.tar.gz" size=35640 sha256="ca6e8d7ce7471c2be54e1009f64c367d7ee233a2894cacf52ebe6f53b04e81e5" {
         url "https://cpan.metacpan.org/authors/id/D/DA/DAGOLDEN/Capture-Tiny-0.50.tar.gz"
@@ -31,10 +31,13 @@ build architecture="x86_64" epoch=1734614137 {
     make
     run_test make test
     make DESTDIR="$DESTDIR" install
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/perl-capture-tiny/LICENSE"
     # perllocal.pod is a generated machine installation journal shared by every
     # MakeMaker invocation, rather than a module-owned file. Keep the upstream
     # source/build/test evidence in the stage and avoid a shared file owner.
     find "$DESTDIR" -name perllocal.pod -delete
+    # MakeMaker installs XS modules read-only; CPS strips them in place.
+    find "$DESTDIR" -type f -name '*.so' -exec chmod u+w {} +
     # MakeMaker records DESTDIR in .packlist entries. Retain per-module records
     # with final installed paths; verify each entry against the staged payload.
     python3 - "$DESTDIR" <<'PYPACKLIST'

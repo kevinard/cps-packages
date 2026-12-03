@@ -10,11 +10,15 @@ build architecture="x86_64" epoch=1627484582 {
         package "library/ncurses"
         package "system/ncurses-tools"
     }
-    version "0.92.1-1" upstream-version="0.92.1"
+    version "0.92.1-2" upstream-version="0.92.1"
+    // Its network interface tests query interfaces through an IPv4 socket.
+    sandbox {
+        allow "socket:inet"
+    }
     manifest "package.kdl" sha256="2a38779160181f9ec80196217476818f055730f1b5796b160e286bc3ab749c5f"
     manifest "apps-libstatgrab-tools.kdl" sha256="dff467cd508979d6595af59075fe614a117e1d0571c19d509284b260c87e9d36"
     source "libstatgrab-0.92.1.tar.gz" size=817531 sha256="5688aa4a685547d7174a8a373ea9d8ee927e766e3cc302bdee34523c2c5d6c11" {
-        url "https://www.mirrorservice.org/sites/ftp.i-scream.org/pub/i-scream/libstatgrab/libstatgrab-0.92.1.tar.gz"
+        url "https://github.com/libstatgrab/libstatgrab/releases/download/LIBSTATGRAB_0_92_1/libstatgrab-0.92.1.tar.gz"
     }
     script """
     set -o pipefail

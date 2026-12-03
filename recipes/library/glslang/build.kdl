@@ -11,9 +11,9 @@ build architecture="x86_64" epoch=1789148303 {
         package "devel/spirv-tools"
         package "devel/python"
     }
-    version "16.6.0-1" upstream-version="16.6.0"
-    manifest "package.kdl" sha256="2b4eb6fe3d56ff2fd5ab5cdba59f95e444265338f547ab2b1c9a9a63cbf1d734"
-    manifest "devel-glslang.kdl" sha256="af9e2457ad591c85843fd83ee9645de991a88cd50c87ad9beb448c6e44f1a9ba"
+    version "16.6.0-2" upstream-version="16.6.0"
+    manifest "package.kdl" sha256="efaaad9f6d3d8822310101990fe0034f1de51cd07896918760a752ced5537971"
+    manifest "devel-glslang.kdl" sha256="858cb4e7539792b014c4ee5495f2d9d4d3621d70283bcf8eb467475887529801"
     source "glslang-16.6.0.tar.gz" size=4632787 sha256="9c09b901149c729df745057dafa815278aaa101b84d2b6e14f16a42de52f97f2" {
         url "https://codeload.github.com/KhronosGroup/glslang/tar.gz/refs/tags/16.6.0"
     }
@@ -22,7 +22,6 @@ build architecture="x86_64" epoch=1789148303 {
     }
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     run_test() { "$@"; }
@@ -46,18 +45,13 @@ build architecture="x86_64" epoch=1789148303 {
           -D GLSLANG_TESTS=ON              \\
           -G Ninja .. &&
     ninja
-    ctest --show-only=json-v1 > "/build/evidence/ctest-declared-tests.json"
     run_test ninja test
-    cp Testing/Temporary/LastTest.log "/build/evidence/"
     DESTDIR="$DESTDIR" ninja install
     cd "$build"
-    python3 -B - glslang "$build" "$DESTDIR" <<'NOTICES'
-    from pathlib import Path
-    import hashlib,json,shutil,sys
-    name,folder,payload=sys.argv[1:];root=Path(folder);payload=Path(payload)
-    for row in json.loads(Path('/canopa/inputs/shader-loader-original-license-review.json').read_text())[name]:
-     p=root/row['path'];assert hashlib.sha256(p.read_bytes()).hexdigest()==row['sha256'];dest=payload/'usr/share/licenses'/name/row['path'];dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(p,dest);dest.chmod(0o644)
-    NOTICES
+    for license in LICENSE LICENSES LICENSE.* LICENCE LICENCE.* COPYING COPYING.* Copyright COPYRIGHT COPYRIGHT.* NOTICE NOTICE.*; do
+     [[ -f "$build/$license" ]] || continue
+     install -Dm644 "$build/$license" "$DESTDIR/usr/share/licenses/glslang/${license##*/}"
+    done
     find "$DESTDIR" -name '*.la' -delete
     find "$DESTDIR" -type d -exec chmod 755 {} +
 

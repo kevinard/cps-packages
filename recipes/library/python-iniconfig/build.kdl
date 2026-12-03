@@ -11,7 +11,7 @@ build architecture="x86_64" epoch=1760824442 {
         package "library/python-setuptools"
         package "library/python-setuptools-scm"
     }
-    version "2.3.0-1" upstream-version="2.3.0"
+    version "2.3.0-2" upstream-version="2.3.0"
     manifest "package.kdl" sha256="e3d57b8218dc429cb81b75746dac44c2cd4b806db7c9182a60fd57e82f5e2514"
     source "iniconfig-2.3.0.tar.gz" size=20503 sha256="c76315c77db068650d49c5b56314774a7804df16fee4402c1f19d6d15d8c4730" {
         url "https://files.pythonhosted.org/packages/source/i/iniconfig/iniconfig-2.3.0.tar.gz"

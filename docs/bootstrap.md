@@ -156,7 +156,6 @@ Each cycle in the tree is one kind of bootstrap request:
 | --- | --- | --- |
 | The compiler loop: the 36 recipes of `build/base`'s runtime closure, such as GCC, Binutils, Glibc, Make, Bash, Coreutils, Perl, and the libraries they link | `build/base`, and each tool they use outside the loop, such as `devel/python`, `devel/meson`, or `devel/bison` | the seed's `build/base` and tools, with whatever stage 1 has already built in their place |
 | `build/sandbox`, the build environment of every recipe | `build/base` | the seed's `build/base` |
-| `library/ncurses` | `library/ncurses` | the seed's ncurses |
 | `library/linux-pam` | `library/systemd` | nothing: logind support is off |
 | `library/libva` | `library/mesa`, `apps/mesa` | nothing: no GLX support |
 | `system/blfs-shell-config` | `devel/xorg-build-config` | nothing |

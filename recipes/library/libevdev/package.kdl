@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "library/libevdev" publisher="canopa" summary="Xorg libevdev server/input/session component (library)" license="LicenseRef-libevdev-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7driver.html#libevdev" {
+package "library/libevdev" publisher="canopa" summary="Wrapper library for evdev input devices (library)" license="MIT" homepage="https://gitlab.freedesktop.org/libevdev/libevdev" {
     collect "usr/include/**"
     collect "usr/lib/**"
     collect "usr/share/licenses/**"

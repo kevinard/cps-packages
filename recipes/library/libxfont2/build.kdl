@@ -16,14 +16,13 @@ build architecture="x86_64" epoch=1794963448 {
         package "devel/xtrans"
         package "library/zlib"
     }
-    version "2.0.10-1" upstream-version="2.0.10"
-    manifest "package.kdl" sha256="d93701f6f67208b3174bb5bff0820f752d356a8e4aaa14274453793dd905bd10"
+    version "2.0.10-2" upstream-version="2.0.10"
+    manifest "package.kdl" sha256="30e1e82b710d9401489fe8c8e6cf707c4ea55f410f078bfb4eacc37452b8a09d"
     source "libXfont2-2.0.10.tar.xz" size=479120 sha256="cef1f4ad9cd69f439bb1ac484bdc8f9d7f8e70215b92d8ca86b96e31513e5f9c" {
         url "https://xorg.freedesktop.org/archive/individual/lib/libXfont2-2.0.10.tar.xz"
     }
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     run_test() { "$@"; }
@@ -36,11 +35,7 @@ build architecture="x86_64" epoch=1794963448 {
     cd "$build"
     ./configure $XORG_CONFIG --docdir="$XORG_PREFIX/share/doc/libXfont2-2.0.10" --disable-devel-docs
     make
-    status=0
-    run_test make check || status=$?
-    printf '%s\\n' "$status" > "/build/evidence/upstream-exit-status.txt"
-    find . -type f \\( -name test-suite.log -o -name '*.trs' -o -name '*.log' \\) -print0 | tar --null -T - -cJf "/build/evidence/automake-full-logs.tar.xz"
-    test "$status" -eq 0
+    run_test make check
     make DESTDIR="$DESTDIR" install
     cd "$build"
     for license in LICENSE LICENSE.* LICENSE-* LICENCE LICENCE.* COPYING COPYING.* COPYING-* Copyright COPYRIGHT COPYRIGHT.* NOTICE NOTICE.*;do

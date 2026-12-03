@@ -27,9 +27,9 @@ build architecture="x86_64" epoch=1792793029 {
         package "devel/vala"
         package "devel/python"
     }
-    version "2.63.4-1" upstream-version="2.63.4"
+    version "2.63.4-2" upstream-version="2.63.4"
     manifest "package.kdl" sha256="e9ee429550c83ac6c73753981762a4510834dd7c4faf5288453903b5703af29a"
-    manifest "apps-librsvg-tools.kdl" sha256="60786df9f0cdd31063ab97b1bb0693dfe355a06d2a42df910cb7e05f957db91d"
+    manifest "apps-librsvg-tools.kdl" sha256="a7340945872f95d9a003858b567f7aefd14a6aaae12e3cd4a2cef242a6360cf3"
     source "librsvg-2.63.4.tar.xz" size=6823168 sha256="31f07d9350dad3f8964fd613c31309ac160fdef13dfac59df6fd082de78d6e8f" {
         url "https://download.gnome.org/sources/librsvg/2.63/librsvg-2.63.4.tar.xz"
     }
@@ -37,18 +37,16 @@ build architecture="x86_64" epoch=1792793029 {
     source "librsvg-2.63.4-vendor.tar.zst" size=21860553 sha256="3f1e52333568e7c193d65cbccc2128ff2471eb4c5ff1b08979fdf8a50a27f57b"
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     run_builder() { "$@"; }
     # Original BLFS release with a private, locked Rust source cache.
-    export PATH=/opt/rustc/bin:/usr/bin:/usr/sbin LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    export PATH=/usr/bin:/usr/sbin LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
     export CARGO_BUILD_JOBS=2 RUST_TEST_THREADS=2 CARGO_NET_OFFLINE=true
     ulimit -c 0
     cd /sources
     release=librsvg-2.63.4.tar.xz
     vendor=librsvg-2.63.4-vendor.tar.zst
-    stage=/build/evidence
     build=/build/librsvg
     mkdir -p "$build/source" "$build/vendor-fixture" "$build/cargo-home"
     tar -xf "/sources/$release" -C "$build/source" --strip-components=1
@@ -62,63 +60,19 @@ build architecture="x86_64" epoch=1792793029 {
     CONFIG
 
     cd "$build/source"
-    cp doc/meson.build "$build/meson-doc-original"
     sed -e "/OUTDIR/s|,| / 'librsvg-2.63.4', '--no-namespace-dir',|" \\
         -e '/output/s|Rsvg-2.0|librsvg-2.63.4|' -i doc/meson.build
-    run_builder cargo metadata --locked --offline --format-version 1 > "$stage/cargo-metadata.json"
+    # Build toolchains do not run graphviz's plugin trigger, so register the
+    # installed plugins in a private directory for gi-docgen's diagrams.
+    export GVBINDIR="$build/gvplugins"
+    mkdir -p "$GVBINDIR"
+    ln -s /usr/lib/graphviz/*.so* "$GVBINDIR/"
+    dot -c
     run_builder meson setup "$build/meson" --prefix=/usr --libdir=lib --buildtype=release --wrap-mode=nofallback \\
         -D introspection=enabled -D pixbuf=enabled -D docs=enabled -D vala=enabled
     run_builder ninja -C "$build/meson" -j "$CPS_BUILD_JOBS"
-    meson introspect --tests "$build/meson" > "$stage/meson-declared-tests.json"
-    meson introspect --buildoptions "$build/meson" > "$stage/meson-build-options.json"
 
-    status=0
-    run_builder meson test -C "$build/meson" -v --num-processes 1 > "$stage/tests-1.log" 2>&1 || status=$?
-    printf '%s\\n' "$status" > "$stage/upstream-exit-status.txt"
-    cp "$stage/tests-1.log" "$stage/tests.log"
-    cp "$build/meson/meson-logs/testlog.txt" "$build/meson/meson-logs/testlog.json" "$stage/"
-    tail -25 "$stage/tests.log"
-    python3 - "$stage" "$status" <<'MESON_RESULT'
-    from collections import Counter
-    import hashlib, json, re, sys
-    from pathlib import Path
-    stage = Path(sys.argv[1])
-    status = int(sys.argv[2])
-    expected_exception = 'reference::tests::svg1_1_text_text_03_b_svg'
-    expected = {'Rust tests (rsvg)', 'Rust tests (librsvg)', 'Rust tests (rsvg_convert)', 'C API tests'}
-    declared = [row['name'] for row in json.loads((stage / 'meson-declared-tests.json').read_text())]
-    rows = [json.loads(line) for line in (stage / 'testlog.json').read_text().splitlines() if line]
-    results = {row['name'].rsplit(':', 1)[-1]: row for row in rows}
-    assert set(declared) == expected and len(declared) == len(rows) == len(results) and set(results) == expected
-    failed_targets = {name for name, row in results.items() if row['result'] != 'OK'}
-    failed = []
-    if status == 0:
-        assert not failed_targets, failed_targets
-    else:
-        assert status == 1 and failed_targets == {'Rust tests (rsvg)'}, (status, failed_targets)
-        row = results['Rust tests (rsvg)']
-        assert row['result'] == 'FAIL' and row['returncode'] == 1, row['result']
-        log = re.sub(r'\\x1b\\[[0-9;]*m', '', row['stdout'])
-        failed = re.findall(r'^test (\\S+) \\.\\.\\. FAILED\\s*$', log, re.M)
-        # Cargo writes the test executable name on stderr and its test names on stdout.
-        # Reconstruct the book's fully qualified name only for the reference harness.
-        if failed == ['tests::svg1_1_text_text_03_b_svg']:
-            diagnostics = re.sub(r'\\x1b\\[[0-9;]*m', '', row['stderr'])
-            assert re.search(r'^\\s*Running tests/reference\\.rs \\([^\\n]*/reference-[0-9a-f]+\\)$', diagnostics, re.M)
-            assert 'error: test failed, to rerun pass `-p librsvg --test reference`' in diagnostics
-            failed = [f'reference::{name}' for name in failed]
-        assert failed == [expected_exception], failed
-        summaries = re.findall(r'^test result: (?:ok|FAILED)\\. (\\d+) passed; (\\d+) failed;', log, re.M)
-        assert summaries and sum(int(failed_count) for _, failed_count in summaries) == 1, summaries
-    outcome = {'package': 'system/librsvg', 'version': '2.63.4-1',
-               'book_expected_failures': [expected_exception], 'book_failure_exit_status': 1,
-               'upstream_exit_status': status, 'failed_tests': failed, 'declared_tests': declared,
-               'total_declared_tests': len(declared),
-               'log_sha256': hashlib.sha256((stage / 'tests.log').read_bytes()).hexdigest(), 'meson_results': dict(Counter(row['result'] for row in rows)),
-               'scope': 'Original four Meson targets. The complete configured Rust suites use the release Cargo.lock.'}
-    (stage / 'librsvg-full-test-result.json').write_text(json.dumps(outcome, indent=2) + '\\n')
-    print('Original Meson target outcomes:', outcome['meson_results'], 'BLFS reference exception:', failed)
-    MESON_RESULT
+    run_builder meson test -C "$build/meson" --num-processes 1 --print-errorlogs
 
     DESTDIR="$DESTDIR" ninja -C "$build/meson" install
     cmp -s Cargo.lock <(tar -xOf "/sources/$release" librsvg-2.63.4/Cargo.lock)

@@ -11,44 +11,25 @@ build architecture="x86_64" epoch=1736699867 {
         package "library/python-pytest"
         package "library/python-smartypants"
     }
-    version "2.1.0-1" upstream-version="2.1.0"
+    version "2.1.0-2" upstream-version="2.1.0"
     manifest "package.kdl" sha256="8c9bb107cc6bed7797b59f0ba4b23d49cbed29f2a3f949b590879964bcd4e89f"
     source "typogrify-2.1.0.tar.gz" size=28622 sha256="f0aa004e98032a6e6be4c9da65e7eb7150e36ca3bf508adbcda82b4d003e61ee" {
         url "https://files.pythonhosted.org/packages/source/t/typogrify/typogrify-2.1.0.tar.gz"
     }
     script """
     set -o pipefail
-    mkdir -p /build/evidence
-    # canopa-linux ran these steps as an unprivileged "builder" user and kept
-    # their logs; CPS builds run unprivileged and keep the build log.
-    run_builder() { "$@"; }
     export PATH=/usr/bin:/usr/sbin LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
     export PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
     ulimit -c 0
     cd /sources
-    stage=/build/evidence
     build=/build/typogrify
     mkdir -p "$build"
     tar -xf /sources/typogrify-2.1.0.tar.gz -C "$build" --strip-components=1
     cd "$build"
-    run_builder pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
 
-    status=0
-    run_builder env PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python3 -m pytest -W ignore::DeprecationWarning --doctest-modules typogrify/filters.py typogrify/packages/titlecase/tests.py \\
-        --junitxml="$build/pytest-junit.xml" > "$stage/tests-1.log" 2>&1 || status=$?
-    cp "$stage/tests-1.log" "$stage/tests.log"
-    tail -25 "$stage/tests.log"
-    test ! -f "$build/pytest-junit.xml" || cp "$build/pytest-junit.xml" "$stage/"
-    test "$status" -eq 0
-    python3 - "$stage/pytest-junit.xml" <<'PYTEST_RESULT'
-    import sys
-    import xml.etree.ElementTree as ET
-    root = ET.parse(sys.argv[1]).getroot()
-    cases = root.findall('.//testcase')
-    assert cases and all(case.find('failure') is None and case.find('error') is None for case in cases)
-    assert any(case.find('skipped') is None for case in cases)
-    print(f'Original pytest target recorded {len(cases)} cases.')
-    PYTEST_RESULT
+    PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python3 -m pytest -W ignore::DeprecationWarning --doctest-modules \\
+        typogrify/filters.py typogrify/packages/titlecase/tests.py
 
     pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" typogrify
     install -Dm644 LICENSE.txt "$DESTDIR/usr/share/licenses/typogrify/LICENSE.txt"

@@ -7,6 +7,7 @@ build architecture="x86_64" epoch=1746473948 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/base"
+        package "devel/bison"
         package "library/libice"
         package "library/libsm"
         package "library/libx11"
@@ -20,8 +21,8 @@ build architecture="x86_64" epoch=1746473948 {
         package "apps/xorg-server"
         package "devel/xorgproto"
     }
-    version "1.0.13.1-1" upstream-version="1.0.13.1"
-    manifest "package.kdl" sha256="47f6a9c4fff0952b3d76c7d4fed10f00cf5488277538fd89f29adca7aec9aa7f"
+    version "1.0.13.1-2" upstream-version="1.0.13.1"
+    manifest "package.kdl" sha256="97aa727156a3cd16985ba3103eb7610cd2349ee2b234adf0afe4333e50f7309f"
     source "twm-1.0.13.1.tar.xz" size=272456 sha256="a52534755aa8b492c884e52fa988bac84ab4d54641954679b9aaf08e323df2c5" {
         url "https://xorg.freedesktop.org/archive/individual/app/twm-1.0.13.1.tar.xz"
     }

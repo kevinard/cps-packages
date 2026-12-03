@@ -17,8 +17,8 @@ build architecture="x86_64" epoch=1682643621 {
         package "devel/xorg-build-config"
         package "devel/xorgproto"
     }
-    version "1.6.4-1" upstream-version="1.6.4"
-    manifest "package.kdl" sha256="7a6905ee084bbb8edab0c4225fdbd124277f2eef41888c91c2fc81b6cb087962"
+    version "1.6.4-2" upstream-version="1.6.4"
+    manifest "package.kdl" sha256="5b4a60c7e88f506eb9bb828ff092511de8ff009e24807d7af1f58a1235cb21f7"
     source "xinput-1.6.4.tar.xz" size=153160 sha256="ad04d00d656884d133110eeddc34e9c69e626ebebbbab04dc95791c2907057c8" {
         url "https://xorg.freedesktop.org/archive/individual/app/xinput-1.6.4.tar.xz"
     }
@@ -41,7 +41,7 @@ build architecture="x86_64" epoch=1682643621 {
     # Keep package-generated indexes outside static payload ownership for the CPS aggregate trigger.
     # The xorg-font-indexes trigger of apps/mkfontscale generates the font
     # indexes, so the package does not ship the ones its install made.
-    find "$DESTDIR/usr/share/fonts" \\( -name fonts.dir -o -name fonts.scale -o -name encodings.dir \\) -delete
+    [[ ! -d "$DESTDIR/usr/share/fonts" ]] || find "$DESTDIR/usr/share/fonts" \\( -name fonts.dir -o -name fonts.scale -o -name encodings.dir \\) -delete
     install -Dm644 'AUTHORS' "$DESTDIR/usr/share/licenses/xinput/AUTHORS"
     install -Dm644 'COPYING' "$DESTDIR/usr/share/licenses/xinput/COPYING"
     find "$DESTDIR" -name '*.la' -delete

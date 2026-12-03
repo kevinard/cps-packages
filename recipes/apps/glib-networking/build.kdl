@@ -1,5 +1,5 @@
 schema-version 1 kind="build-recipe"
-// Imported from canopa-linux system/glib-networking 2.80.1-1 (BLFS 13.1-systemd,
+// Curated from canopa-linux system/glib-networking 2.80.1-1 (BLFS 13.1-systemd,
 // batch wayfire-plugins-extra). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/basicnet/glib-networking.html#glib-networking
@@ -16,23 +16,34 @@ build architecture="x86_64" epoch=1785542400 {
         package "system/make-ca"
         package "library/pkgconf"
     }
-    version "2.80.1-1" upstream-version="2.80.1"
-    manifest "package.kdl" sha256="e54f8a4ca5d4aa7843d5bbfa020b7c80548f20f07bc1cd1052498eb207394d29"
+    version "2.80.1-2" upstream-version="2.80.1"
+    // The TLS connection tests serve on a loopback socket.
+    sandbox {
+        allow "socket:inet" "socket:inet6"
+    }
+    manifest "package.kdl" sha256="32fcd18b3cfc5f3bff84840faa3288607f5be818b07bbcbcdce4a4aa56f905dc"
+    source "glib-networking-2.80.1.tar.xz" size=290828 sha256="b80e2874157cd55071f1b6710fa0b911d5ac5de106a9ee2a4c9c7bee61782f8e" {
+        url "https://download.gnome.org/sources/glib-networking/2.80/glib-networking-2.80.1.tar.xz"
+    }
     script """
     set -o pipefail
-    # BLFS 13.1-systemd GLib Networking with GnuTLS and GNOME proxy settings.
-    # TODO(import): needs an input that existed only in the canopa-linux VM
-    source /canopa/inputs/wayfire-plugins-build-common.sh
-    begin_release system/glib-networking glib-networking-2.80.1.tar.xz \\
-        b80e2874157cd55071f1b6710fa0b911d5ac5de106a9ee2a4c9c7bee61782f8e "${BASH_SOURCE[0]}"
-    pkg-config --exact-version=50.1 gsettings-desktop-schemas
-    prepare_builder_tree
-    build_meson -Dlibproxy=disabled
-    require_meson_suite
-    stage_meson
-    verify_source source-after.json
-    finish_release COPYING LICENSE_EXCEPTION
-    gio-querymodules /usr/lib/gio/modules
+    run_test() { "$@"; }
+    # Instructions: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/basicnet/glib-networking.html#glib-networking
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    build=/build/glib-networking
+    mkdir -p "$build"
+    tar -xf /sources/glib-networking-2.80.1.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    meson setup build --prefix=/usr --buildtype=release -Dlibproxy=disabled
+    ninja -C build -j "$CPS_BUILD_JOBS"
+    # Build toolchains do not run glib's schema trigger, so compile the
+    # installed schemas for the GNOME proxy test.
+    mkdir "$build/schemas"
+    glib-compile-schemas --targetdir="$build/schemas" /usr/share/glib-2.0/schemas
+    run_test env GSETTINGS_SCHEMA_DIR="$build/schemas" ninja -C build test
+    DESTDIR="$DESTDIR" ninja -C build install
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/glib-networking/COPYING"
+    install -Dm644 LICENSE_EXCEPTION "$DESTDIR/usr/share/licenses/glib-networking/LICENSE_EXCEPTION"
 
     # Canopa has a merged /usr: sbin directories merge into usr/bin.
     for directory in bin sbin usr/sbin; do

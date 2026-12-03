@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/sessreg" publisher="canopa" summary="Xorg sessreg application/font collection member" license="LicenseRef-sessreg-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7app.html#xorg7-app" {
+package "apps/sessreg" publisher="canopa" summary="Manage utmp and wtmp entries for X sessions" license="LicenseRef-sessreg-Notices" homepage="https://gitlab.freedesktop.org/xorg/app/sessreg" {
     require "system/glibc"
     collect "usr/**"
 }

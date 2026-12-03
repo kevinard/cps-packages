@@ -7,6 +7,7 @@ build architecture="x86_64" epoch=1782567925 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/cmake"
+        package "apps/vim"
     }
     version "0.19-1" upstream-version="0.19"
     manifest "package.kdl" sha256="c042fe997eb173f222fbb3dbe2d8acd4787fc0c591940709075283437b9b3500"

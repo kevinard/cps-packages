@@ -7,9 +7,9 @@ build architecture="x86_64" epoch=1721185966 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/python"
-        package "library/python-pytest"
+        package "library/python-setuptools"
     }
-    version "10.2.1-1" upstream-version="10.2.1"
+    version "10.2.1-2" upstream-version="10.2.1"
     manifest "package.kdl" sha256="7d9b1db4c7ccb0583d1895dfe3bd60f717e17f2119593cf6fd82d996b119f502"
     source "asciidoc-10.2.1.tar.gz" size=230179 sha256="d9f13c285981b3c7eb660d02ca0a2779981e88d48105de81bb40445e60dddb83" {
         url "https://files.pythonhosted.org/packages/source/a/asciidoc/asciidoc-10.2.1.tar.gz"

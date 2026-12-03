@@ -7,18 +7,17 @@ build architecture="x86_64" epoch=1793954153 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/perl"
-        package "library/binutils"
-        package "library/perl-config-autoconf"
-        package "library/perl-extutils-libbuilder"
+        package "library/perl-capture-tiny"
         package "library/perl-module-build"
         package "devel/python"
     }
-    version "1.00-1" upstream-version="1.00"
-    manifest "package.kdl" sha256="de3f52f8ba5620dac07bd1512692b06d12d3b910f3e0d8593e00461bdaa2d8f3"
+    version "1.00-3" upstream-version="1.00"
+    manifest "package.kdl" sha256="1fc86c237769c72ba0d09c9ab4342acef5f470b47c3528fc1f6b0af5fe68dcdf"
     source "Text-BibTeX-1.00.tar.gz" size=225588 sha256="8c67d5c85bb11720eeb01776cdddece4dc7d1480b73b9676799f95b6ea97021c" {
         url "https://www.cpan.org/authors/id/A/AM/AMBS/Text-BibTeX-1.00.tar.gz"
     }
     source "LGPL-2.0-text-bibtex.txt" size=25270 sha256="cc535c21133c895b56b374c8a1dc1eb948d99003ed2b47372069456b62f42b24" {
+        url "https://ftp.gnu.org/gnu/Licenses/lgpl-2.0.txt"
         url "https://www.gnu.org/licenses/old-licenses/lgpl-2.0.txt"
     }
     script """
@@ -49,6 +48,8 @@ build architecture="x86_64" epoch=1793954153 {
     install -Dm644 src/btparse.h "$DESTDIR/usr/share/licenses/perl-text-bibtex/src/btparse.h"
     install -Dm644 /sources/LGPL-2.0-text-bibtex.txt "$DESTDIR/usr/share/licenses/perl-text-bibtex/LGPL-2.0.txt"
     find "$DESTDIR" -name perllocal.pod -delete
+    # MakeMaker installs XS modules read-only; CPS strips them in place.
+    find "$DESTDIR" -type f -name '*.so' -exec chmod u+w {} +
     # MakeMaker records DESTDIR in .packlist entries. Retain per-module records
     # with final installed paths; verify each entry against the staged payload.
     python3 - "$DESTDIR" <<'PYPACKLIST'

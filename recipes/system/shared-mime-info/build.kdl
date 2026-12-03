@@ -38,14 +38,15 @@ build architecture="x86_64" epoch=1782745487 {
     install -dm755 subprojects/xdgmime
     tar -xf /sources/xdgmime-a3d6162494270676fdfeb923cb0900517c4bd72f.tar.gz -C subprojects/xdgmime --strip-components=1
     # Upstream explicitly requires update-mimedb=false for DESTDIR installations.
+    # Build toolchains do not run docbook-xml's xml-catalog trigger, so
+    # point libxml2 at the catalog fragments directly.
+    export XML_CATALOG_FILES="$(echo /usr/share/xml/catalog.d/*.xml) /etc/xml/catalog"
     meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload -Dupdate-mimedb=false -Dbuild-tests=true -Dbuild-spec=false
     ninja -C build -j "$CPS_BUILD_JOBS"
     run_test ninja -C build test
     DESTDIR="$DESTDIR" ninja -C build install
     install -Dm644 COPYING "$DESTDIR/usr/share/licenses/shared-mime-info/COPYING"
     install -Dm644 subprojects/xdgmime/src/xdgmime.h "$DESTDIR/usr/share/licenses/shared-mime-info/xdgmime.h"
-
-    update-mime-database /usr/share/mime
 
     # Canopa has a merged /usr: sbin directories merge into usr/bin.
     for directory in bin sbin usr/sbin; do

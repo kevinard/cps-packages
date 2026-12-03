@@ -15,8 +15,8 @@ build architecture="x86_64" epoch=1677539265 {
         package "devel/xorg-build-config"
         package "devel/xorgproto"
     }
-    version "1.0.4-1" upstream-version="1.0.4"
-    manifest "package.kdl" sha256="7c8aa0548515d698792c124cd5ac2e697fb3edd22f8973e407600b48f05f9e9b"
+    version "1.0.4-2" upstream-version="1.0.4"
+    manifest "package.kdl" sha256="5e8bef9a61281ec44e4104570860bead272f80f422fcf4dc454c57e746d10cff"
     source "font-adobe-75dpi-1.0.4.tar.xz" size=735140 sha256="1281a62dbeded169e495cae1a5b487e1f336f2b4d971d92911c59c103999b911" {
         url "https://xorg.freedesktop.org/archive/individual/font/font-adobe-75dpi-1.0.4.tar.xz"
     }
@@ -39,7 +39,7 @@ build architecture="x86_64" epoch=1677539265 {
     # Keep package-generated indexes outside static payload ownership for the CPS aggregate trigger.
     # The xorg-font-indexes trigger of apps/mkfontscale generates the font
     # indexes, so the package does not ship the ones its install made.
-    find "$DESTDIR/usr/share/fonts" \\( -name fonts.dir -o -name fonts.scale -o -name encodings.dir \\) -delete
+    [[ ! -d "$DESTDIR/usr/share/fonts" ]] || find "$DESTDIR/usr/share/fonts" \\( -name fonts.dir -o -name fonts.scale -o -name encodings.dir \\) -delete
     install -Dm644 'COPYING' "$DESTDIR/usr/share/licenses/font-adobe-75dpi/COPYING"
     find "$DESTDIR" -name '*.la' -delete
     rm -f "$DESTDIR/usr/share/info/dir"

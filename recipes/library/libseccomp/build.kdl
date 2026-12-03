@@ -1,24 +1,21 @@
 schema-version 1 kind="build-recipe"
-// GitHub release downloads redirect, which source fetching refuses, so the
-// URL is Debian's byte-identical copy of the upstream release archive.
 build architecture="x86_64" epoch=1795205137 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/base"
+        package "devel/gperf"
     }
-    version "2.6.2-1" upstream-version="2.6.2"
+    version "2.6.2-3" upstream-version="2.6.2"
     manifest "libseccomp.kdl" sha256="fac03a5b4d73c887bc2bfe43e364ff34ddc5cda132f7605b426473a2ec2bf392"
     source "libseccomp-2.6.2.tar.gz" size=660276 sha256="6b845d352c6d7887d8d134c43d86850d40f5dcee11ad1675c18197ae4d869d42" {
-        url "https://deb.debian.org/debian/pool/main/libs/libseccomp/libseccomp_2.6.2.orig.tar.gz"
+        url "https://github.com/seccomp/libseccomp/releases/download/v2.6.2/libseccomp-2.6.2.tar.gz"
     }
     script """
     tar -xzf "$CPS_SOURCES/libseccomp-2.6.2.tar.gz"
     cd libseccomp-2.6.2
-    # The release ships the generated syscall table; the seed has no gperf.
-    test -s src/syscalls.perf.c
-    CFLAGS="-O2 -fstack-protector-strong -D_FORTIFY_SOURCE=3" LDFLAGS="-Wl,-z,relro,-z,now" GPERF=false \\
+    CFLAGS="-O2 -fstack-protector-strong -D_FORTIFY_SOURCE=3" LDFLAGS="-Wl,-z,relro,-z,now" \\
         ./configure --prefix=/usr --disable-static --disable-python
-    make -C src -o syscalls.perf -o syscalls.perf.c
+    make -C src
     cat > /build/seccomp-smoke.c <<'C'
     #include <errno.h>
     #include <seccomp.h>

@@ -9,11 +9,10 @@ build architecture="x86_64" epoch=1758639252 {
         package "build/meson"
         package "library/libdvdread"
     }
-    version "7.0.0-1" upstream-version="7.0.0"
+    version "7.0.0-2" upstream-version="7.0.0"
     manifest "package.kdl" sha256="a8b7bf1b0f1133d1dc250d08831477a5af285cf626a4f2c0263d37d38de19e92"
     source "libdvdnav-7.0.0.tar.xz" size=85132 sha256="a2a18f5ad36d133c74bf9106b6445806fa253b09141a46392550394b647b221e" {
         url "https://get.videolan.org/libdvdnav/7.0.0/libdvdnav-7.0.0.tar.xz"
-        url "https://ftp.osuosl.org/pub/blfs/conglomeration/libdvdnav/libdvdnav-7.0.0.tar.xz"
     }
     script """
     set -o pipefail

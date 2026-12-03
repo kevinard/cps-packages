@@ -1,5 +1,5 @@
 schema-version 1 kind="build-recipe"
-// Imported from canopa-linux system/spirv-llvm-translator 22.1.8-1 (BLFS 13.1-systemd,
+// Curated from canopa-linux system/spirv-llvm-translator 22.1.8-1 (BLFS 13.1-systemd,
 // batch shader-loader-foundation). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/spirv-llvm-translator.html#spirv-llvm-translator
@@ -15,9 +15,9 @@ build architecture="x86_64" epoch=1790688916 {
         package "devel/spirv-tools"
         package "devel/python"
     }
-    version "23.1.2-1" upstream-version="23.1.2"
-    manifest "package.kdl" sha256="2431a162a90c976e73144b35c5610ed969983dc975ea3afd9cd73ded83257216"
-    manifest "devel-spirv-llvm-translator.kdl" sha256="12c94474a82164619234ed27cb9a385822ea301e0a48d58f6befa34be6b5cdef"
+    version "23.1.2-2" upstream-version="23.1.2"
+    manifest "package.kdl" sha256="e691d0bda52872c77803d0226102c7de8b7b1bf448ae62ca811c3fc25fa429b0"
+    manifest "devel-spirv-llvm-translator.kdl" sha256="8e363955c11b4ad28c28a62162bcf27eff109ac146c62193cfeae6ba7674b2ed"
     source "SPIRV-LLVM-Translator-23.1.2.tar.gz" size=1939238 sha256="b657254b5e0a2dda7914a8cb1eace467f22847d75d877b83829026c1452f827a" {
         url "https://codeload.github.com/KhronosGroup/SPIRV-LLVM-Translator/tar.gz/refs/tags/v23.1.2"
     }
@@ -26,7 +26,6 @@ build architecture="x86_64" epoch=1790688916 {
     }
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     run_test() { "$@"; }
@@ -46,53 +45,21 @@ build architecture="x86_64" epoch=1790688916 {
     mkdir build &&
     cd    build &&
 
-    # TODO(import): needs an input that existed only in the canopa-linux VM
+    # As in the book, no suite: the optional lit target needs LLVM's private
+    # test tools (llvm-lit, not, count), which devel/llvm does not ship.
     cmake -D CMAKE_INSTALL_PREFIX=/usr                   \\
           -D CMAKE_BUILD_TYPE=Release                    \\
           -D BUILD_SHARED_LIBS=ON                        \\
           -D CMAKE_SKIP_INSTALL_RPATH=ON                 \\
           -D "LLVM_EXTERNAL_SPIRV_HEADERS_SOURCE_DIR=$headers_dir" \\
-          -D LLVM_SPIRV_INCLUDE_TESTS=ON \\
-          -D LLVM_EXTERNAL_LIT=/build/llvm/llvm/build/bin/llvm-lit \\
           -G Ninja ..                                    &&
     ninja
-    # The book omits a suite, but this original release supplies an optional
-    # complete lit target. Run it with original matching LLVM private test tools.
-    # TODO(import): needs an input that existed only in the canopa-linux VM
-    llvm_tools=/build/llvm/llvm/build/bin
-    [[ -x "$llvm_tools/count" && -x "$llvm_tools/not" ]]
-    test "$("$llvm_tools/llvm-config" --version)" = "$(llvm-config --version)"
-    python3 -B - "$llvm_tools" "/build/evidence" <<'LIT_TOOLS'
-    from pathlib import Path
-    import hashlib, json, sys
-
-    tools, evidence = map(Path, sys.argv[1:])
-    generated = Path('test/lit.site.cfg.py')
-    original = generated.read_text()
-    installed = 'config.llvm_tools_dir = "/usr/bin"'
-    assert original.count(installed) == 1
-    configured = original.replace(installed, 'config.llvm_tools_dir = ' + json.dumps(str(tools)), 1)
-    (evidence/'lit-tools-site-before.py').write_text(original)
-    (evidence/'lit-tools-site-after.py').write_text(configured)
-    generated.write_text(configured)
-    digests = {name: hashlib.sha256((tools/name).read_bytes()).hexdigest() for name in ('count', 'not')}
-    (evidence/'lit-tools-private-llvm.json').write_text(json.dumps(digests, indent=2)+'\\n')
-    LIT_TOOLS
-    "$llvm_tools/llvm-lit" --show-tests test > "/build/evidence/lit-declared-tests.txt"
-    status=0
-    run_test env "LIT_OPTS=--output=$build/llvm-spirv-test-results.json" ninja -k0 -j "$CPS_BUILD_JOBS" check-llvm-spirv || status=$?
-    printf '%s\\n' "$status" > "/build/evidence/lit-tools-exit-status.txt"
-    cp "$build/llvm-spirv-test-results.json" "/build/evidence/"
-    test "$status" -eq 0
     DESTDIR="$DESTDIR" ninja install
     cd "$build"
-    python3 -B - spirv-llvm-translator "$build" "$DESTDIR" <<'NOTICES'
-    from pathlib import Path
-    import hashlib,json,shutil,sys
-    name,folder,payload=sys.argv[1:];root=Path(folder);payload=Path(payload)
-    for row in json.loads(Path('/canopa/inputs/shader-loader-original-license-review.json').read_text())[name]:
-     p=root/row['path'];assert hashlib.sha256(p.read_bytes()).hexdigest()==row['sha256'];dest=payload/'usr/share/licenses'/name/row['path'];dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(p,dest);dest.chmod(0o644)
-    NOTICES
+    for license in LICENSE LICENSES LICENSE.* LICENCE LICENCE.* COPYING COPYING.* Copyright COPYRIGHT COPYRIGHT.* NOTICE NOTICE.*; do
+     [[ -f "$build/$license" ]] || continue
+     install -Dm644 "$build/$license" "$DESTDIR/usr/share/licenses/spirv-llvm-translator/${license##*/}"
+    done
     find "$DESTDIR" -name '*.la' -delete
     find "$DESTDIR" -type d -exec chmod 755 {} +
 

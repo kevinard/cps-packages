@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/libxkbcommon-tools" publisher="canopa" summary="Xorg libxkbcommon server/input/session component (tools)" license="LicenseRef-libxkbcommon-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libxkbcommon.html#libxkbcommon" {
+package "apps/libxkbcommon-tools" publisher="canopa" summary="Xorg libxkbcommon server/input/session component (tools)" license="LicenseRef-libxkbcommon-Notices" homepage="https://xkbcommon.org/" {
     require "system/glibc"
     require "library/libxkbcommon" version="={version}"
     collect "usr/bin/**"

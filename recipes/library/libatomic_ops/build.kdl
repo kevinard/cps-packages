@@ -8,8 +8,8 @@ build architecture="x86_64" epoch=1764315131 {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/base"
     }
-    version "7.10.0-1" upstream-version="7.10.0"
-    manifest "package.kdl" sha256="b9cf995d389c45d285b2a50eaf369567b8ba9441032a6ac15adb00761c6be750"
+    version "7.10.0-2" upstream-version="7.10.0"
+    manifest "package.kdl" sha256="2782bde4b62e3964856c45c13fdcf88df8f167cb54a0ab51715c0a5980c6de04"
     source "libatomic_ops-7.10.0.tar.gz" size=543312 sha256="0db3ebff755db170f65e74a64ec4511812e9ee3185c232eeffeacd274190dfb0" {
         url "https://github.com/bdwgc/libatomic_ops/releases/download/v7.10.0/libatomic_ops-7.10.0.tar.gz"
     }

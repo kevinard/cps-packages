@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/xkbutils" publisher="canopa" summary="Xorg xkbutils application/font collection member" license="LicenseRef-xkbutils-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7app.html#xorg7-app" {
+package "apps/xkbutils" publisher="canopa" summary="XKB utilities: xkbbell, xkbvleds and xkbwatch" license="LicenseRef-xkbutils-Notices" homepage="https://gitlab.freedesktop.org/xorg/app/xkbutils" {
     require "system/glibc"
     collect "usr/**"
 }

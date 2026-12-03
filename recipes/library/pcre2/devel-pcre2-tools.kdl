@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "devel/pcre2-tools" publisher="canopa" summary="pcre2 tools tools" license="BSD-3-Clause AND BSD-2-Clause" homepage="https://www.pcre.org/" {
+package "devel/pcre2-tools" publisher="canopa" summary="PCRE2 command-line programs" license="BSD-3-Clause AND BSD-2-Clause" homepage="https://www.pcre.org/" {
     require "system/bash"
     require "system/glibc"
     require "library/pcre2"

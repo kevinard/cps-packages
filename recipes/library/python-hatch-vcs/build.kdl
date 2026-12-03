@@ -7,18 +7,18 @@ build architecture="x86_64" epoch=1580601600 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/python"
+        package "devel/git"
         package "library/python-hatchling"
         package "library/python-pytest"
         package "library/python-setuptools-scm"
     }
-    version "0.5.0-1" upstream-version="0.5.0"
+    version "0.5.0-2" upstream-version="0.5.0"
     manifest "package.kdl" sha256="65bfd3e02efedf0109ff13a3e0486d35495e97db9ee631f95c4d30b123b4bf32"
     source "hatch_vcs-0.5.0.tar.gz" size=11424 sha256="0395fa126940340215090c344a2bf4e2a77bcbe7daab16f41b37b98c95809ff9" {
         url "https://files.pythonhosted.org/packages/source/h/hatch-vcs/hatch_vcs-0.5.0.tar.gz"
     }
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     run_test() { "$@"; }
@@ -44,8 +44,7 @@ build architecture="x86_64" epoch=1580601600 {
     python3 -m venv --system-site-packages "$build/testenv"
     mkdir -p "$build/test-home"
     run_test "$build/testenv/bin/python3" -m pip install --no-index --no-deps --no-compile --ignore-installed dist/*.whl
-    run_test env HOME="" TZ=UTC PATH="$build/testenv/bin:/usr/bin:/usr/sbin" VIRTUAL_ENV="$build/testenv" "$build/testenv/bin/python3" -m pytest --junitxml="$build/pytest-junit.xml"
-    install -m644 "$build/pytest-junit.xml" "/build/evidence/pytest-junit.xml"
+    run_test env HOME="" TZ=UTC PATH="$build/testenv/bin:/usr/bin:/usr/sbin" VIRTUAL_ENV="$build/testenv" "$build/testenv/bin/python3" -m pytest
 
     # Canopa has a merged /usr: sbin directories merge into usr/bin.
     for directory in bin sbin usr/sbin; do

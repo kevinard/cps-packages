@@ -1,7 +1,6 @@
 schema-version 1 kind="package-manifest"
 package "library/perl-text-csv" publisher="canopa" summary="Perl Text::CSV module" license="Artistic-1.0-Perl OR GPL-1.0-or-later" homepage="https://metacpan.org/release/Text-CSV" {
     require "devel/perl"
-    require "library/perl-test-simple"
     dir "usr/lib/perl5/5.44/core_perl" mode="0755"
     collect "usr/**"
 }

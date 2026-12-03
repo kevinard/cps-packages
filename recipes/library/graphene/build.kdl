@@ -1,5 +1,5 @@
 schema-version 1 kind="build-recipe"
-// Imported from canopa-linux system/graphene 1.10.8-1 (BLFS 13.1-systemd,
+// Curated from canopa-linux system/graphene 1.10.8-1 (BLFS 13.1-systemd,
 // batch desktop-accessibility-foundation). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/graphene.html#graphene
@@ -13,14 +13,13 @@ build architecture="x86_64" epoch=1647622379 {
         package "library/python-gobject"
         package "devel/python"
     }
-    version "1.10.8-1" upstream-version="1.10.8"
-    manifest "package.kdl" sha256="10dc62f249c854c1729469b37fa2d4974963ef5e9f4063d831a120374d8b2e9c"
+    version "1.10.8-2" upstream-version="1.10.8"
+    manifest "package.kdl" sha256="bad58e98c261769f378d21e259dca1b07c1ac01c30892ea9e5d4e93d15ab2e9e"
     source "graphene-1.10.8.tar.xz" size=333924 sha256="a37bb0e78a419dcbeaa9c7027bcff52f5ec2367c25ec859da31dfde2928f279a" {
         url "https://download.gnome.org/sources/graphene/1.10/graphene-1.10.8.tar.xz"
     }
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     run_build() { "$@"; }
@@ -32,36 +31,18 @@ build architecture="x86_64" epoch=1647622379 {
     mkdir -p "$build"
     tar -xf /sources/graphene-1.10.8.tar.xz -C "$build" --strip-components=1
     cd "$build"
-    # TODO(import): needs an input that existed only in the canopa-linux VM
-    export CANOPA_DESKTOP_TEST_PREFIX=/canopa/bootstrap/desktop-accessibility-tests
-    # TODO(import): needs an input that existed only in the canopa-linux VM
-    private_python=$(python3 -c 'import sysconfig; print(sysconfig.get_path("purelib", vars={"base":"/canopa/bootstrap/desktop-accessibility-tests/python","platbase":"/canopa/bootstrap/desktop-accessibility-tests/python"}))')
-    # TODO(import): needs an input that existed only in the canopa-linux VM
-    export PYTHONPATH="/canopa/inputs:$private_python${PYTHONPATH:+:$PYTHONPATH}"
-    export PYTEST_PLUGINS=desktop_original_pytest_observer
-    export CANOPA_ORIGINAL_PYTEST_EVIDENCE="$build/original-pytest-observations"
-    run_build mkdir -p "$CANOPA_ORIGINAL_PYTEST_EVIDENCE"
     run_build mkdir build
     cd build
     # The release includes the original muTest sources used by Graphene's C suite.
     run_build meson setup .. --prefix=/usr --buildtype=release --wrap-mode=nodownload --force-fallback-for=mutest-1
     run_build ninja -j "$CPS_BUILD_JOBS"
-    meson introspect --tests > "/build/evidence/meson-declared-tests.json"
-    meson introspect --buildoptions > "/build/evidence/meson-build-options.json"
     DESTDIR="$DESTDIR" ninja install
-    status=0
-    run_test ninja test || status=$?
-    printf '%s\\n' "$status" > "/build/evidence/upstream-exit-status.txt"
-    for file in meson-logs/testlog.txt meson-logs/testlog.json; do
-     test ! -f "$file" || cp "$file" "/build/evidence/"
-    done
-    if test -d "$CANOPA_ORIGINAL_PYTEST_EVIDENCE"; then
-     tar -C "$CANOPA_ORIGINAL_PYTEST_EVIDENCE" -czf "/build/evidence/original-pytest-observations.tar.gz" .
-    fi
-    test "$status" -eq 0
+    run_test ninja test
     cd "$build"
-    # TODO(import): needs an input that existed only in the canopa-linux VM
-    python3 -B /canopa/inputs/install-desktop-original-notices.py graphene "$build" "$DESTDIR" "/build/evidence/installed-notices.json"
+    for license in LICENSE LICENSE.* LICENSES/* COPYING COPYING.* NOTICE; do
+     [[ -f "$build/$license" ]] || continue
+     install -Dm644 "$build/$license" "$DESTDIR/usr/share/licenses/graphene/$license"
+    done
     find "$DESTDIR" -name '*.la' -delete
     find "$DESTDIR" -type d -name __pycache__ -prune -exec rm -rf {} +
     rm -f "$DESTDIR/usr/share/info/dir"

@@ -12,7 +12,7 @@ build architecture="x86_64" epoch=1727601844 {
         package "library/python-setuptools"
         package "library/python-testpath"
     }
-    version "1.2.0-1" upstream-version="1.2.0"
+    version "1.2.0-2" upstream-version="1.2.0"
     manifest "package.kdl" sha256="0b8616c1249033a72c5b58175d16d3dd06fadb4b6e484cafe9330c49448c7f1f"
     source "pyproject_hooks-1.2.0.tar.gz" size=19228 sha256="1e859bd5c40fae9448642dd871adf459e5e2084186e8d2c2a79a824c970da1f8" {
         url "https://files.pythonhosted.org/packages/source/p/pyproject-hooks/pyproject_hooks-1.2.0.tar.gz"
@@ -20,7 +20,6 @@ build architecture="x86_64" epoch=1727601844 {
     source "0001-pyproject-hooks-1-2-0-python315-path-check-1.patch" size=1183 sha256="da2bc4f5105c7857c1cbd6d59da86cf91ac381cfebe8b5b92e468dcb0d5d79cb"
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     run_test() { "$@"; }
@@ -47,8 +46,7 @@ build architecture="x86_64" epoch=1727601844 {
     python3 -m venv --system-site-packages "$build/testenv"
     mkdir -p "$build/test-home"
     run_test "$build/testenv/bin/python3" -m pip install --no-index --no-deps --no-compile --ignore-installed dist/*.whl
-    run_test env HOME="$build/test-home" TZ=UTC PATH="$build/testenv/bin:/usr/bin:/usr/sbin" VIRTUAL_ENV="$build/testenv" "$build/testenv/bin/python3" -m pytest --junitxml="$build/pytest-junit.xml"
-    install -m644 "$build/pytest-junit.xml" "/build/evidence/pytest-junit.xml"
+    run_test env HOME="$build/test-home" TZ=UTC PATH="$build/testenv/bin:/usr/bin:/usr/sbin" VIRTUAL_ENV="$build/testenv" "$build/testenv/bin/python3" -m pytest
 
     # Canopa has a merged /usr: sbin directories merge into usr/bin.
     for directory in bin sbin usr/sbin; do

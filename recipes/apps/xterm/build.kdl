@@ -31,8 +31,8 @@ build architecture="x86_64" epoch=1791759899 {
         package "devel/xorg-build-config"
         package "devel/xorgproto"
     }
-    version "412-1" upstream-version="412"
-    manifest "package.kdl" sha256="62ded8020e7b506717333d345b6fedae4b050985cd7fb45515cfcd44a2d06449"
+    version "412-2" upstream-version="412"
+    manifest "package.kdl" sha256="12b28b8b744e0bb02658379b02f02386b49dd0841a9f0e79bf4b26cf1276ef21"
     source "xterm-412.tgz" size=1634293 sha256="b48bc780c1cbc14f6d89269f7e593712af6095876960d650be28b55e5dad65a6" {
         url "https://invisible-mirror.net/archives/xterm/xterm-412.tgz"
     }

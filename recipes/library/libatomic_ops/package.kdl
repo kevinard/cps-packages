@@ -1,4 +1,4 @@
 schema-version 1 kind="package-manifest"
-package "library/libatomic_ops" publisher="canopa" summary="Portable atomic memory operations" license="MIT AND GPL-2.0-or-later" homepage="https://github.com/ivmai/libatomic_ops" {
+package "library/libatomic_ops" publisher="canopa" summary="Portable atomic memory operations" license="MIT AND Boehm-GC AND GPL-2.0-or-later" homepage="https://github.com/bdwgc/libatomic_ops" {
     collect "usr/**"
 }

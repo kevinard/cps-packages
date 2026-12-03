@@ -14,12 +14,11 @@ build architecture="x86_64" epoch=1794481074 {
         package "system/util-linux"
         package "devel/gettext"
     }
-    version "7.3.0-1" upstream-version="7.3.0"
-    manifest "package.kdl" sha256="1105f6e889612b613e8524930ac2dd9cb867b8f914d5ee83e28788978527d5ff"
-    manifest "system-xfsprogs.kdl" sha256="4f5653f77cd91a0dc1a6cfd0b9a782f466113e1c7dc8ec0c8df2c53e794293cc"
+    version "7.3.0-2" upstream-version="7.3.0"
+    manifest "package.kdl" sha256="b9a720154d81f51be463851354ecade3e4917bce0bee99b18de0db5f67059657"
+    manifest "system-xfsprogs.kdl" sha256="7eb317e9b7efbd2ea256581fc2fce3be2cbc64f66876b2b5287510860d78977f"
     source "xfsprogs-7.3.0.tar.xz" size=1606784 sha256="310c11e9e1d336064921cc123de5c84a331d5abe3c3b82aeadb89a191d34b449" {
         url "https://www.kernel.org/pub/linux/utils/fs/xfs/xfsprogs/xfsprogs-7.3.0.tar.xz"
-        url "https://www.kernel.org/pub/linux/utils/fs/xfs/xfsprogs/xfsprogs-7.1.1.tar.xz"
     }
     script """
     set -o pipefail
@@ -33,7 +32,7 @@ build architecture="x86_64" epoch=1794481074 {
     mkdir -p "$build"
     tar -xf /sources/xfsprogs-7.3.0.tar.xz -C "$build" --strip-components=1
     cd "$build"
-    make DEBUG=-DNDEBUG INSTALL_USER=root INSTALL_GROUP=root LOCAL_CONFIGURE_OPTIONS='--localstatedir=/var --libdir=/usr/lib --disable-lib64'
+    make DEBUG=-DNDEBUG INSTALL_USER=root INSTALL_GROUP=root LOCAL_CONFIGURE_OPTIONS='--localstatedir=/var --libdir=/usr/lib --disable-lib64 --with-systemd-unit-dir=/usr/lib/systemd/system --with-udev-rule-dir=/usr/lib/udev/rules.d'
     make DESTDIR="$DESTDIR" PKG_DOC_DIR=/usr/share/doc/xfsprogs-7.3.0 install
     make DESTDIR="$DESTDIR" PKG_DOC_DIR=/usr/share/doc/xfsprogs-7.3.0 install-dev
     rm -fv "$DESTDIR/usr/lib/libhandle.a" "$DESTDIR/usr/lib/libhandle.la"
@@ -48,7 +47,6 @@ build architecture="x86_64" epoch=1794481074 {
     find "$DESTDIR" -name '*.la' -delete
     rm -f "$DESTDIR/usr/share/info/dir"
     find "$DESTDIR" -type d -exec chmod 755 {} +
-    systemd-tmpfiles --create xfsprogs.conf
 
     # Canopa has a merged /usr: sbin directories merge into usr/bin.
     for directory in bin sbin usr/sbin; do

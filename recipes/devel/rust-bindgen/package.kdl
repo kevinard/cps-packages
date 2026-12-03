@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "devel/rust-bindgen" publisher="canopa" summary="C and C++ public API to Rust binding generator" license="LicenseRef-rust-bindgen-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/rust-bindgen.html#rust-bindgen" {
+package "devel/rust-bindgen" publisher="canopa" summary="C and C++ public API to Rust binding generator" license="LicenseRef-rust-bindgen-Notices" homepage="https://github.com/rust-lang/rust-bindgen" {
     require "system/glibc"
     require "library/llvm"
     require "devel/llvm"

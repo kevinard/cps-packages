@@ -1,5 +1,5 @@
 schema-version 1 kind="build-recipe"
-// Imported from canopa-linux system/font-cache-config 13.1-1 (BLFS 13.1-systemd,
+// Curated from canopa-linux system/font-cache-config 13.1-1 (BLFS 13.1-systemd,
 // batch ttf-font-foundation). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/TTF-and-OTF-fonts.html
@@ -12,28 +12,25 @@ build architecture="x86_64" epoch=1788395264 {
         package "library/fontconfig"
         package "apps/fontconfig"
     }
-    version "13.1-1" upstream-version="13.1"
-    manifest "package.kdl" sha256="86bad5f12980dd59118844d7ff377c4c3f73897a892cafafd10aba8ee68cd926"
+    version "13.1-2" upstream-version="13.1"
+    manifest "package.kdl" sha256="1724f11d788bd85199f28074ddb5b6519dca278ec44e39de6a708f5c51422c44"
     source "blfs-book-13.1-systemd-html.tar.xz" size=971352 sha256="7d4ad7b67133c2c1c18f41ba2d89a1803dc554ffb18c6833a0068104bd445dab" {
         url "https://www.linuxfromscratch.org/blfs/downloads/13.1-systemd/blfs-book-13.1-systemd-html.tar.xz"
     }
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
     cd /sources
     build=/build/font-cache-config
     mkdir -p "$build"
     tar -xf /sources/blfs-book-13.1-systemd-html.tar.xz -C "$build" x/TTF-and-OTF-fonts.html mit.html
     install -dm755 "$DESTDIR/usr/libexec/canopa" "$DESTDIR/usr/lib/fontconfig" "$DESTDIR/etc/fonts/conf.d" "$DESTDIR/usr/share/font-cache-config" "$DESTDIR/usr/share/doc/font-cache-config" "$DESTDIR/usr/share/licenses/font-cache-config"
-    # TODO(import): needs an input that existed only in the canopa-linux VM
     cat > "$DESTDIR/usr/libexec/canopa/fc-cache" <<'CACHE'
     #!/usr/bin/env bash
     set -euo pipefail
     export FONTCONFIG_FILE=/usr/share/font-cache-config/generation-fonts.conf
     exec /usr/bin/fc-cache --system-only "$@"
     CACHE
-    # TODO(import): needs an input that existed only in the canopa-linux VM
     chmod 755 "$DESTDIR/usr/libexec/canopa/fc-cache"
     cat > "$DESTDIR/etc/fonts/conf.d/00-canopa-font-cache.conf" <<'CONFIG'
     <?xml version="1.0"?>
@@ -47,10 +44,6 @@ build architecture="x86_64" epoch=1788395264 {
     CONFIG
     install -m644 "$build/x/TTF-and-OTF-fonts.html" "$DESTDIR/usr/share/doc/font-cache-config/"
     install -m644 "$build/mit.html" "$DESTDIR/usr/share/licenses/font-cache-config/"
-    printf '%s
-    ' 'Configuration support for the source-bound BLFS fc-cache installation command. No upstream executable suite; signed CPS trigger owns generated /usr/lib/fontconfig/cache contents and watches installed fonts.' > "/build/evidence/test-note.txt"
-    # TODO(import): needs an input that existed only in the canopa-linux VM
-    /usr/libexec/canopa/fc-cache -f -v
 
     # Canopa has a merged /usr: sbin directories merge into usr/bin.
     for directory in bin sbin usr/sbin; do

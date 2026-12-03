@@ -1,10 +1,18 @@
 schema-version 1 kind="package-manifest"
-package "devel/vala" publisher="canopa" summary="Vala compiler, Valadoc and language API definitions (tools)" license="LicenseRef-vala-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/vala.html#vala" {
+package "devel/vala" publisher="canopa" summary="Vala compiler, Valadoc and language API definitions (tools)" license="LicenseRef-vala-Notices" homepage="https://vala.dev/" {
     require "system/glibc"
     require "system/bash"
     require "devel/gcc"
     require "system/gcc-libs"
     require "library/vala" version="={version}"
+    // valac and libvaladoc link the private libvalaccodegen through RUNPATH.
+    // A library outside the standard directories provides no soname, so it
+    // ships with every consumer: the compilers, libvaladoc, and its doclets.
+    collect "usr/lib/vala-0.56/**"
+    collect "usr/lib/valadoc-0.56/**"
+    collect "usr/lib/libvaladoc-0.56.so*"
+    collect "usr/lib/pkgconfig/valadoc-0.56.pc"
+    collect "usr/include/valadoc-0.56/**"
     collect "usr/bin/**"
     collect "usr/share/man/**"
 }

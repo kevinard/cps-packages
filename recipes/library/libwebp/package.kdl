@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "library/libwebp" publisher="canopa" summary="WebP image encoder, decoder, mux and metadata libraries (library)" license="LicenseRef-libwebp-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libwebp.html#libwebp" {
+package "library/libwebp" publisher="canopa" summary="WebP image encoder, decoder, mux and metadata libraries (library)" license="BSD-3-Clause" homepage="https://developers.google.com/speed/webp" {
     collect "usr/include/**"
     collect "usr/lib/**"
     collect "usr/share/licenses/**"

@@ -12,14 +12,13 @@ build architecture="x86_64" epoch=1589215216 {
         package "devel/intltool"
         package "library/json-c"
     }
-    version "1.6.1-1" upstream-version="1.6.1"
+    version "1.6.1-2" upstream-version="1.6.1"
     manifest "package.kdl" sha256="6c2bb83c2a4e1957aafc5d830697195b9f42d8a252556dde55522682688419f3"
     source "libmypaint-1.6.1.tar.xz" size=519464 sha256="741754f293f6b7668f941506da07cd7725629a793108bb31633fb6c3eae5315f" {
         url "https://github.com/mypaint/libmypaint/releases/download/v1.6.1/libmypaint-1.6.1.tar.xz"
     }
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     run_test() { "$@"; }
@@ -33,7 +32,6 @@ build architecture="x86_64" epoch=1589215216 {
     ./configure --prefix=/usr
     make
     run_test make check
-    find . -name test-suite.log -type f -print0 | tar --null -T - -cJf "/build/evidence/automake-test-suite-logs.tar.xz"
     make DESTDIR="$DESTDIR" install
     cd "$build"
     for license in LICENSE LICENSES LICENSE.* LICENCE LICENCE.* COPYING COPYING.* Copyright COPYRIGHT COPYRIGHT.*; do

@@ -10,15 +10,13 @@ build architecture="x86_64" epoch=1793323373 {
         package "library/glib"
         package "apps/glib"
     }
-    version "4.9.7-1" upstream-version="4.9.7"
+    version "4.9.7-3" upstream-version="4.9.7"
     manifest "package.kdl" sha256="c21b2d1501f4c4243f6763ffe3886e670c7e45db345d3d5fdf9579d9389942c6"
     source "libslirp-v4.9.7.tar.bz2" size=139063 sha256="363dfacf2821758c52388303b691093030b43ce8fd63142a55e878cbeb9a889c" {
-        url "https://ftp.osuosl.org/pub/blfs/conglomeration/libslirp/libslirp-v4.9.7.tar.bz2"
         url "https://gitlab.freedesktop.org/slirp/libslirp/-/archive/v4.9.7/libslirp-v4.9.7.tar.bz2"
     }
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     run_test() { "$@"; }
@@ -33,12 +31,7 @@ build architecture="x86_64" epoch=1793323373 {
     cd build
     meson setup --prefix=/usr --buildtype=release --wrap-mode=nodownload ..
     ninja
-    meson introspect --tests > "/build/evidence/meson-declared-tests.json"
-    status=0
-    run_test ninja test || status=$?
-    cp meson-logs/testlog.json "/build/evidence/meson-testlog.json"
-    cp meson-logs/testlog.txt "/build/evidence/meson-testlog.txt"
-    test "$status" -eq 0
+    run_test ninja test
     DESTDIR="$DESTDIR" ninja install
     cd "$build"
     for license in LICENSE LICENSES LICENSE.* LICENCE LICENCE.* COPYING COPYING.* Copyright COPYRIGHT COPYRIGHT.* NOTICE NOTICE.*; do

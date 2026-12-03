@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/xgamma" publisher="canopa" summary="Xorg xgamma application/font collection member" license="LicenseRef-xgamma-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7app.html#xorg7-app" {
+package "apps/xgamma" publisher="canopa" summary="Alter the gamma correction of an X display" license="LicenseRef-xgamma-Notices" homepage="https://gitlab.freedesktop.org/xorg/app/xgamma" {
     require "system/glibc"
     collect "usr/**"
 }

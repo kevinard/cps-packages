@@ -1,6 +1,6 @@
 schema-version 1 kind="build-recipe"
-// Converted from Canopa LFS 13.1-systemd; redirected archives use the
-// byte-verified LFS source mirror. Security updates are recorded in the migration guide.
+// Converted from Canopa LFS 13.1-systemd. Security updates are recorded in
+// the migration guide.
 build architecture="x86_64" epoch=1689663323 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
@@ -9,10 +9,10 @@ build architecture="x86_64" epoch=1689663323 {
         package "library/attr"
         package "devel/bison" bootstrap=#true
     }
-    version "1.35-2" upstream-version="1.35"
+    version "1.35-3" upstream-version="1.35"
     manifest "package.kdl" sha256="6f69ea93c7ae489b2f0b5b70f82a2cee9fb02ca34e7cb65029ba70ce9ef92af1"
     source "tar-1.35.tar.xz" size=2317208 sha256="4d62ff37342ec7aed748535323930c7cf94acf71c3591882b26a7ea50f3edc16" {
-        url "https://ftp.osuosl.org/pub/lfs/lfs-packages/13.1/tar-1.35.tar.xz"
+        url "https://ftp.gnu.org/gnu/tar/tar-1.35.tar.xz"
     }
     source "0001-tar-1-35-acl-fix-1.patch" size=4518 sha256="e7c9d5dd2bf876aa0bf9dc5f45a1af6aed0e4bab9b2f29ba24b011c3adbbb040"
     script """

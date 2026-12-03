@@ -16,8 +16,8 @@ build architecture="x86_64" epoch=1741553077 {
         package "devel/xorgproto"
         package "apps/xterm"
     }
-    version "1.4.4-1" upstream-version="1.4.4"
-    manifest "package.kdl" sha256="3c7e91875472b2892906aaad729ecd7171191f6979b3dac6f0364da9fd04d37a"
+    version "1.4.4-2" upstream-version="1.4.4"
+    manifest "package.kdl" sha256="e3ffc0a15f91dd076829721e6cc4f7d4dd263285289e1d06db30e7b6de3959dd"
     source "xinit-1.4.4.tar.xz" size=162496 sha256="40a47c7a164c7f981ce3787b4b37f7e411fb43231dcde543d70094075dacfef9" {
         url "https://xorg.freedesktop.org/archive/individual/app/xinit-1.4.4.tar.xz"
     }

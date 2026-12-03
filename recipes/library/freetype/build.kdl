@@ -17,11 +17,11 @@ build architecture="x86_64" epoch=1791751642 {
     version "2.15.0-1" upstream-version="2.15.0"
     manifest "package.kdl" sha256="dd66dbf44f18855fde86dad70d2aba430be1f747235977dd5af478123a361a23"
     source "freetype-2.15.0.tar.xz" size=2716928 sha256="93cd47eb719c325107f2d3cf087d06299e944c3b48a40b55537302304dea1dd5" {
-        url "https://downloads.sourceforge.net/freetype/freetype-2.15.0.tar.xz"
+        url "https://downloads.sourceforge.net/project/freetype/freetype2/2.15.0/freetype-2.15.0.tar.xz"
         url "https://download.savannah.nongnu.org/releases/freetype/freetype-2.15.0.tar.xz"
     }
     source "freetype-doc-2.15.0.tar.xz" size=2173764 sha256="151b3f0a221b39775a0b2aa8e5893a60c4ef5ed7081371c5cce27250808bdff5" {
-        url "https://downloads.sourceforge.net/freetype/freetype-doc-2.15.0.tar.xz"
+        url "https://downloads.sourceforge.net/project/freetype/freetype-docs/2.15.0/freetype-doc-2.15.0.tar.xz"
     }
     script """
     set -o pipefail
@@ -30,7 +30,6 @@ build architecture="x86_64" epoch=1791751642 {
     run_test() { "$@"; }
     export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
     cd /sources
-    pkg_source freetype-doc-2.15.0.tar.xz
     build=/build/freetype
     mkdir -p "$build"
     tar -xf /sources/freetype-2.15.0.tar.xz -C "$build" --strip-components=1

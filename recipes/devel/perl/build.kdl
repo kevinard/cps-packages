@@ -1,6 +1,6 @@
 schema-version 1 kind="build-recipe"
-// Converted from Canopa LFS 13.1-systemd; redirected archives use the
-// byte-verified LFS source mirror. Security updates are recorded in the migration guide.
+// Converted from Canopa LFS 13.1-systemd. Security updates are recorded in
+// the migration guide.
 build architecture="x86_64" epoch=1784117078 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
@@ -10,7 +10,7 @@ build architecture="x86_64" epoch=1784117078 {
         package "library/gdbm"
         package "library/libxcrypt"
     }
-    version "5.44.0-3" upstream-version="5.44.0"
+    version "5.44.0-4" upstream-version="5.44.0"
     manifest "package.kdl" sha256="d4b876224fd1cb7734b1b5499dda778ad8b033dbd7b9d312dbea8ab02942fad2"
     source "perl-5.44.0.tar.xz" size=14919940 sha256="505cf43912e9480495c344c70260452e32aa2a73c546a026b3f100053b23ce91" {
         url "https://www.cpan.org/src/5.0/perl-5.44.0.tar.xz"

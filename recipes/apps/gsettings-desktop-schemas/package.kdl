@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/gsettings-desktop-schemas" publisher="canopa" summary="gsettings-desktop-schemas from BLFS 13.1-systemd" license="NOASSERTION" homepage="https://www.linuxfromscratch.org/blfs/" {
+package "apps/gsettings-desktop-schemas" publisher="canopa" summary="GSettings schemas shared by desktop components" license="LGPL-2.1-or-later" homepage="https://gitlab.gnome.org/GNOME/gsettings-desktop-schemas" {
     collect "usr/share/gir-1.0/**" facet="devel"
     collect "usr/**"
 }

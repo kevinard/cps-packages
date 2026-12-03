@@ -9,7 +9,7 @@ build architecture="x86_64" epoch=1744360948 {
         package "build/cmake"
         package "devel/git"
     }
-    version "3.12.0-1" upstream-version="3.12.0"
+    version "3.12.0-2" upstream-version="3.12.0"
     manifest "package.kdl" sha256="c9176c0be4ecfe49e5a04695528b4ce1fb3e1398b5c333a403537c1f9a9718c2"
     source "json-3.12.0.tar.gz" size=9678593 sha256="4b92eb0c06d10683f7447ce9406cb97cd4b453be18d7279320f7b2f025c10187" {
         url "https://github.com/nlohmann/json/archive/v3.12.0/json-3.12.0.tar.gz"
@@ -19,7 +19,6 @@ build architecture="x86_64" epoch=1744360948 {
     }
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     run_test() { "$@"; }
@@ -40,12 +39,9 @@ build architecture="x86_64" epoch=1744360948 {
     git init -q -b blfs-test-source
     git add -f .
     GIT_AUTHOR_DATE=2026-11-17T00:00:00Z GIT_COMMITTER_DATE=2026-11-17T00:00:00Z git -c user.name='Canopa source test fixture' -c user.email=builder@example.invalid -c commit.gpgsign=false commit -q -m 'Exact locked release source for local FetchContent tests'
-    git rev-parse HEAD > "/build/evidence/private-test-source-commit.txt"
     cmake -S . -B build -G Ninja -D CMAKE_INSTALL_PREFIX=/usr -D CMAKE_BUILD_TYPE=Release -D JSON_TestDataDirectory="$private"
     ninja -j "$CPS_BUILD_JOBS" -C build
-    ctest --test-dir build --show-only=json-v1 > "/build/evidence/ctest-declared-tests.json"
     run_test env CTEST_OUTPUT_ON_FAILURE=1 ninja -j "$CPS_BUILD_JOBS" -C build test
-    cp build/Testing/Temporary/LastTest.log "/build/evidence/ctest-LastTest.log"
     DESTDIR="$DESTDIR" ninja -j "$CPS_BUILD_JOBS" -C build install
     install -Dm644 "LICENSE.MIT" "$DESTDIR/usr/share/licenses/nlohmann-json/LICENSE.MIT"
     install -Dm644 "LICENSES/Apache-2.0.txt" "$DESTDIR/usr/share/licenses/nlohmann-json/LICENSES/Apache-2.0.txt"

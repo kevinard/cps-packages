@@ -14,8 +14,8 @@ build architecture="x86_64" epoch=1677541658 {
         package "devel/xorg-build-config"
         package "devel/xorgproto"
     }
-    version "1.0.4-1" upstream-version="1.0.4"
-    manifest "package.kdl" sha256="7022166de6b4852bea4f5cf4ab1f153d1fd3cc53e2d459b13773731569972947"
+    version "1.0.4-3" upstream-version="1.0.4"
+    manifest "package.kdl" sha256="bf4906e8dc9e39c15b1f6bb9e26d725600eba15572fe460b283bac507ccf58fb"
     source "font-bh-type1-1.0.4.tar.xz" size=633212 sha256="19dec3ec06abde6bedd10094579e928be0f0fc3bdb4fbe93f4c69cce406d72a6" {
         url "https://xorg.freedesktop.org/archive/individual/font/font-bh-type1-1.0.4.tar.xz"
     }
@@ -38,7 +38,7 @@ build architecture="x86_64" epoch=1677541658 {
     # Keep package-generated indexes outside static payload ownership for the CPS aggregate trigger.
     # The xorg-font-indexes trigger of apps/mkfontscale generates the font
     # indexes, so the package does not ship the ones its install made.
-    find "$DESTDIR/usr/share/fonts" \\( -name fonts.dir -o -name fonts.scale -o -name encodings.dir \\) -delete
+    [[ ! -d "$DESTDIR/usr/share/fonts" ]] || find "$DESTDIR/usr/share/fonts" \\( -name fonts.dir -o -name fonts.scale -o -name encodings.dir \\) -delete
     install -Dm644 'COPYRIGHT.BH' "$DESTDIR/usr/share/licenses/font-bh-type1/COPYRIGHT.BH"
     install -Dm644 'COPYING' "$DESTDIR/usr/share/licenses/font-bh-type1/COPYING"
     find "$DESTDIR" -name '*.la' -delete

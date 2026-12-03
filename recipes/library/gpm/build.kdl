@@ -7,16 +7,17 @@ build architecture="x86_64" epoch=1351286498 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/autotools"
+        package "devel/bison"
         package "library/ncurses"
         package "system/ncurses-tools"
         package "devel/python"
         package "devel/texinfo"
     }
-    version "1.20.7-1" upstream-version="1.20.7"
+    version "1.20.7-2" upstream-version="1.20.7"
     manifest "package.kdl" sha256="27cae556358b87a003eaab8150076ee80549c0b0e9ceaa1fcbd218d4a7ab0cb2"
     manifest "system-gpm.kdl" sha256="ec559bf750f1aaf0c1b1a69099304f6dd34373e807087076ea81d2df49f13b0c"
     source "gpm-1.20.7.tar.bz2" size=833393 sha256="f011b7dc7afb824e0a017b89b7300514e772853ece7fc4ee640310889411a48d" {
-        url "https://anduin.linuxfromscratch.org/BLFS/gpm/gpm-1.20.7.tar.bz2"
+        url "https://www.nico.schottelius.org/software/gpm/archives/gpm-1.20.7.tar.bz2"
     }
     source "0001-gpm-1-20-7-consolidated-1.patch" size=4835 sha256="1d15554918dddfa541837a6745ca250415c627d7d7f7148462a9e5f755513561"
     source "0002-gpm-1-20-7-gcc15-fixes-1.patch" size=10449 sha256="273849bbf4c61d131e7c93736320d6f0ddf281333ed484e457786b21edacea7d"
@@ -37,7 +38,8 @@ build architecture="x86_64" epoch=1351286498 {
     tar -xf /sources/gpm-1.20.7.tar.bz2 -C "$build" --strip-components=1
     cd "$build"
     patch --batch --forward --fuzz=0 -p1 -i /sources/0001-gpm-1-20-7-consolidated-1.patch
-    patch --batch --forward --fuzz=0 -p1 -i /sources/0002-gpm-1-20-7-gcc15-fixes-1.patch
+    # The first patch changes one hunk's context, as in the book; that hunk needs fuzz.
+    patch --batch --forward -p1 -i /sources/0002-gpm-1-20-7-gcc15-fixes-1.patch
     ./autogen.sh
     ./configure --prefix=/usr --sysconfdir=/etc ac_cv_path_emacs=no
     make
@@ -56,13 +58,10 @@ build architecture="x86_64" epoch=1351286498 {
     # No package-installed enablement links. Native units/device conditions are reviewed separately.
     # Test note from canopa-linux: This package does not come with a test suite. No executable upstream pass is claimed; installed independent acceptance is required.
     cd "$build"
-    python3 -B - gpm "$build" "$DESTDIR" <<'NOTICES'
-    from pathlib import Path
-    import hashlib,json,shutil,sys
-    name,folder,payload=sys.argv[1:];root=Path(folder);payload=Path(payload)
-    for row in json.loads(Path('/canopa/inputs/device-development-license-review.json').read_text())[name]:
-     p=root/row['path'];assert hashlib.sha256(p.read_bytes()).hexdigest()==row['sha256'];dest=payload/'usr/share/licenses'/name/row['path'];dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(p,dest);dest.chmod(0o644)
-    NOTICES
+    for license in LICENSE LICENSES LICENSE.* LICENCE LICENCE.* COPYING COPYING.* Copyright COPYRIGHT COPYRIGHT.* NOTICE NOTICE.*; do
+     [[ -f "$build/$license" ]] || continue
+     install -Dm644 "$build/$license" "$DESTDIR/usr/share/licenses/gpm/${license##*/}"
+    done
     find "$DESTDIR" -name '*.la' -delete
     find "$DESTDIR" -type d -name __pycache__ -prune -exec rm -rf {} +
     rm -f "$DESTDIR/usr/share/info/dir"

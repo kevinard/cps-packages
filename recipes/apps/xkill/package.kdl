@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/xkill" publisher="canopa" summary="Xorg xkill application/font collection member" license="LicenseRef-xkill-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7app.html#xorg7-app" {
+package "apps/xkill" publisher="canopa" summary="Kill an X client by its window" license="LicenseRef-xkill-Notices" homepage="https://gitlab.freedesktop.org/xorg/app/xkill" {
     require "system/glibc"
     collect "usr/**"
 }

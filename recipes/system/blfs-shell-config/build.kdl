@@ -12,17 +12,16 @@ build architecture="x86_64" epoch=1788395264 {
         package "devel/xorg-build-config" bootstrap=#true
         package "devel/python"
     }
-    version "13.1-1" upstream-version="13.1"
+    version "13.1-3" upstream-version="13.1"
     manifest "package.kdl" sha256="60c6766ea69b68760337a938b27dcfab64350c513fdb00dcfe7b5d7af13c150a"
     source "blfs-book-13.1-systemd-html.tar.xz" size=971352 sha256="7d4ad7b67133c2c1c18f41ba2d89a1803dc554ffb18c6833a0068104bd445dab" {
         url "https://www.linuxfromscratch.org/blfs/downloads/13.1-systemd/blfs-book-13.1-systemd-html.tar.xz"
     }
     source "LFS-BOOK-13.1-NOCHUNKS.html" size=2453137 sha256="2d0d4b5388e8f139c0196d8eb766ffec2e70915ba87cf12ab03cb54da24e2b8d" {
-        url "https://www.linuxfromscratch.org/lfs/downloads/stable-systemd/LFS-BOOK-13.1-NOCHUNKS.html"
+        url "https://www.linuxfromscratch.org/lfs/downloads/13.1-systemd/LFS-BOOK-13.1-NOCHUNKS.html"
     }
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     # BLFS13.1 configuration instructions, revision2: private skeleton defaults and login issue.
     export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
     cd /sources
@@ -34,7 +33,7 @@ build architecture="x86_64" epoch=1788395264 {
     python3 - "$DESTDIR" blfs-shell-config <<'CONFIG_SOURCE'
     from pathlib import Path
     from html.parser import HTMLParser
-    import hashlib,json,re,sys
+    import hashlib,re,sys
     root=Path(sys.argv[1]);name=sys.argv[2]
     class Book(HTMLParser):
      def __init__(self):super().__init__();self.pre=0;self.p=0;self.pretext='';self.ptext='';self.blocks=[];self.paragraphs=[]
@@ -79,16 +78,11 @@ build architecture="x86_64" epoch=1788395264 {
      put('/etc/profile.d/xorg.sh','XORG_PREFIX="/usr"\\nXORG_CONFIG="--prefix=$XORG_PREFIX --sysconfdir=/etc --localstatedir=/var --disable-static"\\nexport XORG_PREFIX XORG_CONFIG\\n')
      block=next(b for b in p.blocks if b.startswith('cat > /etc/sudoers.d/xorg << EOF'))
      match=re.fullmatch(r'cat > /etc/sudoers.d/xorg << EOF\\n(.*?)\\nEOF',block,re.S);assert match;put('/etc/sudoers.d/xorg',match[1]+'\\n',0o440)
-     records={str(p.relative_to(root)):hashlib.sha256(p.read_bytes()).hexdigest() for p in (root/'etc').rglob('*') if p.is_file()}
-    Path('original-configuration-source-guards.json').write_text(json.dumps(records,indent=2)+'\\n')
-    print('Extracted and guarded original configuration instructions:',len(records))
 
     CONFIG_SOURCE
-    cp original-configuration-source-guards.json "/build/evidence/"
     dircolors -p > "$DESTDIR/etc/dircolors"
     bash -n "$DESTDIR/etc/profile" "$DESTDIR/etc/bashrc"
     for file in "$DESTDIR"/etc/profile.d/*.sh "$DESTDIR"/etc/skel/.*; do [[ -f $file ]] && bash -n "$file";done
-    # Test note from canopa-linux: Configuration extracted from original book sources; no upstream executable suite exists. Exact original shell file contents are retained, skeleton startup files are0600 per the book guidance, and a source-reviewed local issue message uses documented agetty substitutions. Installed/native/composed login, private skeleton creation, selected system IDs and issue expansion checks are mandatory.
     find "$DESTDIR" -type d -exec chmod 755 {} +
 
     # Canopa has a merged /usr: sbin directories merge into usr/bin.

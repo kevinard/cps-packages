@@ -13,8 +13,8 @@ build architecture="x86_64" epoch=1783641485 {
         package "devel/xorg-build-config"
         package "devel/xorgproto"
     }
-    version "1.1.1-1" upstream-version="1.1.1"
-    manifest "package.kdl" sha256="46a68a12dc35b2956ad1d833ade3945f4dae27db5f9af71e905ebe064fd421c3"
+    version "1.1.1-2" upstream-version="1.1.1"
+    manifest "package.kdl" sha256="80415076cf30252a61d2a497ffafb830d15800e5fc17889ae6f38f8aec0c8452"
     source "xrefresh-1.1.1.tar.xz" size=128816 sha256="e947048130f6300e8be86573af8f225b486884fac14fcfe01bd913b41fa73bd3" {
         url "https://xorg.freedesktop.org/archive/individual/app/xrefresh-1.1.1.tar.xz"
     }
@@ -37,7 +37,7 @@ build architecture="x86_64" epoch=1783641485 {
     # Keep package-generated indexes outside static payload ownership for the CPS aggregate trigger.
     # The xorg-font-indexes trigger of apps/mkfontscale generates the font
     # indexes, so the package does not ship the ones its install made.
-    find "$DESTDIR/usr/share/fonts" \\( -name fonts.dir -o -name fonts.scale -o -name encodings.dir \\) -delete
+    [[ ! -d "$DESTDIR/usr/share/fonts" ]] || find "$DESTDIR/usr/share/fonts" \\( -name fonts.dir -o -name fonts.scale -o -name encodings.dir \\) -delete
     install -Dm644 'COPYING' "$DESTDIR/usr/share/licenses/xrefresh/COPYING"
     find "$DESTDIR" -name '*.la' -delete
     rm -f "$DESTDIR/usr/share/info/dir"

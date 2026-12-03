@@ -15,14 +15,13 @@ build architecture="x86_64" epoch=1789026909 {
         package "library/python-pytest-rerunfailures"
         package "library/python-setuptools"
     }
-    version "1.6.1-1" upstream-version="1.6.1"
+    version "1.6.1-2" upstream-version="1.6.1"
     manifest "package.kdl" sha256="b6992dca108a0037a41fb37e5ba6955cbc2dcf20a02e7e072f8af854d21dad9f"
     source "build-1.6.1.tar.gz" size=113427 sha256="51cc11666391ab6f092070437ac747002ff46f3e4113a3622177ee6b488bfc53" {
         url "https://files.pythonhosted.org/packages/source/b/build/build-1.6.1.tar.gz"
     }
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     run_test() { "$@"; }
@@ -51,8 +50,7 @@ build architecture="x86_64" epoch=1789026909 {
     # The integration tests download packages, and isolated builds install
     # their build requirements from an index: both need the network.
     # test_virtualenv_no_wheel_flag imports virtualenv, which is not packaged.
-    run_test env HOME="$build/test-home" TZ=UTC PATH="$build/testenv/bin:/usr/bin:/usr/sbin" VIRTUAL_ENV="$build/testenv" "$build/testenv/bin/python3" -m pytest --ignore=tests/test_integration.py --deselect tests/test_env.py::test_virtualenv_no_wheel_flag -m "not isolated and not network" --junitxml="$build/pytest-junit.xml"
-    install -m644 "$build/pytest-junit.xml" "/build/evidence/pytest-junit.xml"
+    run_test env HOME="$build/test-home" TZ=UTC PATH="$build/testenv/bin:/usr/bin:/usr/sbin" VIRTUAL_ENV="$build/testenv" "$build/testenv/bin/python3" -m pytest --ignore=tests/test_integration.py --deselect tests/test_env.py::test_virtualenv_no_wheel_flag -m "not isolated and not network"
 
     # Canopa has a merged /usr: sbin directories merge into usr/bin.
     for directory in bin sbin usr/sbin; do

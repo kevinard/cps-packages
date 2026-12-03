@@ -1,6 +1,6 @@
 schema-version 1 kind="build-recipe"
-// Converted from Canopa LFS 13.1-systemd; redirected archives use the
-// byte-verified LFS source mirror. Security updates are recorded in the migration guide.
+// Converted from Canopa LFS 13.1-systemd. Security updates are recorded in
+// the migration guide.
 build architecture="x86_64" epoch=1777449205 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
@@ -9,11 +9,11 @@ build architecture="x86_64" epoch=1777449205 {
         package "library/readline"
         package "library/libxcrypt"
     }
-    version "2.8-3" upstream-version="2.8"
+    version "2.8-5" upstream-version="2.8"
     option FULL_TESTS "0"
     manifest "package.kdl" sha256="555088b8b6fa0bb3ba4ae147aac7a12b7d3aa04e4ad47676a3bd16bc367c2e0f"
     source "inetutils-2.8.tar.gz" size=2985957 sha256="57b3cf4f77555992881e5ba2a09a63b05aa2c56342a60ed4305b5f45938390b5" {
-        url "https://ftp.osuosl.org/pub/lfs/lfs-packages/13.1/inetutils-2.8.tar.gz"
+        url "https://ftp.gnu.org/gnu/inetutils/inetutils-2.8.tar.gz"
     }
     source "0001-offline-worker-tests.patch" size=1222 sha256="5da8e67cef30ab6fd75c44871d895e91eeca852bdec7f2f43b716045c8613f2d"
     script """
@@ -26,7 +26,7 @@ build architecture="x86_64" epoch=1777449205 {
     patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0001-offline-worker-tests.patch"
     sed -i 's/def HAVE_TERMCAP_TGETENT/ 1/' telnet/telnet.c
     
-    ./configure --prefix=/usr --disable-hostname --disable-logger        \\
+    ./configure --prefix=/usr --disable-hostname \\
                 --bindir=/usr/bin    \\
                 --localstatedir=/var \\
                 --disable-logger     \\

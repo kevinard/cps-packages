@@ -8,11 +8,11 @@ build architecture="x86_64" epoch=1790672497 {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/meson"
     }
-    version "2.2-1" upstream-version="2.2"
-    manifest "package.kdl" sha256="bca0d59e9cfd75b2194be16331fbd7e35fa1a13aeeef984b34426b626baa1ae5"
-    manifest "apps-faac.kdl" sha256="139b76825c68c49501f9cd57f905e4acc87143870c74be3e9d2b130d56f7109c"
-    source "faac-2.2.tar.gz" size=192970 sha256="bd082772813ae410c55e95a418ffe611b720c1cbd689a0687d7af132af4335bf" {
-        url "https://github.com/lfs-book/faac/archive/v2.2/faac-2.2.tar.gz"
+    version "2.2-2" upstream-version="2.2"
+    manifest "package.kdl" sha256="8916c7c7ae60ea2d31bd20e3f39a7d2fba0363bbda70bf17f7c0d477993fcffc"
+    manifest "apps-faac.kdl" sha256="644cef43378d9f47011f664a19c874eb9beec11eeb0ade8122b4a097b24bf1c2"
+    source "faac-2.2.tar.gz" size=192975 sha256="a93963573907c83e26e8cfabbf80d3a9c360f06ea4ecf1ea6cb74a202494d8d9" {
+        url "https://github.com/knik0/faac/archive/refs/tags/faac-2.2.tar.gz"
     }
     script """
     set -o pipefail

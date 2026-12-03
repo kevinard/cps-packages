@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "library/python-pyparsing" publisher="canopa" summary="PyParsing composable Python grammar and parsing-expression library" license="MIT" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/python-modules.html#pyparsing" {
+package "library/python-pyparsing" publisher="canopa" summary="PyParsing composable Python grammar and parsing-expression library" license="MIT" homepage="https://github.com/pyparsing/pyparsing" {
     require "library/python"
     require "devel/python"
     collect "usr/**"

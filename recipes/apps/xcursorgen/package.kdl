@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/xcursorgen" publisher="canopa" summary="Xorg xcursorgen application/font collection member" license="LicenseRef-xcursorgen-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7app.html#xorg7-app" {
+package "apps/xcursorgen" publisher="canopa" summary="Create X cursor files from PNG images" license="LicenseRef-xcursorgen-Notices" homepage="https://gitlab.freedesktop.org/xorg/app/xcursorgen" {
     require "system/glibc"
     collect "usr/**"
 }

@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "library/at-spi2-core" publisher="canopa" summary="at-spi2-core from BLFS 13.1-systemd" license="NOASSERTION" homepage="https://www.linuxfromscratch.org/blfs/" {
+package "library/at-spi2-core" publisher="canopa" summary="Assistive Technology Service Provider Interface" license="LGPL-2.1-or-later" homepage="https://gitlab.gnome.org/GNOME/at-spi2-core" {
     require "system/glibc"
     collect "usr/share/gir-1.0/**" facet="devel"
     collect "etc/**"

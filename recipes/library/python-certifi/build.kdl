@@ -7,6 +7,7 @@ build architecture="x86_64" epoch=1792462300 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/python"
+        package "library/python-setuptools"
     }
     version "2026.10.19-1" upstream-version="2026.10.19"
     manifest "package.kdl" sha256="837b4d6d77e4fa81ad3468f84f2bc0e436663df53132c09432326390bba2fd4a"

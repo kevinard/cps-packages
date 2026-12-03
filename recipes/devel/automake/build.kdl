@@ -1,6 +1,6 @@
 schema-version 1 kind="build-recipe"
-// Converted from Canopa LFS 13.1-systemd; redirected archives use the
-// byte-verified LFS source mirror. Security updates are recorded in the migration guide.
+// Converted from Canopa LFS 13.1-systemd; security updates are recorded in
+// docs/lfs-migration.md.
 build architecture="x86_64" epoch=1794064475 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
@@ -11,8 +11,8 @@ build architecture="x86_64" epoch=1794064475 {
         package "devel/flex"
         package "devel/m4"
     }
-    version "1.20-2" upstream-version="1.20"
-    manifest "package.kdl" sha256="cae609792b6b3c7c02f4babe3c73edc83caabf1751c82b2f1852b2a39d6a6c1a"
+    version "1.20-3" upstream-version="1.20"
+    manifest "package.kdl" sha256="7bfba8ea8441b076c39c71745abe62d7042990a67d5759cb133bc9b8b99cb405"
     source "automake-1.20.tar.xz" size=1694124 sha256="f6f34dad4cbe395715762b0710f7c511e39bd5cf777e6b95818ccbecf7714248" {
         url "https://ftp.gnu.org/gnu/automake/automake-1.20.tar.xz"
     }

@@ -7,6 +7,8 @@ build architecture="x86_64" epoch=1743498808 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/perl"
+        package "library/perl-test2-plugin-nowarnings"
+        package "library/perl-specio"
         package "library/perl-cpan-meta-check"
         package "library/perl-dist-checkconflicts"
         package "library/perl-file-sharedir"
@@ -44,6 +46,8 @@ build architecture="x86_64" epoch=1743498808 {
     done
     install -Dm644 LICENSE.cldr "$DESTDIR/usr/share/licenses/perl-datetime-locale/LICENSE.cldr"
     find "$DESTDIR" -name perllocal.pod -delete
+    # MakeMaker installs XS modules read-only; CPS strips them in place.
+    find "$DESTDIR" -type f -name '*.so' -exec chmod u+w {} +
     # MakeMaker records DESTDIR in .packlist entries. Retain per-module records
     # with final installed paths; verify each entry against the staged payload.
     python3 - "$DESTDIR" <<'PYPACKLIST'

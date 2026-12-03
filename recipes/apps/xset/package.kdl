@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/xset" publisher="canopa" summary="Xorg xset application/font collection member" license="LicenseRef-xset-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7app.html#xorg7-app" {
+package "apps/xset" publisher="canopa" summary="Set X user preferences" license="LicenseRef-xset-Notices" homepage="https://gitlab.freedesktop.org/xorg/app/xset" {
     require "system/glibc"
     collect "usr/**"
 }

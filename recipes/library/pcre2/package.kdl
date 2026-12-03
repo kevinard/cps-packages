@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "library/pcre2" publisher="canopa" summary="pcre2 shared library" license="BSD-3-Clause AND BSD-2-Clause" homepage="https://www.pcre.org/" {
+package "library/pcre2" publisher="canopa" summary="Perl-compatible regular expression library" license="BSD-3-Clause AND BSD-2-Clause" homepage="https://www.pcre.org/" {
     collect "usr/lib/**"
     collect "usr/include/**"
     collect "usr/share/**"

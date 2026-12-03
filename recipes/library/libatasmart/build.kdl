@@ -9,7 +9,7 @@ build architecture="x86_64" epoch=1337552109 {
         package "build/base"
         package "library/systemd"
     }
-    version "0.19-1" upstream-version="0.19"
+    version "0.19-2" upstream-version="0.19"
     manifest "package.kdl" sha256="a2e057fcd078cc8863fdcbf680e0ec5d5967355a8c01b0bc455faca5785c9c31"
     manifest "system-libatasmart-tools.kdl" sha256="e504953e24f8c9eefc8e5adf4bb61fb8f33021eadb941bf09475bfc9e9546bb1"
     source "libatasmart-0.19.tar.xz" size=251204 sha256="61f0ea345f63d28ab2ff0dc352c22271661b66bf09642db3a4049ac9dbdb0f8d" {

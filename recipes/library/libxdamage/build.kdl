@@ -13,14 +13,13 @@ build architecture="x86_64" epoch=1769382219 {
         package "devel/xorg-build-config"
         package "devel/xorgproto"
     }
-    version "1.1.7-1" upstream-version="1.1.7"
+    version "1.1.7-2" upstream-version="1.1.7"
     manifest "package.kdl" sha256="69e25a5155f67d5359f911653fa058afbc4a5650379d1b46c92df427bf09c71f"
     source "libXdamage-1.1.7.tar.xz" size=265336 sha256="127067f521d3ee467b97bcb145aeba1078e2454d448e8748eb984d5b397bde24" {
         url "https://xorg.freedesktop.org/archive/individual/lib/libXdamage-1.1.7.tar.xz"
     }
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     run_test() { "$@"; }
@@ -33,11 +32,7 @@ build architecture="x86_64" epoch=1769382219 {
     cd "$build"
     ./configure $XORG_CONFIG --docdir="$XORG_PREFIX/share/doc/libXdamage-1.1.7"
     make
-    status=0
-    run_test make check || status=$?
-    printf '%s\\n' "$status" > "/build/evidence/upstream-exit-status.txt"
-    find . -type f \\( -name test-suite.log -o -name '*.trs' -o -name '*.log' \\) -print0 | tar --null -T - -cJf "/build/evidence/automake-full-logs.tar.xz"
-    test "$status" -eq 0
+    run_test make check
     make DESTDIR="$DESTDIR" install
     # Test note from canopa-linux: The unchanged configured upstream check target completed; this release declares no executable suite.
     cd "$build"

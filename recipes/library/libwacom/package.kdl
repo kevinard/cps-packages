@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "library/libwacom" publisher="canopa" summary="libwacom from BLFS 13.1-systemd (library)" license="NOASSERTION" homepage="https://www.linuxfromscratch.org/blfs/" {
+package "library/libwacom" publisher="canopa" summary="Tablet description library and database (library)" license="HPND-sell-variant" homepage="https://github.com/linuxwacom/libwacom" {
     collect "usr/include/**"
     collect "usr/lib/**"
     collect "usr/share/libwacom/**"

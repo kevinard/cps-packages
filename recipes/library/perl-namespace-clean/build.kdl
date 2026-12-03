@@ -41,6 +41,8 @@ build architecture="x86_64" epoch=1463538312 {
     done
     install -Dm644 lib/namespace/clean.pm "$DESTDIR/usr/share/licenses/perl-namespace-clean/lib/namespace/clean.pm"
     find "$DESTDIR" -name perllocal.pod -delete
+    # MakeMaker installs XS modules read-only; CPS strips them in place.
+    find "$DESTDIR" -type f -name '*.so' -exec chmod u+w {} +
     # MakeMaker records DESTDIR in .packlist entries. Retain per-module records
     # with final installed paths; verify each entry against the staged payload.
     python3 - "$DESTDIR" <<'PYPACKLIST'

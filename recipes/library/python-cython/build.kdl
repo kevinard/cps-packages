@@ -1,5 +1,5 @@
 schema-version 1 kind="build-recipe"
-// Imported from canopa-linux system/cython 3.2.9-1 (BLFS 13.1-systemd,
+// Curated from canopa-linux system/cython 3.2.9-1 (BLFS 13.1-systemd,
 // batch python-compiler-support). Not built in this tree yet: the script keeps
 // the recorded commands; see docs/blfs-migration.md.
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/python-modules.html#cython
@@ -11,8 +11,8 @@ build architecture="x86_64" epoch=1793534356 {
         package "library/python-setuptools"
         package "library/python-wheel"
     }
-    version "3.3.1-1" upstream-version="3.3.1"
-    manifest "package.kdl" sha256="9d942d2853fd484838630a18f4efc53dd4f73ec6e8213b73b4efba32ee16f69f"
+    version "3.3.1-2" upstream-version="3.3.1"
+    manifest "package.kdl" sha256="6dabbd79d026cc66490660d871334ac75f88da543ab5c7dccfd94502cb7020cc"
     source "cython-3.3.1.tar.gz" size=3743354 sha256="e0e45989e821bef6aa9ae15c7d583ab5e055f7406c4b3624e49e06d24e90375a" {
         url "https://github.com/cython/cython/releases/download/3.3.1/cython-3.3.1.tar.gz"
     }
@@ -35,9 +35,9 @@ build architecture="x86_64" epoch=1793534356 {
      [[ ! -f "$notice" ]] || install -Dm644 "$notice" "$DESTDIR/usr/share/licenses/cython/${notice##*/}"
     done
     # The book tests the installed distribution. Use the exact staged wheel payload.
-    # TODO(import): installs into the build root, which is read-only in CPS;
-    # build the bootstrap half as its own recipe or point the build at $DESTDIR.
-    cp -a "$DESTDIR"/. /
+    # The build root is read-only: put the staged payload first on the paths.
+    site=$(python3 -c 'import sysconfig; print(sysconfig.get_path("platlib"))')
+    export PYTHONPATH="$DESTDIR$site" PATH="$DESTDIR/usr/bin:$PATH"
     # Every default category is retained. Two complete shards bound resource use;
     # no selector, exclusion, no-* switch or source/test modification is used.
     run_test python3 runtests.py -j2

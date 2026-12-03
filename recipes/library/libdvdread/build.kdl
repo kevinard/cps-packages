@@ -9,11 +9,10 @@ build architecture="x86_64" epoch=1784529398 {
         package "build/meson"
         package "library/libdvdcss"
     }
-    version "7.1.1-1" upstream-version="7.1.1"
+    version "7.1.1-2" upstream-version="7.1.1"
     manifest "package.kdl" sha256="24d8ec754b7b286bdc84f8d4d7c0fe436affbb23e979d9db2ef4cc9362bde022"
     source "libdvdread-7.1.1.tar.xz" size=102460 sha256="a0d47876548bec806774bbf8dbf20bb19ba139464383156b32eb8e59915b90a9" {
         url "https://get.videolan.org/libdvdread/7.1.1/libdvdread-7.1.1.tar.xz"
-        url "https://ftp.osuosl.org/pub/blfs/conglomeration/libdvdread/libdvdread-7.1.1.tar.xz"
     }
     script """
     set -o pipefail

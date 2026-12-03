@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "library/libgsf" publisher="canopa" summary="GNOME structured ZIP and OLE file input/output library and tools (library)" license="LicenseRef-libgsf-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libgsf.html#libgsf" {
+package "library/libgsf" publisher="canopa" summary="GNOME structured ZIP and OLE file input/output library and tools (library)" license="LGPL-2.1-only" homepage="https://gitlab.gnome.org/GNOME/libgsf" {
     collect "usr/share/gtk-doc/**" facet="doc"
     collect "usr/include/**"
     collect "usr/lib/**"

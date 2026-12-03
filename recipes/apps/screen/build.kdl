@@ -11,7 +11,7 @@ build architecture="x86_64" epoch=1795561502 {
         package "library/ncurses"
         package "system/ncurses-tools"
     }
-    version "5.0.3-1" upstream-version="5.0.3"
+    version "5.0.3-2" upstream-version="5.0.3"
     manifest "package.kdl" sha256="e768d32d1678b6a27f127cd2da655d4b410cec5dc3c35af7e8bb874b23335abf"
     source "screen-5.0.3.tar.gz" size=892491 sha256="941c98ffecdca4bff4bbd1cd6f08fbd18967353affc46521040a999dafbd39a2" {
         url "https://ftp.gnu.org/gnu/screen/screen-5.0.3.tar.gz"
@@ -19,7 +19,6 @@ build architecture="x86_64" epoch=1795561502 {
     }
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     run_test() { "$@"; }
@@ -34,8 +33,6 @@ build architecture="x86_64" epoch=1795561502 {
     sed -i -e 's%/usr/local/etc/screenrc%/etc/screenrc%' etc/* doc/*
     make
     # Release source supplies a real check target although the book says no suite.
-    cp Makefile "/build/evidence/configured-screen-Makefile"
-    find tests -type f -print0 | tar --null -T - -cJf "/build/evidence/screen-original-test-sources.tar.xz"
     install -dm700 -o builder -g builder "$build/test-sockets"
     run_test env SCREENDIR="$build/test-sockets" make check
     make DESTDIR="$DESTDIR" install

@@ -10,7 +10,7 @@ build architecture="x86_64" epoch=1785542400 {
         package "library/python-poetry-core"
         package "library/python-pytest" bootstrap=#true
     }
-    version "0.15.1-1" upstream-version="0.15.1"
+    version "0.15.1-2" upstream-version="0.15.1"
     manifest "package.kdl" sha256="e1e1760a57193936051062637f1bde60ef03d914e28b61582e19a7c2a79050f6"
     source "tomlkit-0.15.1.tar.gz" size=180129 sha256="e25bbf38843005246210a12982776f27f99cb9be67160e14434d0c0d21ee1e97" {
         url "https://files.pythonhosted.org/packages/source/t/tomlkit/tomlkit-0.15.1.tar.gz"

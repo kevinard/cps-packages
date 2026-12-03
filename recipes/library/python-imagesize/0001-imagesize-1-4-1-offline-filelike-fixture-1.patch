@@ -1,5 +1,5 @@
 Origin: canopa-linux, recorded with its build of system/imagesize
-Upstream status: see the original patch header below.
+Upstream status: not recorded by canopa-linux.
 Purpose: BLFS 13.1-systemd package integration, as canopa-linux applied it.
 
 --- a/test/test_get_filelike.py

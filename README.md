@@ -17,9 +17,10 @@ environments: `build/base` for C and C++, and themes on top of it for
 Meson, CMake, Autotools, Python, Perl, and Rust. The tree builds in [stages](docs/bootstrap.md), from a host seed
 to a `canopa` repository that rebuilds itself.
 
-The 593 packages of the Canopa BLFS build are imported as 592 recipe drafts
-that have not been built yet. The [BLFS import guide](docs/blfs-migration.md)
-says how they were made, how to build them, and what each needs first.
+The 593 packages of the Canopa BLFS build were imported as 592 recipe
+drafts, and `tools/build.sh --stage self` now builds most of them. The
+[BLFS import guide](docs/blfs-migration.md) says how they were made, how to
+build them, and what each needs first.
 
 ## Layout
 

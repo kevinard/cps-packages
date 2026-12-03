@@ -12,14 +12,13 @@ build architecture="x86_64" epoch=1630842682 {
         package "library/libsndfile"
         package "apps/libsndfile-tools"
     }
-    version "0.2.2-1" upstream-version="0.2.2"
+    version "0.2.2-2" upstream-version="0.2.2"
     manifest "package.kdl" sha256="6061f481ce138101bed563da819f1ce1bc702016713b6f9ad468083ad5ed7626"
     source "libsamplerate-0.2.2.tar.xz" size=3319468 sha256="3258da280511d24b49d6b08615bbe824d0cacc9842b0e4caf11c52cf2b043893" {
         url "https://github.com/libsndfile/libsamplerate/releases/download/0.2.2/libsamplerate-0.2.2.tar.xz"
     }
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     run_test() { "$@"; }
@@ -33,7 +32,6 @@ build architecture="x86_64" epoch=1630842682 {
     ./configure --prefix=/usr --disable-static --docdir=/usr/share/doc/libsamplerate-0.2.2
     make
     run_test make check
-    find . -type f \\( -name test-suite.log -o -name '*.trs' \\) -print0 | tar --null -T - -cJf "/build/evidence/automake-full-logs.tar.xz"
     make DESTDIR="$DESTDIR" install
     cd "$build"
     for license in LICENSE LICENSES LICENSE.* LICENCE LICENCE.* COPYING COPYING.* Copyright COPYRIGHT COPYRIGHT.* NOTICE NOTICE.*; do

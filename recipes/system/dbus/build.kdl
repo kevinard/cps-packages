@@ -1,6 +1,6 @@
 schema-version 1 kind="build-recipe"
-// Converted from Canopa LFS 13.1-systemd; redirected archives use the
-// byte-verified LFS source mirror. Security updates are recorded in the migration guide.
+// Converted from Canopa LFS 13.1-systemd. Security updates are recorded in
+// the migration guide.
 build architecture="x86_64" epoch=1794500128 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
@@ -9,7 +9,7 @@ build architecture="x86_64" epoch=1794500128 {
         package "library/expat"
         package "library/libcap"
     }
-    version "1.16.4-2" upstream-version="1.16.4"
+    version "1.16.4-3" upstream-version="1.16.4"
     option FULL_TESTS "0"
     manifest "library-dbus.kdl" sha256="2a5cb416b052c3922598bff52a7f974f594eac3378ffa3e17b983890545e302f"
     manifest "package.kdl" sha256="a1b9d99afea9f6ed8cb120a773d50ad92e2f881875bcb544639a34de936ffafc"
@@ -17,7 +17,6 @@ build architecture="x86_64" epoch=1794500128 {
         url "https://dbus.freedesktop.org/releases/dbus/dbus-1.16.4.tar.xz"
     }
     source "dbus.sysusers" size=56 sha256="7fc7c292dc6d546443e9815684f47c098579ccd408745b8b1f71afa77fa1e0ff"
-    source "test-passwd.c" size=1405 sha256="1de589dc8d9882b0423322906b1731d96159fd354d375f9cef9e6608d596983c"
     source "0001-skip-sandbox-tcp-cases.patch" size=806 sha256="bc9da9ec862217e732d0977a84b54c3fe2cdfa13943e4da078ccbbfefba8d511"
     script """
     export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"
@@ -39,9 +38,7 @@ build architecture="x86_64" epoch=1794500128 {
     
     ninja
     
-    # Supply the sandbox's numeric identity without changing the toolchain.
-    cc $CFLAGS $LDFLAGS -shared -fPIC "$CPS_SOURCES/test-passwd.c" -ldl -o /build/test-passwd.so
-    LD_PRELOAD=/build/test-passwd.so ninja test
+    ninja test
     
     DESTDIR="$DESTDIR" ninja install
     

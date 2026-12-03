@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "devel/bison" publisher="canopa" summary="bison tools" license="GPL-3.0-or-later" homepage="https://www.gnu.org/software/bison/" {
+package "devel/bison" publisher="canopa" summary="LALR parser generator" license="GPL-3.0-or-later" homepage="https://www.gnu.org/software/bison/" {
     require "system/bash"
     require "devel/m4"
     require "system/glibc"

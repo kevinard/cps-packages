@@ -11,6 +11,10 @@ build architecture="x86_64" epoch=1756466523 {
         package "devel/python"
     }
     version "6.24-1" upstream-version="6.24"
+    // t/http-nb.t talks HTTP to a listener on 127.0.0.1.
+    sandbox {
+        allow "socket:inet"
+    }
     manifest "package.kdl" sha256="9486ae3759ae5e11e798681eecbb7f490e19099e92e0ed835a43c94da02891c8"
     source "Net-HTTP-6.24.tar.gz" size=43714 sha256="290ed9a97b05c7935b048e6d2a356035871fca98ad72c01c5961726adf85c83c" {
         url "https://cpan.metacpan.org/authors/id/O/OA/OALDERS/Net-HTTP-6.24.tar.gz"
@@ -39,6 +43,8 @@ build architecture="x86_64" epoch=1756466523 {
         install -Dm644 "$license" "$DESTDIR/usr/share/licenses/perl-net-http/${license##*/}"
     done
     find "$DESTDIR" -name perllocal.pod -delete
+    # MakeMaker installs XS modules read-only; CPS strips them in place.
+    find "$DESTDIR" -type f -name '*.so' -exec chmod u+w {} +
     # MakeMaker records DESTDIR in .packlist entries. Retain per-module records
     # with final installed paths; verify each entry against the staged payload.
     python3 - "$DESTDIR" <<'PYPACKLIST'

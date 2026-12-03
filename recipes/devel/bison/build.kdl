@@ -1,6 +1,6 @@
 schema-version 1 kind="build-recipe"
-// Converted from Canopa LFS 13.1-systemd; redirected archives use the
-// byte-verified LFS source mirror. Security updates are recorded in the migration guide.
+// Converted from Canopa LFS 13.1-systemd. Security updates are recorded in
+// the migration guide.
 build architecture="x86_64" epoch=1632561040 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
@@ -9,10 +9,10 @@ build architecture="x86_64" epoch=1632561040 {
         package "devel/flex"
         package "devel/perl"
     }
-    version "3.8.2-3" upstream-version="3.8.2"
-    manifest "package.kdl" sha256="e82025f39f04427ca261b78a8e87f853c3925fded90bfd59da0e9ad1eb9e2c85"
+    version "3.8.2-5" upstream-version="3.8.2"
+    manifest "package.kdl" sha256="9112471084240114b5572e84c55ab722d2939c396148951ac7982e9cb66acc03"
     source "bison-3.8.2.tar.xz" size=2817324 sha256="9bba0214ccf7f1079c5d59210045227bcf619519840ebfa80cd3849cff5a5bf2" {
-        url "https://ftp.osuosl.org/pub/lfs/lfs-packages/13.1/bison-3.8.2.tar.xz"
+        url "https://ftp.gnu.org/gnu/bison/bison-3.8.2.tar.xz"
     }
     script """
     export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"

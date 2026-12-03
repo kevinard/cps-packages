@@ -7,25 +7,13 @@ build architecture="x86_64" epoch=1784327097 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/minimal"
-        package "apps/dash"
-        package "apps/tcsh"
-        package "apps/zsh"
     }
-    version "13.1-1" upstream-version="13.1"
-    manifest "package.kdl" sha256="c7dd201e7a0689c41f0e9028af49345bf3c6b39bcc911e5abce62b2cda566e73"
-    source "dash-0.5.13.6.tar.gz" size=261553 sha256="26aac476f476cef391c600cb064417d82a5465d8fc7c4fd56158c276e86538c1" {
-        url "https://ftp2.osuosl.org/pub/blfs/conglomeration/dash/dash-0.5.13.6.tar.gz"
-    }
-    source "tcsh-6.24.16.tar.gz" size=958396 sha256="4208cf4630fb64d91d81987f854f9570a5a0e8a001a92827def37d0ed8f37364" {
-        url "https://astron.com/pub/tcsh/tcsh-6.24.16.tar.gz"
-    }
-    source "zsh-5.9.2.tar.xz" size=3439480 sha256="36fa734374b44783582cec09bcd67822e2f992c779ec1624ab5596df078d2f81" {
-        url "https://www.zsh.org/pub/zsh-5.9.2.tar.xz"
-    }
+    version "13.1-2" upstream-version="13.1"
+    manifest "package.kdl" sha256="28e308322de74dd53680115ede5b7fd21b1843a1f9bbb698c4a813a173d08c1f"
     script """
     set -o pipefail
-    # Book Dash/Tcsh/Zsh login-shell registrations, packaged with one file owner.
-    cd /sources
+    # The /etc/shells lines from the book's Dash, Tcsh and Zsh pages, in one
+    # package so that one package owns the file.
     install -dm755 "$DESTDIR/etc"
     cat > "$DESTDIR/etc/shells" <<'EOF'
     /bin/sh
@@ -37,7 +25,6 @@ build architecture="x86_64" epoch=1784327097 {
     /bin/csh
     /bin/zsh
     EOF
-    # Test note from canopa-linux: BLFS login-shell configuration; no upstream suite. Each registration is verified against an executable installed shell in the final profile.
 
     # Canopa has a merged /usr: sbin directories merge into usr/bin.
     for directory in bin sbin usr/sbin; do

@@ -13,14 +13,13 @@ build architecture="x86_64" epoch=1757295195 {
         package "devel/xorg-build-config"
         package "devel/xorgproto"
     }
-    version "1.2.3-1" upstream-version="1.2.3"
+    version "1.2.3-2" upstream-version="1.2.3"
     manifest "package.kdl" sha256="f967aa608e59a4c89fc6d1dd077fa1bdc0050c1151aedd4273f12a68551b7eb4"
     source "libXres-1.2.3.tar.xz" size=268476 sha256="d2de8f5401d6c86a8992791654547eb8def585dfdc0c08cc16e24ef6aeeb69dc" {
         url "https://xorg.freedesktop.org/archive/individual/lib/libXres-1.2.3.tar.xz"
     }
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     run_test() { "$@"; }
@@ -33,11 +32,7 @@ build architecture="x86_64" epoch=1757295195 {
     cd "$build"
     ./configure $XORG_CONFIG --docdir="$XORG_PREFIX/share/doc/libXres-1.2.3"
     make
-    status=0
-    run_test make check || status=$?
-    printf '%s\\n' "$status" > "/build/evidence/upstream-exit-status.txt"
-    find . -type f \\( -name test-suite.log -o -name '*.trs' -o -name '*.log' \\) -print0 | tar --null -T - -cJf "/build/evidence/automake-full-logs.tar.xz"
-    test "$status" -eq 0
+    run_test make check
     make DESTDIR="$DESTDIR" install
     # Test note from canopa-linux: The unchanged configured upstream check target completed; this release declares no executable suite.
     cd "$build"

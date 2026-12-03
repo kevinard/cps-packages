@@ -1,6 +1,6 @@
 schema-version 1 kind="build-recipe"
-// Converted from Canopa LFS 13.1-systemd; redirected archives use the
-// byte-verified LFS source mirror. Security updates are recorded in the migration guide.
+// Converted from Canopa LFS 13.1-systemd; security updates are recorded in
+// docs/lfs-migration.md.
 build architecture="x86_64" epoch=1785020400 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
@@ -11,10 +11,10 @@ build architecture="x86_64" epoch=1785020400 {
         package "devel/flex" bootstrap=#true
         package "devel/perl" bootstrap=#true
     }
-    version "2.47-4" upstream-version="2.47"
+    version "2.47-5" upstream-version="2.47"
     option FULL_TESTS "0"
     manifest "library-binutils.kdl" sha256="44419d4e63889036ab3b3915e5c38d62e687a670d1d6a02b52561b8590ed2b38"
-    manifest "package.kdl" sha256="78461fa80770db8cd4e361da1d14f12eeb913b4ae6900f1354077d0b69eea841"
+    manifest "package.kdl" sha256="2923195a182a6febd2652d01820f4d2f7e636bd0a1aee58795cf4fdc558cd5e5"
     source "binutils-2.47.tar.xz" size=29034716 sha256="154ab23b60070e8f27013c22977f1129425d67d1e8acd6e13010e617811e4cff" {
         url "https://sourceware.org/pub/binutils/releases/binutils-2.47.tar.xz"
     }

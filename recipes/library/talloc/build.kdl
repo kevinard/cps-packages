@@ -6,7 +6,8 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1785678746 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/base"
+        package "build/python"
+        package "apps/which"
     }
     version "2.5.0-1" upstream-version="2.5.0"
     manifest "package.kdl" sha256="bb862f65f7969814ff68ba78508a0d0ecfc743fc1295f362e6e189a185873d64"
@@ -21,7 +22,7 @@ build architecture="x86_64" epoch=1785678746 {
     # Stage installation in a CPS prototype and retain upstream test outcomes.
     export LC_ALL=C.UTF-8
     cd /sources
-    build=/sources/blfs-rebuild/talloc-python315
+    build=/build/talloc
     mkdir -p "$build"
     tar -xf talloc-2.5.0.tar.gz -C "$build" --strip-components=1
     cd "$build"

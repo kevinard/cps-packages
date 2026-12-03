@@ -15,14 +15,13 @@ build architecture="x86_64" epoch=1757293608 {
         package "devel/xorg-build-config"
         package "devel/xorgproto"
     }
-    version "1.0.2-1" upstream-version="1.0.2"
+    version "1.0.2-2" upstream-version="1.0.2"
     manifest "package.kdl" sha256="af4bd5c7365dee7bbb4edd28cd3bb3fe888f68d8b2d0c08add6078abb1f65805"
     source "libXpresent-1.0.2.tar.xz" size=265560 sha256="4e5b21b4812206a4b223013606ae31170502c1043038777a1ef8f70c09d37602" {
         url "https://xorg.freedesktop.org/archive/individual/lib/libXpresent-1.0.2.tar.xz"
     }
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     run_test() { "$@"; }
@@ -35,11 +34,7 @@ build architecture="x86_64" epoch=1757293608 {
     cd "$build"
     ./configure $XORG_CONFIG --docdir="$XORG_PREFIX/share/doc/libXpresent-1.0.2"
     make
-    status=0
-    run_test make check || status=$?
-    printf '%s\\n' "$status" > "/build/evidence/upstream-exit-status.txt"
-    find . -type f \\( -name test-suite.log -o -name '*.trs' -o -name '*.log' \\) -print0 | tar --null -T - -cJf "/build/evidence/automake-full-logs.tar.xz"
-    test "$status" -eq 0
+    run_test make check
     make DESTDIR="$DESTDIR" install
     # Test note from canopa-linux: The unchanged configured upstream check target completed; this release declares no executable suite.
     cd "$build"

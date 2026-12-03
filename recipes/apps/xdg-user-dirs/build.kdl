@@ -29,6 +29,9 @@ build architecture="x86_64" epoch=1775675900 {
     mkdir -p "$build"
     tar -xf /sources/xdg-user-dirs-v0.20.tar.gz -C "$build" --strip-components=1
     cd "$build"
+    # Build toolchains do not run docbook-xml's xml-catalog trigger, so
+    # point libxml2 at the catalog fragments directly.
+    export XML_CATALOG_FILES="$(echo /usr/share/xml/catalog.d/*.xml) /etc/xml/catalog"
     meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload -D docs=true
     ninja -C build -j "$CPS_BUILD_JOBS"
     DESTDIR="$DESTDIR" ninja -C build install

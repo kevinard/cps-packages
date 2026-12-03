@@ -13,8 +13,8 @@ build architecture="x86_64" epoch=1777148849 {
         package "devel/xorg-build-config"
         package "devel/xorgproto"
     }
-    version "1.4.2-1" upstream-version="1.4.2"
-    manifest "package.kdl" sha256="16586565191e0517e9ecd307256254a020c21c350361c2831cc93773895307a6"
+    version "1.4.2-3" upstream-version="1.4.2"
+    manifest "package.kdl" sha256="c72259456cc516f6fb9be8d090c7811de7bbbd1a6774b143aabe51b320b9e989"
     source "font-util-1.4.2.tar.xz" size=152764 sha256="02e4f8afdcf03cc8372ca9c37aa104b1e36b47722dbc79531be08f0a4c622999" {
         url "https://xorg.freedesktop.org/archive/individual/font/font-util-1.4.2.tar.xz"
     }
@@ -37,7 +37,7 @@ build architecture="x86_64" epoch=1777148849 {
     # Keep package-generated indexes outside static payload ownership for the CPS aggregate trigger.
     # The xorg-font-indexes trigger of apps/mkfontscale generates the font
     # indexes, so the package does not ship the ones its install made.
-    find "$DESTDIR/usr/share/fonts" \\( -name fonts.dir -o -name fonts.scale -o -name encodings.dir \\) -delete
+    [[ ! -d "$DESTDIR/usr/share/fonts" ]] || find "$DESTDIR/usr/share/fonts" \\( -name fonts.dir -o -name fonts.scale -o -name encodings.dir \\) -delete
     install -Dm644 'COPYING' "$DESTDIR/usr/share/licenses/font-util/COPYING"
     find "$DESTDIR" -name '*.la' -delete
     rm -f "$DESTDIR/usr/share/info/dir"

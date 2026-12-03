@@ -1,4 +1,9 @@
 schema-version 1 kind="package-manifest"
-package "library/python-meson-python" publisher="canopa" summary="meson-python from BLFS 13.1-systemd" license="NOASSERTION" homepage="https://www.linuxfromscratch.org/blfs/" {
+package "library/python-meson-python" publisher="canopa" summary="Meson-based build backend for Python packages" license="MIT" homepage="https://github.com/mesonbuild/meson-python" {
+    require "library/python"
+    require "devel/python"
+    require "devel/meson"
+    require "library/python-packaging"
+    require "library/python-pyproject-metadata"
     collect "usr/**"
 }

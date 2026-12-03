@@ -1,12 +1,12 @@
 schema-version 1 kind="build-recipe"
-// Converted from Canopa LFS 13.1-systemd; redirected archives use the
-// byte-verified LFS source mirror. Security updates are recorded in the migration guide.
+// Converted from Canopa LFS 13.1-systemd. Security updates are recorded in
+// the migration guide.
 build architecture="x86_64" epoch=1793135245 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/python"
     }
-    version "4.2.0-2" upstream-version="4.2.0"
+    version "4.2.0-3" upstream-version="4.2.0"
     manifest "package.kdl" sha256="b9ac7d370d254b99bb8e4bab7287ce498f3496bcdcf61985c71d4ca38513dc8d"
     source "flit_core-4.2.0.tar.gz" size=59707 sha256="84e4e4d8fdd45ba2613800a3ebc6834de26d47ec9746efc3719f94181137b460" {
         url "https://pypi.org/packages/source/f/flit-core/flit_core-4.2.0.tar.gz"

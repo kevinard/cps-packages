@@ -1,6 +1,6 @@
 schema-version 1 kind="build-recipe"
-// Converted from Canopa LFS 13.1-systemd; redirected archives use the
-// byte-verified LFS source mirror. Security updates are recorded in the migration guide.
+// Converted from Canopa LFS 13.1-systemd. Security updates are recorded in
+// the migration guide.
 build architecture="x86_64" epoch=1794061362 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
@@ -8,7 +8,7 @@ build architecture="x86_64" epoch=1794061362 {
         package "devel/perl"
         package "devel/bison"
     }
-    version "1.25.0-2" upstream-version="1.25.0"
+    version "1.25.0-3" upstream-version="1.25.0"
     manifest "package.kdl" sha256="3f1b7b3dd917c7fd2bfbd31b0d30d03ec99451c45e25b68d69a869885a9b4ca5"
     source "groff-1.25.0.tar.gz" size=9456673 sha256="24d103a07eb79e418963bce206c8771b649871f83bda2fd4c2e65529c1c56921" {
         url "https://ftp.gnu.org/gnu/groff/groff-1.25.0.tar.gz"

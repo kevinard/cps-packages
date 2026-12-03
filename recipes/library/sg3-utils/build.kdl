@@ -8,12 +8,11 @@ build architecture="x86_64" epoch=1784396629 {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/autotools"
     }
-    version "1.49-1" upstream-version="1.49"
-    manifest "package.kdl" sha256="b8f82940b9bf57db491f8566bed24428df2436e643ce873043649ca25e219a67"
+    version "1.49-3" upstream-version="1.49"
+    manifest "package.kdl" sha256="0c391754a1aded7d58cad61733ff7fe035edb207cc95de150e861a4e51e8a9aa"
     manifest "system-sg3-utils.kdl" sha256="8ecaea57043ca8fc4bb6aeb23b23ce3dc23f9adecd7a816d774dc281a2f1bfb4"
     source "sg3_utils-1.49.tar.gz" size=1557146 sha256="84ba5095108dd97cfb554d7b38721f2aa2b43fc1f93cf82abd6efe4c9da220a7" {
         url "https://sg.danny.cz/sg/p/sg3_utils-1.49.tar.gz"
-        url "https://ftp.osuosl.org/pub/blfs/conglomeration/sg3_utils/sg3_utils-1.49.tar.gz"
     }
     script """
     set -o pipefail

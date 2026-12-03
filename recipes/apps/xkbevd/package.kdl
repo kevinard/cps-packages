@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/xkbevd" publisher="canopa" summary="Xorg xkbevd application/font collection member" license="LicenseRef-xkbevd-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7app.html#xorg7-app" {
+package "apps/xkbevd" publisher="canopa" summary="XKB event daemon" license="LicenseRef-xkbevd-Notices" homepage="https://gitlab.freedesktop.org/xorg/app/xkbevd" {
     require "system/glibc"
     collect "usr/**"
 }

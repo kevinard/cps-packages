@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/font-misc-ethiopic" publisher="canopa" summary="Xorg font-misc-ethiopic application/font collection member" license="LicenseRef-font-misc-ethiopic-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7font.html#xorg7-font" {
+package "apps/font-misc-ethiopic" publisher="canopa" summary="Ethiopic OpenType and TrueType fonts for X" license="LicenseRef-font-misc-ethiopic-Notices" homepage="https://gitlab.freedesktop.org/xorg/font/misc-ethiopic" {
     require "apps/mkfontscale"
     require "system/font-cache-config"
     collect "usr/**"

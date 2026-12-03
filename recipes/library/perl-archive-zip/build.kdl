@@ -7,12 +7,14 @@ build architecture="x86_64" epoch=1584035882 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/perl"
+        // The tests check the archives they write with `unzip -t`, which
+        // libarchive's tools provide as a link to bsdunzip.
         package "library/libarchive"
         package "apps/libarchive-tools"
         package "devel/python"
     }
-    version "1.68-1" upstream-version="1.68"
-    manifest "package.kdl" sha256="97db4baf5be0d9d9f273bb09685c0a98461c52270a171884d7a55174ed0d5b4f"
+    version "1.68-2" upstream-version="1.68"
+    manifest "package.kdl" sha256="c1b2ab2f4d1e09ae9c119fb4c0ac9336e06e152704381dd5dcc4b88fa37169df"
     source "Archive-Zip-1.68.tar.gz" size=163490 sha256="984e185d785baf6129c6e75f8eb44411745ac00bf6122fb1c8e822a3861ec650" {
         url "https://www.cpan.org/authors/id/P/PH/PHRED/Archive-Zip-1.68.tar.gz"
     }

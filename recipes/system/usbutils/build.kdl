@@ -11,8 +11,8 @@ build architecture="x86_64" epoch=1792651468 {
         package "system/hwdata"
         package "library/libusb"
     }
-    version "020-1" upstream-version="020"
-    manifest "package.kdl" sha256="35d6aa666b5a2cf4ee1a9b3b0a39c20b76f57f7d36437e2058712bdb6eea22df"
+    version "020-2" upstream-version="020"
+    manifest "package.kdl" sha256="914ba49411d8dbff231c76eebce9b4c5350e551b7fa39f04b6f825237eef3612"
     source "usbutils-020.tar.xz" size=149560 sha256="20287d68fcd9ebb50a05ba0645a4af7583bd8dfc7307215ba121e4bc6d057aa1" {
         url "https://kernel.org/pub/linux/utils/usb/usbutils/usbutils-020.tar.xz"
     }

@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/xpr" publisher="canopa" summary="Xorg xpr application/font collection member" license="LicenseRef-xpr-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7app.html#xorg7-app" {
+package "apps/xpr" publisher="canopa" summary="Print an X window dump" license="LicenseRef-xpr-Notices" homepage="https://gitlab.freedesktop.org/xorg/app/xpr" {
     require "system/glibc"
     require "system/bash"
     collect "usr/**"

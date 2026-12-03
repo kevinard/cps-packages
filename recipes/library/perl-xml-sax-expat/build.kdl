@@ -13,8 +13,8 @@ build architecture="x86_64" epoch=1390268948 {
         package "library/perl-xml-sax-base"
         package "devel/python"
     }
-    version "0.51-1" upstream-version="0.51"
-    manifest "package.kdl" sha256="56cead56abb8e94fc8637b86b77aa7553bd8c3bc6b7854e91ea54d3ca70df4a7"
+    version "0.51-2" upstream-version="0.51"
+    manifest "package.kdl" sha256="743876ce07ab5eae9d445f94ef7613650130c91f9e2a66b7b91b3179767d81ff"
     source "XML-SAX-Expat-0.51.tar.gz" size=7134 sha256="4c016213d0ce7db2c494e30086b59917b302db8c292dcd21f39deebd9780c83f" {
         url "https://cpan.metacpan.org/authors/id/B/BJ/BJOERN/XML-SAX-Expat-0.51.tar.gz"
     }
@@ -42,6 +42,8 @@ build architecture="x86_64" epoch=1390268948 {
         install -Dm644 "$license" "$DESTDIR/usr/share/licenses/perl-xml-sax-expat/${license##*/}"
     done
     find "$DESTDIR" -name perllocal.pod -delete
+    # MakeMaker installs XS modules read-only; CPS strips them in place.
+    find "$DESTDIR" -type f -name '*.so' -exec chmod u+w {} +
     # MakeMaker records DESTDIR in .packlist entries. Retain per-module records
     # with final installed paths; verify each entry against the staged payload.
     python3 - "$DESTDIR" <<'PYPACKLIST'

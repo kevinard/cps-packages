@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/xwayland" publisher="canopa" summary="Original Xwayland X server for Wayland sessions" license="LicenseRef-Xwayland-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/xwayland.html#xwayland" {
+package "apps/xwayland" publisher="canopa" summary="X server for X clients in Wayland sessions" license="LicenseRef-Xwayland-Notices" homepage="https://gitlab.freedesktop.org/xorg/xserver" {
     require "system/glibc"
     require "system/xkeyboard-config"
     require "apps/xkbcomp"

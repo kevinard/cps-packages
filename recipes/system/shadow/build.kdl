@@ -1,6 +1,6 @@
 schema-version 1 kind="build-recipe"
-// Converted from Canopa LFS 13.1-systemd; redirected archives use the
-// byte-verified LFS source mirror. Security updates are recorded in the migration guide.
+// Converted from Canopa LFS 13.1-systemd. Security updates are recorded in
+// the migration guide.
 // Built with Linux-PAM as BLFS rebuilds it (postlfs/shadow.html), with the
 // BLFS service policies; Linux-PAM, libcap-pam, and libpwquality own the
 // system-* policies that they include.
@@ -11,7 +11,7 @@ build architecture="x86_64" epoch=1790187560 {
         package "library/libxcrypt"
         package "library/linux-pam"
     }
-    version "4.20.3-2" upstream-version="4.20.3"
+    version "4.20.3-3" upstream-version="4.20.3"
     manifest "package.kdl" sha256="bf6c9f560d4c49a3c95a96fbb40ef57718e03cbbed3d998199caba3ab0b82312"
     source "shadow-4.20.3.tar.xz" size=2331188 sha256="623be9429f64fa2165bfc5957c6a642ec309c5cf23c0d53855c99f7591922297" {
         url "https://github.com/shadow-maint/shadow/releases/download/4.20.3/shadow-4.20.3.tar.xz"

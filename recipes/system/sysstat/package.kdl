@@ -7,6 +7,8 @@ package "system/sysstat" publisher="canopa" summary="CPU, process, block-I/O and
     require "system/grep"
     require "system/findutils"
     require "system/gawk"
+    file "usr/lib/tmpfiles.d/sysstat.conf" mode="0644"
+    tmpfiles "sysstat.conf"
     collect "etc/**"
     collect "usr/**"
 }

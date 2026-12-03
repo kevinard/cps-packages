@@ -1,17 +1,17 @@
 schema-version 1 kind="build-recipe"
-// Converted from Canopa LFS 13.1-systemd; redirected archives use the
-// byte-verified LFS source mirror. Security updates are recorded in the migration guide.
+// Converted from Canopa LFS 13.1-systemd. Security updates are recorded in
+// the migration guide.
 build architecture="x86_64" epoch=1769644481 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/base"
         package "devel/perl"
     }
-    version "1.0-2" upstream-version="1.0"
+    version "1.0-3" upstream-version="1.0"
     manifest "library-gettext.kdl" sha256="c74385c15385fb65f9e5f3b3ea64821740087845b4d2e1a9f35d1d478413c4ac"
     manifest "package.kdl" sha256="9a99aa4ce5108fa6c20b564639f2465d6246e1b6d7e4a022feff3609ca29a83b"
     source "gettext-1.0.tar.xz" size=10721600 sha256="71132a3fb71e68245b8f2ac4e9e97137d3e5c02f415636eb508ae607bc01add7" {
-        url "https://ftp.osuosl.org/pub/lfs/lfs-packages/13.1/gettext-1.0.tar.xz"
+        url "https://ftp.gnu.org/gnu/gettext/gettext-1.0.tar.xz"
     }
     script """
     export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"

@@ -13,15 +13,14 @@ build architecture="x86_64" epoch=1786541081 {
         package "system/shared-mime-info"
         package "devel/gettext"
     }
-    version "2.44.8-1" upstream-version="2.44.8"
-    manifest "package.kdl" sha256="a8cc5960e94e32b138a0dc0903070c73f4c98b8dc05bebd914710f1fddee49ef"
-    manifest "apps-gdk-pixbuf.kdl" sha256="abc32019efa9211661a65667145728c65d66545e1d9af8c013c9588f62283c6e"
+    version "2.44.8-2" upstream-version="2.44.8"
+    manifest "package.kdl" sha256="0a2d647872797ebe159dd7764f0eae943f4647a8e56911e3e3b9352e7d37fa26"
+    manifest "apps-gdk-pixbuf.kdl" sha256="05cf3b0e5c395ba9fe9fa3ed6f9998b9ba46fa1081b7fbb44817f3f37c2b5dc4"
     source "gdk-pixbuf-2.44.8.tar.xz" size=6037756 sha256="919f529512961a12e81cd4b4b466a48c3933469e7f9a310c6513cd4fb252ba3c" {
         url "https://download.gnome.org/sources/gdk-pixbuf/2.44/gdk-pixbuf-2.44.8.tar.xz"
     }
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     run_test() { "$@"; }
@@ -35,16 +34,7 @@ build architecture="x86_64" epoch=1786541081 {
     cd build
     meson setup .. --prefix=/usr --buildtype=release -D png=disabled -D gif=disabled -D jpeg=disabled -D tiff=disabled -D thumbnailer=disabled --wrap-mode=nofallback $(pkgconf glycin-2 || echo -D glycin=disabled)
     ninja -j "$CPS_BUILD_JOBS"
-    meson introspect --tests > "/build/evidence/meson-declared-tests.json"
-    meson introspect --buildoptions > "/build/evidence/meson-build-options.json"
-    status=0
-    run_test ninja test || status=$?
-    printf '%s
-    ' "$status" > "/build/evidence/upstream-exit-status.txt"
-    for log in meson-logs/testlog.txt meson-logs/testlog.json;do
-     [[ ! -f "$log" ]] || cp "$log" "/build/evidence/"
-    done
-    test "$status" -eq 0
+    run_test ninja test
     DESTDIR="$DESTDIR" ninja install
     binary_version=$(sed -n 's/^gdk_pixbuf_binary_version=//p' "$DESTDIR/usr/lib/pkgconfig/gdk-pixbuf-2.0.pc")
     [[ "$binary_version" =~ ^[0-9]+\\.[0-9]+\\.[0-9]+$ ]]
@@ -58,8 +48,6 @@ build architecture="x86_64" epoch=1786541081 {
     find "$DESTDIR" -name '*.la' -delete
     rm -f "$DESTDIR/usr/share/info/dir"
     find "$DESTDIR" -type d -exec chmod 755 {} +
-    gdk-pixbuf-query-loaders --update-cache
-    test -s "/usr/lib/gdk-pixbuf-2.0/$binary_version/loaders.cache"
 
     # Canopa has a merged /usr: sbin directories merge into usr/bin.
     for directory in bin sbin usr/sbin; do

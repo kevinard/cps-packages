@@ -1,16 +1,16 @@
 schema-version 1 kind="build-recipe"
-// Converted from Canopa LFS 13.1-systemd; redirected archives use the
-// byte-verified LFS source mirror. Security updates are recorded in the migration guide.
+// Converted from Canopa LFS 13.1-systemd. Security updates are recorded in
+// the migration guide.
 build architecture="x86_64" epoch=1762795950 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/base" bootstrap=#true
         package "devel/perl" bootstrap=#true
     }
-    version "4.5.2-2" upstream-version="4.5.2"
+    version "4.5.2-5" upstream-version="4.5.2"
     manifest "package.kdl" sha256="3f83b318416d856156831e4f494d7563fb7072038a027fd0cf15447680a17991"
     source "libxcrypt-4.5.2.tar.xz" size=669820 sha256="71513a31c01a428bccd5367a32fd95f115d6dac50fb5b60c779d5c7942aec071" {
-        url "https://ftp.osuosl.org/pub/lfs/lfs-packages/13.1/libxcrypt-4.5.2.tar.xz"
+        url "https://github.com/besser82/libxcrypt/releases/download/v4.5.2/libxcrypt-4.5.2.tar.xz"
     }
     script """
     export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"
@@ -19,6 +19,8 @@ build architecture="x86_64" epoch=1762795950 {
     mkdir -p "$DESTDIR"/usr/{bin,lib/pkgconfig,include,share/{doc,info,man}} "$DESTDIR/etc"
     tar -xf "$CPS_SOURCES/libxcrypt-4.5.2.tar.xz"
     cd "libxcrypt-4.5.2"
+    # glibc's C23 strchr returns const char * for a const argument, which
+    # -Werror rejects when assigned to char *.
     sed -i '/strchr/s/const//' lib/crypt-{sm3,gost}-yescrypt.c
     
     ./configure --prefix=/usr                \\

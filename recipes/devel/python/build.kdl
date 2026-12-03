@@ -1,6 +1,6 @@
 schema-version 1 kind="build-recipe"
-// Converted from Canopa LFS 13.1-systemd; redirected archives use the
-// byte-verified LFS source mirror. Security updates are recorded in the migration guide.
+// Converted from Canopa LFS 13.1-systemd. Security updates are recorded in
+// the migration guide.
 build architecture="x86_64" epoch=1792947471 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
@@ -18,7 +18,7 @@ build architecture="x86_64" epoch=1792947471 {
         package "library/sqlite"
         package "system/util-linux"
     }
-    version "3.15.2-3" upstream-version="3.15.2"
+    version "3.15.2-4" upstream-version="3.15.2"
     manifest "library-python.kdl" sha256="35304497c2b48843ed3e069869b64cd5aae4d1f3e72a0935c4e0a798513a0082"
     manifest "package.kdl" sha256="465ddb2b5a8bc9ea7a23eab78197dcf5528799c3c64732d9d1811b0c193b0d95"
     source "Python-3.15.2.tar.xz" size=27960396 sha256="8b5536d280142ecf6cdfe15d12a21ba1c65e300bbf7b28a8d0cdb849575797de" {

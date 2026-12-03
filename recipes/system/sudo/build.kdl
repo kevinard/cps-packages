@@ -14,6 +14,10 @@ build architecture="x86_64" epoch=1753410161 {
         package "library/zlib"
     }
     version "1.9.17p2-1" upstream-version="1.9.17p2"
+    // check_net_ifs lists the network interfaces.
+    sandbox {
+        allow "socket:netlink-route"
+    }
     manifest "package.kdl" sha256="dade8fea5e98d5cceebf712e01e2bd4501675d6ebbf49de284c159a9d98c5f8f"
     source "sudo-1.9.17p2.tar.gz" size=5451682 sha256="4a38a1ab3adb1199257edc2a7c4a2bd714665eb605b04368843b06dada2cfcfb" {
         url "https://www.sudo.ws/dist/sudo-1.9.17p2.tar.gz"
@@ -31,10 +35,11 @@ build architecture="x86_64" epoch=1753410161 {
     tar -xf /sources/sudo-1.9.17p2.tar.gz -C "$build" --strip-components=1
     cd "$build"
     sed -e 's/\\([->.a-zA-Z_]*\\)->length/ASN1_STRING_length(\\1)/' -i lib/iolog/hostcheck.c
-    ./configure --prefix=/usr --libexecdir=/usr/lib --with-secure-path --with-env-editor --docdir=/usr/share/doc/sudo-1.9.17p2 --with-passprompt="[sudo] password for %p: " --with-pam
+    ./configure --prefix=/usr --libexecdir=/usr/lib --with-secure-path --with-env-editor --docdir=/usr/share/doc/sudo-1.9.17p2 --with-passprompt="[sudo] password for %p: " --with-pam --with-vardir=/var/lib/sudo
     make
     run_test env LC_ALL=C make check
-    make DESTDIR="$DESTDIR" install
+    # The build runs unprivileged; the manifest sets the shipped owners and modes.
+    make DESTDIR="$DESTDIR" INSTALL_OWNER= install
     install -dm755 "$DESTDIR/etc/sudoers.d" "$DESTDIR/etc/pam.d" "$DESTDIR/usr/lib/tmpfiles.d"
     cat > "$DESTDIR/etc/sudoers.d/00-sudo" <<'EOF'
     Defaults secure_path="/usr/sbin:/usr/bin"

@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/less" publisher="canopa" summary="less tools" license="GPL-3.0-or-later OR BSD-2-Clause" homepage="https://www.greenwoodsoftware.com/less/" {
+package "apps/less" publisher="canopa" summary="Terminal pager" license="GPL-3.0-or-later OR BSD-2-Clause" homepage="https://www.greenwoodsoftware.com/less/" {
     require "system/bash"
     require "system/glibc"
     collect "usr/**"

@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "system/upower" publisher="canopa" summary="upower from BLFS 13.1-systemd (tools)" license="NOASSERTION" homepage="https://www.linuxfromscratch.org/blfs/" {
+package "system/upower" publisher="canopa" summary="UPower power source daemon and upower tool" license="GPL-2.0-or-later" homepage="https://upower.freedesktop.org/" {
     require "system/glibc"
     require "library/upower" version="={version}"
     collect "etc/**"

@@ -11,14 +11,13 @@ build architecture="x86_64" epoch=1688482494 {
         package "library/glib"
         package "apps/glib"
     }
-    version "238-1" upstream-version="238"
-    manifest "package.kdl" sha256="6af84ba94daa5542e877566a3045488c1602a626d0285e2d579403d50317df60"
+    version "238-2" upstream-version="238"
+    manifest "package.kdl" sha256="64d9107b55e56a8d0cb42cf6f615e80ee80d1855001a96bd383f2da71931e95e"
     source "libgudev-238.tar.xz" size=30548 sha256="61266ab1afc9d73dbc60a8b2af73e99d2fdff47d99544d085760e4fa667b5dd1" {
         url "https://download.gnome.org/sources/libgudev/238/libgudev-238.tar.xz"
     }
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     run_test() { "$@"; }
@@ -33,15 +32,10 @@ build architecture="x86_64" epoch=1688482494 {
     cd build
     meson setup --prefix=/usr --buildtype=release ..
     ninja
-    meson introspect --tests . > "/build/evidence/meson-declared-tests.json"
+    # The tests need umockdev, which itself builds against libgudev, so
+    # Meson does not build them and this runs nothing.
     run_test ninja test
-    for kind in txt json; do
-     if test -f "meson-logs/testlog.$kind"; then cp "meson-logs/testlog.$kind" "/build/evidence/meson-testlog.$kind"; fi
-    done
-    # umockdev is optional and not present in this bootstrap; preserve its declaration.
-    # Test note from canopa-linux: The four original libgudev tests require optional umockdev, whose Vala toolchain is pending. No configured tests are silently claimed as passes; installed C/GI/sysfs checks are independent.
     DESTDIR="$DESTDIR" ninja install
-    cd "$build"
     cd "$build"
     for license in LICENSE LICENSES LICENSE.* LICENCE LICENCE.* COPYING COPYING.* Copyright COPYRIGHT COPYRIGHT.* NOTICE NOTICE.*; do
      [[ -f "$license" ]] || continue

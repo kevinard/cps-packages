@@ -1,6 +1,4 @@
 schema-version 1 kind="package-manifest"
-package "library/libdrm" publisher="canopa" summary="libdrm graphics and layout library" license="LicenseRef-libdrm-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/libdrm.html#libdrm" {
-    require "library/cairo"
-    require "apps/cairo"
+package "library/libdrm" publisher="canopa" summary="Userspace interface to kernel DRM services" license="MIT" homepage="https://gitlab.freedesktop.org/mesa/drm" {
     collect "usr/**"
 }

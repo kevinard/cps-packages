@@ -13,8 +13,8 @@ build architecture="x86_64" epoch=1784483050 {
         package "devel/xorg-build-config"
         package "devel/xorgproto"
     }
-    version "1.0.12-1" upstream-version="1.0.12"
-    manifest "package.kdl" sha256="2c1d1d7443f1873eab061051d4cddf4143b848a51c44518e10f14866fb302d1b"
+    version "1.0.12-2" upstream-version="1.0.12"
+    manifest "package.kdl" sha256="f27253fe7cd56f0b9ba5095c4d465200f4aba3367356f2d848e126f70af5f42c"
     source "xmodmap-1.0.12.tar.xz" size=146376 sha256="fc54b9b5bbf2ae58ba8f9d42bd051c41c7438377400c42c17d7496d19e1bb3ce" {
         url "https://xorg.freedesktop.org/archive/individual/app/xmodmap-1.0.12.tar.xz"
     }
@@ -37,7 +37,7 @@ build architecture="x86_64" epoch=1784483050 {
     # Keep package-generated indexes outside static payload ownership for the CPS aggregate trigger.
     # The xorg-font-indexes trigger of apps/mkfontscale generates the font
     # indexes, so the package does not ship the ones its install made.
-    find "$DESTDIR/usr/share/fonts" \\( -name fonts.dir -o -name fonts.scale -o -name encodings.dir \\) -delete
+    [[ ! -d "$DESTDIR/usr/share/fonts" ]] || find "$DESTDIR/usr/share/fonts" \\( -name fonts.dir -o -name fonts.scale -o -name encodings.dir \\) -delete
     install -Dm644 'AUTHORS' "$DESTDIR/usr/share/licenses/xmodmap/AUTHORS"
     install -Dm644 'COPYING' "$DESTDIR/usr/share/licenses/xmodmap/COPYING"
     find "$DESTDIR" -name '*.la' -delete

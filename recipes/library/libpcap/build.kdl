@@ -7,6 +7,8 @@ build architecture="x86_64" epoch=1795532095 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/base"
+        package "devel/bison"
+        package "devel/flex"
         package "library/dbus"
         package "system/dbus"
         package "library/libnl"

@@ -27,15 +27,14 @@ build architecture="x86_64" epoch=1785953077 {
         package "library/libxrender"
         package "devel/python"
     }
-    version "1.58.2-1" upstream-version="1.58.2"
-    manifest "package.kdl" sha256="1039b32a384c00053207d1437a30d334cb459ba511d9943fea1ad91ec8a446cc"
-    manifest "apps-pango.kdl" sha256="c3195db277f10c1f605ed2f3ba62109cd1aeaae253b3cb67e4c53d2d4a277a82"
+    version "1.58.2-2" upstream-version="1.58.2"
+    manifest "package.kdl" sha256="3caca28e13fa2a7cf5b8284c5f6e1a740361f3d830ad375c917347ab5ffdf660"
+    manifest "apps-pango.kdl" sha256="c674ade368faf300851982f3419b1c7cfbab3c6bd8732b62fa5fdf7b671fbd71"
     source "pango-1.58.2.tar.xz" size=1918112 sha256="342385b6ca3b7c73455d7c80a13b7dbe4489e00bc3bd4c5bd6ed4dce421e374a" {
         url "https://download.gnome.org/sources/pango/1.58/pango-1.58.2.tar.xz"
     }
     script """
     set -o pipefail
-    mkdir -p /build/evidence
     # canopa-linux ran these steps as an unprivileged "builder" user and kept
     # their logs; CPS builds run unprivileged and keep the build log.
     run_test() { "$@"; }
@@ -51,16 +50,11 @@ build architecture="x86_64" epoch=1785953077 {
     ninja -j "$CPS_BUILD_JOBS"
     meson configure -D man-pages=true
     ninja -j "$CPS_BUILD_JOBS"
-    meson introspect --tests > "/build/evidence/meson-declared-tests.json"
-    meson introspect --buildoptions > "/build/evidence/meson-build-options.json"
     status=0
     run_test ninja test || status=$?
-    printf '%s
-    ' "$status" > "/build/evidence/upstream-exit-status.txt"
-    for log in meson-logs/testlog.txt meson-logs/testlog.json;do
-     [[ ! -f "$log" ]] || cp "$log" "/build/evidence/"
-    done
-    python3 - "$status" "/build/evidence/testlog.json" <<'ACCEPT_PANGO'
+    # The book documents test-font-data and test-font as failing without
+    # some font data; accept those two and fail on anything else.
+    python3 - "$status" meson-logs/testlog.json <<'ACCEPT_PANGO'
     import json,re,sys
     status=int(sys.argv[1]);rows=[json.loads(line) for line in open(sys.argv[2]) if line.strip()]
     failed=[];unexpected=[]
@@ -70,7 +64,7 @@ build architecture="x86_64" epoch=1785953077 {
      elif row['result'] not in ['OK','SKIP','EXPECTEDFAIL']:unexpected.append((name,row['result']))
     assert not unexpected,unexpected
     assert (status==0 and not failed) or (status==1 and failed and set(failed)<={'test-font-data','test-font'}),(status,failed)
-    print('Original complete Pango target retained; only BLFS-documented missing-font-data failures may be accepted:',failed)
+    print('accepted font-data failures:',failed)
     ACCEPT_PANGO
     DESTDIR="$DESTDIR" ninja install
     cd "$build"

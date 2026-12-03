@@ -7,10 +7,15 @@ build architecture="x86_64" epoch=1746352924 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/base"
+        package "system/iana-etc"
         package "library/libxcrypt"
         package "system/util-linux"
     }
     version "1.7.6-1" upstream-version="1.7.6"
+    // Its socket and poll tests use loopback.
+    sandbox {
+        allow "socket:inet" "socket:inet6"
+    }
     manifest "package.kdl" sha256="a503fafbffa67e59f584692bb527e40e8c0d44b357471227e90b8cf6cdeee94e"
     source "apr-1.7.6.tar.bz2" size=899670 sha256="49030d92d2575da735791b496dc322f3ce5cff9494779ba8cc28c7f46c5deb32" {
         url "https://archive.apache.org/dist/apr/apr-1.7.6.tar.bz2"
@@ -29,7 +34,8 @@ build architecture="x86_64" epoch=1746352924 {
     cd "$build"
     ./configure --prefix=/usr --disable-static --with-installbuilddir=/usr/share/apr-1/build
     make
-    run_test make test
+    # The test directory compiles some objects twice when run in parallel.
+    run_test make -j1 test
     make DESTDIR="$DESTDIR" install
     find "$DESTDIR" -name "*.la" -delete
     if [[ -f $DESTDIR/usr/share/info/dir ]]; then unlink "$DESTDIR/usr/share/info/dir"; fi

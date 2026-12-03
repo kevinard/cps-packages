@@ -1,12 +1,12 @@
 schema-version 1 kind="build-recipe"
-// Converted from Canopa LFS 13.1-systemd; redirected archives use the
-// byte-verified LFS source mirror. Security updates are recorded in the migration guide.
+// Converted from Canopa LFS 13.1-systemd. Security updates are recorded in
+// the migration guide.
 build architecture="x86_64" epoch=1563040205 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/base" bootstrap=#true
     }
-    version "1.0.8-3" upstream-version="1.0.8"
+    version "1.0.8-4" upstream-version="1.0.8"
     manifest "package.kdl" sha256="63f5720c843d7a4748d33736ffb6e7dc4f6b38016fdeafcb78ba48ca60185989"
     manifest "system-bzip2.kdl" sha256="89d41a7327e592442bafd9226737de58e968c66e4809eba0d6c81fe11dfbca9a"
     source "bzip2-1.0.8.tar.gz" size=810029 sha256="ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269" {

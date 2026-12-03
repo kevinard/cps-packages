@@ -14,8 +14,8 @@ build architecture="x86_64" epoch=1753657343 {
         package "devel/xorg-build-config"
         package "devel/xorgproto"
     }
-    version "1.0.8-1" upstream-version="1.0.8"
-    manifest "package.kdl" sha256="4eee222eb0b814d9b67d0a2c592bde370dcd8b33d5f219575046f871cbd966bf"
+    version "1.0.8-2" upstream-version="1.0.8"
+    manifest "package.kdl" sha256="308c433c3863c645efa81c55b22ab5f4367103c7575d7282958ea970e855e2f9"
     source "xgamma-1.0.8.tar.xz" size=125040 sha256="98f9f69e53a11c354a6637ea5c3d7699ceb5c5b1f8ad6f0a14d9931e5a10d079" {
         url "https://xorg.freedesktop.org/archive/individual/app/xgamma-1.0.8.tar.xz"
     }
@@ -38,7 +38,7 @@ build architecture="x86_64" epoch=1753657343 {
     # Keep package-generated indexes outside static payload ownership for the CPS aggregate trigger.
     # The xorg-font-indexes trigger of apps/mkfontscale generates the font
     # indexes, so the package does not ship the ones its install made.
-    find "$DESTDIR/usr/share/fonts" \\( -name fonts.dir -o -name fonts.scale -o -name encodings.dir \\) -delete
+    [[ ! -d "$DESTDIR/usr/share/fonts" ]] || find "$DESTDIR/usr/share/fonts" \\( -name fonts.dir -o -name fonts.scale -o -name encodings.dir \\) -delete
     install -Dm644 'COPYING' "$DESTDIR/usr/share/licenses/xgamma/COPYING"
     find "$DESTDIR" -name '*.la' -delete
     rm -f "$DESTDIR/usr/share/info/dir"

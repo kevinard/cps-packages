@@ -1,4 +1,4 @@
 schema-version 1 kind="package-manifest"
-package "apps/xbitmaps" publisher="canopa" summary="Xorg xbitmaps utility foundation member" license="LicenseRef-Xorg-Notices" homepage="https://www.x.org/" {
+package "apps/xbitmaps" publisher="canopa" summary="Standard X bitmaps" license="LicenseRef-Xorg-Notices" homepage="https://gitlab.freedesktop.org/xorg/data/bitmaps" {
     collect "usr/**"
 }

@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "library/xfsprogs" publisher="canopa" summary="XFS filesystem creation, checking, repair and online maintenance tools (library)" license="GPL-2.0-only AND LGPL-2.1-only" homepage="https://www.kernel.org/pub/linux/utils/fs/xfs/xfsprogs/" {
+package "library/xfsprogs" publisher="canopa" summary="XFS filesystem creation, checking, repair and online maintenance tools (library)" license="GPL-2.0-only AND LGPL-2.1-only" homepage="https://git.kernel.org/pub/scm/fs/xfs/xfsprogs-dev.git" {
     require "library/python"
     collect "usr/include/**"
     collect "usr/lib/*"

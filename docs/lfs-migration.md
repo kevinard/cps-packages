@@ -69,10 +69,12 @@ On 2026-11-28 the recipes moved to the versions of the LFS development book
 kernel and its UAPI headers stay on the 6.12 series, at 6.12.119. Releases
 newer than the book are not taken. The inventory lists the versions.
 
-CPS refused redirected source URLs when these recipes were converted, so
-where upstream redirects, recipes use
-byte-identical LFS, Debian, or Gentoo mirror archives, GitHub's direct codeload endpoint,
-or PyPI's immutable hashed source URLs. Sources retained from the LFS book
+Sources come from upstream's own release locations, as CONTRIBUTING.md
+requires. CPS refused redirected source URLs when these recipes were
+converted, so they first used byte-identical LFS, Debian, or Gentoo mirror
+archives; CPS now follows HTTPS redirects, and those recipes moved back to
+upstream with the same archives. Each recipe's `NOTES.md` names its source
+and where to look for new releases. Sources retained from the LFS book
 were checked against the recorded hashes. Manifests, local patches, and
 archives are pinned independently.
 
@@ -156,14 +158,14 @@ interactive suites use these explicit bootstrap checks:
   bootloader on the host.
 - Systemd is built with its upstream tests disabled. Installed file,
   dependency, hwdb, and account checks do not replace boot acceptance.
-- D-Bus runs its six core test groups with a test-only passwd fixture for
-  the worker's UID. Fatal-warning checks remain enabled. Its server test
+- D-Bus runs its six core test groups as CPS's `builder` user, which
+  `build/sandbox`'s `/etc/passwd` lists. Fatal-warning checks remain enabled. Its server test
   retains Unix listeners while bypassing six TCP-first address cases in
   bootstrap mode; `FULL_TESTS=1` retains those inputs. GLib-based test groups
   need GLib, which is outside this LFS package set.
-- Procps runs its upstream DejaGNU suite. Its sysctl traversal test uses
-  the existing `/usr/bin/true` instead of the worker's absent `/etc/passwd`,
-  preserving the assertion that paths outside `/proc/sys` are rejected.
+- Procps runs its upstream DejaGNU suite. Its sysctl traversal test reads
+  `build/sandbox`'s `/etc/passwd`, checking that paths outside `/proc/sys`
+  are rejected.
 
 Upstream's own skips for unavailable platform features remain visible in
 logs. Unexpected failures stop publication. These bootstrap checks are not
