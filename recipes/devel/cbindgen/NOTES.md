@@ -31,6 +31,16 @@ the license files with a plain loop, and the manifest names owners.
 
 ## License
 
-MPL-2.0, from `Cargo.toml`. The binary links the vendored crates
-statically; their licenses are neither in the expression nor
-installed.
+cbindgen is MPL-2.0 (`Cargo.toml`). The binary links the vendored
+crates statically, so the script installs the license files
+(`LICENSE*`, `LICENCE*`, `COPYING*`, `COPYRIGHT*`, `NOTICE*`,
+`UNLICENSE*`) of the crates built for it under
+`usr/share/licenses/cbindgen/vendor/CRATE/`. It selects them with
+`cargo tree -e normal` for the build target, which leaves out dev- and
+build-dependencies and other platforms' crates: 41 of the archive's
+72. Proc-macros stay in, since they emit code into the binary.
+
+The expression is the AND of every crate's license, reduced where a
+crate's choice already contains a license another crate requires:
+`MIT` absorbs the `MIT OR ...` crates, `unicode-ident` adds
+Unicode-3.0, and `ryu` keeps its `Apache-2.0 OR BSL-1.0` choice.

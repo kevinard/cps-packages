@@ -3,4 +3,5 @@ package "library/icu" publisher="canopa" summary="Unicode and internationalizati
     collect "usr/include/**"
     collect "usr/lib/**"
     collect "usr/share/icu/**"
+    collect "usr/share/licenses/icu/**"
 }

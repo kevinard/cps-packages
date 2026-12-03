@@ -15,4 +15,6 @@
 `LICENSE`: each file is under either the two-clause BSD license or
 Apache 2.0, so both apply. The bundled thread pool (`threadpool/`,
 used by `src/global-init.cxx`) is under the zlib license
-(`threadpool/COPYING`).
+(`threadpool/COPYING`). Upstream's install puts neither in place, so
+the script installs `LICENSE` and `threadpool/COPYING` (as
+`threadpool-COPYING`) under `usr/share/licenses/log4cplus/`.

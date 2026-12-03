@@ -8,8 +8,8 @@ build architecture="x86_64" epoch=1792681328 {
         package "build/base"
         package "devel/python"
     }
-    version "79.1-3" upstream-version="79.1"
-    manifest "package.kdl" sha256="e00b983bd68b236a549f0e7be1b167dda3f2cc9c211e949fd99d1c267975f839"
+    version "79.1-4" upstream-version="79.1"
+    manifest "package.kdl" sha256="103f9c4de52cd4069d360398788c4c10667e585c601cec846cad0e6cd117b1e3"
     manifest "devel-icu.kdl" sha256="1076136f9e37e20be976603e95b0acdf94e3f09a6d4444998cf860a86c7143cc"
     source "icu4c-79.1-sources.tgz" size=28162455 sha256="06fa63ecb521048f8082f12ad988f6b678d90cbd88aafce24cbc94902b191d99" {
         url "https://github.com/unicode-org/icu/releases/download/release-79.1/icu4c-79.1-sources.tgz"
@@ -34,6 +34,8 @@ build architecture="x86_64" epoch=1792681328 {
     make
     run_test make check
     make DESTDIR="$DESTDIR" install
+    # Upstream installs LICENSE only under usr/share/icu/79.1.
+    install -Dm644 ../LICENSE "$DESTDIR/usr/share/licenses/icu/LICENSE"
     find "$DESTDIR" -name "*.la" -delete
     if [[ -f $DESTDIR/usr/share/info/dir ]]; then unlink "$DESTDIR/usr/share/info/dir"; fi
 

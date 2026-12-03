@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "devel/cargo-c" publisher="canopa" summary="Cargo C ABI library builder and installer" license="MIT" homepage="https://github.com/lu-zero/cargo-c" {
+package "devel/cargo-c" publisher="canopa" summary="Cargo C ABI library builder and installer" license="MIT AND Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND BSD-3-Clause WITH PCRE2-exception AND CC0-1.0 AND GPL-2.0-only WITH GCC-exception-2.0 AND ISC AND LGPL-2.1-or-later AND MPL-2.0 AND Unicode-3.0 AND Zlib AND LicenseRef-wildmatch" homepage="https://github.com/lu-zero/cargo-c" {
     require "system/glibc"
     require "devel/pkgconf"
     require "library/pkgconf"

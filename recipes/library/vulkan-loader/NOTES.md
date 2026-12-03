@@ -34,4 +34,8 @@ The CMake configure step needs XRandR, so the toolchain requests `library/libxra
 ## License
 
 Apache-2.0, plus MIT for the bundled cJSON (`loader/cJSON.c`,
-`loader/loader_json.c`).
+`loader/loader_json.c`). Upstream's `LICENSE.txt` covers only the
+Apache-2.0 part, and cJSON's notice exists only as the leading
+comment of `loader/cJSON.c`, so the script copies that comment to
+`usr/share/licenses/vulkan-loader/cJSON-LICENSE`. The other licenses
+in `LICENSES/` cover tests, documentation and Windows-only files.

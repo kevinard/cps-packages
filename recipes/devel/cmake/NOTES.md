@@ -31,3 +31,14 @@ CMake itself, KWIML and llpkgc are BSD-3-Clause. The bundled code that
 `--system-libs` keeps: cppdap (Apache-2.0), jsoncpp (MIT, or public
 domain), librhash (0BSD), rapidhash (MIT), the FreeBSD ELF headers in
 `Utilities/cmelf` (BSD-2-Clause), and KWSys's `MD5.c` (Zlib).
+
+Upstream installs no license file. The script installs `LICENSE.rst`
+and the license files of the bundled code the binaries compile in
+under `usr/share/licenses/cmake/`: what configure reports as "Using
+bundled" (cppdap, jsoncpp, librhash, KWIML) and what has no system
+option (KWSys, llpkgc, rapidhash). `cmelf` has no license file, so its
+notice is the leading comment of `elf_common.h`, whose copyright list
+covers the other two headers. MD5's zlib notice stays in the source;
+the zlib license does not require it in binary distributions. The
+other `Utilities/cm*` directories are unused: the system libraries
+replace them, and `cmpdcurses` is for Windows.

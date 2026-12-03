@@ -33,4 +33,6 @@ The recipe publishes `library/icu` (the libraries, headers and data) and
 MIT nlohmann/json code in `libicutu`, and the HPND-sell-variant notice
 of the installed `install-sh`. The Time Zone Database data is public
 domain and is not named. `devel/icu`'s tools are Unicode-3.0.
-The full `LICENSE` ships as `usr/share/icu/79.1/LICENSE`.
+Upstream installs the full `LICENSE` as `usr/share/icu/79.1/LICENSE`;
+the script also installs it as `usr/share/licenses/icu/LICENSE`, which
+`library/icu` collects.

@@ -26,6 +26,17 @@ failing test fails the build.
 
 ## License
 
-BSD-3-Clause, from `bindgen-cli/Cargo.toml`. The binary links the
-vendored crates statically; their licenses are neither in the
-expression nor installed.
+bindgen is BSD-3-Clause (`bindgen-cli/Cargo.toml`). The binary links
+the vendored crates statically, so the script installs the license
+files (`LICENSE*`, `LICENCE*`, `COPYING*`, `COPYRIGHT*`, `NOTICE*`,
+`UNLICENSE*`) of the crates built for it under
+`usr/share/licenses/rust-bindgen/vendor/CRATE/`. It selects them with
+`cargo tree -e normal -p bindgen-cli` for the build target, which
+leaves out the test crates, dev- and build-dependencies and other
+platforms' crates: 42 of the archive's 71. Proc-macros stay in, since
+they emit code into the binary.
+
+The expression is the AND of every crate's license, reduced where a
+crate's choice already contains a license another crate requires:
+`MIT` absorbs the `MIT OR ...` crates; `clang-sys` adds Apache-2.0,
+`libloading` ISC, and `unicode-ident` Unicode-3.0.
