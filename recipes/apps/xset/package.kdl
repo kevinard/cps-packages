@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/xset" publisher="canopa" summary="Set X user preferences" license="LicenseRef-xset-Notices" homepage="https://gitlab.freedesktop.org/xorg/app/xset" {
+package "apps/xset" publisher="canopa" summary="Set X user preferences" license="MIT-open-group" homepage="https://gitlab.freedesktop.org/xorg/app/xset" {
     require "system/glibc"
     collect "usr/**"
 }

@@ -8,3 +8,10 @@
 ## Tests
 
 None: the package has no test suite.
+
+## License
+
+`Copyright` combines SCOWL's permission notice, a similar notice for the
+Australian data, and Ispell's modified BSD license for the affix file.
+None of them has an SPDX identifier, so the package keeps
+`LicenseRef-SCOWL`; the script installs `Copyright`.

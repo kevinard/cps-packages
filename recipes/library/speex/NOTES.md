@@ -11,5 +11,5 @@ The recipe publishes `library/speex` and `apps/speex` (`speexenc`,
 
 ## Tests
 
-None run: the book lists no upstream suite. canopa-linux checked the
-installed codec by hand; those checks are not part of this recipe.
+None: the book lists no upstream suite. The `testenc*` programs in
+`libspeex/` are encoder demos, not tests.

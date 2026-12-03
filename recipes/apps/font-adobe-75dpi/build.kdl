@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/font-adobe-75dpi 1.0.4-1 (BLFS 13.1-systemd,
-// batch xorg-app-font-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch xorg-app-font-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7legacy.html#xorg7-legacy
 build architecture="x86_64" epoch=1677539265 {
     toolchain solver="sat-v2" {
@@ -16,7 +15,7 @@ build architecture="x86_64" epoch=1677539265 {
         package "devel/xorgproto"
     }
     version "1.0.4-2" upstream-version="1.0.4"
-    manifest "package.kdl" sha256="5e8bef9a61281ec44e4104570860bead272f80f422fcf4dc454c57e746d10cff"
+    manifest "package.kdl" sha256="8db86caa42919dd83238a760975fdaa8a662e178e0354ad6c556301bdb8d2525"
     source "font-adobe-75dpi-1.0.4.tar.xz" size=735140 sha256="1281a62dbeded169e495cae1a5b487e1f336f2b4d971d92911c59c103999b911" {
         url "https://xorg.freedesktop.org/archive/individual/font/font-adobe-75dpi-1.0.4.tar.xz"
     }
@@ -34,7 +33,6 @@ build architecture="x86_64" epoch=1677539265 {
     tar -xf /sources/font-adobe-75dpi-1.0.4.tar.xz -C "$build" --strip-components=1
     cd "$build"
     bash -c "cd '$build' && ./configure $XORG_CONFIG && make"
-    # Test note from canopa-linux: No executable test declaration in original Automake build definitions. Empty make check targets are not executed or counted as passed suites.
     make DESTDIR="$DESTDIR" install
     # Keep package-generated indexes outside static payload ownership for the CPS aggregate trigger.
     # The xorg-font-indexes trigger of apps/mkfontscale generates the font

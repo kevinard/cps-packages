@@ -15,3 +15,10 @@ The script sources `/etc/profile.d/xorg.sh` from
 
 `make check` runs, but has no automated tests. The interactive Xaw
 examples, which upstream leaves disabled, need an X server.
+
+## License
+
+`COPYING` has The Open Group's notice (`MIT-open-group`), XFree86 and
+X Consortium notices (`X11`), OMRON's (`HPND-sell-variant`), Digital's
+and Prentice Hall's (`HPND`), and Digital's documentation notice
+(`HPND-doc`) for the installed specification.

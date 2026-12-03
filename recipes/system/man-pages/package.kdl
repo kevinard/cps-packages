@@ -1,4 +1,4 @@
 schema-version 1 kind="package-manifest"
-package "system/man-pages" publisher="canopa" summary="man pages tools" license="LicenseRef-Linux-man-pages" homepage="https://www.kernel.org/doc/man-pages/" {
+package "system/man-pages" publisher="canopa" summary="man pages tools" license="Linux-man-pages-copyleft AND Linux-man-pages-copyleft-2-para AND Linux-man-pages-copyleft-var AND Linux-man-pages-1-para AND GPL-1.0-or-later AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-or-later AND BSD-2-Clause AND BSD-3-Clause AND BSD-4-Clause-UC AND BSD-4.3TAHOE AND 0BSD AND MIT AND Spencer-94 AND LicenseRef-Public-Domain AND LicenseRef-man-pages-Freely-Redistributable" homepage="https://www.kernel.org/doc/man-pages/" {
     collect "usr/**"
 }

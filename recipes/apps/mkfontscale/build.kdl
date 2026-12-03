@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Curated from canopa-linux system/mkfontscale 1.2.4-1 (BLFS 13.1-systemd,
-// batch xorg-app-font-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch xorg-app-font-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7app.html#xorg7-app
 build architecture="x86_64" epoch=1776551129 {
     toolchain solver="sat-v2" {
@@ -17,7 +16,7 @@ build architecture="x86_64" epoch=1776551129 {
         package "library/zlib"
     }
     version "1.2.4-3" upstream-version="1.2.4"
-    manifest "package.kdl" sha256="5ae2cc59af976618133522976775e43c795cd6940185052402fd6c0c7676333d"
+    manifest "package.kdl" sha256="81df05b5cc0b38a765907f746c55bb0595c248fa57aaf2b157f722c00dec8390"
     source "mkfontscale-1.2.4.tar.xz" size=152700 sha256="a01492a17a9b6c0ee3f92ee578850e305315b9f298da5f006a1cd4b51db01a5e" {
         url "https://xorg.freedesktop.org/archive/individual/app/mkfontscale-1.2.4.tar.xz"
     }
@@ -35,7 +34,6 @@ build architecture="x86_64" epoch=1776551129 {
     tar -xf /sources/mkfontscale-1.2.4.tar.xz -C "$build" --strip-components=1
     cd "$build"
     bash -c "cd '$build' && ./configure $XORG_CONFIG && make"
-    # Test note from canopa-linux: No executable test declaration in original Automake build definitions. Empty make check targets are not executed or counted as passed suites.
     make DESTDIR="$DESTDIR" install
     # The xorg-font-indexes trigger writes each X11 font directory's indexes.
     install -dm755 "$DESTDIR/usr/libexec/canopa"

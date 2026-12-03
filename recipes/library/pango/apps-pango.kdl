@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/pango" publisher="canopa" summary="pango graphics and layout library (tools)" license="LicenseRef-pango-Notices" homepage="https://gitlab.gnome.org/GNOME/pango" {
+package "apps/pango" publisher="canopa" summary="pango graphics and layout library (tools)" license="LGPL-2.0-or-later" homepage="https://gitlab.gnome.org/GNOME/pango" {
     require "system/glibc"
     require "library/pango" version="={version}"
     collect "usr/bin/**"

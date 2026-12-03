@@ -26,3 +26,9 @@ pkg-config (`LIBSSH2_SYS_USE_PKG_CONFIG`,
 ## Tests
 
 `cargo test --release` runs the upstream suite.
+
+## License
+
+MIT, from `Cargo.toml`. The binaries link the vendored crates
+statically; their licenses are neither in the expression nor
+installed.

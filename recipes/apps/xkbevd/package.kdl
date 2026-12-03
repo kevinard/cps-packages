@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/xkbevd" publisher="canopa" summary="XKB event daemon" license="LicenseRef-xkbevd-Notices" homepage="https://gitlab.freedesktop.org/xorg/app/xkbevd" {
+package "apps/xkbevd" publisher="canopa" summary="XKB event daemon" license="HPND" homepage="https://gitlab.freedesktop.org/xorg/app/xkbevd" {
     require "system/glibc"
     collect "usr/**"
 }

@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/xgamma 1.0.8-1 (BLFS 13.1-systemd,
-// batch xorg-app-font-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch xorg-app-font-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7app.html#xorg7-app
 build architecture="x86_64" epoch=1753657343 {
     toolchain solver="sat-v2" {
@@ -15,7 +14,7 @@ build architecture="x86_64" epoch=1753657343 {
         package "devel/xorgproto"
     }
     version "1.0.8-2" upstream-version="1.0.8"
-    manifest "package.kdl" sha256="308c433c3863c645efa81c55b22ab5f4367103c7575d7282958ea970e855e2f9"
+    manifest "package.kdl" sha256="3d1fed368bffae13484bfc5806f022e27c0112b91586328b540462fcb047808f"
     source "xgamma-1.0.8.tar.xz" size=125040 sha256="98f9f69e53a11c354a6637ea5c3d7699ceb5c5b1f8ad6f0a14d9931e5a10d079" {
         url "https://xorg.freedesktop.org/archive/individual/app/xgamma-1.0.8.tar.xz"
     }
@@ -33,7 +32,6 @@ build architecture="x86_64" epoch=1753657343 {
     tar -xf /sources/xgamma-1.0.8.tar.xz -C "$build" --strip-components=1
     cd "$build"
     bash -c "cd '$build' && ./configure $XORG_CONFIG && make"
-    # Test note from canopa-linux: No executable test declaration in original Automake build definitions. Empty make check targets are not executed or counted as passed suites.
     make DESTDIR="$DESTDIR" install
     # Keep package-generated indexes outside static payload ownership for the CPS aggregate trigger.
     # The xorg-font-indexes trigger of apps/mkfontscale generates the font

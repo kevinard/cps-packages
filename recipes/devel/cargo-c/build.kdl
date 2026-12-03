@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Curated from canopa-linux system/cargo-c 0.10.24-1 (BLFS 13.1-systemd,
-// batch rust-graphics-inputs-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch rust-graphics-inputs-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/cargo-c.html#cargo-c
 build architecture="x86_64" epoch=1795514211 {
     toolchain solver="sat-v2" {
@@ -19,7 +18,7 @@ build architecture="x86_64" epoch=1795514211 {
         package "devel/python"
     }
     version "0.10.28-2" upstream-version="0.10.28"
-    manifest "package.kdl" sha256="128fb1eeed90a6c5bd2bd6b31a2fade656b8ab2ed7a6a2d16d1cd67ea1efb51b"
+    manifest "package.kdl" sha256="7f01aba6b575da08b25f62fcf139f41c126930af54e0953db6f0e610329375e0"
     source "cargo-c-0.10.28.tar.gz" size=47555 sha256="1069764333ff3ef36b8822be6a058d5241b4d12884ac003e7d66695a8a1238e9" {
         url "https://codeload.github.com/lu-zero/cargo-c/tar.gz/refs/tags/v0.10.28"
     }

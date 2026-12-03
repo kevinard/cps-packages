@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/freetype 2.14.3-1 (BLFS 13.1-systemd,
-// batch font-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch font-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/freetype2.html#freetype2
 build architecture="x86_64" epoch=1791751642 {
     toolchain solver="sat-v2" {
@@ -14,7 +13,7 @@ build architecture="x86_64" epoch=1791751642 {
         package "apps/libpng-tools"
         package "library/zlib"
     }
-    version "2.15.0-1" upstream-version="2.15.0"
+    version "2.15.0-2" upstream-version="2.15.0"
     manifest "package.kdl" sha256="dd66dbf44f18855fde86dad70d2aba430be1f747235977dd5af478123a361a23"
     source "freetype-2.15.0.tar.xz" size=2716928 sha256="93cd47eb719c325107f2d3cf087d06299e944c3b48a40b55537302304dea1dd5" {
         url "https://downloads.sourceforge.net/project/freetype/freetype2/2.15.0/freetype-2.15.0.tar.xz"
@@ -39,7 +38,6 @@ build architecture="x86_64" epoch=1791751642 {
     sed -r "s:.*(#.*SUBPIXEL_RENDERING) .*:\\1:" -i include/freetype/config/ftoption.h
     ./configure --prefix=/usr --disable-static --enable-freetype-config --with-harfbuzz=dynamic
     make
-    # Test note from canopa-linux: The book states this package does not come with a test suite. Installed font loading, outline rendering and the dynamically loaded HarfBuzz integration are verified independently.
     make DESTDIR="$DESTDIR" install
     install -dm755 "$DESTDIR/usr/share/doc"
     cp -R docs -T "$DESTDIR/usr/share/doc/freetype-2.15.0"

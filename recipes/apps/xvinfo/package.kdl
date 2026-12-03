@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/xvinfo" publisher="canopa" summary="Print X video extension adaptor information" license="LicenseRef-xvinfo-Notices" homepage="https://gitlab.freedesktop.org/xorg/app/xvinfo" {
+package "apps/xvinfo" publisher="canopa" summary="Print X video extension adaptor information" license="X11" homepage="https://gitlab.freedesktop.org/xorg/app/xvinfo" {
     require "system/glibc"
     collect "usr/**"
 }

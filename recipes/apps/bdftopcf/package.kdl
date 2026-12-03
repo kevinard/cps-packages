@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/bdftopcf" publisher="canopa" summary="Convert X fonts from BDF to PCF" license="LicenseRef-bdftopcf-Notices" homepage="https://gitlab.freedesktop.org/xorg/util/bdftopcf" {
+package "apps/bdftopcf" publisher="canopa" summary="Convert X fonts from BDF to PCF" license="MIT-open-group" homepage="https://gitlab.freedesktop.org/xorg/util/bdftopcf" {
     require "system/glibc"
     collect "usr/**"
 }

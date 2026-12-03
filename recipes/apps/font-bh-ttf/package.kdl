@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/font-bh-ttf" publisher="canopa" summary="Bigelow & Holmes Luxi TrueType fonts for X" license="LicenseRef-font-bh-ttf-Notices" homepage="https://gitlab.freedesktop.org/xorg/font/bh-ttf" {
+package "apps/font-bh-ttf" publisher="canopa" summary="Bigelow & Holmes Luxi TrueType fonts for X" license="LicenseRef-Luxi" homepage="https://gitlab.freedesktop.org/xorg/font/bh-ttf" {
     require "apps/mkfontscale"
     require "system/font-cache-config"
     collect "etc/**"

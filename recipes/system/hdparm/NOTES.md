@@ -14,5 +14,11 @@ book does.
 
 ## Tests
 
-None: the book lists no upstream suite. canopa-linux checked the
-installed tool by hand; those checks are not part of this recipe.
+None: the book lists no upstream suite.
+
+## License
+
+`LICENSE.TXT` is the SPDX `hdparm` license. Several files (`apt.c`,
+`geom.c`, `sysfs.c` and others) add "GPL-2.0 or a BSD style license",
+which the hdparm terms already cover; Fedora also labels the package
+`hdparm`.

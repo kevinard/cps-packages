@@ -15,3 +15,8 @@ Configured with `$XORG_CONFIG` from `/etc/profile.d/xorg.sh`, which
 ## Tests
 
 None: the Automake build declares no tests.
+
+## License
+
+`COPYING`: The Open Group's notice (MIT-open-group) and Kim Woelders'
+(HPND-sell-variant).

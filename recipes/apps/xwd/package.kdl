@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/xwd" publisher="canopa" summary="Dump an X window image" license="LicenseRef-xwd-Notices" homepage="https://gitlab.freedesktop.org/xorg/app/xwd" {
+package "apps/xwd" publisher="canopa" summary="Dump an X window image" license="MIT-open-group AND HPND-sell-variant" homepage="https://gitlab.freedesktop.org/xorg/app/xwd" {
     require "system/glibc"
     collect "usr/**"
 }

@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/libpciaccess 0.19-1 (BLFS 13.1-systemd,
-// batch xorg-libraries). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch xorg-libraries).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7lib.html#xorg7-lib
 build architecture="x86_64" epoch=1773511144 {
     toolchain solver="sat-v2" {
@@ -12,7 +11,7 @@ build architecture="x86_64" epoch=1773511144 {
         package "library/zlib"
     }
     version "0.19-2" upstream-version="0.19"
-    manifest "package.kdl" sha256="47fa5d02a1d40e8a37015e139229715dca0141ec4a157e8f6673c9943030cb37"
+    manifest "package.kdl" sha256="0af9ed281845eb187f2058260c728f1f18814ddeb4afca216ff0f62f9bea70a3"
     source "libpciaccess-0.19.tar.xz" size=64732 sha256="3c55aa86c82e54a4e3109786f0463530d53b36b6d1cfd14616454f985dd2aa43" {
         url "https://xorg.freedesktop.org/archive/individual/lib/libpciaccess-0.19.tar.xz"
     }
@@ -32,7 +31,6 @@ build architecture="x86_64" epoch=1773511144 {
     ninja -C build -j "$CPS_BUILD_JOBS"
     run_test ninja -C build test
     DESTDIR="$DESTDIR" ninja -C build install
-    # Test note from canopa-linux: The unchanged configured upstream check target completed; this release declares no executable suite.
     cd "$build"
     for license in LICENSE LICENSE.* LICENSE-* LICENCE LICENCE.* COPYING COPYING.* COPYING-* Copyright COPYRIGHT COPYRIGHT.* NOTICE NOTICE.*;do
      [[ -f "$license" ]] || continue

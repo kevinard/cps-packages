@@ -26,5 +26,4 @@ pointing into `$DESTDIR`, and `LDCONFIG=:` keeps it from running
 
 ## Tests
 
-None: the book states there is no upstream suite. canopa-linux checked
-the installed library by hand; those checks are not part of this recipe.
+None: the book states there is no upstream suite.

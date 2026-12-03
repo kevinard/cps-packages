@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "library/python-pyelftools" publisher="canopa" summary="ELF and DWARF parsing for Python" license="LicenseRef-Public-Domain" homepage="https://github.com/eliben/pyelftools" {
+package "library/python-pyelftools" publisher="canopa" summary="ELF and DWARF parsing for Python" license="Unlicense AND MIT" homepage="https://github.com/eliben/pyelftools" {
     require "devel/python"
     collect "usr/**"
 }

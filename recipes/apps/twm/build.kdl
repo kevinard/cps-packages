@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/twm 1.0.13.1-1 (BLFS 13.1-systemd,
-// batch xorg-server-input-session). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch xorg-server-input-session).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/twm.html#twm
 build architecture="x86_64" epoch=1746473948 {
     toolchain solver="sat-v2" {
@@ -22,7 +21,7 @@ build architecture="x86_64" epoch=1746473948 {
         package "devel/xorgproto"
     }
     version "1.0.13.1-2" upstream-version="1.0.13.1"
-    manifest "package.kdl" sha256="97aa727156a3cd16985ba3103eb7610cd2349ee2b234adf0afe4333e50f7309f"
+    manifest "package.kdl" sha256="d740db7a1fbbd33fe28177a1c8ef905243992805f1c7e9641b55943d245b344a"
     source "twm-1.0.13.1.tar.xz" size=272456 sha256="a52534755aa8b492c884e52fa988bac84ab4d54641954679b9aaf08e323df2c5" {
         url "https://xorg.freedesktop.org/archive/individual/app/twm-1.0.13.1.tar.xz"
     }
@@ -46,7 +45,6 @@ build architecture="x86_64" epoch=1746473948 {
     sed -i -e '/^rcdir =/s,^\\(rcdir = \\).*,\\1/etc/X11/app-defaults,' src/Makefile.in
     as_builder ./configure $XORG_CONFIG
     as_builder make
-    # Test note from canopa-linux: This package does not come with a test suite. No executable upstream pass is claimed; native graphical session verification remains mandatory.
     make DESTDIR="$DESTDIR" install
     cd "$build"
     install -Dm644 'COPYING' "$DESTDIR/usr/share/licenses/twm/COPYING"

@@ -19,3 +19,8 @@ The toolchain requests `devel/m4`: `configure` needs an m4 that supports
 ## Tests
 
 `make check` runs.
+
+## License
+
+`COPYING` and the source headers are the X11 license (MIT with the
+no-advertising clause).

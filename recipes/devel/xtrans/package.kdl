@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "devel/xtrans" publisher="canopa" summary="Xorg xtrans library collection member" license="LicenseRef-Xorg-Notices" homepage="https://www.x.org/" {
+package "devel/xtrans" publisher="canopa" summary="Xorg xtrans library collection member" license="HPND AND HPND-sell-variant AND MIT AND MIT-open-group AND X11" homepage="https://www.x.org/" {
     require "devel/util-macros"
     require "devel/xorg-build-config"
     collect "usr/**"

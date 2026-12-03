@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Curated from canopa-linux system/libcap-pam 2.78-1 (BLFS 13.1-systemd,
-// batch pam-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch pam-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/libcap.html#libcap-pam
 build architecture="x86_64" epoch=1775412577 {
     toolchain solver="sat-v2" {
@@ -12,7 +11,7 @@ build architecture="x86_64" epoch=1775412577 {
         package "library/linux-pam"
         package "system/linux-pam"
     }
-    version "2.78-2" upstream-version="2.78"
+    version "2.78-3" upstream-version="2.78"
     manifest "package.kdl" sha256="3ff2d95c88f224b1caa969c0d6c8a0540ee8e6f43acd043937bb12907cfa2e01"
     source "libcap-2.78.tar.xz" size=201040 sha256="0d621e562fd932ccf67b9660fb018e468a683d7b827541df27813228c996bb11" {
         url "https://www.kernel.org/pub/linux/libs/security/linux-privs/libcap2/libcap-2.78.tar.xz"
@@ -40,7 +39,6 @@ build architecture="x86_64" epoch=1775412577 {
     auth required pam_unix.so
     # End /etc/pam.d/system-auth
     EOF
-    # Test note from canopa-linux: The BLFS libcap PAM-module section supplies no upstream test suite. Installed PAM module loading and default capability policy must be accepted with the complete native PAM transition.
 
     for license in License LICENSE LICENSES LICENSE.* LICENCE LICENCE.* COPYING COPYING.* Copyright COPYRIGHT COPYRIGHT.*; do
      [[ -f "$license" ]] || continue

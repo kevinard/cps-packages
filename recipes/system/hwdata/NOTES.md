@@ -14,4 +14,6 @@ as the book does.
 
 ## Tests
 
-None: the package has no test suite.
+None run. Upstream's `make check` validates `pci.ids` with `lspci` and
+`check-pci-ids.py`, and lists USB devices in a `podman` container
+(skipped with `NO_DOCKER=1`); it is not run yet.

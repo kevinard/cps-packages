@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/xlsatoms 1.1.5-1 (BLFS 13.1-systemd,
-// batch xorg-app-font-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch xorg-app-font-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7app.html#xorg7-app
 build architecture="x86_64" epoch=1783462004 {
     toolchain solver="sat-v2" {
@@ -15,7 +14,7 @@ build architecture="x86_64" epoch=1783462004 {
         package "devel/xorgproto"
     }
     version "1.1.5-2" upstream-version="1.1.5"
-    manifest "package.kdl" sha256="dc3bfe6453bcae6e9600c1697e0b3e30135ae6ea5c169365107d3cdf6d5a3fea"
+    manifest "package.kdl" sha256="8812d1b634251094c967774b05b3c680cd750d3409b2f9306c4c4e7d68f2de0e"
     source "xlsatoms-1.1.5.tar.xz" size=127500 sha256="9ac9400328fbeffe15c9d94a90dedb90d09dcaa9d51482efabc55b33a736e317" {
         url "https://xorg.freedesktop.org/archive/individual/app/xlsatoms-1.1.5.tar.xz"
     }
@@ -33,7 +32,6 @@ build architecture="x86_64" epoch=1783462004 {
     tar -xf /sources/xlsatoms-1.1.5.tar.xz -C "$build" --strip-components=1
     cd "$build"
     bash -c "cd '$build' && ./configure $XORG_CONFIG && make"
-    # Test note from canopa-linux: No executable test declaration in original Automake build definitions. Empty make check targets are not executed or counted as passed suites.
     make DESTDIR="$DESTDIR" install
     # Keep package-generated indexes outside static payload ownership for the CPS aggregate trigger.
     # The xorg-font-indexes trigger of apps/mkfontscale generates the font

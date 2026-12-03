@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/libxres 1.2.3-1 (BLFS 13.1-systemd,
-// batch xorg-libraries). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch xorg-libraries).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7lib.html#xorg7-lib
 build architecture="x86_64" epoch=1757295195 {
     toolchain solver="sat-v2" {
@@ -14,7 +13,7 @@ build architecture="x86_64" epoch=1757295195 {
         package "devel/xorgproto"
     }
     version "1.2.3-2" upstream-version="1.2.3"
-    manifest "package.kdl" sha256="f967aa608e59a4c89fc6d1dd077fa1bdc0050c1151aedd4273f12a68551b7eb4"
+    manifest "package.kdl" sha256="551de361a0e48f2579cbc9f1c4bd027a173fdcda724c212f1274f8ea070c9d6d"
     source "libXres-1.2.3.tar.xz" size=268476 sha256="d2de8f5401d6c86a8992791654547eb8def585dfdc0c08cc16e24ef6aeeb69dc" {
         url "https://xorg.freedesktop.org/archive/individual/lib/libXres-1.2.3.tar.xz"
     }
@@ -34,7 +33,6 @@ build architecture="x86_64" epoch=1757295195 {
     make
     run_test make check
     make DESTDIR="$DESTDIR" install
-    # Test note from canopa-linux: The unchanged configured upstream check target completed; this release declares no executable suite.
     cd "$build"
     for license in LICENSE LICENSE.* LICENSE-* LICENCE LICENCE.* COPYING COPYING.* COPYING-* Copyright COPYRIGHT COPYRIGHT.* NOTICE NOTICE.*;do
      [[ -f "$license" ]] || continue

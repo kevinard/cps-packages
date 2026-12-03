@@ -15,5 +15,5 @@ the book does. `devel/nasm` assembles the x86 code.
 
 ## Tests
 
-None run: the book gives no upstream test target. canopa-linux checked
-the installed API by hand; those checks are not part of this recipe.
+None: the book gives no upstream test target. `examples/` holds
+benchmark and raw encode/decode tools, not tests.

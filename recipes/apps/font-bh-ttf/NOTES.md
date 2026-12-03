@@ -19,3 +19,9 @@ files the install made: the `xorg-font-indexes` trigger of
 ## Tests
 
 None: the Automake build declares no tests.
+
+## License
+
+The Luxi fonts license forbids modification and has no SPDX identifier,
+so the package uses `LicenseRef-Luxi`; the script installs `COPYING`.
+Fedora does not ship these fonts because of that license.

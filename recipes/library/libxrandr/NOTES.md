@@ -9,5 +9,9 @@
 
 ## Tests
 
-`make check` runs, but this release has no test programs, as
-canopa-linux recorded.
+`make check` runs, but this release has no test programs.
+
+## License
+
+`COPYING` has the Compaq/HP, Intel, Red Hat and Keith Packard notices,
+all `HPND-sell-variant`.

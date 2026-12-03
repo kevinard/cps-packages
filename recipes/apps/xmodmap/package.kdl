@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/xmodmap" publisher="canopa" summary="Modify X keymaps and pointer button mappings" license="LicenseRef-xmodmap-Notices" homepage="https://gitlab.freedesktop.org/xorg/app/xmodmap" {
+package "apps/xmodmap" publisher="canopa" summary="Modify X keymaps and pointer button mappings" license="MIT AND MIT-open-group" homepage="https://gitlab.freedesktop.org/xorg/app/xmodmap" {
     require "system/glibc"
     collect "usr/**"
 }

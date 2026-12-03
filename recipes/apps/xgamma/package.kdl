@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/xgamma" publisher="canopa" summary="Alter the gamma correction of an X display" license="LicenseRef-xgamma-Notices" homepage="https://gitlab.freedesktop.org/xorg/app/xgamma" {
+package "apps/xgamma" publisher="canopa" summary="Alter the gamma correction of an X display" license="X11 AND HPND-sell-variant" homepage="https://gitlab.freedesktop.org/xorg/app/xgamma" {
     require "system/glibc"
     collect "usr/**"
 }

@@ -15,3 +15,10 @@ Configured with `$XORG_CONFIG` from `/etc/profile.d/xorg.sh`, which
 ## Tests
 
 None: the Automake build declares no tests.
+
+## License
+
+`COPYING`: Oracle's MIT notice, The Open Group's, and Kim Woelders'
+(HPND-sell-variant). The Open Group's notice here pairs the
+MIT-open-group grant with ICU's warranty disclaimer; no SPDX identifier
+matches it exactly, and it is counted as MIT-open-group.

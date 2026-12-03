@@ -39,3 +39,12 @@ The recipe follows the BLFS development book's Mesa 26.2.7
 ## Tests
 
 `ninja test` runs the full suite the book configures (105 tests).
+
+## License
+
+Most of Mesa is MIT (`meson.build`, SPDX tags). The built library
+adds `SGI-B-2.0` (GLX), `BSL-1.0` (`src/c11` threads), `BSD-3-Clause`
+(softfloat), `BSD-2-Clause` (xxHash) and `Apache-2.0` (the installed
+Khronos EGL and GLES headers). The SVGA headers are `GPL-2.0 OR MIT`,
+taken as MIT, and the Rust crates NVK builds in all offer MIT.
+`apps/mesa` holds `glxgears` and `glxinfo`, which are MIT.

@@ -14,3 +14,8 @@ The script sources `/etc/profile.d/xorg.sh` from
 ## Tests
 
 `make check` runs, but the release declares no tests.
+
+## License
+
+`COPYING` has Oracle's MIT notice and The Open Group's notice
+(`MIT-open-group`).

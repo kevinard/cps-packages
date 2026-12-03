@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/xcursorgen" publisher="canopa" summary="Create X cursor files from PNG images" license="LicenseRef-xcursorgen-Notices" homepage="https://gitlab.freedesktop.org/xorg/app/xcursorgen" {
+package "apps/xcursorgen" publisher="canopa" summary="Create X cursor files from PNG images" license="HPND-sell-variant" homepage="https://gitlab.freedesktop.org/xorg/app/xcursorgen" {
     require "system/glibc"
     collect "usr/**"
 }

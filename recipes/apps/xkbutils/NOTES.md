@@ -15,3 +15,8 @@ Configured with `$XORG_CONFIG` from `/etc/profile.d/xorg.sh`, which
 ## Tests
 
 None: the Automake build declares no tests.
+
+## License
+
+`COPYING`: HPND (Silicon Graphics), HPND-DEC (Digital 1990) and MIT
+(Oracle).

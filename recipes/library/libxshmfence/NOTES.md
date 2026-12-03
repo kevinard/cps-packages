@@ -10,3 +10,7 @@
 ## Tests
 
 `make check` runs upstream's tests.
+
+## License
+
+`COPYING` is Keith Packard's notice, `HPND-sell-variant`.

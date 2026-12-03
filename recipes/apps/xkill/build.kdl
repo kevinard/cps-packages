@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/xkill 1.0.7-1 (BLFS 13.1-systemd,
-// batch xorg-app-font-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch xorg-app-font-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7app.html#xorg7-app
 build architecture="x86_64" epoch=1769364684 {
     toolchain solver="sat-v2" {
@@ -15,7 +14,7 @@ build architecture="x86_64" epoch=1769364684 {
         package "devel/xorgproto"
     }
     version "1.0.7-2" upstream-version="1.0.7"
-    manifest "package.kdl" sha256="0fd005957c6f89cf4cb69b0a8aad1b16df19327195adbbef0ef975f4e6442389"
+    manifest "package.kdl" sha256="d2d9a416f4bd0f331ac6d05d09bf3962b0e126be8347160a684baecdd9829495"
     source "xkill-1.0.7.tar.xz" size=127388 sha256="5ff264bc4eebc0459255a92036dc8dc84b6d48caef8509f88a783beaadea750b" {
         url "https://xorg.freedesktop.org/archive/individual/app/xkill-1.0.7.tar.xz"
     }
@@ -33,7 +32,6 @@ build architecture="x86_64" epoch=1769364684 {
     tar -xf /sources/xkill-1.0.7.tar.xz -C "$build" --strip-components=1
     cd "$build"
     bash -c "cd '$build' && ./configure $XORG_CONFIG && make"
-    # Test note from canopa-linux: No executable test declaration in original Automake build definitions. Empty make check targets are not executed or counted as passed suites.
     make DESTDIR="$DESTDIR" install
     # Keep package-generated indexes outside static payload ownership for the CPS aggregate trigger.
     # The xorg-font-indexes trigger of apps/mkfontscale generates the font

@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "devel/cargo-c" publisher="canopa" summary="Cargo C ABI library builder and installer" license="LicenseRef-cargo-c-Notices" homepage="https://github.com/lu-zero/cargo-c" {
+package "devel/cargo-c" publisher="canopa" summary="Cargo C ABI library builder and installer" license="MIT" homepage="https://github.com/lu-zero/cargo-c" {
     require "system/glibc"
     require "devel/pkgconf"
     require "library/pkgconf"

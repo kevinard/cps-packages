@@ -7,7 +7,7 @@ build architecture="x86_64" epoch=1792587720 {
         package "build/base"
     }
     version "6.20-3" upstream-version="6.20"
-    manifest "package.kdl" sha256="9362591aee6f50d1adebdb273f23cd2f7add2a62d7b337586af0819d4887b9f6"
+    manifest "package.kdl" sha256="305076ccdb35c22a0d6907c0e477f203e76b4925d9f72593e1bf7b1af0a70a77"
     source "man-pages-6.20.tar.xz" size=1914692 sha256="180f0d16a2142dd9671760ac0afeadcc25e861f695eb420293e1206a87ca083f" {
         url "https://cdn.kernel.org/pub/linux/docs/man-pages/man-pages-6.20.tar.xz"
     }
@@ -44,6 +44,7 @@ build architecture="x86_64" epoch=1792587720 {
     rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
     
     install -d "$DESTDIR/usr/share/licenses/man-pages"
-    find /build/man-pages-6.20 -maxdepth 1 -type f \\( -iname "COPYING*" -o -iname "LICENSE*" -o -iname "COPYRIGHT*" \\) -exec install -m644 {} "$DESTDIR/usr/share/licenses/man-pages/" \\;
+    # The release has no top-level license file; its texts are in LICENSES/.
+    install -m644 LICENSES/*.txt "$DESTDIR/usr/share/licenses/man-pages/"
     """
 }

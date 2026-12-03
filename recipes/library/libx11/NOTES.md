@@ -17,3 +17,12 @@ The script sources `/etc/profile.d/xorg.sh` from
 ## Tests
 
 `make check` runs.
+
+## License
+
+`COPYING` lists dozens of notices. By SPDX identifier: MIT (Oracle,
+Josh Triplett), `MIT-open-group`, `X11` (X Consortium, XFree86, FSF),
+`HPND` and `HPND-sell-variant` (Digital, Fujitsu, Sony, OMRON, SGI and
+others), `HPND-doc` and `HPND-doc-sell` (the specifications installed in
+`usr/share/doc`), `TekHVC` (the Xcms TekHVC code), `BSD-1-Clause`
+(uthash) and `ISC` (`reallocarray`).

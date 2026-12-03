@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/nss 3.131.1-2 (BLFS 13.1-systemd,
-// batch storage-security). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch storage-security).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/nss.html#nss
 build architecture="x86_64" epoch=1795034783 {
     toolchain solver="sat-v2" {
@@ -14,7 +13,7 @@ build architecture="x86_64" epoch=1795034783 {
         package "apps/sqlite"
         package "library/zlib"
     }
-    version "3.134-1" upstream-version="3.134"
+    version "3.134-2" upstream-version="3.134"
     manifest "package.kdl" sha256="87e16e71722b58fee38a3bd5476bc71118af6678ea5481e88e86cd22bbd63f9f"
     manifest "apps-nss.kdl" sha256="80c5b9716cb277e8f8b2cedf311790fc28e3b1a58977a6da1760aa7fb654ffe0"
     source "nss-3.134.tar.gz" size=87716785 sha256="bb3b300b457f44da9a9486917c3b33bbc5935ae3cdf60aa759a6880889439c50" {
@@ -53,7 +52,6 @@ build architecture="x86_64" epoch=1795034783 {
     test -f /usr/lib/pkcs11/p11-kit-trust.so
     rm "$DESTDIR/usr/lib/libnssckbi.so"
     cd ..
-    # Test note from canopa-linux: The book explicitly discourages its indefinitely hanging suite. No upstream passes claimed; installed PKCS11, certificate database, key import/export and TLS trust acceptance is required.
     # The BLFS development book now documents the suite
     # (cd tests && HOST=localhost DOMSUF=localdomain ./all.sh); it runs for hours
     # and starts local TLS servers, so it is not run here.

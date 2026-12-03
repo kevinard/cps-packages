@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/xterm 411-1 (BLFS 13.1-systemd,
-// batch xorg-server-input-session). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch xorg-server-input-session).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/xterm.html#xterm2
 build architecture="x86_64" epoch=1791759899 {
     toolchain solver="sat-v2" {
@@ -32,7 +31,7 @@ build architecture="x86_64" epoch=1791759899 {
         package "devel/xorgproto"
     }
     version "412-2" upstream-version="412"
-    manifest "package.kdl" sha256="12b28b8b744e0bb02658379b02f02386b49dd0841a9f0e79bf4b26cf1276ef21"
+    manifest "package.kdl" sha256="5f415c98308c3bdcb1be96384c6375b6bd44ff06e61f8ca24e811c623161de26"
     source "xterm-412.tgz" size=1634293 sha256="b48bc780c1cbc14f6d89269f7e593712af6095876960d650be28b55e5dad65a6" {
         url "https://invisible-mirror.net/archives/xterm/xterm-412.tgz"
     }
@@ -57,7 +56,6 @@ build architecture="x86_64" epoch=1791759899 {
     printf '\\tkbs=\\\\177,\\n' >> terminfo
     TERMINFO=/usr/share/terminfo as_builder ./configure $XORG_CONFIG --with-app-defaults=/etc/X11/app-defaults
     as_builder make
-    # Test note from canopa-linux: This package does not come with a test suite. No executable upstream pass is claimed; native graphical session verification remains mandatory.
     make DESTDIR="$DESTDIR" install
     install -dm755 "$DESTDIR/usr/share/applications"
     install -m644 ./*.desktop "$DESTDIR/usr/share/applications/"

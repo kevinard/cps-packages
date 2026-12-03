@@ -27,6 +27,5 @@ time; that call is gone.
 
 ## Tests
 
-None run: the book prescribes no upstream test target. canopa-linux
-checked the installed tools by hand; those checks are not part of this
-recipe.
+None: the release ships no test suite. XFS is tested by the separate
+xfstests project, which needs block devices.

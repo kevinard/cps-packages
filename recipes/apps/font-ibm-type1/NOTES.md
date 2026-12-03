@@ -19,3 +19,9 @@ files the install made: the `xorg-font-indexes` trigger of
 ## Tests
 
 None: the Automake build declares no tests.
+
+## License
+
+The IBM Courier notice grants redistribution but not modification and
+has no SPDX identifier, so the package uses `LicenseRef-IBM-Courier`;
+the script installs `COPYING`.

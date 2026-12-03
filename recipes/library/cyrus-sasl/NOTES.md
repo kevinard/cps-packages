@@ -35,4 +35,6 @@ disabled.
 
 ## Tests
 
-None: the book has no suite for this configuration (no GSSAPI).
+None: there is no `make check` suite. `utils/testsuite` is an optional
+program, not built by default, that needs a configured SASL
+environment.

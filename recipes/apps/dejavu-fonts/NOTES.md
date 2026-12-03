@@ -17,3 +17,11 @@ dropped to break a cycle; images that need it install it explicitly
 ## Tests
 
 None: the package has no test suite.
+
+## License
+
+`LICENSE`: the Bitstream Vera license, the Arev fonts license (Vera's
+text with Tavmjong Bah's names, not on the SPDX list), public-domain
+DejaVu changes and TeX Gyre math extensions, and the AMSFonts 2.2 notice
+for the Euler Fraktur glyphs in `DejaVuMathTeXGyre.ttf`. The script
+installs `LICENSE`.

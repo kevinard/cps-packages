@@ -1,14 +1,13 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/liblinear 250-1 (BLFS 13.1-systemd,
-// batch extended-libraries). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch extended-libraries).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/liblinear.html#liblinear
 build architecture="x86_64" epoch=1766110301 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/base"
     }
-    version "250-1" upstream-version="250"
+    version "250-2" upstream-version="250"
     manifest "package.kdl" sha256="449bd5a87765e4e756efb5bbeb4ce855a24d1846383d063d61d9caffc8e80f40"
     source "liblinear-250.tar.gz" size=73776 sha256="c875bab4d5ae53a5b48a91081c66f39a0bd2524f49e934dcdaed90284dd605e4" {
         url "https://github.com/cjlin1/liblinear/archive/v250/liblinear-250.tar.gz"
@@ -26,7 +25,6 @@ build architecture="x86_64" epoch=1766110301 {
     tar -xf liblinear-250.tar.gz -C "$build" --strip-components=1
     cd "$build"
     make lib
-    # Test note from canopa-linux: BLFS: this package does not come with a test suite.
     install -Dm644 linear.h "$DESTDIR/usr/include/linear.h"
     install -Dm755 liblinear.so.6 "$DESTDIR/usr/lib/liblinear.so.6"
     ln -s liblinear.so.6 "$DESTDIR/usr/lib/liblinear.so"

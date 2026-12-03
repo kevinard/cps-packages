@@ -1,14 +1,13 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/sbc 2.2-1 (BLFS 13.1-systemd,
-// batch audio-processing-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch audio-processing-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/multimedia/sbc.html#sbc
 build architecture="x86_64" epoch=1770631549 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/base"
     }
-    version "2.2-1" upstream-version="2.2"
+    version "2.2-2" upstream-version="2.2"
     manifest "package.kdl" sha256="e4eace49adac002c45f7e24e5cbc8ffbc9fe996fd9ec0ed1b51e113fcd1a0f96"
     manifest "apps-sbc.kdl" sha256="c10cc41ab0be2f60fd49ef101b8768fb30d7e224761872bcea4de48ba9f9050c"
     source "sbc-2.2.tar.xz" size=277348 sha256="a1ada76ef35e5af9c2fbd063754dc9e37a8d989417c6eb1ecebb089b1383ae9e" {
@@ -28,7 +27,6 @@ build architecture="x86_64" epoch=1770631549 {
     cd "$build"
     ./configure --prefix=/usr --disable-static --disable-tester
     make
-    # Test note from canopa-linux: The book lists no upstream suite. Installed SBC encode/decode framing and audio acceptance required.
     make DESTDIR="$DESTDIR" install
     cd "$build"
     for license in LICENSE LICENSES LICENSE.* LICENCE LICENCE.* COPYING COPYING.* Copyright COPYRIGHT COPYRIGHT.* NOTICE NOTICE.*; do

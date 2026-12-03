@@ -22,3 +22,10 @@ sources to PCF.
 ## Tests
 
 None: the Automake build declares no tests.
+
+## License
+
+`COPYING` and the BDF files carry only Daewoo's copyright line, with no
+license terms. The package uses `LicenseRef-Daewoo` for that notice.
+Fedora dropped these fonts in 2021 for this reason (Red Hat bug
+1952723).

@@ -18,3 +18,8 @@ helper that read a review file from its VM.
 `ninja test` runs the upstream suite under `env -u DESTDIR`: the
 `integration.install` test installs into a test prefix, and the inherited
 `DESTDIR` would move that install into the package.
+
+## License
+
+The headers are `Apache-2.0 OR MIT`; the registry files are Apache-2.0
+(per `REUSE.toml`), and `registry/parse_dependency.py` is MIT.

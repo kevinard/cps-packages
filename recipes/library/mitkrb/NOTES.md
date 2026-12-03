@@ -33,5 +33,5 @@
 
 ## Tests
 
-Not run. The book runs `make -j1 -k check`, which canopa-linux recorded
-as needing the native LFS kernel with keyring support.
+Upstream has a suite that is not run yet. The book runs
+`make -j1 -k check` in `src/`; parts of it need kernel keyring support.

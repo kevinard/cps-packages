@@ -12,4 +12,6 @@
 
 ## Tests
 
-None: the package has no test suite.
+Upstream has a suite that is not run yet: `make check` runs
+`tests/test-enc-dec`, which round-trips silence through `oggenc`,
+`oggdec`, `vorbiscomment` and `ogginfo`.

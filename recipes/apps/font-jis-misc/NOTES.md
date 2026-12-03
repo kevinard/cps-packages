@@ -22,3 +22,10 @@ sources to PCF.
 ## Tests
 
 None: the Automake build declares no tests.
+
+## License
+
+The fonts carry only "from JIS X 9051-1984 (and 9052-1983), by
+permission to use", with no further terms. The package uses
+`LicenseRef-JIS-Permission`; the script installs `COPYING`. Fedora
+treats the glyphs as not copyrightable.

@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/libfontenc 1.1.9-1 (BLFS 13.1-systemd,
-// batch xorg-libraries). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch xorg-libraries).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7lib.html#xorg7-lib
 build architecture="x86_64" epoch=1794962662 {
     toolchain solver="sat-v2" {
@@ -13,7 +12,7 @@ build architecture="x86_64" epoch=1794962662 {
         package "library/zlib"
     }
     version "1.1.10-2" upstream-version="1.1.10"
-    manifest "package.kdl" sha256="6ee8f32fa0d01b77f12adf1262bd2d977da0ab921856c4dfb7850bdd7571a39d"
+    manifest "package.kdl" sha256="20917edf88c53f480e6fdd5f2458d5c30fc45bd7e5a1c9156b8776117a01a954"
     source "libfontenc-1.1.10.tar.xz" size=288648 sha256="daa186a49e3cc2b6fc585ca09971351e6f010f618abc6a164eda82e42e4aa4d6" {
         url "https://xorg.freedesktop.org/archive/individual/lib/libfontenc-1.1.10.tar.xz"
     }
@@ -33,7 +32,6 @@ build architecture="x86_64" epoch=1794962662 {
     make
     run_test make check
     make DESTDIR="$DESTDIR" install
-    # Test note from canopa-linux: The unchanged configured upstream check target completed; this release declares no executable suite.
     cd "$build"
     for license in LICENSE LICENSE.* LICENSE-* LICENCE LICENCE.* COPYING COPYING.* COPYING-* Copyright COPYRIGHT COPYRIGHT.* NOTICE NOTICE.*;do
      [[ -f "$license" ]] || continue

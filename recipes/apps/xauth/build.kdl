@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Curated from canopa-linux system/xauth 1.1.5-1 (BLFS 13.1-systemd,
-// batch xorg-app-font-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch xorg-app-font-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7app.html#xorg7-app
 build architecture="x86_64" epoch=1767211351 {
     toolchain solver="sat-v2" {
@@ -17,7 +16,7 @@ build architecture="x86_64" epoch=1767211351 {
         package "devel/xorgproto"
     }
     version "1.1.5-2" upstream-version="1.1.5"
-    manifest "package.kdl" sha256="6014797bf8bfb72f7833a25334dce70cb6a6920172ed110e449d7cb12169b5fa"
+    manifest "package.kdl" sha256="77b2cec4388f1cd4f12870fb2ed007a09e7bc91e60b6ab525dbd3a7e035b7a3f"
     source "xauth-1.1.5.tar.xz" size=165480 sha256="a4000e2f441facebf569026bedecc23ba262cc6927be52070abe0002625cfbe0" {
         url "https://xorg.freedesktop.org/archive/individual/app/xauth-1.1.5.tar.xz"
     }

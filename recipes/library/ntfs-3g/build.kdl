@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/ntfs-3g 2026.7.7-1 (BLFS 13.1-systemd,
-// batch numeric-device-runtime). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch numeric-device-runtime).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/ntfs-3g.html#ntfs-3g
 build architecture="x86_64" epoch=1790655833 {
     toolchain solver="sat-v2" {
@@ -14,7 +13,7 @@ build architecture="x86_64" epoch=1790655833 {
         package "library/gnutls"
         package "apps/gnutls"
     }
-    version "2026.9.28-1" upstream-version="2026.9.28"
+    version "2026.9.28-2" upstream-version="2026.9.28"
     manifest "package.kdl" sha256="8e2bf09368f4605cef285ad918f15ad15288c3f4025a4d331a277f800b547fb5"
     manifest "system-ntfs-3g.kdl" sha256="0824022cec6f7602397b037d601d9f368c220593afdd07ef39d70f66acc1a344"
     source "ntfs-3g_ntfsprogs-2026.9.28.tgz" size=1343029 sha256="350d9415c59f7c3fa74e23985ad2d56423c6a168337368f672e2e362d8f295c8" {
@@ -51,7 +50,6 @@ build architecture="x86_64" epoch=1790655833 {
     install -d "$DESTDIR/usr/sbin"
     ln -svf ../bin/ntfs-3g "$DESTDIR/usr/sbin/mount.ntfs"
     ln -svf ntfs-3g.8 "$DESTDIR/usr/share/man/man8/mount.ntfs.8"
-    # Test note from canopa-linux: The book prescribes no upstream test target. Installed functional and applicable native integration acceptance are recorded separately; no upstream test passes are claimed.
     install -Dm644 "COPYING" "$DESTDIR/usr/share/licenses/ntfs-3g/COPYING"
     install -Dm644 "COPYING.LIB" "$DESTDIR/usr/share/licenses/ntfs-3g/COPYING.LIB"
     find "$DESTDIR" -name '*.la' -delete

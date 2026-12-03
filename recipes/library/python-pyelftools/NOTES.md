@@ -10,3 +10,8 @@ need it (header comment). No book page.
 ## Tests
 
 Upstream's `unittest` suite runs from the source tree.
+
+## License
+
+Unlicense (`LICENSE`), plus MIT for the bundled `elftools/construct`.
+The sdist does not include construct's license file.

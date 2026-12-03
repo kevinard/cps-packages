@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/dejavu-fonts 2.37-1 (BLFS 13.1-systemd,
-// batch ttf-font-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch ttf-font-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/TTF-and-OTF-fonts.html
 build architecture="x86_64" epoch=1469873331 {
     toolchain solver="sat-v2" {
@@ -9,7 +8,7 @@ build architecture="x86_64" epoch=1469873331 {
         package "build/minimal"
     }
     version "2.37-2" upstream-version="2.37"
-    manifest "package.kdl" sha256="8188e7eb9b793f78685a81150d9b9e8b8b6a83f38756f82ec69c22b8db598faa"
+    manifest "package.kdl" sha256="eb90c8f9bb5c7694eb5735499396aed56f54b40b34e90a46325d83fd77dd8eb9"
     source "dejavu-fonts-ttf-2.37.tar.bz2" size=5429777 sha256="fa9ca4d13871dd122f61258a80d01751d603b4d3ee14095d65453b4e846e17d7" {
         url "https://github.com/dejavu-fonts/dejavu-fonts/releases/download/version_2_37/dejavu-fonts-ttf-2.37.tar.bz2"
     }

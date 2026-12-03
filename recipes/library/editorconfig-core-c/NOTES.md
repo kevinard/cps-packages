@@ -17,4 +17,5 @@ The bundled third-party sources carry their own license headers, so
 
 ## Tests
 
-None: the package has no test suite.
+None: upstream's tests live in a git submodule that the release
+tarball does not include, so CMake disables testing.

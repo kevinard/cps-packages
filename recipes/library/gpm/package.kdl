@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "library/gpm" publisher="canopa" summary="Console mouse daemon and shared client library (library)" license="LicenseRef-gpm-Notices" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/gpm.html#gpm" {
+package "library/gpm" publisher="canopa" summary="Console mouse daemon and shared client library (library)" license="GPL-2.0-or-later AND Latex2e-translated-notice" homepage="https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/gpm.html#gpm" {
     collect "usr/include/**"
     collect "usr/lib/*"
     collect "usr/share/doc/**"

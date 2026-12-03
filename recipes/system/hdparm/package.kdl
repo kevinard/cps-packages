@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "system/hdparm" publisher="canopa" summary="ATA drive information and control utility" license="LicenseRef-Hdparm" homepage="https://sourceforge.net/projects/hdparm/" {
+package "system/hdparm" publisher="canopa" summary="ATA drive information and control utility" license="hdparm" homepage="https://sourceforge.net/projects/hdparm/" {
     require "system/glibc"
     collect "usr/**"
 }

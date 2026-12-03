@@ -16,4 +16,7 @@ library in the `Makefile`.
 
 ## Tests
 
-None run: the book says the package has no test suite.
+Upstream has a suite that is not run yet: `make check` builds
+`testprogs/` and runs `testprogs/TESTrun` (filter compilation checks,
+needs Perl) and `opendeadtest`. The book says the package has no test
+suite.

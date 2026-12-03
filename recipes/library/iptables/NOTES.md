@@ -14,4 +14,6 @@ man page) and `system/iptables` (the tools and their man pages).
 
 ## Tests
 
-None: the book prescribes no test target.
+Not run yet. Upstream's `make check` runs `iptables-test.py`,
+`xlate-test.py` and `iptables/tests/shell/run-tests.sh`, which need root
+and `unshare -n`. The book prescribes no test target.

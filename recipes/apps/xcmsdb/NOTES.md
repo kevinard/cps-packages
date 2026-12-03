@@ -15,3 +15,7 @@ Configured with `$XORG_CONFIG` from `/etc/profile.d/xorg.sh`, which
 ## Tests
 
 None: the Automake build declares no tests.
+
+## License
+
+`COPYING`: HPND (Tektronix) and MIT-open-group (The Open Group).

@@ -24,5 +24,13 @@ installs them writable (0755).
 
 ## Tests
 
-None: the book prescribes no test target. The source has an old
-`make check` harness, which the recipe does not run.
+Upstream has a suite that is not run yet: `make check` runs the Perl
+harness in `src/test-harness` (`twtest.pl`) and the unit tests in
+`bin/twtest`.
+
+## License
+
+The source headers say GPL version 2 or later. `src/cryptlib` is under
+Wei Dai's 1998 Crypto++ compilation license, which has no SPDX
+identifier, so it stays `LicenseRef-CryptoPP-1998`; the script installs
+`src/cryptlib/license.txt`.

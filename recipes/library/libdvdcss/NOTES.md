@@ -7,4 +7,5 @@
 
 ## Tests
 
-None run: the package has no test suite.
+None: `test/` holds `csstest` and `dvd_region`, manual tools that need
+a DVD drive.

@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/twm" publisher="canopa" summary="Tab Window Manager for X" license="LicenseRef-twm-Notices" homepage="https://gitlab.freedesktop.org/xorg/app/twm" {
+package "apps/twm" publisher="canopa" summary="Tab Window Manager for X" license="MIT-open-group AND HPND AND X11" homepage="https://gitlab.freedesktop.org/xorg/app/twm" {
     require "system/glibc"
     collect "etc/**"
     collect "usr/**"

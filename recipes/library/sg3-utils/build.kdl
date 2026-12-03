@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/sg3-utils 1.49-1 (BLFS 13.1-systemd,
-// batch system-network-utilities). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch system-network-utilities).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/sg3_utils.html#sg3_utils
 build architecture="x86_64" epoch=1784396629 {
     toolchain solver="sat-v2" {
@@ -25,7 +24,6 @@ build architecture="x86_64" epoch=1784396629 {
     autoreconf -fiv
     ./configure --prefix=/usr --disable-static
     make
-    # Test note from canopa-linux: The book states no upstream test suite. Installed SCSI sense decoding, library serialization/error APIs and safe private regular-file rejection are required; no device writes or upstream passes claimed.
     make DESTDIR="$DESTDIR" install
     install -Dm644 debian/copyright "$DESTDIR/usr/share/licenses/sg3-utils/debian/copyright"
     install -Dm644 COPYING "$DESTDIR/usr/share/licenses/sg3-utils/COPYING"

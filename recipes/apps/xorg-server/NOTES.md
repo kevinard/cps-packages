@@ -28,3 +28,10 @@ them `meson setup` fails.
 ## Tests
 
 `ninja test` runs the upstream Meson tests.
+
+## License
+
+`COPYING` collects the notices of the whole server tree; each was
+matched against the SPDX templates. The OMRON and Data General notice
+is an HPND-sell-variant wording with two names. The expression is the
+same as `apps/xwayland`'s, which ships the identical `COPYING`.

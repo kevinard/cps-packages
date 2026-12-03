@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/xhost" publisher="canopa" summary="Server access control program for X" license="LicenseRef-xhost-Notices" homepage="https://gitlab.freedesktop.org/xorg/app/xhost" {
+package "apps/xhost" publisher="canopa" summary="Server access control program for X" license="MIT AND ICU" homepage="https://gitlab.freedesktop.org/xorg/app/xhost" {
     require "system/glibc"
     collect "usr/**"
 }

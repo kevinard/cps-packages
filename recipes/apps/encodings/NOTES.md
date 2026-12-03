@@ -23,3 +23,8 @@ them.
 ## Tests
 
 None: the Automake build declares no tests.
+
+## License
+
+`COPYING` puts the encoding files in the public domain;
+`LicenseRef-Public-Domain` as elsewhere in the tree.

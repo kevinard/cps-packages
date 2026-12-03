@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/xdpyinfo 1.4.0-1 (BLFS 13.1-systemd,
-// batch xorg-app-font-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch xorg-app-font-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7app.html#xorg7-app
 build architecture="x86_64" epoch=1753572155 {
     toolchain solver="sat-v2" {
@@ -25,7 +24,7 @@ build architecture="x86_64" epoch=1753572155 {
         package "devel/xorgproto"
     }
     version "1.4.0-2" upstream-version="1.4.0"
-    manifest "package.kdl" sha256="a832d1e1fbd8e39092e2cfb8b3424a05b5d7b02b1b0826035d43cb5d76a60f99"
+    manifest "package.kdl" sha256="81215ca2ccce9ec77f48ef66c8a1da0adc5ac0186f52ad38839f2086e18326e0"
     source "xdpyinfo-1.4.0.tar.xz" size=144060 sha256="dc1de6e6e091ed46c4837b0ae9811e8182f7be0d2af638cab3e530ff081a48b6" {
         url "https://xorg.freedesktop.org/archive/individual/app/xdpyinfo-1.4.0.tar.xz"
     }
@@ -43,7 +42,6 @@ build architecture="x86_64" epoch=1753572155 {
     tar -xf /sources/xdpyinfo-1.4.0.tar.xz -C "$build" --strip-components=1
     cd "$build"
     bash -c "cd '$build' && ./configure $XORG_CONFIG && make"
-    # Test note from canopa-linux: No executable test declaration in original Automake build definitions. Empty make check targets are not executed or counted as passed suites.
     make DESTDIR="$DESTDIR" install
     # Keep package-generated indexes outside static payload ownership for the CPS aggregate trigger.
     # The xorg-font-indexes trigger of apps/mkfontscale generates the font

@@ -15,3 +15,10 @@ does, the documentation directory gets the version suffix.
 ## Tests
 
 `meson test` runs the upstream suite.
+
+## License
+
+The `COPYING-*` files were matched notice by notice against the SPDX
+templates. SGI's notice in `COPYING-kbproto` and `COPYING-xextproto`
+and XFree86's in `COPYING-fontsproto` and `COPYING-x11proto` are close
+variants, counted as HPND and MIT-open-group.

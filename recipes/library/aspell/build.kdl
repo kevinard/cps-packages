@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/aspell 0.60.8.3-1 (BLFS 13.1-systemd,
-// batch storage-security). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch storage-security).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/aspell.html#aspell
 build architecture="x86_64" epoch=1793223920 {
     toolchain solver="sat-v2" {
@@ -12,7 +11,7 @@ build architecture="x86_64" epoch=1793223920 {
         package "devel/gettext"
         package "devel/texinfo"
     }
-    version "0.60.8.3-2" upstream-version="0.60.8.3"
+    version "0.60.8.3-3" upstream-version="0.60.8.3"
     manifest "package.kdl" sha256="391e15ffb3dd38437700aad1fd7f5f6f6cf566032cfd7abe1c7fe32be7b72d17"
     manifest "apps-aspell.kdl" sha256="321b07ae0841c9482ce827dc3a117258fe721ebf165befe48b6f72afa0bb5ce1"
     source "aspell-0.60.8.3.tar.gz" size=3616417 sha256="0534eae11132405120d11e46bf595bd5dd189bc124ba77a5dd6aae861b48a162" {
@@ -38,7 +37,6 @@ build architecture="x86_64" epoch=1793223920 {
     install -m644 manual/aspell.html/* "$DESTDIR/usr/share/doc/aspell-0.60.8.3/aspell.html/"
     install -m644 manual/aspell-dev.html/* "$DESTDIR/usr/share/doc/aspell-0.60.8.3/aspell-dev.html/"
     install -m755 scripts/ispell scripts/spell "$DESTDIR/usr/bin/"
-    # Test note from canopa-linux: The book supplies no test suite; installed C API/CLI spelling and dictionary use acceptance is required.
     install -Dm644 "COPYING" "$DESTDIR/usr/share/licenses/aspell/COPYING"
     install -Dm644 "manual/aspell.html/Copying.html" "$DESTDIR/usr/share/licenses/aspell/manual/aspell.html/Copying.html"
     install -Dm644 "manual/aspell.html/GNU-Free-Documentation-License.html" "$DESTDIR/usr/share/licenses/aspell/manual/aspell.html/GNU-Free-Documentation-License.html"

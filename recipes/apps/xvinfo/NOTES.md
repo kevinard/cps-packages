@@ -15,3 +15,8 @@ Configured with `$XORG_CONFIG` from `/etc/profile.d/xorg.sh`, which
 ## Tests
 
 None: the Automake build declares no tests.
+
+## License
+
+`COPYING`: The XFree86 Project's notice, the X11 license with its
+name.

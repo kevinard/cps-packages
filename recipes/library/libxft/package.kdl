@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "library/libxft" publisher="canopa" summary="Xorg libxft library collection member" license="LicenseRef-Xorg-Notices" homepage="https://www.x.org/" {
+package "library/libxft" publisher="canopa" summary="Xorg libxft library collection member" license="HPND-sell-variant" homepage="https://www.x.org/" {
     require "devel/xorgproto"
     collect "usr/**"
 }

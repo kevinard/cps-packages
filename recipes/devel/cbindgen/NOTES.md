@@ -28,3 +28,9 @@ the license files with a plain loop, and the manifest names owners.
   option. `RUSTC_BOOTSTRAP` enables it only for their crates
   (`bitfield`, `expand`, `expand_dep`), and the output is compared with
   upstream's expectations.
+
+## License
+
+MPL-2.0, from `Cargo.toml`. The binary links the vendored crates
+statically; their licenses are neither in the expression nor
+installed.

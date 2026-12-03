@@ -23,3 +23,9 @@ script that existed only in its VM.
 
 `cargo test --release` runs the upstream suite with two threads, and a
 failing test fails the build.
+
+## License
+
+BSD-3-Clause, from `bindgen-cli/Cargo.toml`. The binary links the
+vendored crates statically; their licenses are neither in the
+expression nor installed.

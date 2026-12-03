@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/iceauth" publisher="canopa" summary="ICE authority file utility" license="LicenseRef-iceauth-Notices" homepage="https://gitlab.freedesktop.org/xorg/app/iceauth" {
+package "apps/iceauth" publisher="canopa" summary="ICE authority file utility" license="MIT-open-group" homepage="https://gitlab.freedesktop.org/xorg/app/iceauth" {
     require "system/glibc"
     collect "usr/**"
 }

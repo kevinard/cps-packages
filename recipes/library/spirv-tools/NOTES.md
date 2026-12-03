@@ -28,3 +28,8 @@ it runs, the script checks that CTest declares the full C++ suite
 (`spirv_unit_tests` and the optimizer tests), not only the four smoke
 tests that are always enabled, so a missing test dependency cannot pass
 silently. `ulimit -c 0` stops crashing tests from writing core files.
+
+## License
+
+Apache-2.0. The bundled effcee, RE2, Abseil and GoogleTest sources are
+used only by the test suite.

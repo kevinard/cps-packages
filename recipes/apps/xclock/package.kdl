@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/xclock" publisher="canopa" summary="Analog and digital clock for X" license="LicenseRef-xclock-Notices" homepage="https://gitlab.freedesktop.org/xorg/app/xclock" {
+package "apps/xclock" publisher="canopa" summary="Analog and digital clock for X" license="MIT-open-group AND HPND AND MIT" homepage="https://gitlab.freedesktop.org/xorg/app/xclock" {
     require "system/glibc"
     collect "etc/**"
     collect "usr/**"

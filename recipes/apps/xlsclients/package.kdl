@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/xlsclients" publisher="canopa" summary="List client applications running on an X display" license="LicenseRef-xlsclients-Notices" homepage="https://gitlab.freedesktop.org/xorg/app/xlsclients" {
+package "apps/xlsclients" publisher="canopa" summary="List client applications running on an X display" license="MIT-open-group AND MIT" homepage="https://gitlab.freedesktop.org/xorg/app/xlsclients" {
     require "system/glibc"
     collect "usr/**"
 }

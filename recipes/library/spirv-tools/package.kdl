@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "library/spirv-tools" publisher="canopa" summary="SPIR-V assembler, disassembler, optimizer and validator (library)" license="LicenseRef-spirv-tools-Notices" homepage="https://github.com/KhronosGroup/SPIRV-Tools" {
+package "library/spirv-tools" publisher="canopa" summary="SPIR-V assembler, disassembler, optimizer and validator (library)" license="Apache-2.0" homepage="https://github.com/KhronosGroup/SPIRV-Tools" {
     collect "usr/include/**"
     collect "usr/lib/**"
     collect "usr/share/**"

@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/xauth" publisher="canopa" summary="X authority file utility" license="LicenseRef-xauth-Notices" homepage="https://gitlab.freedesktop.org/xorg/app/xauth" {
+package "apps/xauth" publisher="canopa" summary="X authority file utility" license="MIT-open-group" homepage="https://gitlab.freedesktop.org/xorg/app/xauth" {
     require "system/glibc"
     collect "usr/**"
 }

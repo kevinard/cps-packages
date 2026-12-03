@@ -1,4 +1,4 @@
 schema-version 1 kind="package-manifest"
-package "apps/encodings" publisher="canopa" summary="Font encoding tables for X and libfontenc" license="LicenseRef-encodings-Notices" homepage="https://gitlab.freedesktop.org/xorg/font/encodings" {
+package "apps/encodings" publisher="canopa" summary="Font encoding tables for X and libfontenc" license="LicenseRef-Public-Domain" homepage="https://gitlab.freedesktop.org/xorg/font/encodings" {
     collect "usr/**"
 }

@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/xkill" publisher="canopa" summary="Kill an X client by its window" license="LicenseRef-xkill-Notices" homepage="https://gitlab.freedesktop.org/xorg/app/xkill" {
+package "apps/xkill" publisher="canopa" summary="Kill an X client by its window" license="MIT-open-group" homepage="https://gitlab.freedesktop.org/xorg/app/xkill" {
     require "system/glibc"
     collect "usr/**"
 }

@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "library/libx11" publisher="canopa" summary="Xorg libx11 library collection member" license="LicenseRef-Xorg-Notices" homepage="https://www.x.org/" {
+package "library/libx11" publisher="canopa" summary="Xorg libx11 library collection member" license="MIT AND MIT-open-group AND X11 AND HPND AND HPND-sell-variant AND HPND-doc AND HPND-doc-sell AND TekHVC AND BSD-1-Clause AND ISC" homepage="https://www.x.org/" {
     require "devel/xtrans"
     require "devel/xorgproto"
     collect "usr/**"

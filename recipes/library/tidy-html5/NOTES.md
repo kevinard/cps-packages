@@ -23,5 +23,6 @@ hand; the static `libtidy.a` is removed. Both follow the book.
 
 ## Tests
 
-None: the package has no test suite. canopa-linux checked the installed
-tools by hand; those checks are not part of this recipe.
+None run. The book says there is no test suite, but upstream ships a
+regression suite in `regression_testing/` (Ruby, with the `thor` and
+`tty-editor` gems), which is not run yet.

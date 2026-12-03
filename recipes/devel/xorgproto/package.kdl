@@ -1,4 +1,4 @@
 schema-version 1 kind="package-manifest"
-package "devel/xorgproto" publisher="canopa" summary="X Window System core and extension protocol headers" license="LicenseRef-Xorgproto-Notices" homepage="https://www.x.org/" {
+package "devel/xorgproto" publisher="canopa" summary="X Window System core and extension protocol headers" license="BSD-2-Clause AND HPND AND HPND-sell-variant AND HPND-UC AND HPND-X11 AND ICU AND MIT AND MIT-open-group AND SGI-B-2.0 AND X11 AND X11-no-permit-persons" homepage="https://www.x.org/" {
     collect "usr/**"
 }

@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/xinit 1.4.4-1 (BLFS 13.1-systemd,
-// batch xorg-server-input-session). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch xorg-server-input-session).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/xinit.html#xinit
 build architecture="x86_64" epoch=1741553077 {
     toolchain solver="sat-v2" {
@@ -17,7 +16,7 @@ build architecture="x86_64" epoch=1741553077 {
         package "apps/xterm"
     }
     version "1.4.4-2" upstream-version="1.4.4"
-    manifest "package.kdl" sha256="e3ffc0a15f91dd076829721e6cc4f7d4dd263285289e1d06db30e7b6de3959dd"
+    manifest "package.kdl" sha256="4e6bfffdbc6596b00d388e7c6bbcfbcecae209850defac2b724cd6690be4b7a1"
     source "xinit-1.4.4.tar.xz" size=162496 sha256="40a47c7a164c7f981ce3787b4b37f7e411fb43231dcde543d70094075dacfef9" {
         url "https://xorg.freedesktop.org/archive/individual/app/xinit-1.4.4.tar.xz"
     }
@@ -40,7 +39,6 @@ build architecture="x86_64" epoch=1741553077 {
     cd "$build"
     as_builder ./configure $XORG_CONFIG --with-xinitdir=/etc/X11/app-defaults
     as_builder make
-    # Test note from canopa-linux: This package does not come with a test suite. No executable upstream pass is claimed; native graphical session verification remains mandatory.
     make DESTDIR="$DESTDIR" install
     cd "$build"
     install -Dm644 'COPYING' "$DESTDIR/usr/share/licenses/xinit/COPYING"

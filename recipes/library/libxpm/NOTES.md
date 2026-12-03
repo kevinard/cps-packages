@@ -21,3 +21,9 @@
 ## Tests
 
 `make check` runs upstream's tests.
+
+## License
+
+`COPYING` has the Groupe Bull, Arnaud Le Hors and Lorens Younes
+notices (`X11`) and Oracle's MIT notice. Both packages use the same
+expression.

@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Curated from canopa-linux system/cbindgen 0.29.4-1 (BLFS 13.1-systemd,
-// batch rust-graphics-inputs-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch rust-graphics-inputs-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/cbindgen.html#cbindgen
 build architecture="x86_64" epoch=1781031068 {
     toolchain solver="sat-v2" {
@@ -12,7 +11,7 @@ build architecture="x86_64" epoch=1781031068 {
         package "library/python-cython"
     }
     version "0.29.4-2" upstream-version="0.29.4"
-    manifest "package.kdl" sha256="2be356910fc032e011cab3020889af76421b30b4b696a68fe252e8e91449e774"
+    manifest "package.kdl" sha256="19a8aa02382c79216d4e035174875ea7bef46ea1543ffba0ac36850d74a577e4"
     source "cbindgen-0.29.4.tar.gz" size=252643 sha256="9b5757e915cf8be523d3aca282b9b5651bafa112e14bf1ba488562ba282807d6" {
         url "https://github.com/mozilla/cbindgen/archive/v0.29.4/cbindgen-0.29.4.tar.gz"
     }

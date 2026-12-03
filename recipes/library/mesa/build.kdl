@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Curated from canopa-linux system/mesa 26.1.7-1 (BLFS 13.1-systemd,
-// batch mesa-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch mesa-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/mesa.html#mesa
 build architecture="x86_64" epoch=1794415963 {
     toolchain solver="sat-v2" {
@@ -56,8 +55,8 @@ build architecture="x86_64" epoch=1794415963 {
         package "devel/python"
     }
     version "26.2.7-2" upstream-version="26.2.7"
-    manifest "package.kdl" sha256="40aa39371b7a026f4674470145f54ba2506775a03ee8cd52c4e39a3f118a0347"
-    manifest "apps-mesa.kdl" sha256="f9b9326e6f6077eeae96e80e48e127db9b2860c90229d0162585e84cd0043302"
+    manifest "package.kdl" sha256="406ffaeb139ee11084b3557cfb4344cbc1cee93a05925fdceaf7303319789618"
+    manifest "apps-mesa.kdl" sha256="ec2b8bcaed97c89228d61e234ce56fda89a03ee1f1f807d7c6be87a624754523"
     source "mesa-26.2.7.tar.xz" size=68767300 sha256="04294f75d22e9f61cd1e050206bc48b3d39366e788f1803a3368e3d5a872ce18" {
         url "https://archive.mesa3d.org/mesa-26.2.7.tar.xz"
     }

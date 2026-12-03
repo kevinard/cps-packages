@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/cairo" publisher="canopa" summary="cairo graphics and layout library (tools)" license="LicenseRef-cairo-Notices" homepage="https://www.cairographics.org/" {
+package "apps/cairo" publisher="canopa" summary="cairo graphics and layout library (tools)" license="GPL-3.0-or-later" homepage="https://www.cairographics.org/" {
     require "system/glibc"
     require "library/cairo" version="={version}"
     collect "usr/bin/**"

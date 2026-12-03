@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/whois 5.6.6-1 (BLFS 13.1-systemd,
-// batch system-network-utilities). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch system-network-utilities).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/basicnet/whois.html#whois
 build architecture="x86_64" epoch=1771206419 {
     toolchain solver="sat-v2" {
@@ -14,7 +13,7 @@ build architecture="x86_64" epoch=1771206419 {
         package "apps/libidn2-tools"
         package "library/libxcrypt"
     }
-    version "5.6.6-1" upstream-version="5.6.6"
+    version "5.6.6-2" upstream-version="5.6.6"
     manifest "package.kdl" sha256="d0626835d56c5e7828e2762298286f61d156b6057989cf09993133ceef961a58"
     source "whois-5.6.6.tar.gz" size=110330 sha256="43d3b3cc64c75e8bd10aee6feff3906e9488ed335076d206e70f3b25bf644969" {
         url "https://github.com/rfc1036/whois/archive/v5.6.6/whois-5.6.6.tar.gz"
@@ -28,7 +27,6 @@ build architecture="x86_64" epoch=1771206419 {
     tar -xf /sources/whois-5.6.6.tar.gz -C "$build" --strip-components=1
     cd "$build"
     make
-    # Test note from canopa-linux: The book gives no test command and release has no executable upstream target. Installed SHA512 password hashing, IDN and deterministic loopback WHOIS request/reply acceptance are required.
     make prefix=/usr DESTDIR="$DESTDIR" install-whois
     make prefix=/usr DESTDIR="$DESTDIR" install-mkpasswd
     make prefix=/usr DESTDIR="$DESTDIR" install-pos

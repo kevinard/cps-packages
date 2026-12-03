@@ -9,3 +9,10 @@
 ## Tests
 
 `make check` runs upstream's suite.
+
+## License
+
+`LICENSE`: each file is under either the two-clause BSD license or
+Apache 2.0, so both apply. The bundled thread pool (`threadpool/`,
+used by `src/global-init.cxx`) is under the zlib license
+(`threadpool/COPYING`).

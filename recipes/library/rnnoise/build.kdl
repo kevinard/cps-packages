@@ -1,14 +1,13 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/rnnoise 0.2-1 (BLFS 13.1-systemd,
-// batch core-utilities). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch core-utilities).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/rnnoise.html#rnnoise
 build architecture="x86_64" epoch=1713148778 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/base"
     }
-    version "0.2-1" upstream-version="0.2"
+    version "0.2-2" upstream-version="0.2"
     manifest "package.kdl" sha256="13eadfb3d2ebce18a5b82000ab5edf93df6318e8197283983e96cc30f54bea04"
     source "rnnoise-0.2.tar.gz" size=2294308 sha256="90fce4b00b9ff24c08dbfe31b82ffd43bae383d85c5535676d28b0a2b11c0d37" {
         url "https://github.com/xiph/rnnoise/releases/download/v0.2/rnnoise-0.2.tar.gz"
@@ -28,7 +27,6 @@ build architecture="x86_64" epoch=1713148778 {
     cd "$build"
     ./configure --prefix=/usr --disable-static --docdir=/usr/share/doc/rnnoise-0.2
     make
-    # Test note from canopa-linux: This package does not come with a test suite.
     make DESTDIR="$DESTDIR" install
     for license in LICENSE LICENSE.txt LICENCE COPYING COPYING.txt COPYING.* COPYRIGHT Copyright NOTICE; do
         [[ -f "$license" ]] || continue

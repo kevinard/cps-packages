@@ -15,6 +15,4 @@ The recipe publishes `library/sbc` (libsbc and its headers) and
 
 ## Tests
 
-None run: the book lists no upstream suite. canopa-linux checked the
-installed encoder and decoder by hand; those checks are not part of this
-recipe.
+None: upstream ships no test suite.

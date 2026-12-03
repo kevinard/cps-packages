@@ -14,3 +14,8 @@ The script sources `/etc/profile.d/xorg.sh` from
 ## Tests
 
 `make check` runs, but the release declares no tests.
+
+## License
+
+`COPYING` has Keith Packard's notice (`HPND-sell-variant`) and Oracle's
+MIT notice.

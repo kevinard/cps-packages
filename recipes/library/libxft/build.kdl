@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/libxft 2.3.9-1 (BLFS 13.1-systemd,
-// batch xorg-libraries). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch xorg-libraries).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7lib.html#xorg7-lib
 build architecture="x86_64" epoch=1745161849 {
     toolchain solver="sat-v2" {
@@ -17,7 +16,7 @@ build architecture="x86_64" epoch=1745161849 {
         package "devel/xorgproto"
     }
     version "2.3.9-2" upstream-version="2.3.9"
-    manifest "package.kdl" sha256="00bfda7ca5f8061ff4b1d1da86ba25c01fdcf4a99e357ec1ee6f178ce184dba3"
+    manifest "package.kdl" sha256="ad61b54ab7a46c39926f1d04f27c4518982dd2b3f68a7582341acdb858c56ef2"
     source "libXft-2.3.9.tar.xz" size=313852 sha256="60a25b78945ed6932635b3bb1899a517d31df7456e69867ffba27f89ff3976f5" {
         url "https://xorg.freedesktop.org/archive/individual/lib/libXft-2.3.9.tar.xz"
     }
@@ -37,7 +36,6 @@ build architecture="x86_64" epoch=1745161849 {
     make
     run_test make check
     make DESTDIR="$DESTDIR" install
-    # Test note from canopa-linux: The unchanged configured upstream check target completed; this release declares no executable suite.
     cd "$build"
     for license in LICENSE LICENSE.* LICENSE-* LICENCE LICENCE.* COPYING COPYING.* COPYING-* Copyright COPYRIGHT COPYRIGHT.* NOTICE NOTICE.*;do
      [[ -f "$license" ]] || continue

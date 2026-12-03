@@ -15,3 +15,7 @@ Configured with `$XORG_CONFIG` from `/etc/profile.d/xorg.sh`, which
 ## Tests
 
 None: the Automake build declares no tests.
+
+## License
+
+`COPYING`: MIT-open-group (The Open Group) and MIT (Apple).

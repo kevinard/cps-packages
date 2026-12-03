@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/babl 0.1.128-1 (BLFS 13.1-systemd,
-// batch graphics-build-support). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch graphics-build-support).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/babl.html#babl
 build architecture="x86_64" epoch=1786127299 {
     toolchain solver="sat-v2" {
@@ -12,8 +11,8 @@ build architecture="x86_64" epoch=1786127299 {
         package "library/lcms2"
     }
     version "0.1.128-2" upstream-version="0.1.128"
-    manifest "package.kdl" sha256="d3acc27829bb00cf89060ac52d4a72771881e7b4aac121bfcde73f72d681b658"
-    manifest "apps-babl.kdl" sha256="a6e8e4c45fee72292be97595c79bdcd109e8c0fade23cbfd01a4d2065eb19990"
+    manifest "package.kdl" sha256="ca656918fdb8dedef7a56e1ee080d82b387486bf887a0772511ab7e84770055f"
+    manifest "apps-babl.kdl" sha256="19617d9d6a24ae9f5ef6282530aa91579eb4887daac789cf797b8fec377ca285"
     source "babl-0.1.128.tar.xz" size=332976 sha256="e676507b421d414d49db8627415dc1eadbd787536baa7d6fe94a1f1971cbe73e" {
         url "https://download.gimp.org/pub/babl/0.1/babl-0.1.128.tar.xz"
     }

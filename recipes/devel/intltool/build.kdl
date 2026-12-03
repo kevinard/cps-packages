@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/intltool 0.51.0-1 (BLFS 13.1-systemd,
-// batch glib-consumers). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch glib-consumers).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/intltool.html#intltool
 build architecture="x86_64" epoch=1425865280 {
     toolchain solver="sat-v2" {
@@ -9,8 +8,8 @@ build architecture="x86_64" epoch=1425865280 {
         package "build/base"
         package "library/perl-xml-parser"
     }
-    version "0.51.0-1" upstream-version="0.51.0"
-    manifest "package.kdl" sha256="f023e10c18f4bf0e2efb4332002dceee0acafe9dbd779d3c5ffa22471e322eed"
+    version "0.51.0-2" upstream-version="0.51.0"
+    manifest "package.kdl" sha256="9e00ef5a693fbba6d5a977419e4c1ec250b1440300b8c67284e59b41ab2f51fb"
     source "intltool-0.51.0.tar.gz" size=162286 sha256="67c74d94196b153b774ab9f89b2fa6c6ba79352407037c8c14d5aeb334e959cd" {
         url "https://launchpad.net/intltool/trunk/0.51.0/+download/intltool-0.51.0.tar.gz"
     }

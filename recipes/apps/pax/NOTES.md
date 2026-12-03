@@ -16,3 +16,10 @@ license notices extracted from the source files, as its license text.
 ## Tests
 
 None: the package has no test suite.
+
+## License
+
+From the extracted notices: BSD-3-Clause for the BSD-derived pax code,
+MirOS for mirabilos's files (`Build.sh`, `ar.c`, `compat.*`,
+`strlfun.inc`), and ISC for `reallocarray.c`, `strtonum.c` and the
+strlcpy part of `strlfun.inc`.

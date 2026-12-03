@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/pango 1.58.2-1 (BLFS 13.1-systemd,
-// batch graphics-library-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch graphics-library-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/pango.html#pango
 build architecture="x86_64" epoch=1785953077 {
     toolchain solver="sat-v2" {
@@ -28,8 +27,8 @@ build architecture="x86_64" epoch=1785953077 {
         package "devel/python"
     }
     version "1.58.2-2" upstream-version="1.58.2"
-    manifest "package.kdl" sha256="3caca28e13fa2a7cf5b8284c5f6e1a740361f3d830ad375c917347ab5ffdf660"
-    manifest "apps-pango.kdl" sha256="c674ade368faf300851982f3419b1c7cfbab3c6bd8732b62fa5fdf7b671fbd71"
+    manifest "package.kdl" sha256="cf75907c9f430fca2d49226cb702c322d1fc057dc6e44224e659f6e36eec2df3"
+    manifest "apps-pango.kdl" sha256="412e39caaffad30f95da2ccb491b487f6804db0eeb921145ee9adc923cf40e45"
     source "pango-1.58.2.tar.xz" size=1918112 sha256="342385b6ca3b7c73455d7c80a13b7dbe4489e00bc3bd4c5bd6ed4dce421e374a" {
         url "https://download.gnome.org/sources/pango/1.58/pango-1.58.2.tar.xz"
     }

@@ -25,3 +25,12 @@ The recipe publishes `library/icu` (the libraries, headers and data) and
 ## Tests
 
 `make check` runs the upstream suite.
+
+## License
+
+`LICENSE`: Unicode-3.0 for ICU, the old ICU license for code from ICU
+57.1 and earlier, the BSD-3-Clause and NAIST-2003 dictionary data, the
+MIT nlohmann/json code in `libicutu`, and the HPND-sell-variant notice
+of the installed `install-sh`. The Time Zone Database data is public
+domain and is not named. `devel/icu`'s tools are Unicode-3.0.
+The full `LICENSE` ships as `usr/share/icu/79.1/LICENSE`.

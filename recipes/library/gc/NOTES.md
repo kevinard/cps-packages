@@ -13,3 +13,8 @@ and `doc/gc.man` is installed as `gc_malloc.3`.
 ## Tests
 
 `make check` runs the upstream suite.
+
+## License
+
+The collector's notice in `README.md` is Boehm-GC. The installed
+`gc_allocator.h` carries SGI's and HP's HPND-sell-variant notices.

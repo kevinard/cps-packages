@@ -39,3 +39,10 @@ section 7 man page) and `system/gpm` (the daemon, tools, units and
 ## Tests
 
 None: the package has no test suite.
+
+## License
+
+The code is GPL-2.0-or-later. The manual (`gpm.info` and the man
+pages built from it) carries the old FSF documentation notice, which is
+SPDX's Latex2e-translated-notice except that it names "the Free
+Software Foundation" where SPDX's text says "the Foundation".

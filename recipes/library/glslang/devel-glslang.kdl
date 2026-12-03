@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "devel/glslang" publisher="canopa" summary="GLSL and HLSL frontend and SPIR-V shader generation (tools)" license="LicenseRef-glslang-Notices" homepage="https://github.com/KhronosGroup/glslang" {
+package "devel/glslang" publisher="canopa" summary="GLSL and HLSL frontend and SPIR-V shader generation (tools)" license="BSD-3-Clause" homepage="https://github.com/KhronosGroup/glslang" {
     require "system/glibc"
     require "library/glslang" version="={version}"
     collect "usr/bin/**"

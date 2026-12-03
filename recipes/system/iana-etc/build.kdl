@@ -7,7 +7,7 @@ build architecture="x86_64" epoch=1794130434 {
         package "build/minimal"
     }
     version "20261106-3" upstream-version="20261106"
-    manifest "package.kdl" sha256="849897447ee1e10721f884ba3282eb5e78d76f4842fe35f6ba96306b48ffe053"
+    manifest "package.kdl" sha256="2562475fda218f61ff24e615158fc0cb37275fdca7ce68fc9b7fd6348ed65f3c"
     source "iana-etc-20261106.tar.gz" size=611506 sha256="933a46404c521996e94d2374af5d9dfface321c522b6ee710f180326d45a60df" {
         url "https://github.com/Mic92/iana-etc/releases/download/20261106/iana-etc-20261106.tar.gz"
     }

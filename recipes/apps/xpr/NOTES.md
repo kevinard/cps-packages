@@ -15,3 +15,8 @@ Configured with `$XORG_CONFIG` from `/etc/profile.d/xorg.sh`, which
 ## Tests
 
 None: the Automake build declares no tests.
+
+## License
+
+`COPYING`: Oracle's MIT notice, the X Consortium's (X11), and the
+University of Wisconsin and Hewlett-Packard notices (HPND).

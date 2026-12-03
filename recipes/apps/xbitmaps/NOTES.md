@@ -10,3 +10,8 @@
 ## Tests
 
 `make check` runs, but the Automake build declares no tests.
+
+## License
+
+`COPYING`: ICU (The Open Group's "copyright notice(s)" grant) and HPND
+(Evans & Sutherland).

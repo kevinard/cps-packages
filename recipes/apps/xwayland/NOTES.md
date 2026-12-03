@@ -21,3 +21,10 @@ its only user, is off. `Xwayland.1` stays in the package.
 `ninja test` runs the upstream Meson tests. The X protocol suites need
 the xts and piglit frameworks, which existed only in canopa-linux's VM
 and are not in the tree, so they skip.
+
+## License
+
+`COPYING` is the X server's, identical to `apps/xorg-server`'s, and the
+expression is the same: each notice was matched against the SPDX
+templates. Xwayland builds a subset of that tree, so some notices may
+cover code it does not ship.

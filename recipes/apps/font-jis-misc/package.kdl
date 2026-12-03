@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/font-jis-misc" publisher="canopa" summary="JIS Japanese bitmap fonts for X" license="LicenseRef-font-jis-misc-Notices" homepage="https://gitlab.freedesktop.org/xorg/font/jis-misc" {
+package "apps/font-jis-misc" publisher="canopa" summary="JIS Japanese bitmap fonts for X" license="LicenseRef-JIS-Permission" homepage="https://gitlab.freedesktop.org/xorg/font/jis-misc" {
     require "apps/mkfontscale"
     require "system/font-cache-config"
     collect "usr/**"

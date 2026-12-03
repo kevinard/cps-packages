@@ -14,5 +14,10 @@ Two packages: `library/libxcvt` (library, headers, `.pc` file) and
 
 ## Tests
 
-`ninja test` runs, but this release has no test programs, as
-canopa-linux recorded.
+`ninja test` runs, but this release has no test programs.
+
+## License
+
+`COPYING` has Luc Verhaegen's and Red Hat's MIT notices and the
+Compaq/HP/Intel/Red Hat notice (`HPND-sell-variant`). `cvt.c` is MIT
+only, so `apps/libxcvt-tools` is `MIT`.

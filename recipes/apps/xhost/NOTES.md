@@ -18,3 +18,8 @@ template with `xgettext`.
 ## Tests
 
 None: the Automake build declares no tests.
+
+## License
+
+`COPYING`: MIT (Oracle) and ICU (The Open Group's "copyright
+notice(s)" grant).

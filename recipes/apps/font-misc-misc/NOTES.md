@@ -22,3 +22,8 @@ sources to PCF.
 ## Tests
 
 None: the Automake build declares no tests.
+
+## License
+
+The BDF files are marked "Public domain font. Share and enjoy.";
+`LicenseRef-Public-Domain` as elsewhere in the tree.

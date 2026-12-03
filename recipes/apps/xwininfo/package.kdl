@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/xwininfo" publisher="canopa" summary="Display information about X windows" license="LicenseRef-xwininfo-Notices" homepage="https://gitlab.freedesktop.org/xorg/app/xwininfo" {
+package "apps/xwininfo" publisher="canopa" summary="Display information about X windows" license="MIT AND MIT-open-group AND HPND-sell-variant" homepage="https://gitlab.freedesktop.org/xorg/app/xwininfo" {
     require "system/glibc"
     collect "usr/**"
 }

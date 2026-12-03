@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/xrandr 1.5.4-1 (BLFS 13.1-systemd,
-// batch xorg-app-font-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch xorg-app-font-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7app.html#xorg7-app
 build architecture="x86_64" epoch=1777145469 {
     toolchain solver="sat-v2" {
@@ -16,7 +15,7 @@ build architecture="x86_64" epoch=1777145469 {
         package "devel/xorgproto"
     }
     version "1.5.4-2" upstream-version="1.5.4"
-    manifest "package.kdl" sha256="790d3563519cf26e829a3d5eb7086a45d492bcc27b9558fb79af392ce43d7458"
+    manifest "package.kdl" sha256="7ec44b1c9eb3ba2bc3488347693b9a748d7fecd8e89a7be8cf1dfe7b0f44738a"
     source "xrandr-1.5.4.tar.xz" size=182784 sha256="2cafccb2aaf2491a4068676117a0d4f90ab307724b96fffc54cd1da953779400" {
         url "https://xorg.freedesktop.org/archive/individual/app/xrandr-1.5.4.tar.xz"
     }
@@ -34,7 +33,6 @@ build architecture="x86_64" epoch=1777145469 {
     tar -xf /sources/xrandr-1.5.4.tar.xz -C "$build" --strip-components=1
     cd "$build"
     bash -c "cd '$build' && ./configure $XORG_CONFIG && make"
-    # Test note from canopa-linux: No executable test declaration in original Automake build definitions. Empty make check targets are not executed or counted as passed suites.
     make DESTDIR="$DESTDIR" install
     rm -f "$DESTDIR/usr/bin/xkeystone"
     # Keep package-generated indexes outside static payload ownership for the CPS aggregate trigger.

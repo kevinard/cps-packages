@@ -16,3 +16,8 @@ source code that X libraries compile in, so the package has no binaries.
 
 `make check` runs, but this release declares no tests, so it only checks
 that the target completes.
+
+## License
+
+`COPYING`: HPND, HPND-sell-variant, MIT, MIT-open-group and X11
+notices.

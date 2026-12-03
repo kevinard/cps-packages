@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/icon-naming-utils 0.8.90-1 (BLFS 13.1-systemd,
-// batch content-tools-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch content-tools-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/icon-naming-utils.html#icon-naming-utils
 build architecture="x86_64" epoch=1235187617 {
     toolchain solver="sat-v2" {
@@ -9,7 +8,7 @@ build architecture="x86_64" epoch=1235187617 {
         package "build/base"
         package "library/perl-xml-simple"
     }
-    version "0.8.90-1" upstream-version="0.8.90"
+    version "0.8.90-2" upstream-version="0.8.90"
     manifest "package.kdl" sha256="ff69247d361915d6b2b660e3be47386b3b139018932d485c5d1464637195c384"
     source "icon-naming-utils-0.8.90.tar.bz2" size=58836 sha256="b1378679df4485b4459f609a3304238b3e92d91e43744c47b70abbe690d883d5" {
         url "https://tango.freedesktop.org/releases/icon-naming-utils-0.8.90.tar.bz2"
@@ -27,7 +26,6 @@ build architecture="x86_64" epoch=1235187617 {
     cd "$build"
     ./configure --prefix=/usr
     make
-    # Test note from canopa-linux: The book supplies no test suite command, and the release contains no executable upstream suite. No upstream passes claimed; installed acceptance required.
     make DESTDIR="$DESTDIR" install
     install -Dm644 COPYING "$DESTDIR/usr/share/licenses/icon-naming-utils/COPYING"
     find "$DESTDIR" -name '*.la' -delete

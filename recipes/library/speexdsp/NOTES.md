@@ -9,6 +9,5 @@
 
 ## Tests
 
-None run: the book lists no upstream suite. canopa-linux checked the
-installed resampler, preprocessor and echo canceller APIs by hand; those
-checks are not part of this recipe.
+None: the book lists no upstream suite. The `test*` programs in
+`libspeexdsp/` are demos that read raw audio, not tests.

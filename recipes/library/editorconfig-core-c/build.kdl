@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/editorconfig-core-c 0.12.11-1 (BLFS 13.1-systemd,
-// batch core-utilities). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch core-utilities).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/editorconfig-core-c.html#editorconfig-core-c
 build architecture="x86_64" epoch=1776233834 {
     toolchain solver="sat-v2" {
@@ -10,7 +9,7 @@ build architecture="x86_64" epoch=1776233834 {
         package "library/pcre2"
         package "devel/pcre2-tools"
     }
-    version "0.12.11-1" upstream-version="0.12.11"
+    version "0.12.11-2" upstream-version="0.12.11"
     manifest "package.kdl" sha256="303e6c3bd422ddabd23b71ae2d3eb5ef5e568aaf1d3db1e154ee6d871c23f5d9"
     manifest "apps-editorconfig-core-c.kdl" sha256="e74226134ce43b9b6ff7755591ae9a2e4693ee8918792f9347e87ab8d6958b08"
     source "editorconfig-core-c-0.12.11.tar.gz" size=77800 sha256="9d8b420b56a969ea3cf784861c72d26fa0e158fa1494d732df2c8a1480d36a5c" {
@@ -33,7 +32,6 @@ build architecture="x86_64" epoch=1776233834 {
     cd build
     cmake -D CMAKE_INSTALL_PREFIX=/usr -D CMAKE_BUILD_TYPE=Release -D BUILD_DOCUMENTATION=OFF ..
     make
-    # Test note from canopa-linux: This package does not come with a test suite.
     make DESTDIR="$DESTDIR" install
     rm -f "$DESTDIR/usr/lib/libeditorconfig_static.a"
     cd ..

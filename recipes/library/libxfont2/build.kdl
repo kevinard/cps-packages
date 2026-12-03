@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/libxfont2 2.0.9-1 (BLFS 13.1-systemd,
-// batch xorg-libraries). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch xorg-libraries).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7lib.html#xorg7-lib
 build architecture="x86_64" epoch=1794963448 {
     toolchain solver="sat-v2" {
@@ -17,7 +16,7 @@ build architecture="x86_64" epoch=1794963448 {
         package "library/zlib"
     }
     version "2.0.10-2" upstream-version="2.0.10"
-    manifest "package.kdl" sha256="30e1e82b710d9401489fe8c8e6cf707c4ea55f410f078bfb4eacc37452b8a09d"
+    manifest "package.kdl" sha256="9ea7fe4bbff7f445bc227ed237e53bf2806bd530382e3b50893c0f0b8b4e2efb"
     source "libXfont2-2.0.10.tar.xz" size=479120 sha256="cef1f4ad9cd69f439bb1ac484bdc8f9d7f8e70215b92d8ca86b96e31513e5f9c" {
         url "https://xorg.freedesktop.org/archive/individual/lib/libXfont2-2.0.10.tar.xz"
     }

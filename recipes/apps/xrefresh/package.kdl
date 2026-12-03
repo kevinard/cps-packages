@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/xrefresh" publisher="canopa" summary="Repaint all or part of an X screen" license="LicenseRef-xrefresh-Notices" homepage="https://gitlab.freedesktop.org/xorg/app/xrefresh" {
+package "apps/xrefresh" publisher="canopa" summary="Repaint all or part of an X screen" license="MIT-open-group AND HPND" homepage="https://gitlab.freedesktop.org/xorg/app/xrefresh" {
     require "system/glibc"
     collect "usr/**"
 }

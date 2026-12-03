@@ -12,4 +12,6 @@ as the book does.
 
 ## Tests
 
-None: the book does not enable the upstream suite.
+Not run yet. Upstream has a suite (`ABSL_BUILD_TESTING=ON`), which
+needs GoogleTest; this tree does not package it, and the book does not
+enable it either.

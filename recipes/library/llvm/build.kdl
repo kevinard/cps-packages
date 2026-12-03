@@ -1,6 +1,6 @@
 schema-version 1 kind="build-recipe"
 // LLVM 23 with Clang and compiler-rt, as shared libraries, after BLFS.
-// Curated from canopa-linux system/llvm 22.1.8-1. Not built in this tree yet.
+// Curated from canopa-linux system/llvm 22.1.8-1.
 // Book: https://www.linuxfromscratch.org/blfs/view/svn/general/llvm.html
 //
 // FULL_TESTS=1 runs the check-all target, which takes hours.
@@ -17,8 +17,8 @@ build architecture="x86_64" epoch=1787685321 {
     }
     option FULL_TESTS "0"
     version "23.1.0-4" upstream-version="23.1.0"
-    manifest "package.kdl" sha256="09a62a0b7e0d3d12e9227d48adcdb6f06e959ae850a773f25922c448d56df83b"
-    manifest "devel-llvm.kdl" sha256="f81179816ae14f4e2dedc6b94a36d6ccd14aad21185c76fadad966065c6f87a8"
+    manifest "package.kdl" sha256="f69e56b77eb4ec883a8de61851b8ac179dc8e8893c1b9bce9ff256cfb2041be0"
+    manifest "devel-llvm.kdl" sha256="bd05872d028fbc3cec7908c4f67be557ba3fc59744e847f36b1c5dc8a458050f"
     source "llvm-project-23.1.0.src.tar.xz" size=179140728 sha256="ab1f0e3ec52448c33e8782eaf0422504b87c7b016b22514653ee0d8fcee479ff" {
         url "https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.0/llvm-project-23.1.0.src.tar.xz"
     }

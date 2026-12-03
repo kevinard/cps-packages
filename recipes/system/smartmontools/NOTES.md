@@ -15,4 +15,6 @@ with `gpg`.
 
 ## Tests
 
-None; the package has no test suite.
+None run. The book says there is no test suite, but upstream's
+`make check` checks the drive database syntax with the built
+`smartctl`; it is not run yet.

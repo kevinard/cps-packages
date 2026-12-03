@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/setxkbmap" publisher="canopa" summary="Set the X keyboard layout" license="LicenseRef-setxkbmap-Notices" homepage="https://gitlab.freedesktop.org/xorg/app/setxkbmap" {
+package "apps/setxkbmap" publisher="canopa" summary="Set the X keyboard layout" license="HPND" homepage="https://gitlab.freedesktop.org/xorg/app/setxkbmap" {
     require "system/glibc"
     collect "usr/**"
 }

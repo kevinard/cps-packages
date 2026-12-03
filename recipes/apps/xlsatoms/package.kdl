@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/xlsatoms" publisher="canopa" summary="List the interned atoms of an X server" license="LicenseRef-xlsatoms-Notices" homepage="https://gitlab.freedesktop.org/xorg/app/xlsatoms" {
+package "apps/xlsatoms" publisher="canopa" summary="List the interned atoms of an X server" license="MIT-open-group" homepage="https://gitlab.freedesktop.org/xorg/app/xlsatoms" {
     require "system/glibc"
     collect "usr/**"
 }

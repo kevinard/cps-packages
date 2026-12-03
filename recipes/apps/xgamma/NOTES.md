@@ -15,3 +15,7 @@ Configured with `$XORG_CONFIG` from `/etc/profile.d/xorg.sh`, which
 ## Tests
 
 None: the Automake build declares no tests.
+
+## License
+
+`COPYING`: X11 (The XFree86 Project) and HPND-sell-variant (Red Hat).

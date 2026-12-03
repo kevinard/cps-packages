@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "library/libxkbfile" publisher="canopa" summary="Xorg libxkbfile library collection member" license="LicenseRef-Xorg-Notices" homepage="https://www.x.org/" {
+package "library/libxkbfile" publisher="canopa" summary="Xorg libxkbfile library collection member" license="HPND AND MIT-open-group" homepage="https://www.x.org/" {
     require "devel/xorgproto"
     collect "usr/**"
 }

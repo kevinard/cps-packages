@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/unixodbc 2.3.14-1 (BLFS 13.1-systemd,
-// batch graphics-runtime). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch graphics-runtime).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/unixodbc.html#unixodbc
 build architecture="x86_64" epoch=1759822538 {
     toolchain solver="sat-v2" {
@@ -9,7 +8,7 @@ build architecture="x86_64" epoch=1759822538 {
         package "build/autotools"
         package "library/readline"
     }
-    version "2.3.14-1" upstream-version="2.3.14"
+    version "2.3.14-2" upstream-version="2.3.14"
     manifest "package.kdl" sha256="704f6e3955467ab1236336b6f45e62aba947ab270360bc9b7da18b31c13f4dcb"
     manifest "apps-unixodbc.kdl" sha256="1824ff1fb56cc4c8d6500ccab7f8ccdcad5dcd9f3dddd80c47c21cd52cb6484e"
     source "unixODBC-2.3.14.tar.gz" size=855689 sha256="3bd23171aca274820ef5cb4961b191adf2cf98509bea4d1b1b0a8630359ee2fb" {
@@ -31,7 +30,6 @@ build architecture="x86_64" epoch=1759822538 {
     autoreconf -fiv
     ./configure --prefix=/usr --sysconfdir=/etc/unixODBC
     make
-    # Test note from canopa-linux: The BLFS book states that unixODBC has no test suite. Installed ODBC environment/connection handle and driver-manager diagnostics acceptance is required.
     make DESTDIR="$DESTDIR" install
     find doc -name 'Makefile*' -delete
     chmod 644 doc/{lst,ProgrammerManual/Tutorial}/*

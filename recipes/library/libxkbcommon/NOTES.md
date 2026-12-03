@@ -40,3 +40,13 @@
   libxml2, so a `sed` on `meson.build` makes meson treat it as absent.
   Nothing else in the library uses ICU, and the rest of the keysym test
   still runs.
+
+## License
+
+From `LICENSE` and the files' SPDX tags, the library is MIT, with
+`MIT-open-group`, `HPND`, `HPND-sell-variant` and `ISC`
+(`src/utils-checked-arithmetic.h`) files. `LICENSE` calls one Digital
+notice `LicenseRef-digital-equipment-corporation`; its text matches
+SPDX's `HPND` template. The `X11`, GPL and other notices cover test
+files only, which are not installed. Some tools compile the library
+sources, so both packages use the same expression.

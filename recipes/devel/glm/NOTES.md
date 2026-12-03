@@ -13,4 +13,5 @@ runs.
 
 ## Tests
 
-None: the book installs the headers without running a test.
+Not run yet. Upstream has a CMake suite in `test/`, built with
+`GLM_BUILD_TESTS=ON`; the book installs the headers without it.

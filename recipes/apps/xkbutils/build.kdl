@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/xkbutils 1.0.7-1 (BLFS 13.1-systemd,
-// batch xorg-app-font-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch xorg-app-font-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7app.html#xorg7-app
 build architecture="x86_64" epoch=1783461239 {
     toolchain solver="sat-v2" {
@@ -16,7 +15,7 @@ build architecture="x86_64" epoch=1783461239 {
         package "devel/xorgproto"
     }
     version "1.0.7-2" upstream-version="1.0.7"
-    manifest "package.kdl" sha256="c8561d0d9603b8658f9cb80f85f0fef398e496812913adf906b9b613ccae45c1"
+    manifest "package.kdl" sha256="e304c6b6269f8a5c88b6a77f40dc5aebfcb6997911996b799d222c8c00648829"
     source "xkbutils-1.0.7.tar.xz" size=137116 sha256="5f37be0ee31ada114415780c562638a1b4f03b385e56449927bf0d5665787a26" {
         url "https://xorg.freedesktop.org/archive/individual/app/xkbutils-1.0.7.tar.xz"
     }
@@ -34,7 +33,6 @@ build architecture="x86_64" epoch=1783461239 {
     tar -xf /sources/xkbutils-1.0.7.tar.xz -C "$build" --strip-components=1
     cd "$build"
     bash -c "cd '$build' && ./configure $XORG_CONFIG && make"
-    # Test note from canopa-linux: No executable test declaration in original Automake build definitions. Empty make check targets are not executed or counted as passed suites.
     make DESTDIR="$DESTDIR" install
     # Keep package-generated indexes outside static payload ownership for the CPS aggregate trigger.
     # The xorg-font-indexes trigger of apps/mkfontscale generates the font

@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "library/libxvmc" publisher="canopa" summary="Xorg libxvmc library collection member" license="LicenseRef-Xorg-Notices" homepage="https://www.x.org/" {
+package "library/libxvmc" publisher="canopa" summary="Xorg libxvmc library collection member" license="MIT" homepage="https://www.x.org/" {
     require "devel/xorgproto"
     collect "usr/**"
 }

@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/xorgproto 2025.1-1 (BLFS 13.1-systemd,
-// batch xorg-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch xorg-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/xorgproto.html#xorgproto
 build architecture="x86_64" epoch=1791049937 {
     toolchain solver="sat-v2" {
@@ -11,7 +10,7 @@ build architecture="x86_64" epoch=1791049937 {
         package "devel/xorg-build-config"
     }
     version "2026.1-2" upstream-version="2026.1"
-    manifest "package.kdl" sha256="c44ee79c9dc7516ca371ff860fa10784eb6ab57d18a69140a6be1b7bbe2e11e6"
+    manifest "package.kdl" sha256="3d5e478a32e53cc8e3a87b6966fb596a01ae4e740b9b76a4b1cd365347b18225"
     source "xorgproto-2026.1.tar.xz" size=771720 sha256="f9bfe4a9ed8c8ab9d2a3b0d49797f046052dadd06b7a8b45dbffaffb137e8290" {
         url "https://xorg.freedesktop.org/archive/individual/proto/xorgproto-2026.1.tar.xz"
     }

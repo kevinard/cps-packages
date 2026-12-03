@@ -1,14 +1,13 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/net-tools 2.10-1 (BLFS 13.1-systemd,
-// batch system-network-utilities). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch system-network-utilities).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/basicnet/net-tools.html#net-tools
 build architecture="x86_64" epoch=1609975361 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/base"
     }
-    version "2.10-1" upstream-version="2.10"
+    version "2.10-2" upstream-version="2.10"
     manifest "package.kdl" sha256="7d055c92085378a4322314b4b9b518c703ea1dc06300cdd462e31492d11ed98f"
     source "net-tools-2.10.tar.xz" size=229616 sha256="b262435a5241e89bfa51c3cabd5133753952f7a7b7b93f32e08cb9d96f580d69" {
         url "https://downloads.sourceforge.net/project/net-tools/net-tools-2.10.tar.xz"
@@ -32,7 +31,6 @@ build architecture="x86_64" epoch=1609975361 {
     rm -r install/usr/share/man/man1
     rm install/usr/share/man/man8/ifconfig.8
     unset BINDIR SBINDIR
-    # Test note from canopa-linux: The book states no upstream test suite. Exact book removal of commands already owned by Inetutils/IProute2 avoids conflicting owners. Installed socket, routing and interface read-only observations are required.
     cp -a install/* "$DESTDIR/"
     install -Dm644 COPYING "$DESTDIR/usr/share/licenses/net-tools/COPYING"
     find "$DESTDIR" -name '*.la' -delete

@@ -22,3 +22,11 @@ MD5. The tree has no ffmpeg for this, so a short Python program computes
 the same 16-bit downmix, `(left + right + 1) >> 1`, and writes the WAV
 file; the upstream MD5 check still applies (commit 7746b38).
 canopa-linux used a downmix it had generated itself.
+
+## License
+
+`NOTICE` is SPDX's FDK-AAC. The xHE-AAC encoder library carries its
+own Fraunhofer license (`xhe-aac/NOTICE`), which has no SPDX identifier,
+so it stays `LicenseRef-FDK-xHE-AAC`; the script installs it. The
+example programs in `apps/fdk-aac` are Apache-2.0, and `library/fdk-aac`
+ships `aac-enc.c` as their license notice.

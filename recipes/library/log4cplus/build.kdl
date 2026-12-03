@@ -1,15 +1,14 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/log4cplus 2.2.0.1-1 (BLFS 13.1-systemd,
-// batch extended-libraries). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch extended-libraries).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/log4cplus.html#log4cplus
 build architecture="x86_64" epoch=1791311817 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/base"
     }
-    version "2.2.1-1" upstream-version="2.2.1"
-    manifest "package.kdl" sha256="355a31f183aa74ecc42a0573e3832ecae002d5b4eab8ff4aa34d99ccacf4a0e6"
+    version "2.2.1-2" upstream-version="2.2.1"
+    manifest "package.kdl" sha256="8a924097fd6e0509e490081b0eaf7c48d1338c2e80627bb023ebc1df4ad71cf5"
     source "log4cplus-2.2.1.tar.xz" size=1003100 sha256="4b2801aedcdb32476a6f139a93ca01c9dac5158682516ca5a02df68c600292c6" {
         url "https://github.com/log4cplus/log4cplus/releases/download/REL_2_2_1/log4cplus-2.2.1.tar.xz"
     }

@@ -19,6 +19,5 @@ activation.
 
 ## Tests
 
-None run: the book says the suite does not work, and it needs root to
-build and assemble arrays. canopa-linux tested disposable arrays by
-hand; that check is not part of this recipe.
+None run: the book says the suite does not work, and upstream's `test`
+script needs root to create and assemble arrays.

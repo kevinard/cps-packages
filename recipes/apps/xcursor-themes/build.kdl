@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/xcursor-themes 1.0.7-1 (BLFS 13.1-systemd,
-// batch xorg-app-font-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch xorg-app-font-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/xcursor-themes.html#xcursor-themes
 build architecture="x86_64" epoch=1677171484 {
     toolchain solver="sat-v2" {
@@ -15,7 +14,7 @@ build architecture="x86_64" epoch=1677171484 {
         package "devel/xorgproto"
     }
     version "1.0.7-2" upstream-version="1.0.7"
-    manifest "package.kdl" sha256="92138f52a24c0434b1c759a711a9c7ebfdbbe5d9bb967915f821245356c8b6cb"
+    manifest "package.kdl" sha256="ac27f5ff005e8558edb78935aab4b7cdc73766e50735faa2e61bad7cd110be42"
     source "xcursor-themes-1.0.7.tar.xz" size=1490616 sha256="95bae8f48823d894a05bf42dfbf453674ab7dbdeb11e2bc079e8525ad47378c8" {
         url "https://xorg.freedesktop.org/archive/individual/data/xcursor-themes-1.0.7.tar.xz"
     }
@@ -33,7 +32,6 @@ build architecture="x86_64" epoch=1677171484 {
     tar -xf /sources/xcursor-themes-1.0.7.tar.xz -C "$build" --strip-components=1
     cd "$build"
     bash -c "cd '$build' && ./configure --prefix=/usr && make"
-    # Test note from canopa-linux: No executable test declaration in original Automake build definitions. Empty make check targets are not executed or counted as passed suites.
     make DESTDIR="$DESTDIR" install
     # Keep package-generated indexes outside static payload ownership for the CPS aggregate trigger.
     # The xorg-font-indexes trigger of apps/mkfontscale generates the font

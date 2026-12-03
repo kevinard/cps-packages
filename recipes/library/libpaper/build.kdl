@@ -1,14 +1,13 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/libpaper 2.2.8-1 (BLFS 13.1-systemd,
-// batch extended-libraries). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch extended-libraries).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libpaper.html#libpaper
 build architecture="x86_64" epoch=1788713209 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/base"
     }
-    version "2.3.0-1" upstream-version="2.3.0"
+    version "2.3.0-2" upstream-version="2.3.0"
     manifest "package.kdl" sha256="636e6491c392e520820abf436d003ffb4b0968c4a5d9c693f5c88cd1308aca17"
     manifest "apps-libpaper-tools.kdl" sha256="f34ca30c3a08767d2a1da6279bdf8ac804c638f4c0cf28151aab41007eed849d"
     source "libpaper-2.3.0.tar.gz" size=1340238 sha256="882b1c7636052fc9a318caa20292b35616b588824b70e7053018262b29b1409a" {
@@ -28,7 +27,6 @@ build architecture="x86_64" epoch=1788713209 {
     cd "$build"
     ./configure --prefix=/usr --sysconfdir=/etc --disable-static --docdir=/usr/share/doc/libpaper-2.3.0
     make
-    # Test note from canopa-linux: BLFS documents that the suite does not work with the standard installation location. Installed paper selection is checked by the acceptance probe.
     make DESTDIR="$DESTDIR" install
     install -dm755 "$DESTDIR/etc/profile.d"
     printf '%s\\n' 'PAPERSIZE=a4' > "$DESTDIR/etc/profile.d/libpaper.sh"

@@ -1,14 +1,13 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/efivar 39-1 (BLFS 13.1-systemd,
-// batch security-tools). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch security-tools).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/efivar.html#efivar
 build architecture="x86_64" epoch=1706731726 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/base"
     }
-    version "39-1" upstream-version="39"
+    version "39-2" upstream-version="39"
     manifest "package.kdl" sha256="97e4b00af0c3058208bdd2738631b15d4ba03703466d130e0ab9a7697150f2f2"
     manifest "system-efivar.kdl" sha256="6178f077c94185f37b235e75993c04e66b2ee31af0f683e062be649eb27b2cb4"
     source "efivar-39.tar.gz" size=463349 sha256="c9edd15f2eeeea63232f3e669a48e992c7be9aff57ee22672ac31f5eca1609a6" {
@@ -33,7 +32,6 @@ build architecture="x86_64" epoch=1706731726 {
     install -Dm644 docs/efivar.1 "$DESTDIR/usr/share/man/man1/efivar.1"
     install -dm755 "$DESTDIR/usr/share/man/man3"
     install -m644 docs/*.3 "$DESTDIR/usr/share/man/man3/"
-    # Test note from canopa-linux: BLFS13.1 explicitly warns that this suite mutates firmware and can make systems unusable. It is not run. Installed acceptance exercises the read-only CLI and library API without firmware writes.
     for license in LICENSE LICENSE.* LICENCE COPYING COPYING.* Copyright COPYRIGHT; do
      [[ -f "$license" ]] || continue
      install -Dm644 "$license" "$DESTDIR/usr/share/licenses/efivar/${license##*/}"

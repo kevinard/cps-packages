@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "library/spirv-llvm-translator" publisher="canopa" summary="Matching LLVM23 bitcode and SPIR-V translation library and tool (library)" license="LicenseRef-spirv-llvm-translator-Notices" homepage="https://github.com/KhronosGroup/SPIRV-LLVM-Translator" {
+package "library/spirv-llvm-translator" publisher="canopa" summary="Matching LLVM23 bitcode and SPIR-V translation library and tool (library)" license="NCSA AND Apache-2.0 AND Apache-2.0 WITH LLVM-exception" homepage="https://github.com/KhronosGroup/SPIRV-LLVM-Translator" {
     require "library/spirv-tools"
     require "library/libxml2"
     collect "usr/include/**"

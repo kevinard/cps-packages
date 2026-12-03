@@ -33,10 +33,18 @@ installed system.
 
 ## Tests
 
-None: the book says the suite gives no meaningful results.
+Not run yet. Upstream has a pytest suite in `tests/`; the book says it
+gives no meaningful results.
 
 ## Workarounds
 
 Build toolchains do not run the plugin trigger, so recipes that render
 with `dot` at build time (`devel/gi-docgen`, `library/librsvg`) register
 the plugins in a private `GVBINDIR` with `dot -c`.
+
+## License
+
+Graphviz is EPL-2.0, and its generated Bison parsers carry
+GPL-3.0-or-later with the Bison exception. The VPSC solver and parts of
+`neatogen` are CPL-1.0 and `randomkit.h` is MIT; they link only into
+the neato layout plugin and tools in `apps/graphviz`.

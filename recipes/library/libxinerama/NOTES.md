@@ -9,5 +9,9 @@
 
 ## Tests
 
-`make check` runs, but this release has no test programs, as
-canopa-linux recorded.
+`make check` runs, but this release has no test programs.
+
+## License
+
+`COPYING` has Oracle's MIT notice, The Open Group's
+(`MIT-open-group`) and Digital's (`X11`).

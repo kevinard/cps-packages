@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/xsetroot 1.1.4-1 (BLFS 13.1-systemd,
-// batch xorg-app-font-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch xorg-app-font-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7app.html#xorg7-app
 build architecture="x86_64" epoch=1783704593 {
     toolchain solver="sat-v2" {
@@ -17,7 +16,7 @@ build architecture="x86_64" epoch=1783704593 {
         package "devel/xorgproto"
     }
     version "1.1.4-2" upstream-version="1.1.4"
-    manifest "package.kdl" sha256="17f1096626d627e67f72af19319d29af611184f5477a729e9c315ed136af0063"
+    manifest "package.kdl" sha256="1a1db6216e4d948693314ede76a15a9cffcc68f86fac41a43b3dd0c55bdf47de"
     source "xsetroot-1.1.4.tar.xz" size=129272 sha256="1315a3f7e9abe06357363b93461e272601f67225ce0bc075c430cce35073362b" {
         url "https://xorg.freedesktop.org/archive/individual/app/xsetroot-1.1.4.tar.xz"
     }
@@ -35,7 +34,6 @@ build architecture="x86_64" epoch=1783704593 {
     tar -xf /sources/xsetroot-1.1.4.tar.xz -C "$build" --strip-components=1
     cd "$build"
     bash -c "cd '$build' && ./configure $XORG_CONFIG && make"
-    # Test note from canopa-linux: No executable test declaration in original Automake build definitions. Empty make check targets are not executed or counted as passed suites.
     make DESTDIR="$DESTDIR" install
     # Keep package-generated indexes outside static payload ownership for the CPS aggregate trigger.
     # The xorg-font-indexes trigger of apps/mkfontscale generates the font

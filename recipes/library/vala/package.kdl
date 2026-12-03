@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "library/vala" publisher="canopa" summary="Vala compiler, Valadoc and language API definitions (library)" license="LicenseRef-vala-Notices" homepage="https://vala.dev/" {
+package "library/vala" publisher="canopa" summary="Vala compiler, Valadoc and language API definitions (library)" license="LGPL-2.1-or-later AND BSD-2-Clause AND MIT" homepage="https://vala.dev/" {
     collect "usr/share/vala/vapi/**" facet="devel"
     collect "usr/share/vala-*/vapi/**" facet="devel"
     collect "usr/include/vala-0.56/**"

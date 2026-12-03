@@ -7,5 +7,5 @@
 
 ## Tests
 
-Not run: as in the book, `BUILD_TESTING=OFF`, because the suite needs
-GoogleTest, which BLFS does not package.
+Not run yet: as in the book, `BUILD_TESTING=OFF`, because the suite
+needs GoogleTest, which this tree does not package.

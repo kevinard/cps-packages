@@ -28,3 +28,10 @@ test tools (`llvm-lit`, `not`, `count`), and `devel/llvm` ships only
 `FileCheck` of these. canopa-linux ran the suite with the tools of its
 own LLVM build tree, which existed only in its VM; the recipe builds
 without the lit tests rather than adding them to the LLVM package.
+
+## License
+
+`LICENSE.TXT` is NCSA. Some library files are Apache-2.0, and
+`SPIRVLLVMUtil.h` is Apache-2.0 WITH LLVM-exception, so
+`library/spirv-llvm-translator` lists all three.
+`devel/spirv-llvm-translator` ships only `llvm-spirv`, which is NCSA.

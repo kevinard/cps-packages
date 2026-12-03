@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/libxpm-tools" publisher="canopa" summary="Xorg libxpm library collection member (tools)" license="LicenseRef-Xorg-Notices" homepage="https://www.x.org/" {
+package "apps/libxpm-tools" publisher="canopa" summary="Xorg libxpm library collection member (tools)" license="X11 AND MIT" homepage="https://www.x.org/" {
     require "system/glibc"
     require "devel/xorgproto"
     require "library/libxpm" version="={version}"

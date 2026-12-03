@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/iw 6.17-1 (BLFS 13.1-systemd,
-// batch system-network-utilities). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch system-network-utilities).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/basicnet/iw.html#iw
 build architecture="x86_64" epoch=1756885645 {
     toolchain solver="sat-v2" {
@@ -10,7 +9,7 @@ build architecture="x86_64" epoch=1756885645 {
         package "library/libnl"
         package "system/libnl-tools"
     }
-    version "6.17-1" upstream-version="6.17"
+    version "6.17-2" upstream-version="6.17"
     manifest "package.kdl" sha256="e67801aa8bb51b818333e9d201c96ac503e6fa9f8ba73412a3e936d71768262b"
     source "iw-6.17.tar.xz" size=163756 sha256="7d182e498289ab39b257da6780d562e415377107f50358ee5b55b8cfe40b1e33" {
         url "https://www.kernel.org/pub/software/network/iw/iw-6.17.tar.xz"
@@ -25,7 +24,6 @@ build architecture="x86_64" epoch=1756885645 {
     cd "$build"
     sed -i '/INSTALL.*gz/s/.gz//' Makefile
     make
-    # Test note from canopa-linux: The book states no upstream test suite. Installed command parsing is verified; wireless operations are conditional on an observed physical wireless interface and nl80211 support.
     make DESTDIR="$DESTDIR" install
     install -Dm644 COPYING "$DESTDIR/usr/share/licenses/iw/COPYING"
     find "$DESTDIR" -name '*.la' -delete

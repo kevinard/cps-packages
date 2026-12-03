@@ -1,14 +1,13 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/hwdata 0.410-1 (BLFS 13.1-systemd,
-// batch device-data-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch device-data-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/hwdata.html#hwdata
 build architecture="x86_64" epoch=1793696040 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/base"
     }
-    version "0.413-1" upstream-version="0.413"
+    version "0.413-2" upstream-version="0.413"
     manifest "package.kdl" sha256="45da4695e456c575137afc03254b6a87791691b285f8b1a052129f5ec90380e1"
     source "hwdata-0.413.tar.gz" size=2668896 sha256="5a71ab7a48c668ef912fcfdbec046949087019f8dd7fb967445d36fbeb778350" {
         url "https://github.com/vcrhonek/hwdata/archive/v0.413/hwdata-0.413.tar.gz"
@@ -26,7 +25,6 @@ build architecture="x86_64" epoch=1793696040 {
     tar -xf /sources/hwdata-0.413.tar.gz -C "$build" --strip-components=1
     cd "$build"
     ./configure --prefix=/usr --disable-blacklist
-    # Test note from canopa-linux: This package does not come with a test suite.
     make DESTDIR="$DESTDIR" install
     cd "$build"
     for license in LICENSE LICENSES LICENSE.* LICENCE LICENCE.* COPYING COPYING.* Copyright COPYRIGHT COPYRIGHT.* NOTICE NOTICE.*; do

@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/xkbutils" publisher="canopa" summary="XKB utilities: xkbbell, xkbvleds and xkbwatch" license="LicenseRef-xkbutils-Notices" homepage="https://gitlab.freedesktop.org/xorg/app/xkbutils" {
+package "apps/xkbutils" publisher="canopa" summary="XKB utilities: xkbbell, xkbvleds and xkbwatch" license="HPND AND HPND-DEC AND MIT" homepage="https://gitlab.freedesktop.org/xorg/app/xkbutils" {
     require "system/glibc"
     collect "usr/**"
 }

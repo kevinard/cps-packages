@@ -8,3 +8,7 @@
 ## Tests
 
 None: the package has no test suite.
+
+## License
+
+`license.txt` matches SPDX's `UnRAR` text.

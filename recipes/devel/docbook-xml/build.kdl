@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Curated from canopa-linux system/docbook-xml 4.5-1 (BLFS 13.1-systemd,
-// batch documentation-glib). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch documentation-glib).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/pst/docbook.html#DocBook
 build architecture="x86_64" epoch=1161868600 {
     toolchain solver="sat-v2" {
@@ -12,7 +11,7 @@ build architecture="x86_64" epoch=1161868600 {
         package "devel/libxml2-tools"
     }
     version "4.5-2" upstream-version="4.5"
-    manifest "package.kdl" sha256="dba38e2418dcb43940cf4e714b035782f24c9c9865b30217142ac9e90c7d72ea"
+    manifest "package.kdl" sha256="64fb7f167948c05cb7a45307a833966e6c427ee8992506dfe81750758be54865"
     source "docbook-xml-4.5.zip" size=98497 sha256="4e4e037a2b83c98c6c94818390d4bdd3f6e10f6ec62dd79188594e26190dc7b4" {
         url "https://archive.docbook.org/xml/4.5/docbook-xml-4.5.zip"
     }

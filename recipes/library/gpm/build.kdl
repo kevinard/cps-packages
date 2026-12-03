@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/gpm 1.20.7-1 (BLFS 13.1-systemd,
-// batch device-development-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch device-development-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/gpm.html#gpm
 build architecture="x86_64" epoch=1351286498 {
     toolchain solver="sat-v2" {
@@ -13,9 +12,9 @@ build architecture="x86_64" epoch=1351286498 {
         package "devel/python"
         package "devel/texinfo"
     }
-    version "1.20.7-2" upstream-version="1.20.7"
-    manifest "package.kdl" sha256="27cae556358b87a003eaab8150076ee80549c0b0e9ceaa1fcbd218d4a7ab0cb2"
-    manifest "system-gpm.kdl" sha256="ec559bf750f1aaf0c1b1a69099304f6dd34373e807087076ea81d2df49f13b0c"
+    version "1.20.7-3" upstream-version="1.20.7"
+    manifest "package.kdl" sha256="0ab2b22d428f6bb509bb41ae3c61746fca6ce3bde0b4ace0adf4763f0528b415"
+    manifest "system-gpm.kdl" sha256="12023418fa2d57bfa1b6b6aa05ab2956f7e7c0d482ffc44c8b92c7f706179a92"
     source "gpm-1.20.7.tar.bz2" size=833393 sha256="f011b7dc7afb824e0a017b89b7300514e772853ece7fc4ee640310889411a48d" {
         url "https://www.nico.schottelius.org/software/gpm/archives/gpm-1.20.7.tar.bz2"
     }
@@ -56,7 +55,6 @@ build architecture="x86_64" epoch=1351286498 {
      chmod 644 "$DESTDIR/usr/lib/systemd/system/$unit"
     done
     # No package-installed enablement links. Native units/device conditions are reviewed separately.
-    # Test note from canopa-linux: This package does not come with a test suite. No executable upstream pass is claimed; installed independent acceptance is required.
     cd "$build"
     for license in LICENSE LICENSES LICENSE.* LICENCE LICENCE.* COPYING COPYING.* Copyright COPYRIGHT COPYRIGHT.* NOTICE NOTICE.*; do
      [[ -f "$build/$license" ]] || continue

@@ -17,3 +17,11 @@ layout; without it the tests fail.
 `meson test` runs with `--timeout-multiplier 20`. Without pytest-xdist the
 xkbcomp checks of every layout run serially, close to the suite's
 60-second timeout on a loaded builder.
+
+## License
+
+`COPYING` collects HPND-sell-variant, X11, MIT-open-group, MIT (Sun),
+HPND (SGI) and xkeyboard-config-Zinoviev notices. The notice on
+`symbols/hu` (Soós Péter, Andras Timar) has no SPDX identifier and is
+`LicenseRef-xkeyboard-config-hu`; its text is in the installed
+`COPYING`.

@@ -9,5 +9,9 @@
 
 ## Tests
 
-`ninja test` runs, but this release has no test programs, as
-canopa-linux recorded.
+`ninja test` runs, but this release has no test programs.
+
+## License
+
+`COPYING` has SGI's and Digital's notices (`HPND`) and The Open
+Group's (`MIT-open-group`).

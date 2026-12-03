@@ -16,4 +16,9 @@ The script sources `/etc/profile.d/xorg.sh` from
 
 ## Tests
 
-`make check` runs, but the release declares no tests.
+`make check` runs, but the Autotools build declares no tests. The Meson
+build has a pytest suite in `test/` that is not run yet.
+
+## License
+
+`COPYING`: Juliusz Chroboczek's MIT notice.

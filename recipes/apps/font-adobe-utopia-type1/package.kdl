@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/font-adobe-utopia-type1" publisher="canopa" summary="Adobe Utopia Type 1 fonts for X" license="LicenseRef-font-adobe-utopia-type1-Notices" homepage="https://gitlab.freedesktop.org/xorg/font/adobe-utopia-type1" {
+package "apps/font-adobe-utopia-type1" publisher="canopa" summary="Adobe Utopia Type 1 fonts for X" license="Adobe-Utopia" homepage="https://gitlab.freedesktop.org/xorg/font/adobe-utopia-type1" {
     require "apps/mkfontscale"
     require "system/font-cache-config"
     collect "usr/**"

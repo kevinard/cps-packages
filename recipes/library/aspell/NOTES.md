@@ -17,4 +17,6 @@ manuals are installed, and the `ispell` and `spell` wrapper scripts go to
 
 ## Tests
 
-None: the book supplies no test suite.
+Not run yet. Upstream ships a standalone suite in `test/` with its own
+Makefile, not wired to `make check`. It builds a private install and
+needs the `aspell6-en-2018.04.16-0` dictionary tarball.

@@ -31,3 +31,8 @@ None: the archive is DTDs and data with no test suite.
 Build toolchains do not run triggers, so `/usr/share/xml/catalog` does not
 exist at build time. Recipes that need the DocBook DTDs offline set
 `XML_CATALOG_FILES` to the fragment files themselves.
+
+## License
+
+The DTD and modules carry the DocBook DTD notice (DocBook-DTD); the
+ISO entity sets in `ent/` carry ISO 8879's notice (ISO-permission).

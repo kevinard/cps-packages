@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/xinput" publisher="canopa" summary="Configure and test X input devices" license="LicenseRef-xinput-Notices" homepage="https://gitlab.freedesktop.org/xorg/app/xinput" {
+package "apps/xinput" publisher="canopa" summary="Configure and test X input devices" license="HPND-sell-variant AND MIT" homepage="https://gitlab.freedesktop.org/xorg/app/xinput" {
     require "system/glibc"
     collect "usr/**"
 }

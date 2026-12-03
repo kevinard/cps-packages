@@ -20,4 +20,6 @@
 
 ## Tests
 
-None: as the book says, LMDB has no test suite.
+Upstream has a small test that is not run yet: `make test` in
+`libraries/liblmdb` runs `mtest` and `mdb_stat` on a scratch database.
+The book says LMDB has no test suite.

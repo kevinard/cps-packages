@@ -9,5 +9,11 @@
 
 ## Tests
 
-`make check` runs, but this release has no test programs, as
-canopa-linux recorded.
+`make check` runs, but this release has no test programs.
+
+## License
+
+`COPYING` has The Open Group/UniSoft notice (`MIT-open-group`), NCD's
+and Red Hat's (`HPND-sell-variant`), the X Consortium's (`X11`), and
+UniSoft's and NCD's documentation notices (`HPND-doc`, `HPND-doc-sell`)
+for the installed specifications.

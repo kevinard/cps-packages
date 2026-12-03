@@ -22,3 +22,9 @@ sources to PCF.
 ## Tests
 
 None: the Automake build declares no tests.
+
+## License
+
+`COPYING` is an Adobe and DEC permission notice that allows selling;
+`HPND-sell-variant` is the closest SPDX template (the grant's word order
+differs slightly). Fedora labels the same fonts `HPND`.

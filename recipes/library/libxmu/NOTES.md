@@ -16,3 +16,8 @@ it.
 ## Tests
 
 `make check` runs upstream's tests.
+
+## License
+
+`COPYING` has The Open Group's notice (`MIT-open-group`), Digital's
+(`HPND`), XFree86's (`X11`) and `ISC` (`reallocarray`).

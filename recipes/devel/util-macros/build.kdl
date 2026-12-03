@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/util-macros 1.20.2-1 (BLFS 13.1-systemd,
-// batch xorg-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch xorg-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/util-macros.html#util-macros
 build architecture="x86_64" epoch=1731540202 {
     toolchain solver="sat-v2" {
@@ -9,7 +8,7 @@ build architecture="x86_64" epoch=1731540202 {
         package "build/base"
         package "devel/xorg-build-config"
     }
-    version "1.20.2-1" upstream-version="1.20.2"
+    version "1.20.2-2" upstream-version="1.20.2"
     manifest "package.kdl" sha256="166ae4fdb3e7a8bb9c95f97dedf28a7d8e030fd060288a18510862545804f346"
     source "util-macros-1.20.2.tar.xz" size=83592 sha256="9ac269eba24f672d7d7b3574e4be5f333d13f04a7712303b1821b2a51ac82e8e" {
         url "https://xorg.freedesktop.org/archive/individual/util/util-macros-1.20.2.tar.xz"
@@ -27,7 +26,6 @@ build architecture="x86_64" epoch=1731540202 {
     tar -xf /sources/util-macros-1.20.2.tar.xz -C "$build" --strip-components=1
     cd "$build"
     ./configure $XORG_CONFIG
-    # Test note from canopa-linux: The book states this package does not come with a test suite. Installed protocol/macro compilation and consumers are checked independently; no upstream passes claimed.
     make DESTDIR="$DESTDIR" install
     cd "$build"
     for license in LICENSE LICENSE.* LICENSE-* LICENCE LICENCE.* COPYING COPYING.* COPYING-* Copyright COPYRIGHT COPYRIGHT.* NOTICE NOTICE.*; do

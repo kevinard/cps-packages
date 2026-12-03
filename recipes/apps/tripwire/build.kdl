@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/tripwire 2.4.3.7-1 (BLFS 13.1-systemd,
-// batch storage-security). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch storage-security).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/tripwire.html#tripwire
 build architecture="x86_64" epoch=1522476350 {
     toolchain solver="sat-v2" {
@@ -10,8 +9,8 @@ build architecture="x86_64" epoch=1522476350 {
         package "library/openssl"
         package "system/openssl"
     }
-    version "2.4.3.7-1" upstream-version="2.4.3.7"
-    manifest "package.kdl" sha256="c0f6b165f33d8a8bab245679c1bdb7653e2990bcf3bf45255c91fab90d8ffade"
+    version "2.4.3.7-2" upstream-version="2.4.3.7"
+    manifest "package.kdl" sha256="76cb0c43db3b0228bd80b86bb8400f4e283b437151b0ede7ddb8049a9cf8bddd"
     source "tripwire-open-source-2.4.3.7.tar.gz" size=1002257 sha256="18d40b85f04b8822717d9a3e987887600840a3753f0e9a9f6ab77692d5658450" {
         url "https://github.com/Tripwire/tripwire-open-source/releases/download/2.4.3.7/tripwire-open-source-2.4.3.7.tar.gz"
     }
@@ -54,7 +53,6 @@ build architecture="x86_64" epoch=1522476350 {
     cp -r policy/. "$DESTDIR/usr/share/doc/tripwire-2.4.3.7/policy/"
     install -m644 installer/install.cfg installer/install.sh "$DESTDIR/usr/share/doc/tripwire-2.4.3.7/installer/"
     # No site/local signing keys, passwords, reports or database enter the payload.
-    # Test note from canopa-linux: The book prescribes no upstream test target. Source contains a historical make-check harness, so unavailable-suite status is not claimed. No upstream passes claimed; disposable private-key/config/database integrity/change-detection acceptance is required.
     install -Dm644 "COPYING" "$DESTDIR/usr/share/licenses/tripwire/COPYING"
     install -Dm644 "LICENSE" "$DESTDIR/usr/share/licenses/tripwire/LICENSE"
     install -Dm644 "src/cryptlib/license.txt" "$DESTDIR/usr/share/licenses/tripwire/src/cryptlib/license.txt"

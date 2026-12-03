@@ -19,3 +19,10 @@ The toolchain requests `devel/m4`: `configure` needs an m4 that supports
 ## Tests
 
 `make check` runs, but upstream declares no executable tests.
+
+## License
+
+`COPYING` and the source headers are the X11 license (MIT with the
+no-advertising clause). Fedora labels the xcb-util family
+X11-distribute-modifications-variant, but these texts lack that
+variant's "distribute with modifications" grant.

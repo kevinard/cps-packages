@@ -41,3 +41,14 @@ docs/blfs-migration.md); canopa-linux built 22.1.8.
 None by default. `FULL_TESTS=1` runs `ninja -k0 check-all`, which takes
 hours. canopa-linux ran `check-all` and accepted four failures that it
 reviewed against the book; that check was not carried over.
+
+## License
+
+LLVM, Clang and compiler-rt are under Apache 2.0 with the LLVM
+exception, with older code also under the legacy NCSA license
+(`LICENSE.TXT`); compiler-rt adds MIT as a third choice, so only
+`library/llvm`, which holds the runtimes, carries that term. Code
+compiled into the Support library adds `BSD-2-Clause` (xxHash),
+`BSD-3-Clause` (the regex engine), `Unicode-DFS-2015` (`ConvertUTF`)
+and `CC0-1.0 OR Apache-2.0` (BLAKE3); `MD5.cpp` is public domain. Only
+the top-level licenses and `llvm/lib/Support` were checked file by file.

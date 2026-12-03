@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/sound-theme-freedesktop 0.8-1 (BLFS 13.1-systemd,
-// batch content-tools-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch content-tools-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/multimedia/sound-theme-freedesktop.html#sound-theme-freedesktop
 build architecture="x86_64" epoch=1348604514 {
     toolchain solver="sat-v2" {
@@ -9,8 +8,8 @@ build architecture="x86_64" epoch=1348604514 {
         package "build/base"
         package "devel/intltool"
     }
-    version "0.8-2" upstream-version="0.8"
-    manifest "package.kdl" sha256="221200e50263fce49472e17366a1c8d3a8e2ed6047ca8d260240120795c79638"
+    version "0.8-3" upstream-version="0.8"
+    manifest "package.kdl" sha256="e5fb221350bafe0d5aa9a5af1ef9c011e39a7b65e000cfdf92075b5c891dcc44"
     source "sound-theme-freedesktop-0.8.tar.bz2" size=478237 sha256="cb518b20eef05ec2e82dda1fa89a292c1760dc023aba91b8aa69bafac85e8a14" {
         url "https://people.freedesktop.org/~mccann/dist/sound-theme-freedesktop-0.8.tar.bz2"
     }
@@ -27,7 +26,6 @@ build architecture="x86_64" epoch=1348604514 {
     cd "$build"
     ./configure --prefix=/usr
     make
-    # Test note from canopa-linux: The book supplies no test suite command, and the release contains no executable upstream suite. No upstream passes claimed; installed acceptance required.
     make DESTDIR="$DESTDIR" install
     # COPYING is empty; README identifies CREDITS as the per-sound license source.
     test ! -s COPYING

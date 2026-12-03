@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/xclock 1.2.1-1 (BLFS 13.1-systemd,
-// batch xorg-server-input-session). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch xorg-server-input-session).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/xclock.html#xclock
 build architecture="x86_64" epoch=1784391268 {
     toolchain solver="sat-v2" {
@@ -20,7 +19,7 @@ build architecture="x86_64" epoch=1784391268 {
         package "devel/xorgproto"
     }
     version "1.2.1-2" upstream-version="1.2.1"
-    manifest "package.kdl" sha256="bc3035677557961e25c73ae5e1a585666044ece9a771aa9a27a7875efb3b34ec"
+    manifest "package.kdl" sha256="dc17f35201a0fa53f49c9fa6251d569bbc8692ded00d994e2f4ca6ae28fd1a22"
     source "xclock-1.2.1.tar.xz" size=180196 sha256="e326cac20f7ad2af5412b9c4b70b1c3d392e08cd3cc6246e0a77b7c3935a4851" {
         url "https://xorg.freedesktop.org/archive/individual/app/xclock-1.2.1.tar.xz"
     }
@@ -43,7 +42,6 @@ build architecture="x86_64" epoch=1784391268 {
     cd "$build"
     as_builder ./configure $XORG_CONFIG
     as_builder make
-    # Test note from canopa-linux: This package does not come with a test suite. No executable upstream pass is claimed; native graphical session verification remains mandatory.
     make DESTDIR="$DESTDIR" install
     cd "$build"
     install -Dm644 'COPYING' "$DESTDIR/usr/share/licenses/xclock/COPYING"

@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/font-ibm-type1 1.0.4-1 (BLFS 13.1-systemd,
-// batch xorg-app-font-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch xorg-app-font-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7font.html#xorg7-font
 build architecture="x86_64" epoch=1677543817 {
     toolchain solver="sat-v2" {
@@ -15,7 +14,7 @@ build architecture="x86_64" epoch=1677543817 {
         package "devel/xorgproto"
     }
     version "1.0.4-3" upstream-version="1.0.4"
-    manifest "package.kdl" sha256="97bc9f77dcfb2de09d05772647a9fe2d384a19e10767fb9df824d69159d9ffe5"
+    manifest "package.kdl" sha256="8309fbd5d00819191a06902496be972ab5e8e2b1e0a834274880a8a9859e0aa5"
     source "font-ibm-type1-1.0.4.tar.xz" size=378468 sha256="c4395e95ba46d40c4ad1737e91cac20c0ab75411329b60db5d99fed92b60ce7f" {
         url "https://xorg.freedesktop.org/archive/individual/font/font-ibm-type1-1.0.4.tar.xz"
     }
@@ -33,7 +32,6 @@ build architecture="x86_64" epoch=1677543817 {
     tar -xf /sources/font-ibm-type1-1.0.4.tar.xz -C "$build" --strip-components=1
     cd "$build"
     bash -c "cd '$build' && ./configure $XORG_CONFIG && make"
-    # Test note from canopa-linux: No executable test declaration in original Automake build definitions. Empty make check targets are not executed or counted as passed suites.
     make DESTDIR="$DESTDIR" install
     # Keep package-generated indexes outside static payload ownership for the CPS aggregate trigger.
     # The xorg-font-indexes trigger of apps/mkfontscale generates the font

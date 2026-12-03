@@ -9,5 +9,8 @@
 
 ## Tests
 
-`make check` runs, but this release has no test programs, as
-canopa-linux recorded.
+`make check` runs, but this release has no test programs.
+
+## License
+
+`COPYING` is the Unichrome project's MIT notice.

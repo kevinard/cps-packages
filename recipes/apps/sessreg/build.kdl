@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/sessreg 1.1.4-1 (BLFS 13.1-systemd,
-// batch xorg-app-font-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch xorg-app-font-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7app.html#xorg7-app
 build architecture="x86_64" epoch=1747587160 {
     toolchain solver="sat-v2" {
@@ -13,7 +12,7 @@ build architecture="x86_64" epoch=1747587160 {
         package "devel/xorgproto"
     }
     version "1.1.4-3" upstream-version="1.1.4"
-    manifest "package.kdl" sha256="720efc119c575db8b3a72ba5f0b48554d7ec36da61612c0ae77c1a2862758271"
+    manifest "package.kdl" sha256="4a53155b782fa28970273896adbd48030986841fcf28c0b42bbf91e777edcd96"
     source "sessreg-1.1.4.tar.xz" size=136868 sha256="4e85b52f4f65a93449753bfb00ceb5d77f3317e24d07dc23147f2f116c785350" {
         url "https://xorg.freedesktop.org/archive/individual/app/sessreg-1.1.4.tar.xz"
     }
@@ -31,7 +30,6 @@ build architecture="x86_64" epoch=1747587160 {
     tar -xf /sources/sessreg-1.1.4.tar.xz -C "$build" --strip-components=1
     cd "$build"
     bash -c "cd '$build' && ./configure $XORG_CONFIG && make"
-    # Test note from canopa-linux: No executable test declaration in original Automake build definitions. Empty make check targets are not executed or counted as passed suites.
     make DESTDIR="$DESTDIR" install
     # Keep package-generated indexes outside static payload ownership for the CPS aggregate trigger.
     # The xorg-font-indexes trigger of apps/mkfontscale generates the font

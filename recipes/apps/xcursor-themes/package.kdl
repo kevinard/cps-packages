@@ -1,4 +1,4 @@
 schema-version 1 kind="package-manifest"
-package "apps/xcursor-themes" publisher="canopa" summary="Default X cursor themes" license="LicenseRef-xcursor-themes-Notices" homepage="https://gitlab.freedesktop.org/xorg/data/cursors" {
+package "apps/xcursor-themes" publisher="canopa" summary="Default X cursor themes" license="X11" homepage="https://gitlab.freedesktop.org/xorg/data/cursors" {
     collect "usr/**"
 }

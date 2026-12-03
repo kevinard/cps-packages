@@ -14,3 +14,8 @@ The script sources `/etc/profile.d/xorg.sh` from
 ## Tests
 
 `ninja test` runs, but the release declares no tests.
+
+## License
+
+`COPYING` has MIT notices (IBM and others, Zanoni and Vignatti), an
+ISC notice (Kettenis and others) and the XFree86 notice (`X11`).

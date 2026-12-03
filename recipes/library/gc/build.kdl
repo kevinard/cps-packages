@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/gc 8.2.12-1 (BLFS 13.1-systemd,
-// batch graphics-runtime). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch graphics-runtime).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/gc.html#gc
 build architecture="x86_64" epoch=1770311593 {
     toolchain solver="sat-v2" {
@@ -9,8 +8,8 @@ build architecture="x86_64" epoch=1770311593 {
         package "build/base"
         package "library/libatomic_ops"
     }
-    version "8.2.12-1" upstream-version="8.2.12"
-    manifest "package.kdl" sha256="582ca18330a73a523f8d6494f23de9f826901ef6950f33d3ea63ecddebba2507"
+    version "8.2.12-2" upstream-version="8.2.12"
+    manifest "package.kdl" sha256="c732e2e6b91585f1ee6f6198cdfeef68d85c4e6b52b4e2d5b0ab472fdee084ff"
     source "gc-8.2.12.tar.gz" size=1231996 sha256="42e5194ad06ab6ffb806c83eb99c03462b495d979cda782f3c72c08af833cd4e" {
         url "https://github.com/bdwgc/bdwgc/releases/download/v8.2.12/gc-8.2.12.tar.gz"
     }

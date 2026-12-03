@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/mdadm 4.6-1 (BLFS 13.1-systemd,
-// batch storage-security). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch storage-security).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/mdadm.html#mdadm
 build architecture="x86_64" epoch=1773673029 {
     toolchain solver="sat-v2" {
@@ -9,7 +8,7 @@ build architecture="x86_64" epoch=1773673029 {
         package "build/base"
         package "library/systemd"
     }
-    version "4.6-2" upstream-version="4.6"
+    version "4.6-3" upstream-version="4.6"
     manifest "package.kdl" sha256="05eaa58912cb7f06e95adff442e25ada628180aa5a5017b717015309d73fbf96"
     source "mdadm-4.6.tar.gz" size=625532 sha256="e89f24994f403cea90068d03f3c1ee49957303c7a092cc5b2ed2c603df9649a7" {
         url "https://git.kernel.org/pub/scm/utils/mdadm/mdadm.git/snapshot/mdadm-4.6.tar.gz"
@@ -30,7 +29,6 @@ build architecture="x86_64" epoch=1773673029 {
     make DESTDIR="$DESTDIR" BINDIR=/usr/sbin UDEVDIR=/usr/lib/udev install
     # Book default installs no daemon activation; keep its monitoring units available.
     make DESTDIR="$DESTDIR" BINDIR=/usr/sbin SYSTEMD_DIR=/usr/lib/systemd/system MISCDIR=/usr/lib/mdadm install-systemd
-    # Test note from canopa-linux: The book says the suite does not work. Source includes privileged test harnesses, so unavailable-suite status is not claimed. No upstream passes claimed; native disposable RAID array data round trips are required.
     install -Dm644 "COPYING" "$DESTDIR/usr/share/licenses/mdadm/COPYING"
     find "$DESTDIR" -name '*.la' -delete
     rm -f "$DESTDIR/usr/share/info/dir"

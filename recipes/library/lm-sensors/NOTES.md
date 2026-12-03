@@ -19,5 +19,7 @@
 
 ## Tests
 
-None: as the book says, there is no upstream test suite. Sensor probing
-needs real hardware.
+Upstream has a suite that is not run yet: `make check` runs
+`lib/test/test-scanner.pl`, which checks the configuration file scanner
+against expected output (needs Perl). The book says there is no test
+suite. Sensor probing needs real hardware.

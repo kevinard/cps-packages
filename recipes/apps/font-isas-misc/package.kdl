@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/font-isas-misc" publisher="canopa" summary="ISAS Chinese bitmap fonts for X" license="LicenseRef-font-isas-misc-Notices" homepage="https://gitlab.freedesktop.org/xorg/font/isas-misc" {
+package "apps/font-isas-misc" publisher="canopa" summary="ISAS Chinese bitmap fonts for X" license="HPND" homepage="https://gitlab.freedesktop.org/xorg/font/isas-misc" {
     require "apps/mkfontscale"
     require "system/font-cache-config"
     collect "usr/**"

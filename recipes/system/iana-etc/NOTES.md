@@ -13,3 +13,10 @@ test suites request it when they need `/etc/services`.
 
 No upstream suite. The script checks that both files are non-empty and
 contain the `ssh 22/tcp` and `tcp 6` entries.
+
+## License
+
+CC0-1.0: `services` and `protocols` are generated from IANA's protocol
+registries, which IANA dedicates under CC0 1.0
+(https://www.iana.org/help/licensing-terms). The release ships no
+license file.

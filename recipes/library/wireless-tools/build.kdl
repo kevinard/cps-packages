@@ -1,14 +1,13 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/wireless-tools 29-1 (BLFS 13.1-systemd,
-// batch system-network-utilities). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch system-network-utilities).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/basicnet/wireless_tools.html#wireless_tools
 build architecture="x86_64" epoch=1190073485 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/base"
     }
-    version "29-1" upstream-version="29"
+    version "29-2" upstream-version="29"
     manifest "package.kdl" sha256="5df89dffdadd0c34371873f0dae18f40a651c7aa95f24a675f115c0878f81181"
     manifest "system-wireless-tools.kdl" sha256="934441bcd1f338bf06f64181b571866364eefef281d30e922d9146bebb5ef72b"
     source "wireless_tools.29.tar.gz" size=294417 sha256="6fb80935fe208538131ce2c4178221bab1078a1656306bce8909c19887e2e5a1" {
@@ -25,7 +24,6 @@ build architecture="x86_64" epoch=1190073485 {
     cd "$build"
     patch --batch --forward --fuzz=0 -p1 -i /sources/0001-wireless-tools-29-fix-iwlist-scanning-1.patch
     make
-    # Test note from canopa-linux: The book states no upstream test suite. Original required scanning-fix patch is applied. Installed iwlib parsing/formatting APIs and read-only interface classification are required; hardware scanning and radio changes are conditional.
     make PREFIX="$DESTDIR/usr" INSTALL_MAN="$DESTDIR/usr/share/man" LDCONFIG=: install
     install -Dm644 COPYING "$DESTDIR/usr/share/licenses/wireless-tools/COPYING"
     find "$DESTDIR" -name '*.la' -delete

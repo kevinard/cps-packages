@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "devel/vala" publisher="canopa" summary="Vala compiler, Valadoc and language API definitions (tools)" license="LicenseRef-vala-Notices" homepage="https://vala.dev/" {
+package "devel/vala" publisher="canopa" summary="Vala compiler, Valadoc and language API definitions (tools)" license="LGPL-2.1-or-later" homepage="https://vala.dev/" {
     require "system/glibc"
     require "system/bash"
     require "devel/gcc"

@@ -1,14 +1,13 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/libptytty 2.0-1 (BLFS 13.1-systemd,
-// batch extended-libraries). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch extended-libraries).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libptytty.html#libptytty
 build architecture="x86_64" epoch=1628086384 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/cmake"
     }
-    version "2.0-2" upstream-version="2.0"
+    version "2.0-3" upstream-version="2.0"
     manifest "package.kdl" sha256="2132e22f7275db3b92aef6374ec30cc16072e406c284d6795bb34982b5f7e9d8"
     source "libptytty-2.0.tar.gz" size=45673 sha256="8033ed3aadf28759660d4f11f2d7b030acf2a6890cb0f7926fb0cfa6739d31f7" {
         url "https://dist.schmorp.de/libptytty/libptytty-2.0.tar.gz"
@@ -29,7 +28,6 @@ build architecture="x86_64" epoch=1628086384 {
     cd build
     cmake -D CMAKE_INSTALL_PREFIX=/usr -D CMAKE_BUILD_TYPE=Release -D PT_UTMP_FILE=/run/utmp ..
     make
-    # Test note from canopa-linux: BLFS: this package does not come with a test suite.
     make DESTDIR="$DESTDIR" install
     find "$DESTDIR" -name "*.la" -delete
     if [[ -f $DESTDIR/usr/share/info/dir ]]; then unlink "$DESTDIR/usr/share/info/dir"; fi

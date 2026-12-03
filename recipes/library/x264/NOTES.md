@@ -16,5 +16,6 @@ the `x264` command-line encoder, as the book does.
 
 ## Tests
 
-None run: the book gives no upstream test target. canopa-linux checked
-the installed API by hand; those checks are not part of this recipe.
+None run. The book gives no test target, but upstream's `make checkasm`
+builds `checkasm8` and `checkasm10`, which check the assembly routines
+against the C ones; it is not run yet.

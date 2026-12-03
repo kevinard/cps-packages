@@ -32,3 +32,9 @@ import, so images that need the cache install it explicitly
 ## Tests
 
 None: there is no upstream suite.
+
+## License
+
+The wrapper and configuration follow the book's instructions, which BLFS
+licenses as MIT (`mit.html`, installed). The book page installed under
+`usr/share/doc` is CC-BY-NC-SA-2.0, like the rest of the book.

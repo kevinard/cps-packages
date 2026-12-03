@@ -19,6 +19,7 @@ removes anything under `/var`.
 
 ## Tests
 
-None: the book's PAM module section has no test suite. canopa-linux
-checked the module with its full PAM transition; that check is not part
-of this recipe.
+None run. The book's PAM module section gives no test, but upstream's
+`pam_cap/Makefile` has a `test` target that builds and runs
+`test_pam_cap` and runs the module as an executable; it is not run yet.
+Its `sudotest` target needs root.

@@ -1,4 +1,4 @@
 schema-version 1 kind="package-manifest"
-package "library/xcb-util-renderutil" publisher="canopa" summary="Xorg xcb-util-renderutil utility foundation member" license="LicenseRef-Xorg-Notices" homepage="https://www.x.org/" {
+package "library/xcb-util-renderutil" publisher="canopa" summary="Xorg xcb-util-renderutil utility foundation member" license="X11 AND HPND-sell-variant" homepage="https://www.x.org/" {
     collect "usr/**"
 }

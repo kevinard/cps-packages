@@ -1,14 +1,13 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/soundtouch 2.4.1-1 (BLFS 13.1-systemd,
-// batch audio-processing-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch audio-processing-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/multimedia/soundtouch.html#soundtouch
 build architecture="x86_64" epoch=1774778992 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/autotools"
     }
-    version "2.4.1-1" upstream-version="2.4.1"
+    version "2.4.1-2" upstream-version="2.4.1"
     manifest "package.kdl" sha256="26a8bfbcd40d0f921b2ff166c201c50557b5eb5b830ea718e4d38eca97626a6c"
     manifest "apps-soundtouch.kdl" sha256="629c9332d937fc556718d10d1e1d4fd5b135ddf6c21cd4dcd2695645da81b814"
     source "soundtouch-2.4.1.tar.gz" size=607365 sha256="e07abf20ce8f95850c280132e1f61ad400fc1f4011b7fac698a503de6aab6733" {
@@ -29,7 +28,6 @@ build architecture="x86_64" epoch=1774778992 {
     ./bootstrap
     ./configure --prefix=/usr --docdir=/usr/share/doc/soundtouch-2.4.1
     make
-    # Test note from canopa-linux: The book lists no upstream suite. Installed SoundTouch tempo API and soundstretch wave conversion acceptance required.
     make DESTDIR="$DESTDIR" install
     cd "$build"
     for license in LICENSE LICENSES LICENSE.* LICENCE LICENCE.* COPYING COPYING.* Copyright COPYRIGHT COPYRIGHT.* NOTICE NOTICE.*; do

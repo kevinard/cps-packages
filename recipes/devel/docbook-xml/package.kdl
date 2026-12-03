@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "devel/docbook-xml" publisher="canopa" summary="DocBook XML 4.5 DTD and offline catalog registrations" license="LicenseRef-OASIS-DocBook" homepage="https://docbook.org/" {
+package "devel/docbook-xml" publisher="canopa" summary="DocBook XML 4.5 DTD and offline catalog registrations" license="DocBook-DTD AND ISO-permission" homepage="https://docbook.org/" {
     require "library/libxml2"
     require "devel/libxml2-tools"
     require "system/bash"

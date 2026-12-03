@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/vala 0.56.19-1 (BLFS 13.1-systemd,
-// batch device-development-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch device-development-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/vala.html#vala
 build architecture="x86_64" epoch=1774880543 {
     toolchain solver="sat-v2" {
@@ -20,8 +19,8 @@ build architecture="x86_64" epoch=1774880543 {
         package "devel/python"
     }
     version "0.56.19-3" upstream-version="0.56.19"
-    manifest "package.kdl" sha256="564872357cac62a64b130bac3ed9501d44e93ae2e9c7fb4262c2cdf49157f3c7"
-    manifest "devel-vala.kdl" sha256="ccef1ab6146c669469362e3b0413aec489ef05195ed696697c0c78aa1a8da880"
+    manifest "package.kdl" sha256="6047ee4b814ceec8eb79d4b2a71c409121eafbd50a7e2dfabb36a705dd25a677"
+    manifest "devel-vala.kdl" sha256="04c5021c85b56c13cf34315904cebd43941aaa58a6b134c3f14a6aaa5c3019f8"
     source "vala-0.56.19.tar.xz" size=4007612 sha256="5ad7cbbfcc0de61b403d6797c9ef60455bfbebd8e162aec33b5b0b097adfb9d5" {
         url "https://download.gnome.org/sources/vala/0.56/vala-0.56.19.tar.xz"
     }

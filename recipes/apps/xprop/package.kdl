@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/xprop" publisher="canopa" summary="Display X window and font properties" license="LicenseRef-xprop-Notices" homepage="https://gitlab.freedesktop.org/xorg/app/xprop" {
+package "apps/xprop" publisher="canopa" summary="Display X window and font properties" license="MIT-open-group AND HPND-sell-variant" homepage="https://gitlab.freedesktop.org/xorg/app/xprop" {
     require "system/glibc"
     collect "usr/**"
 }

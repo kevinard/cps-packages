@@ -11,4 +11,6 @@ The optional prebuilt documentation tarball is not used.
 
 ## Tests
 
-None: the book says NASM has no test suite.
+Not run yet. The book says NASM has no test suite, but upstream ships
+two: `make test` (`test/performtest.pl`) and `make travis`
+(`travis/nasm-t.py`).

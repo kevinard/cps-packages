@@ -15,5 +15,3 @@ systemd system.
 ## Tests
 
 None: the release Makefile has only build, install and clean targets.
-canopa-linux checked `lsb_release` by hand; that check is not part of
-this recipe.

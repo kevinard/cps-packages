@@ -1,4 +1,4 @@
 schema-version 1 kind="package-manifest"
-package "library/log4cplus" publisher="canopa" summary="C++ logging library" license="BSD-2-Clause AND Apache-2.0 AND LicenseRef-Log4cplus-Threadpool" homepage="https://log4cplus.github.io/log4cplus/" {
+package "library/log4cplus" publisher="canopa" summary="C++ logging library" license="BSD-2-Clause AND Apache-2.0 AND Zlib" homepage="https://log4cplus.github.io/log4cplus/" {
     collect "usr/**"
 }

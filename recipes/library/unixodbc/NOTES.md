@@ -18,6 +18,4 @@ does.
 
 ## Tests
 
-None: the book states that unixODBC has no test suite. canopa-linux
-checked the installed driver manager by hand; those checks are not part
-of this recipe.
+None: the book states that unixODBC has no test suite.

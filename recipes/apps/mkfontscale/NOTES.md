@@ -27,3 +27,8 @@ break a cycle; images that need it install it explicitly
 ## Tests
 
 None: the Automake build declares no tests.
+
+## License
+
+`COPYING`: MIT (Juliusz Chroboczek, Oracle), MIT-open-group (The Open
+Group) and HPND-sell-variant (Red Hat).

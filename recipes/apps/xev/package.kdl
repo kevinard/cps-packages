@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/xev" publisher="canopa" summary="Print X events" license="LicenseRef-xev-Notices" homepage="https://gitlab.freedesktop.org/xorg/app/xev" {
+package "apps/xev" publisher="canopa" summary="Print X events" license="X11" homepage="https://gitlab.freedesktop.org/xorg/app/xev" {
     require "system/glibc"
     collect "usr/**"
 }

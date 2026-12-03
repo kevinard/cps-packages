@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Curated from canopa-linux system/rust-bindgen 0.72.1-1 (BLFS 13.1-systemd,
-// batch rust-graphics-inputs-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch rust-graphics-inputs-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/rust-bindgen.html#rust-bindgen
 build architecture="x86_64" epoch=1788861152 {
     toolchain solver="sat-v2" {
@@ -12,7 +11,7 @@ build architecture="x86_64" epoch=1788861152 {
         package "devel/python"
     }
     version "0.73.2-2" upstream-version="0.73.2"
-    manifest "package.kdl" sha256="a464f39b09f984d4effea419a78a74628a285ce51c686485c145e47997cc09bb"
+    manifest "package.kdl" sha256="f6558cff0004ce48dbe145ff6fdc6ee5841e7d3500dd692d70d7777bd959c7af"
     source "rust-bindgen-0.73.2.tar.gz" size=2392711 sha256="5fc3277dd334e4bbbd7bdb8cad5d4fb87a667b2e95a2bae350a8d5424c280629" {
         url "https://codeload.github.com/rust-lang/rust-bindgen/tar.gz/refs/tags/v0.73.2"
     }

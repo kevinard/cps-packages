@@ -1,14 +1,13 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/luajit 20260213-1 (BLFS 13.1-systemd,
-// batch numeric-device-runtime). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch numeric-device-runtime).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/luajit.html#luajit
 build architecture="x86_64" epoch=1771048026 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/base"
     }
-    version "20260213-1" upstream-version="20260213"
+    version "20260213-2" upstream-version="20260213"
     manifest "package.kdl" sha256="267d8bc21cdc56c84182d44e6680af6478d4ff5717a501e389c116d87f5ec154"
     manifest "devel-luajit.kdl" sha256="e5fe06860fff5b7a6bbad2b7998c35c1c044207fd942f0328954f1574f1511a1"
     source "luajit-20260213.tar.xz" size=751820 sha256="fb81576bb22649178e6c31eff041acb5ba60e408d39b01df483f39d304c95009" {
@@ -29,7 +28,6 @@ build architecture="x86_64" epoch=1771048026 {
     make PREFIX=/usr amalg
     make DESTDIR="$DESTDIR" PREFIX=/usr install
     rm -v "$DESTDIR/usr/lib/libluajit-5.1.a"
-    # Test note from canopa-linux: The book prescribes no upstream test target. Installed functional and applicable native integration acceptance are recorded separately; no upstream test passes are claimed.
     install -Dm644 "COPYRIGHT" "$DESTDIR/usr/share/licenses/luajit/COPYRIGHT"
     find "$DESTDIR" -name '*.la' -delete
     rm -f "$DESTDIR/usr/share/info/dir"

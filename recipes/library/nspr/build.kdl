@@ -1,14 +1,13 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/nspr 4.40-1 (BLFS 13.1-systemd,
-// batch extended-libraries). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch extended-libraries).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/nspr.html#nspr
 build architecture="x86_64" epoch=1795024824 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/base"
     }
-    version "4.41-1" upstream-version="4.41"
+    version "4.41-2" upstream-version="4.41"
     manifest "package.kdl" sha256="af942b865a0a8643d543682ddfeabbbcf2b840aea8e36e869b017c10deb33328"
     source "nspr-4.41.tar.gz" size=1012978 sha256="c562b8ddfe93704b7dc077be013f01448fdc6c124b1821c0f10471a71cb2e9e6" {
         url "https://archive.mozilla.org/pub/nspr/releases/v4.41/src/nspr-4.41.tar.gz"
@@ -32,7 +31,6 @@ build architecture="x86_64" epoch=1795024824 {
     if [[ $(uname -m) == x86_64 ]]; then options+=(--enable-64bit); fi
     ./configure "${options[@]}"
     make
-    # Test note from canopa-linux: BLFS does not recommend running this suite against the optimized release build. It requires non-optimized NSS and NSPR sibling trees; installed runtime APIs are checked separately.
     make DESTDIR="$DESTDIR" install
     find "$DESTDIR" -name "*.la" -delete
     if [[ -f $DESTDIR/usr/share/info/dir ]]; then unlink "$DESTDIR/usr/share/info/dir"; fi

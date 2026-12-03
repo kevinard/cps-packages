@@ -14,3 +14,8 @@ The script sources `/etc/profile.d/xorg.sh` from
 ## Tests
 
 `make check` runs, but the release declares no tests.
+
+## License
+
+`COPYING` has The Open Group's notice (`MIT-open-group`) and the
+NCD/Digital, Red Hat and Keith Packard notices (`HPND-sell-variant`).

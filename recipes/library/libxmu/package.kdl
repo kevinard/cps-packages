@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "library/libxmu" publisher="canopa" summary="Xorg libxmu library collection member" license="LicenseRef-Xorg-Notices" homepage="https://www.x.org/" {
+package "library/libxmu" publisher="canopa" summary="Xorg libxmu library collection member" license="MIT-open-group AND HPND AND X11 AND ISC" homepage="https://www.x.org/" {
     require "devel/xorgproto"
     collect "usr/**"
 }

@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/xinit" publisher="canopa" summary="Start an X server and session (xinit, startx)" license="LicenseRef-xinit-Notices" homepage="https://gitlab.freedesktop.org/xorg/app/xinit" {
+package "apps/xinit" publisher="canopa" summary="Start an X server and session (xinit, startx)" license="MIT-open-group AND X11" homepage="https://gitlab.freedesktop.org/xorg/app/xinit" {
     require "system/glibc"
     require "apps/xterm"
     require "apps/xclock"

@@ -16,4 +16,5 @@
 
 ## Tests
 
-None: as the book says, pciutils has no test suite.
+None: upstream ships no test runner. `tests/` holds sample `lspci` dumps
+for manual comparison.

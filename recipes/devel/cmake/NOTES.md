@@ -24,3 +24,10 @@ Three tests are excluded:
 - `RunCMake.ParseImplicitLinkInfo`: its Cray fixtures expect
   `libquadmath.a` to be absent from `/usr/lib64`, where merged `/usr` has
   GCC's copy.
+
+## License
+
+CMake itself, KWIML and llpkgc are BSD-3-Clause. The bundled code that
+`--system-libs` keeps: cppdap (Apache-2.0), jsoncpp (MIT, or public
+domain), librhash (0BSD), rapidhash (MIT), the FreeBSD ELF headers in
+`Utilities/cmelf` (BSD-2-Clause), and KWSys's `MD5.c` (Zlib).

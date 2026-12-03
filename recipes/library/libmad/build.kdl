@@ -1,14 +1,13 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/libmad 0.15.1b-1 (BLFS 13.1-systemd,
-// batch media-codec-extensions). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch media-codec-extensions).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/multimedia/libmad.html#libmad
 build architecture="x86_64" epoch=1076986545 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/autotools"
     }
-    version "0.15.1b-3" upstream-version="0.15.1b"
+    version "0.15.1b-4" upstream-version="0.15.1b"
     manifest "package.kdl" sha256="3acf911eb5f1b2a75477a6713af48380cd84218575b0dab21653233d9babafc6"
     source "libmad-0.15.1b.tar.gz" size=502379 sha256="bbfac3ed6bfbc2823d3775ebb931087371e142bb0e9bb1bee51a76a6e0078690" {
         url "https://downloads.sourceforge.net/project/mad/libmad/0.15.1b/libmad-0.15.1b.tar.gz"
@@ -31,7 +30,6 @@ build architecture="x86_64" epoch=1076986545 {
     autoreconf -fi
     ./configure --prefix=/usr --disable-static
     make
-    # Test note from canopa-linux: The book gives no runnable upstream target; no upstream passes claimed. Installed public API and/or actual stream processing required.
     make DESTDIR="$DESTDIR" install
     install -dm755 "$DESTDIR/usr/lib/pkgconfig"
     cat > "$DESTDIR/usr/lib/pkgconfig/mad.pc" <<'PC'

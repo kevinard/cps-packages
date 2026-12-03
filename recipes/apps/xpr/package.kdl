@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/xpr" publisher="canopa" summary="Print an X window dump" license="LicenseRef-xpr-Notices" homepage="https://gitlab.freedesktop.org/xorg/app/xpr" {
+package "apps/xpr" publisher="canopa" summary="Print an X window dump" license="MIT AND X11 AND HPND" homepage="https://gitlab.freedesktop.org/xorg/app/xpr" {
     require "system/glibc"
     require "system/bash"
     collect "usr/**"

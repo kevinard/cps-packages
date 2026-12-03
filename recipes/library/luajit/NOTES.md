@@ -17,4 +17,5 @@
 
 ## Tests
 
-None: the book gives no test target.
+None: the snapshot ships no test suite, and the book gives no test
+target.

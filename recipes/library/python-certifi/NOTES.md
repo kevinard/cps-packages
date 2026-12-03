@@ -21,5 +21,5 @@ backend.
 
 ## Tests
 
-None: the release archive has no test suite, and the book gives no test
-command.
+None run. The release ships `certifi/tests/test_certify.py`, a small
+pytest suite, which is not run yet. The book gives no test command.

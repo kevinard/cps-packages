@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/mypaint-brushes 2.0.2-1 (BLFS 13.1-systemd,
-// batch device-data-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch device-data-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/mypaint-brushes.html#mypaint-brushes
 build architecture="x86_64" epoch=1581780241 {
     toolchain solver="sat-v2" {
@@ -9,7 +8,7 @@ build architecture="x86_64" epoch=1581780241 {
         package "build/base"
         package "library/libmypaint"
     }
-    version "2.0.2-1" upstream-version="2.0.2"
+    version "2.0.2-2" upstream-version="2.0.2"
     manifest "package.kdl" sha256="72f0d4ef52b8a52b6e7dec33897f6aeaa91b0bce544d6b3643de3cfe6fd1ce62"
     source "mypaint-brushes-2.0.2.tar.xz" size=1522216 sha256="7984a74edef94571d872d0629b224abaa956a36f632f5c5516b33d22e49eb566" {
         url "https://github.com/mypaint/mypaint-brushes/releases/download/v2.0.2/mypaint-brushes-2.0.2.tar.xz"
@@ -28,7 +27,6 @@ build architecture="x86_64" epoch=1581780241 {
     cd "$build"
     ./configure --prefix=/usr
     make
-    # Test note from canopa-linux: This package does not come with a test suite.
     make DESTDIR="$DESTDIR" install
     cd "$build"
     for license in LICENSE LICENSES LICENSE.* LICENCE LICENCE.* COPYING COPYING.* Copyright COPYRIGHT COPYRIGHT.* NOTICE NOTICE.*; do

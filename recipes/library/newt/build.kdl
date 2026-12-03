@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/newt 0.52.25-1 (BLFS 13.1-systemd,
-// batch device-development-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch device-development-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/newt.html#newt
 build architecture="x86_64" epoch=1741613549 {
     toolchain solver="sat-v2" {
@@ -42,7 +41,6 @@ build architecture="x86_64" epoch=1741613549 {
                 --with-python=python$(python3 -c 'import sys; print("%d.%d" % sys.version_info[:2])') &&
     make
     DESTDIR="$DESTDIR" make install
-    # Test note from canopa-linux: This package does not come with a test suite. No executable upstream pass is claimed; installed independent acceptance is required.
     cd "$build"
     for license in LICENSE LICENSES LICENSE.* LICENCE LICENCE.* COPYING COPYING.* Copyright COPYRIGHT COPYRIGHT.* NOTICE NOTICE.*; do
      [[ -f "$build/$license" ]] || continue

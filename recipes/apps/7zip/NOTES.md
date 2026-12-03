@@ -16,3 +16,11 @@ scripts that exec them.
 ## Tests
 
 None: the package has no test suite.
+
+## License
+
+`DOC/License.txt`: LGPL-2.1-or-later for most code, BSD-3-Clause for the
+LZFSE and Zstandard decoders, BSD-2-Clause for `C/Xxh64.c`, and the
+unRAR restriction on the RAR decoder. 7-Zip ships an older unRAR license
+text (`DOC/unRarLicense.txt`) that differs from SPDX's `UnRAR`, so it
+stays `LicenseRef-UnRAR`. Some files are public domain.

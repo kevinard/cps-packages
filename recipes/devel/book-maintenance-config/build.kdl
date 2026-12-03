@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/book-maintenance-config 13.1-1 (BLFS 13.1-systemd,
-// batch library-policy-guidance). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch library-policy-guidance).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/introduction/la-files.html#la-files
 build architecture="x86_64" epoch=1788395264 {
     toolchain solver="sat-v2" {
@@ -9,7 +8,7 @@ build architecture="x86_64" epoch=1788395264 {
         package "build/base"
         package "devel/python"
     }
-    version "13.1-1" upstream-version="13.1"
+    version "13.1-2" upstream-version="13.1"
     manifest "package.kdl" sha256="595b6c1d3c62c0022c13e50dcf30a79b01faeeaff1afd2e1ed093e2a94c1f2b8"
     source "blfs-book-13.1-systemd-html.tar.xz" size=971352 sha256="7d4ad7b67133c2c1c18f41ba2d89a1803dc554ffb18c6833a0068104bd445dab" {
         url "https://www.linuxfromscratch.org/blfs/downloads/13.1-systemd/blfs-book-13.1-systemd-html.tar.xz"
@@ -44,7 +43,6 @@ build architecture="x86_64" epoch=1788395264 {
     install -dm755 "$DESTDIR/usr/share/doc/book-maintenance-config" "$DESTDIR/usr/share/licenses/book-maintenance-config"
     install -m644 "$build"/introduction/*.html "$DESTDIR/usr/share/doc/book-maintenance-config/"
     install -m644 "$build/mit.html" "$DESTDIR/usr/share/licenses/book-maintenance-config/"
-    # Test note from canopa-linux: Original source-bound book instruction script; no upstream executable suite. Exact source hash, root refusal, cleanup/archive/pc rewrite/ImageMagick exclusion and actual dynamic/static linking require installed/native/composed acceptance. No software-section credit.
 
     # Canopa has a merged /usr: sbin directories merge into usr/bin.
     for directory in bin sbin usr/sbin; do

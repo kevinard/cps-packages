@@ -1,14 +1,13 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/libao 1.2.0-1 (BLFS 13.1-systemd,
-// batch media-codec-extensions). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch media-codec-extensions).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/multimedia/libao.html#libao
 build architecture="x86_64" epoch=1390867078 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/base"
     }
-    version "1.2.0-1" upstream-version="1.2.0"
+    version "1.2.0-2" upstream-version="1.2.0"
     manifest "package.kdl" sha256="2a2fdaea26b02caeae626e4e5e3be27877ef5a85b6eaeb3549589b258cf7bbbe"
     source "libao-1.2.0.tar.gz" size=464596 sha256="03ad231ad1f9d64b52474392d63c31197b0bc7bd416e58b1c10a329a5ed89caf" {
         url "https://downloads.xiph.org/releases/ao/libao-1.2.0.tar.gz"
@@ -27,7 +26,6 @@ build architecture="x86_64" epoch=1390867078 {
     sed -i '/limits.h/a #include <time.h>' src/plugins/pulse/ao_pulse.c
     ./configure --prefix=/usr
     make
-    # Test note from canopa-linux: The book gives no runnable upstream target; no upstream passes claimed. Installed public API and/or actual stream processing required.
     make DESTDIR="$DESTDIR" install
     install -dm755 "$DESTDIR/usr/share/doc/libao-1.2.0"
     install -m644 README "$DESTDIR/usr/share/doc/libao-1.2.0/"

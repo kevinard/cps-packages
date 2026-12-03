@@ -27,3 +27,9 @@ librsvg and the other Vala users. The unversioned `vapigen.pc` belongs to
 ## Tests
 
 `make check` runs inside `dbus-run-session`; all 1435 tests pass.
+
+## License
+
+LGPL-2.1-or-later. `library/vala` also ships VAPI files under
+BSD-2-Clause (`curses.vapi`) and MIT (the SDL2 and `wayland-client`
+bindings).

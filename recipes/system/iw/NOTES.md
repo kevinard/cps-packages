@@ -12,5 +12,5 @@ uncompressed.
 
 ## Tests
 
-None: the book states there is no upstream suite. canopa-linux checked
-command parsing by hand; those checks are not part of this recipe.
+None: the book states there is no upstream suite. The Makefile's `check`
+target only rebuilds under the sparse static analyzer.

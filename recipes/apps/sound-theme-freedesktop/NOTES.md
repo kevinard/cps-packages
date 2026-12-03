@@ -17,3 +17,10 @@ checks that `COPYING` is still empty.
 ## Tests
 
 None: the package has no test suite.
+
+## License
+
+From `CREDITS`: GPL-2.0-or-later (ALSA and Ekiga sounds), GPL-2.0-only
+(Pidgin sounds), CC-BY-3.0 (Berklee samples) and CC-BY-SA for the rest.
+`CREDITS` gives no CC-BY-SA version; `CC-BY-SA-3.0` follows Fedora's
+label for the same release.

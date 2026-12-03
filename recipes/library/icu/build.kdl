@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/icu 78.3-1 (BLFS 13.1-systemd,
-// batch extended-libraries). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch extended-libraries).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/icu.html#icu
 build architecture="x86_64" epoch=1792681328 {
     toolchain solver="sat-v2" {
@@ -9,9 +8,9 @@ build architecture="x86_64" epoch=1792681328 {
         package "build/base"
         package "devel/python"
     }
-    version "79.1-2" upstream-version="79.1"
-    manifest "package.kdl" sha256="124f4c813d29b6ba1ca25959d7c33f86b898617575146991148a39cd97d0032a"
-    manifest "devel-icu.kdl" sha256="0591817c414b59d4182826c96e6aaecf749f0a4d4ac239d827b31b1a5819d470"
+    version "79.1-3" upstream-version="79.1"
+    manifest "package.kdl" sha256="e00b983bd68b236a549f0e7be1b167dda3f2cc9c211e949fd99d1c267975f839"
+    manifest "devel-icu.kdl" sha256="1076136f9e37e20be976603e95b0acdf94e3f09a6d4444998cf860a86c7143cc"
     source "icu4c-79.1-sources.tgz" size=28162455 sha256="06fa63ecb521048f8082f12ad988f6b678d90cbd88aafce24cbc94902b191d99" {
         url "https://github.com/unicode-org/icu/releases/download/release-79.1/icu4c-79.1-sources.tgz"
     }

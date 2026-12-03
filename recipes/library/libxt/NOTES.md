@@ -18,3 +18,9 @@
 ## Tests
 
 `make check` runs upstream's tests.
+
+## License
+
+`COPYING` has Thomas Dickey's and Oracle's MIT notices, Keith
+Packard's (`HPND-sell-variant`), Digital's (`HPND`), The Open Group's
+(`MIT-open-group`) and the X Consortium's (`X11`).

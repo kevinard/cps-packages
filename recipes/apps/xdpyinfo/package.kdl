@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/xdpyinfo" publisher="canopa" summary="Display information utility for X" license="LicenseRef-xdpyinfo-Notices" homepage="https://gitlab.freedesktop.org/xorg/app/xdpyinfo" {
+package "apps/xdpyinfo" publisher="canopa" summary="Display information utility for X" license="MIT-open-group" homepage="https://gitlab.freedesktop.org/xorg/app/xdpyinfo" {
     require "system/glibc"
     collect "usr/**"
 }

@@ -15,6 +15,6 @@ recorded.
 
 ## Tests
 
-None run: the book states there is no upstream suite. canopa-linux checked
-sense-data decoding and the library's error APIs by hand; those checks are
-not part of this recipe.
+None: the book states there is no upstream suite. `ttesting/` holds
+standalone programs, most of which need a SCSI device; the build does
+not use them.

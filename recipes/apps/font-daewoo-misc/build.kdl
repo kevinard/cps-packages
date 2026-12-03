@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/font-daewoo-misc 1.0.4-1 (BLFS 13.1-systemd,
-// batch xorg-app-font-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch xorg-app-font-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7legacy.html#xorg7-legacy
 build architecture="x86_64" epoch=1677543044 {
     toolchain solver="sat-v2" {
@@ -16,7 +15,7 @@ build architecture="x86_64" epoch=1677543044 {
         package "devel/xorgproto"
     }
     version "1.0.4-2" upstream-version="1.0.4"
-    manifest "package.kdl" sha256="c9378de28f01b1f64c6158f4cfe6ca352a4dbf5fec58d1faca7242d697f68b79"
+    manifest "package.kdl" sha256="4d26db9b021c24a7b144baf8a931619e28f44ba9b6d071699330c0fb4987b388"
     source "font-daewoo-misc-1.0.4.tar.xz" size=493896 sha256="f63c8b3dc8f30098cb868b7db2c2c0c8b5b3fd2cefd044035697a43d4c7a4f31" {
         url "https://xorg.freedesktop.org/archive/individual/font/font-daewoo-misc-1.0.4.tar.xz"
     }
@@ -34,7 +33,6 @@ build architecture="x86_64" epoch=1677543044 {
     tar -xf /sources/font-daewoo-misc-1.0.4.tar.xz -C "$build" --strip-components=1
     cd "$build"
     bash -c "cd '$build' && ./configure $XORG_CONFIG && make"
-    # Test note from canopa-linux: No executable test declaration in original Automake build definitions. Empty make check targets are not executed or counted as passed suites.
     make DESTDIR="$DESTDIR" install
     # Keep package-generated indexes outside static payload ownership for the CPS aggregate trigger.
     # The xorg-font-indexes trigger of apps/mkfontscale generates the font

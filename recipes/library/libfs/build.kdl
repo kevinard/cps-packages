@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/libfs 1.0.10-1 (BLFS 13.1-systemd,
-// batch xorg-libraries). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch xorg-libraries).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7lib.html#xorg7-lib
 build architecture="x86_64" epoch=1722557671 {
     toolchain solver="sat-v2" {
@@ -13,7 +12,7 @@ build architecture="x86_64" epoch=1722557671 {
         package "devel/xtrans"
     }
     version "1.0.10-2" upstream-version="1.0.10"
-    manifest "package.kdl" sha256="036b9423bccba733f7741d7776a3b4caf5163208c16a42517106731a8bc74636"
+    manifest "package.kdl" sha256="586c86792aa2aeb0dee15923bd7394ed04cbd6e20ddecaeed6b8eb236a416a64"
     source "libFS-1.0.10.tar.xz" size=293016 sha256="9babbd3c86069c98563da044045fdc0ece4ec0c93dcdd2c68aa74eb34b4f3b77" {
         url "https://xorg.freedesktop.org/archive/individual/lib/libFS-1.0.10.tar.xz"
     }
@@ -33,7 +32,6 @@ build architecture="x86_64" epoch=1722557671 {
     make
     run_test make check
     make DESTDIR="$DESTDIR" install
-    # Test note from canopa-linux: The unchanged configured upstream check target completed; this release declares no executable suite.
     cd "$build"
     for license in LICENSE LICENSE.* LICENSE-* LICENCE LICENCE.* COPYING COPYING.* COPYING-* Copyright COPYRIGHT COPYRIGHT.* NOTICE NOTICE.*;do
      [[ -f "$license" ]] || continue

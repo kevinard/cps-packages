@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "devel/vulkan-headers" publisher="canopa" summary="Khronos Vulkan C and C++ interfaces and original XML registry generators" license="LicenseRef-vulkan-headers-Notices" homepage="https://github.com/KhronosGroup/Vulkan-Headers" {
+package "devel/vulkan-headers" publisher="canopa" summary="Khronos Vulkan C and C++ interfaces and original XML registry generators" license="(Apache-2.0 OR MIT) AND Apache-2.0 AND MIT" homepage="https://github.com/KhronosGroup/Vulkan-Headers" {
     require "library/python-pyparsing"
     require "library/python"
     require "devel/python"

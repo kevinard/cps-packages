@@ -1,14 +1,13 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/hicolor-icon-theme 0.18-1 (BLFS 13.1-systemd,
-// batch content-tools-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch content-tools-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/hicolor-icon-theme.html#hicolor-icon-theme
 build architecture="x86_64" epoch=1716240437 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/meson"
     }
-    version "0.18-1" upstream-version="0.18"
+    version "0.18-2" upstream-version="0.18"
     manifest "package.kdl" sha256="7332f7542f1c8c9da08b0b059d0dc84733e91c559f45dbf030723caa0a644632"
     source "hicolor-icon-theme-0.18.tar.xz" size=29624 sha256="db0e50a80aa3bf64bb45cbca5cf9f75efd9348cf2ac690b907435238c3cf81d7" {
         url "https://icon-theme.freedesktop.org/releases/hicolor-icon-theme-0.18.tar.xz"
@@ -26,7 +25,6 @@ build architecture="x86_64" epoch=1716240437 {
     cd "$build"
     meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload
     ninja -j "$CPS_BUILD_JOBS" -C build
-    # Test note from canopa-linux: The book supplies no test suite command, and the release contains no executable upstream suite. No upstream passes claimed; installed acceptance required.
     DESTDIR="$DESTDIR" ninja -j "$CPS_BUILD_JOBS" -C build install
     install -Dm644 COPYING "$DESTDIR/usr/share/licenses/hicolor-icon-theme/COPYING"
     find "$DESTDIR" -name '*.la' -delete

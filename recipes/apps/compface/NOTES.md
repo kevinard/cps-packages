@@ -21,3 +21,11 @@ license notices extracted from the source files, as its license text.
 ## Tests
 
 None: the package has no test suite.
+
+## License
+
+James Ashton's notice ("permission is given to distribute these sources,
+as long as the copyright messages are not removed, and no monies are
+exchanged") has no SPDX identifier, so the package keeps
+`LicenseRef-Compface`, as Fedora does. The license file the recipe ships
+holds the notices.

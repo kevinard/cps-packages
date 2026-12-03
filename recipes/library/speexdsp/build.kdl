@@ -1,14 +1,13 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/speexdsp 1.2.1-1 (BLFS 13.1-systemd,
-// batch audio-processing-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch audio-processing-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/multimedia/speex.html#speex
 build architecture="x86_64" epoch=1655905453 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/base"
     }
-    version "1.2.1-1" upstream-version="1.2.1"
+    version "1.2.1-2" upstream-version="1.2.1"
     manifest "package.kdl" sha256="2abb41970ce9b2780b2ce0f93d62de3836413eea9b7f4afc3f6286d17faafc9f"
     source "speexdsp-1.2.1.tar.gz" size=922584 sha256="8c777343e4a6399569c72abc38a95b24db56882c83dbdb6c6424a5f4aeb54d3d" {
         url "https://downloads.xiph.org/releases/speex/speexdsp-1.2.1.tar.gz"
@@ -27,7 +26,6 @@ build architecture="x86_64" epoch=1655905453 {
     cd "$build"
     ./configure --prefix=/usr --disable-static --docdir=/usr/share/doc/speexdsp-1.2.1
     make
-    # Test note from canopa-linux: The book lists no upstream suite. Installed resampler/preprocessor/echo API acceptance required.
     make DESTDIR="$DESTDIR" install
     cd "$build"
     for license in LICENSE LICENSES LICENSE.* LICENCE LICENCE.* COPYING COPYING.* Copyright COPYRIGHT COPYRIGHT.* NOTICE NOTICE.*; do

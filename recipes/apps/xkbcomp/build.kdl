@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/xkbcomp 1.5.0-1 (BLFS 13.1-systemd,
-// batch xorg-app-font-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch xorg-app-font-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7app.html#xorg7-app
 build architecture="x86_64" epoch=1764734667 {
     toolchain solver="sat-v2" {
@@ -15,7 +14,7 @@ build architecture="x86_64" epoch=1764734667 {
         package "devel/xorgproto"
     }
     version "1.5.0-2" upstream-version="1.5.0"
-    manifest "package.kdl" sha256="1daf95fe1c663a6aaca759cff784f49205340c1b0f05cf847ac116c7c0094143"
+    manifest "package.kdl" sha256="fad42023c4cb4dcb3d2daf1b8aff8bda3bead92c82694bb0d1adbae2f2c6e8e7"
     source "xkbcomp-1.5.0.tar.xz" size=247996 sha256="2ac31f26600776db6d9cd79b3fcd272263faebac7eb85fb2f33c7141b8486060" {
         url "https://xorg.freedesktop.org/archive/individual/app/xkbcomp-1.5.0.tar.xz"
     }
@@ -33,7 +32,6 @@ build architecture="x86_64" epoch=1764734667 {
     tar -xf /sources/xkbcomp-1.5.0.tar.xz -C "$build" --strip-components=1
     cd "$build"
     bash -c "cd '$build' && ./configure $XORG_CONFIG && make"
-    # Test note from canopa-linux: No executable test declaration in original Automake build definitions. Empty make check targets are not executed or counted as passed suites.
     make DESTDIR="$DESTDIR" install
     # Keep package-generated indexes outside static payload ownership for the CPS aggregate trigger.
     # The xorg-font-indexes trigger of apps/mkfontscale generates the font

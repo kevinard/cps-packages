@@ -6,8 +6,8 @@ build architecture="x86_64" epoch=1780059382 {
         package "build/python"
         package "library/python-setuptools"
     }
-    version "0.33-3" upstream-version="0.33"
-    manifest "package.kdl" sha256="9903cee27d93c24f8d6e8440ed15ae91121c044cea19387c0fe2c5ec62b84325"
+    version "0.33-4" upstream-version="0.33"
+    manifest "package.kdl" sha256="115a45935e79851f7719d318895f09440eff1aaeed97b424ddc84c1df4011c03"
     source "pyelftools-0.33.tar.gz" size=15068655 sha256="660d82dcbeb8e83d1702bd97f223f761625da06111c0cc988eac6b8ab0c1b61f" {
         url "https://files.pythonhosted.org/packages/a3/11/767522582afab1b884d277de0e6e011640cb9d7292a38694b4b1a1df1ae8/pyelftools-0.33.tar.gz"
     }

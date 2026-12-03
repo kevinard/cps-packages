@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/spirv-tools 1.4.357.0-1 (BLFS 13.1-systemd,
-// batch compiler-shader-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch compiler-shader-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/spirv-tools.html#spirv-tools
 build architecture="x86_64" epoch=1789046898 {
     toolchain solver="sat-v2" {
@@ -11,8 +10,8 @@ build architecture="x86_64" epoch=1789046898 {
         package "devel/python"
     }
     version "1.4.363.0-2" upstream-version="1.4.363.0"
-    manifest "package.kdl" sha256="1a8a607d9ec4e559b13072f1a43b4e8e0e07c586a10728a04e249e3f1b54fdae"
-    manifest "devel-spirv-tools.kdl" sha256="96a9ebb3e72c0a77109999ff02c9c44adf7249a841ac06df351346b4b0a7e66c"
+    manifest "package.kdl" sha256="9d0524aca1d3e4cd7343564ae84417ccd556e50628d7ccb853a02c59739c1a44"
+    manifest "devel-spirv-tools.kdl" sha256="1a0682b0390c847b935d53c165811ee211ac9ac331cf87d69d44011661cd0f38"
     source "SPIRV-Tools-vulkan-sdk-1.4.363.0.tar.gz" size=3556753 sha256="e6c83a215538fbfd265ccf398d3877985055df1273dbed73912bd05307664688" {
         url "https://codeload.github.com/KhronosGroup/SPIRV-Tools/tar.gz/refs/tags/vulkan-sdk-1.4.363.0"
     }

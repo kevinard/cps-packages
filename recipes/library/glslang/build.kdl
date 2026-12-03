@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/glslang 16.5.0-1 (BLFS 13.1-systemd,
-// batch shader-loader-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch shader-loader-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/glslang.html#glslang
 build architecture="x86_64" epoch=1789148303 {
     toolchain solver="sat-v2" {
@@ -12,8 +11,8 @@ build architecture="x86_64" epoch=1789148303 {
         package "devel/python"
     }
     version "16.6.0-2" upstream-version="16.6.0"
-    manifest "package.kdl" sha256="efaaad9f6d3d8822310101990fe0034f1de51cd07896918760a752ced5537971"
-    manifest "devel-glslang.kdl" sha256="858cb4e7539792b014c4ee5495f2d9d4d3621d70283bcf8eb467475887529801"
+    manifest "package.kdl" sha256="c0fdc64a420b80b074e8a8c94689db90f11b6f504153e0b60fcd5f382585e160"
+    manifest "devel-glslang.kdl" sha256="e8f9959c56a9a443eb0729ba35293493df248a11b96e57be7124a9218036df6c"
     source "glslang-16.6.0.tar.gz" size=4632787 sha256="9c09b901149c729df745057dafa815278aaa101b84d2b6e14f16a42de52f97f2" {
         url "https://codeload.github.com/KhronosGroup/glslang/tar.gz/refs/tags/16.6.0"
     }

@@ -30,3 +30,8 @@ The CMake configure step needs XRandR, so the toolchain requests `library/libxra
 - `integration.install` installs into a test prefix, and an inherited
   `DESTDIR` would move it into the package, so `integration.find_package`
   fails. The tests run under `env -u DESTDIR`.
+
+## License
+
+Apache-2.0, plus MIT for the bundled cJSON (`loader/cJSON.c`,
+`loader/loader_json.c`).

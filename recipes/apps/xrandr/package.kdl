@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/xrandr" publisher="canopa" summary="Resize, rotate and configure X screens with RandR" license="LicenseRef-xrandr-Notices" homepage="https://gitlab.freedesktop.org/xorg/app/xrandr" {
+package "apps/xrandr" publisher="canopa" summary="Resize, rotate and configure X screens with RandR" license="HPND-sell-variant" homepage="https://gitlab.freedesktop.org/xorg/app/xrandr" {
     require "system/glibc"
     collect "usr/**"
 }

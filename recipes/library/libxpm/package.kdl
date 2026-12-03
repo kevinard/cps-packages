@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "library/libxpm" publisher="canopa" summary="Xorg libxpm library collection member (library)" license="LicenseRef-Xorg-Notices" homepage="https://www.x.org/" {
+package "library/libxpm" publisher="canopa" summary="Xorg libxpm library collection member (library)" license="X11 AND MIT" homepage="https://www.x.org/" {
     collect "usr/include/**"
     collect "usr/lib/**"
     collect "usr/share/licenses/**"

@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/tripwire" publisher="canopa" summary="Signed filesystem integrity databases and reports" license="GPL-2.0-only AND LicenseRef-CryptoPP-1998" homepage="https://github.com/Tripwire/tripwire-open-source" {
+package "apps/tripwire" publisher="canopa" summary="Signed filesystem integrity databases and reports" license="GPL-2.0-or-later AND LicenseRef-CryptoPP-1998" homepage="https://github.com/Tripwire/tripwire-open-source" {
     require "system/glibc"
     collect "usr/**"
 }

@@ -11,4 +11,6 @@
 
 ## Tests
 
-None; the book states there is no upstream test suite.
+None run. Upstream's `tests/run` (`brat` scripts) compares the built
+tools against installed ones and reads the host's USB devices. It is not
+wired into meson and is not run.

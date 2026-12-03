@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/xcursorgen 1.0.9-1 (BLFS 13.1-systemd,
-// batch xorg-app-font-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch xorg-app-font-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7app.html#xorg7-app
 build architecture="x86_64" epoch=1747609709 {
     toolchain solver="sat-v2" {
@@ -17,7 +16,7 @@ build architecture="x86_64" epoch=1747609709 {
         package "devel/xorgproto"
     }
     version "1.0.9-2" upstream-version="1.0.9"
-    manifest "package.kdl" sha256="65cc91d49aac257d959cb6e0e64ac389fbacf53b15461d5fe85defe7be781959"
+    manifest "package.kdl" sha256="0f27d9bd4725ab5b45665645f5a5b46932bccfe8a7a028a3d10074515cfd614b"
     source "xcursorgen-1.0.9.tar.xz" size=126956 sha256="0cc9e156ac84ca16ea902710af35e0faffa51d13797071e3b4b6cc7cbd493bbc" {
         url "https://xorg.freedesktop.org/archive/individual/app/xcursorgen-1.0.9.tar.xz"
     }
@@ -35,7 +34,6 @@ build architecture="x86_64" epoch=1747609709 {
     tar -xf /sources/xcursorgen-1.0.9.tar.xz -C "$build" --strip-components=1
     cd "$build"
     bash -c "cd '$build' && ./configure $XORG_CONFIG && make"
-    # Test note from canopa-linux: No executable test declaration in original Automake build definitions. Empty make check targets are not executed or counted as passed suites.
     make DESTDIR="$DESTDIR" install
     # Keep package-generated indexes outside static payload ownership for the CPS aggregate trigger.
     # The xorg-font-indexes trigger of apps/mkfontscale generates the font

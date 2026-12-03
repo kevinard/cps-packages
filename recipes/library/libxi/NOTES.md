@@ -9,5 +9,9 @@
 
 ## Tests
 
-`make check` runs, but this release has no test programs, as
-canopa-linux recorded.
+`make check` runs, but this release has no test programs.
+
+## License
+
+`COPYING` has The Open Group's and Peter Hutterer's notices
+(`MIT-open-group`), Hewlett-Packard's (`HPND`) and Red Hat's MIT notice.

@@ -15,3 +15,8 @@ tool). As the book does, the HTML documentation is copied into
 ## Tests
 
 `ninja test` runs the upstream suite.
+
+## License
+
+LGPL-3.0-or-later, except the gggl extensions and `gegl-fixups.c`,
+which are GPL-3.0-or-later and ship in `library/babl`.

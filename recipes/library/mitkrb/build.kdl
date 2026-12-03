@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/mitkrb 1.22.3-1 (BLFS 13.1-systemd,
-// batch storage-security). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch storage-security).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/mitkrb.html#mitkrb
 build architecture="x86_64" epoch=1794006203 {
     toolchain solver="sat-v2" {
@@ -46,7 +45,6 @@ build architecture="x86_64" epoch=1794006203 {
     install -dm755 "$DESTDIR/usr/share/doc/krb5-1.22.3"
     cp -r ../doc/. "$DESTDIR/usr/share/doc/krb5-1.22.3/"
     cd ..
-    # Test note from canopa-linux: Full book make -j1 -k check target remains required under the native LFS kernel with accepted keyring support; no upstream passes claimed by this build alone.
     install -Dm644 "doc/mitK5license.rst" "$DESTDIR/usr/share/licenses/mitkrb/doc/mitK5license.rst"
     install -Dm644 "doc/copyright.rst" "$DESTDIR/usr/share/licenses/mitkrb/doc/copyright.rst"
     install -Dm644 "doc/notice.rst" "$DESTDIR/usr/share/licenses/mitkrb/doc/notice.rst"

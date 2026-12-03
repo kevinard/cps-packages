@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "library/libxinerama" publisher="canopa" summary="Xorg libxinerama library collection member" license="LicenseRef-Xorg-Notices" homepage="https://www.x.org/" {
+package "library/libxinerama" publisher="canopa" summary="Xorg libxinerama library collection member" license="MIT AND MIT-open-group AND X11" homepage="https://www.x.org/" {
     require "devel/xorgproto"
     collect "usr/**"
 }

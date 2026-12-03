@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/usbutils 019-1 (BLFS 13.1-systemd,
-// batch device-archive-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch device-archive-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/usbutils.html#usbutils
 build architecture="x86_64" epoch=1792651468 {
     toolchain solver="sat-v2" {
@@ -31,7 +30,6 @@ build architecture="x86_64" epoch=1792651468 {
     meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload
     ninja -C build
     DESTDIR="$DESTDIR" ninja -C build install
-    # Test note from canopa-linux: No upstream executable suite is supplied according to the book; installed functional acceptance is separate.
     install -Dm644 "LICENSES/MIT.txt" "$DESTDIR/usr/share/licenses/usbutils/LICENSES/MIT.txt"
     install -Dm644 "LICENSES/LGPL-2.1-or-later.txt" "$DESTDIR/usr/share/licenses/usbutils/LICENSES/LGPL-2.1-or-later.txt"
     install -Dm644 "LICENSES/GPL-2.0-only.txt" "$DESTDIR/usr/share/licenses/usbutils/LICENSES/GPL-2.0-only.txt"

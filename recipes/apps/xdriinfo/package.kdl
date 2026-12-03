@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/xdriinfo" publisher="canopa" summary="Query DRI driver information of an X screen" license="LicenseRef-xdriinfo-Notices" homepage="https://gitlab.freedesktop.org/xorg/app/xdriinfo" {
+package "apps/xdriinfo" publisher="canopa" summary="Query DRI driver information of an X screen" license="MIT" homepage="https://gitlab.freedesktop.org/xorg/app/xdriinfo" {
     require "system/glibc"
     collect "usr/**"
 }

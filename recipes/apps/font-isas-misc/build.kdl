@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/font-isas-misc 1.0.4-1 (BLFS 13.1-systemd,
-// batch xorg-app-font-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch xorg-app-font-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7legacy.html#xorg7-legacy
 build architecture="x86_64" epoch=1677544047 {
     toolchain solver="sat-v2" {
@@ -16,7 +15,7 @@ build architecture="x86_64" epoch=1677544047 {
         package "devel/xorgproto"
     }
     version "1.0.4-2" upstream-version="1.0.4"
-    manifest "package.kdl" sha256="69dc5990243ec87ec818ed8a35c4a7c0c5080614fbbba365c50aeb7d24f3fdcf"
+    manifest "package.kdl" sha256="44f654cbc1f68bcf3b66284122798c71a69950c492ec10d39377a47b7fee635c"
     source "font-isas-misc-1.0.4.tar.xz" size=712068 sha256="47e595bbe6da444b9f6fcaa26539abc7ba1989e23afa6cdc49e22e484cc438fc" {
         url "https://xorg.freedesktop.org/archive/individual/font/font-isas-misc-1.0.4.tar.xz"
     }
@@ -34,7 +33,6 @@ build architecture="x86_64" epoch=1677544047 {
     tar -xf /sources/font-isas-misc-1.0.4.tar.xz -C "$build" --strip-components=1
     cd "$build"
     bash -c "cd '$build' && ./configure $XORG_CONFIG && make"
-    # Test note from canopa-linux: No executable test declaration in original Automake build definitions. Empty make check targets are not executed or counted as passed suites.
     make DESTDIR="$DESTDIR" install
     # Keep package-generated indexes outside static payload ownership for the CPS aggregate trigger.
     # The xorg-font-indexes trigger of apps/mkfontscale generates the font

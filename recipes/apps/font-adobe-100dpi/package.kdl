@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/font-adobe-100dpi" publisher="canopa" summary="Adobe 100 dpi bitmap fonts for X" license="LicenseRef-font-adobe-100dpi-Notices" homepage="https://gitlab.freedesktop.org/xorg/font/adobe-100dpi" {
+package "apps/font-adobe-100dpi" publisher="canopa" summary="Adobe 100 dpi bitmap fonts for X" license="HPND-sell-variant" homepage="https://gitlab.freedesktop.org/xorg/font/adobe-100dpi" {
     require "apps/mkfontscale"
     require "system/font-cache-config"
     collect "usr/**"

@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/xwd 1.0.10-1 (BLFS 13.1-systemd,
-// batch xorg-app-font-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch xorg-app-font-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7app.html#xorg7-app
 build architecture="x86_64" epoch=1783817773 {
     toolchain solver="sat-v2" {
@@ -15,7 +14,7 @@ build architecture="x86_64" epoch=1783817773 {
         package "devel/xorgproto"
     }
     version "1.0.10-2" upstream-version="1.0.10"
-    manifest "package.kdl" sha256="211ee5cd43dda76031deb58930500209033ba919513c1a0dbce788ad6ce6921b"
+    manifest "package.kdl" sha256="de938dfae0d3d5743d1339d2d5999c0b24b05a3b99742957099e5a1ab2a481c2"
     source "xwd-1.0.10.tar.xz" size=147932 sha256="4909eacc26c4cd5a9afcd1468aec26e7c646544639031bdad4f71173aa82f3c3" {
         url "https://xorg.freedesktop.org/archive/individual/app/xwd-1.0.10.tar.xz"
     }
@@ -33,7 +32,6 @@ build architecture="x86_64" epoch=1783817773 {
     tar -xf /sources/xwd-1.0.10.tar.xz -C "$build" --strip-components=1
     cd "$build"
     bash -c "cd '$build' && ./configure $XORG_CONFIG && make"
-    # Test note from canopa-linux: No executable test declaration in original Automake build definitions. Empty make check targets are not executed or counted as passed suites.
     make DESTDIR="$DESTDIR" install
     # Keep package-generated indexes outside static payload ownership for the CPS aggregate trigger.
     # The xorg-font-indexes trigger of apps/mkfontscale generates the font

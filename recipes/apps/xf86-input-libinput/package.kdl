@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/xf86-input-libinput" publisher="canopa" summary="libinput input driver for the Xorg server" license="LicenseRef-xf86-input-libinput-Notices" homepage="https://gitlab.freedesktop.org/xorg/driver/xf86-input-libinput" {
+package "apps/xf86-input-libinput" publisher="canopa" summary="libinput input driver for the Xorg server" license="MIT" homepage="https://gitlab.freedesktop.org/xorg/driver/xf86-input-libinput" {
     require "system/glibc"
     collect "usr/**"
 }

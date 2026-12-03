@@ -25,4 +25,7 @@ recipe pins it as a source.
 
 ## Tests
 
-None: the book says the package has no test suite.
+Not run yet. The book says there is no test suite, but the Meson build
+has one (`-Dtests=enabled`, `tests/`). The recipe builds with Autotools,
+which has none, and the suite downloads its test fonts with
+`tests/scripts/download-test-fonts.py`.

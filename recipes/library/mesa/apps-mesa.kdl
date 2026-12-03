@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/mesa" publisher="canopa" summary="OpenGL, EGL, Gallium and Vulkan graphics drivers (tools)" license="LicenseRef-mesa-Notices" homepage="https://mesa3d.org/" {
+package "apps/mesa" publisher="canopa" summary="OpenGL, EGL, Gallium and Vulkan graphics drivers (tools)" license="MIT" homepage="https://mesa3d.org/" {
     require "system/glibc"
     require "devel/spirv-llvm-translator"
     require "library/mesa" version="={version}"

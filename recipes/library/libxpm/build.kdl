@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/libxpm 3.5.19-1 (BLFS 13.1-systemd,
-// batch xorg-libraries). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch xorg-libraries).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7lib.html#xorg7-lib
 build architecture="x86_64" epoch=1792181337 {
     toolchain solver="sat-v2" {
@@ -17,8 +16,8 @@ build architecture="x86_64" epoch=1792181337 {
         package "devel/xorgproto"
     }
     version "3.5.20-2" upstream-version="3.5.20"
-    manifest "package.kdl" sha256="4c234262a998da015ef265623315a8515850005b760b538a6582a07e2fffcdf7"
-    manifest "apps-libxpm-tools.kdl" sha256="c8b9149a2374add15dbb21d516ab3b78f00c8204f8553c18a86c6903a0e564c3"
+    manifest "package.kdl" sha256="14cb20602c94c41d2ca7ac28f12f06f46a2d76ba5c98bd4d7e0b098590e9e09f"
+    manifest "apps-libxpm-tools.kdl" sha256="134093e3a06dd399bb9d246509b8cedf27265038e7ec0d1f9975e940362d7f00"
     source "libXpm-3.5.20.tar.xz" size=473428 sha256="c064ead03e4dde78afdeb121fe0b644d25c550444cf903fbdc537f1a78f3ef74" {
         url "https://xorg.freedesktop.org/archive/individual/lib/libXpm-3.5.20.tar.xz"
     }

@@ -20,5 +20,6 @@ documentation, section 5 man page) and `apps/libpaper-tools` (`paper`,
 
 ## Tests
 
-None run: the book says the suite does not work with the standard
-installation location.
+Upstream has a suite (`tests/`, run by `make check`) that is not run
+yet: the book says it does not work with the standard installation
+location.

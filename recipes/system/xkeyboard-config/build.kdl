@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/xkeyboard-config 2.48-1 (BLFS 13.1-systemd,
-// batch xorg-server-input-session). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch xorg-server-input-session).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/xkeyboard-config.html#xkeyboard-config
 build architecture="x86_64" epoch=1792617726 {
     toolchain solver="sat-v2" {
@@ -22,8 +21,8 @@ build architecture="x86_64" epoch=1792617726 {
         package "devel/xorg-build-config"
         package "devel/xorgproto"
     }
-    version "2.49-2" upstream-version="2.49"
-    manifest "package.kdl" sha256="d99fdd2ad9263d7d4428356aef2583dff1f92b8ab9bb02d023a327ce6078332d"
+    version "2.49-3" upstream-version="2.49"
+    manifest "package.kdl" sha256="50c480a270b9d4004dc1588c50c63adafc28f58bf88dba98dbbff24d599931a3"
     source "xkeyboard-config-2.49.tar.gz" size=1837111 sha256="deda99f75a41532db85661cac01793c9b48b5e68a78ecd259fe8b3a7d8fddd61" {
         url "https://gitlab.freedesktop.org/xkeyboard-config/xkeyboard-config/-/archive/xkeyboard-config-2.49/xkeyboard-config-xkeyboard-config-2.49.tar.gz"
     }

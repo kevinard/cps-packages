@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/hatchling 1.32.0-1 (BLFS 13.1-systemd,
-// batch python-bootstrap). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch python-bootstrap).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/python-dependencies.html#hatchling
 build architecture="x86_64" epoch=1580601600 {
     toolchain solver="sat-v2" {
@@ -13,7 +12,7 @@ build architecture="x86_64" epoch=1580601600 {
         package "library/python-tomlkit"
         package "library/python-trove-classifiers"
     }
-    version "1.32.0-1" upstream-version="1.32.0"
+    version "1.32.0-2" upstream-version="1.32.0"
     manifest "package.kdl" sha256="4022c3ecc7ec847dcc5ddc23060a73a55a966ce74556f60a1b733cbe32121415"
     source "hatchling-1.32.0.tar.gz" size=57783 sha256="0bdbde4a52b06c37e3eca395f85a762bf0ef06fe374fd8ae429dc6be10230f5f" {
         url "https://files.pythonhosted.org/packages/source/h/hatchling/hatchling-1.32.0.tar.gz"
@@ -39,7 +38,6 @@ build architecture="x86_64" epoch=1580601600 {
       install -Dm644 "$license" "$DESTDIR/usr/share/licenses/hatchling/${license##*/}"
      fi
     done
-    # Test note from canopa-linux: BLFS states that Hatchling does not come with a working test suite. Installed Hatch wheel generation and both VCS/readme plugins are exercised by the independent acceptance probe.
 
     # Canopa has a merged /usr: sbin directories merge into usr/bin.
     for directory in bin sbin usr/sbin; do

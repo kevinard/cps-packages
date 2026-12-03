@@ -18,3 +18,7 @@ install adds.
 ## Tests
 
 None: the Automake build declares no tests.
+
+## License
+
+`COPYING`: one HPND-sell-variant notice for all holders.

@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "library/pango" publisher="canopa" summary="pango graphics and layout library (library)" license="LicenseRef-pango-Notices" homepage="https://gitlab.gnome.org/GNOME/pango" {
+package "library/pango" publisher="canopa" summary="pango graphics and layout library (library)" license="LGPL-2.0-or-later AND Apache-2.0 AND ICU AND TCL AND Unicode-3.0" homepage="https://gitlab.gnome.org/GNOME/pango" {
     collect "usr/share/gir-1.0/**" facet="devel"
     collect "usr/include/**"
     collect "usr/lib/**"

@@ -15,6 +15,4 @@ libraries.
 
 ## Tests
 
-None: the book states that WOFF2 has no test suite. canopa-linux checked
-compression and decompression by hand; those checks are not part of this
-recipe.
+None: the book states that WOFF2 has no test suite.

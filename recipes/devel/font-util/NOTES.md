@@ -21,3 +21,11 @@ installed system.
 ## Tests
 
 None: the Automake build declares no tests.
+
+## License
+
+`COPYING`: Oracle's MIT notice, Red Hat's (MIT-open-group), the NetBSD
+BSD-2-Clause license of `ucs2any.c`, and the Unicode terms for the
+`map-*` files (Unicode-3.0). `bdftruncate.c`'s two-clause license
+replaces the binary-form clause with a no-endorsement clause; it is
+counted as BSD-2-Clause, as Fedora does.

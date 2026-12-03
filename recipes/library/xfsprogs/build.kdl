@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/xfsprogs 7.3.0-1 (BLFS 13.1-systemd,
-// batch numeric-device-runtime). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch numeric-device-runtime).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/xfsprogs.html#xfsprogs
 build architecture="x86_64" epoch=1794481074 {
     toolchain solver="sat-v2" {
@@ -40,7 +39,6 @@ build architecture="x86_64" epoch=1794481074 {
     rmdir "$DESTDIR/var/lib/xfsprogs" "$DESTDIR/var/lib" "$DESTDIR/var"
     install -dm755 "$DESTDIR/usr/lib/tmpfiles.d"
     printf '%s\\n' 'd /var/lib/xfsprogs 0755 root root -' > "$DESTDIR/usr/lib/tmpfiles.d/xfsprogs.conf"
-    # Test note from canopa-linux: The book prescribes no upstream test target. Installed functional and applicable native integration acceptance are recorded separately; no upstream test passes are claimed.
     install -Dm644 "LICENSES/GPL-2.0" "$DESTDIR/usr/share/licenses/xfsprogs/LICENSES/GPL-2.0"
     install -Dm644 "LICENSES/LGPL-2.1" "$DESTDIR/usr/share/licenses/xfsprogs/LICENSES/LGPL-2.1"
     install -Dm644 "debian/copyright" "$DESTDIR/usr/share/licenses/xfsprogs/debian/copyright"

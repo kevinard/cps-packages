@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/xrefresh 1.1.1-1 (BLFS 13.1-systemd,
-// batch xorg-app-font-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch xorg-app-font-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7app.html#xorg7-app
 build architecture="x86_64" epoch=1783641485 {
     toolchain solver="sat-v2" {
@@ -14,7 +13,7 @@ build architecture="x86_64" epoch=1783641485 {
         package "devel/xorgproto"
     }
     version "1.1.1-2" upstream-version="1.1.1"
-    manifest "package.kdl" sha256="80415076cf30252a61d2a497ffafb830d15800e5fc17889ae6f38f8aec0c8452"
+    manifest "package.kdl" sha256="c52597a9aec01469221a15cae708bfac38524eaacc87e723e51836a2f911be7a"
     source "xrefresh-1.1.1.tar.xz" size=128816 sha256="e947048130f6300e8be86573af8f225b486884fac14fcfe01bd913b41fa73bd3" {
         url "https://xorg.freedesktop.org/archive/individual/app/xrefresh-1.1.1.tar.xz"
     }
@@ -32,7 +31,6 @@ build architecture="x86_64" epoch=1783641485 {
     tar -xf /sources/xrefresh-1.1.1.tar.xz -C "$build" --strip-components=1
     cd "$build"
     bash -c "cd '$build' && ./configure $XORG_CONFIG && make"
-    # Test note from canopa-linux: No executable test declaration in original Automake build definitions. Empty make check targets are not executed or counted as passed suites.
     make DESTDIR="$DESTDIR" install
     # Keep package-generated indexes outside static payload ownership for the CPS aggregate trigger.
     # The xorg-font-indexes trigger of apps/mkfontscale generates the font

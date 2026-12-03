@@ -15,3 +15,8 @@ Configured with `$XORG_CONFIG` from `/etc/profile.d/xorg.sh`, which
 ## Tests
 
 None: the package has no test suite.
+
+## License
+
+`COPYING`: MIT-open-group (The Open Group), HPND (Digital) and MIT
+(Oracle).

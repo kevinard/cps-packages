@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/babl" publisher="canopa" summary="Color format and color space conversion library (tools)" license="LicenseRef-babl-Notices" homepage="https://gegl.org/babl/" {
+package "apps/babl" publisher="canopa" summary="Color format and color space conversion library (tools)" license="LGPL-3.0-or-later" homepage="https://gegl.org/babl/" {
     require "system/glibc"
     require "apps/glib"
     require "library/babl" version="={version}"

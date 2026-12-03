@@ -1,14 +1,13 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/libsass 3.6.6-1 (BLFS 13.1-systemd,
-// batch content-tools-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch content-tools-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/sassc.html#sassc
 build architecture="x86_64" epoch=1703147451 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/autotools"
     }
-    version "3.6.6-1" upstream-version="3.6.6"
+    version "3.6.6-2" upstream-version="3.6.6"
     manifest "package.kdl" sha256="374b02e7676d3a0b0eef700552ad1da1fb91d6034d0732e51fc4e1e32301075c"
     source "libsass-3.6.6.tar.gz" size=342625 sha256="11f0bb3709a4f20285507419d7618f3877a425c0131ea8df40fe6196129df15d" {
         url "https://github.com/sass/libsass/archive/3.6.6/libsass-3.6.6.tar.gz"
@@ -29,7 +28,6 @@ build architecture="x86_64" epoch=1703147451 {
     autoreconf -fi
     ./configure --prefix=/usr --disable-static
     make
-    # Test note from canopa-linux: Book does not prescribe a test target. Optional suites need external Ruby/minitest/sass-spec inputs not present in the release; no upstream passes claimed. Installed C API and sassc compilation acceptance required.
     make DESTDIR="$DESTDIR" install
     install -Dm644 COPYING "$DESTDIR/usr/share/licenses/libsass/COPYING"
     install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/libsass/LICENSE"

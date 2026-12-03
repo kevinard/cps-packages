@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/xpr 1.2.0-1 (BLFS 13.1-systemd,
-// batch xorg-app-font-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch xorg-app-font-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7app.html#xorg7-app
 build architecture="x86_64" epoch=1786988621 {
     toolchain solver="sat-v2" {
@@ -15,7 +14,7 @@ build architecture="x86_64" epoch=1786988621 {
         package "devel/xorgproto"
     }
     version "1.2.1-2" upstream-version="1.2.1"
-    manifest "package.kdl" sha256="276715ddc04acba67d30b5912af91c47e3ddd822ba63de9a4e977ee3309918c3"
+    manifest "package.kdl" sha256="d9693b4e34ddbab1f04a1c57f4b5f25aa7ec4a609147c9801b9d23d8fcb7cb5a"
     source "xpr-1.2.1.tar.xz" size=149996 sha256="0a5b947cd5e3990c9fcd04fdf92603241de4a55a29b89d4e8a0e473320b778ba" {
         url "https://xorg.freedesktop.org/archive/individual/app/xpr-1.2.1.tar.xz"
     }
@@ -33,7 +32,6 @@ build architecture="x86_64" epoch=1786988621 {
     tar -xf /sources/xpr-1.2.1.tar.xz -C "$build" --strip-components=1
     cd "$build"
     bash -c "cd '$build' && ./configure $XORG_CONFIG && make"
-    # Test note from canopa-linux: No executable test declaration in original Automake build definitions. Empty make check targets are not executed or counted as passed suites.
     make DESTDIR="$DESTDIR" install
     # Keep package-generated indexes outside static payload ownership for the CPS aggregate trigger.
     # The xorg-font-indexes trigger of apps/mkfontscale generates the font

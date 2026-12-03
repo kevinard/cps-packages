@@ -1,4 +1,4 @@
 schema-version 1 kind="package-manifest"
-package "apps/dejavu-fonts" publisher="canopa" summary="DejaVu fonts, based on Bitstream Vera" license="LicenseRef-dejavu-fonts-Notices" homepage="https://github.com/dejavu-fonts/dejavu-fonts" {
+package "apps/dejavu-fonts" publisher="canopa" summary="DejaVu fonts, based on Bitstream Vera" license="Bitstream-Vera AND LicenseRef-Arev-Fonts AND LicenseRef-AMSFonts AND LicenseRef-Public-Domain" homepage="https://github.com/dejavu-fonts/dejavu-fonts" {
     collect "usr/**"
 }

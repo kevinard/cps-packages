@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/luit" publisher="canopa" summary="Locale and ISO 2022 converter for Unicode terminals" license="LicenseRef-luit-Notices" homepage="https://invisible-island.net/luit/" {
+package "apps/luit" publisher="canopa" summary="Locale and ISO 2022 converter for Unicode terminals" license="MIT" homepage="https://invisible-island.net/luit/" {
     require "system/glibc"
     collect "usr/**"
 }

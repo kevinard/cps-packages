@@ -1,14 +1,13 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/dash 0.5.13.5-1 (BLFS 13.1-systemd,
-// batch editors-shells). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch editors-shells).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/dash.html#dash
 build architecture="x86_64" epoch=1794385831 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/base"
     }
-    version "0.5.13.6-1" upstream-version="0.5.13.6"
+    version "0.5.13.6-2" upstream-version="0.5.13.6"
     manifest "package.kdl" sha256="0bfc8930d42703f996790f345834dc2886aaa89179b2f04b1541e2b02c778ce6"
     source "dash-0.5.13.6.tar.gz" size=261553 sha256="26aac476f476cef391c600cb064417d82a5465d8fc7c4fd56158c276e86538c1" {
         url "https://ftp2.osuosl.org/pub/blfs/conglomeration/dash/dash-0.5.13.6.tar.gz"
@@ -27,7 +26,6 @@ build architecture="x86_64" epoch=1794385831 {
     cd "$build"
     ./configure --bindir=/bin --mandir=/usr/share/man
     make
-    # Test note from canopa-linux: BLFS: this package does not come with a test suite. Installed POSIX shell semantics are checked separately.
     make DESTDIR="$DESTDIR" install
     # Normalize the book's /bin path for the LFS merged-/usr layout.
     install -dm755 "$DESTDIR/usr/bin"

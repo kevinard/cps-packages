@@ -15,6 +15,5 @@ book does, so the toolchain requests `build/autotools`.
 
 ## Tests
 
-None run: the book lists no upstream suite. canopa-linux checked the
-installed library and `soundstretch` by hand; those checks are not part
-of this recipe.
+None: the book lists no upstream suite. `bin/run_test` only runs
+`soundstretch` over sound files that are not in the release.

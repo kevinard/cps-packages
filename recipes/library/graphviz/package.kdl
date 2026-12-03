@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "library/graphviz" publisher="canopa" summary="Graph layout tools and Cairo/Pango rendering plugins (library)" license="LicenseRef-graphviz-Notices" homepage="https://graphviz.org/" {
+package "library/graphviz" publisher="canopa" summary="Graph layout tools and Cairo/Pango rendering plugins (library)" license="EPL-2.0 AND GPL-3.0-or-later WITH Bison-exception-2.2" homepage="https://graphviz.org/" {
     require "library/python"
     require "library/libxext"
     require "library/libpng"

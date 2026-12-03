@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/sassc 3.6.2-1 (BLFS 13.1-systemd,
-// batch content-tools-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch content-tools-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/sassc.html#sassc
 build architecture="x86_64" epoch=1603761680 {
     toolchain solver="sat-v2" {
@@ -9,7 +8,7 @@ build architecture="x86_64" epoch=1603761680 {
         package "build/autotools"
         package "library/libsass"
     }
-    version "3.6.2-1" upstream-version="3.6.2"
+    version "3.6.2-2" upstream-version="3.6.2"
     manifest "package.kdl" sha256="53d600ac5e2eb81ec4395ac17f19e9b4a57740f6e29ea76879d4a2b32e18919f"
     source "sassc-3.6.2.tar.gz" size=26637 sha256="608dc9002b45a91d11ed59e352469ecc05e4f58fc1259fc9a9f5b8f0f8348a03" {
         url "https://github.com/sass/sassc/archive/3.6.2/sassc-3.6.2.tar.gz"
@@ -30,7 +29,6 @@ build architecture="x86_64" epoch=1603761680 {
     autoreconf -fi
     ./configure --prefix=/usr
     make
-    # Test note from canopa-linux: Book does not prescribe a test target; no bundled self-contained executable suite. No upstream passes claimed; installed CLI compilation and negative syntax acceptance required.
     make DESTDIR="$DESTDIR" install
     install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/sassc/LICENSE"
     find "$DESTDIR" -name '*.la' -delete

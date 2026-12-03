@@ -22,3 +22,11 @@ helper that read a review file from its VM.
 ## Tests
 
 `ninja test` runs the upstream suite with `GLSLANG_TESTS=ON`.
+
+## License
+
+Per `REUSE.toml` and `LICENSE.txt`, glslang proper is BSD-3-Clause, the
+C interface BSD-2-Clause, the preprocessor AML-glslang, `gl_types.h` and
+the SPIR-V headers MIT-Khronos-old, two SPIR-V utility headers
+Apache-2.0, and the generated grammar GPL-3.0-or-later with the Bison
+exception. The `glslang` tool in `devel/glslang` is BSD-3-Clause.

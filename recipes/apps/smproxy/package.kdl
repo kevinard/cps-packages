@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/smproxy" publisher="canopa" summary="Session manager proxy for X clients without session support" license="LicenseRef-smproxy-Notices" homepage="https://gitlab.freedesktop.org/xorg/app/smproxy" {
+package "apps/smproxy" publisher="canopa" summary="Session manager proxy for X clients without session support" license="MIT-open-group" homepage="https://gitlab.freedesktop.org/xorg/app/smproxy" {
     require "system/glibc"
     collect "usr/**"
 }

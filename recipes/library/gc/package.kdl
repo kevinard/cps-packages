@@ -1,4 +1,4 @@
 schema-version 1 kind="package-manifest"
-package "library/gc" publisher="canopa" summary="Conservative garbage collector for C and C++" license="LicenseRef-Boehm-GC" homepage="https://www.hboehm.info/gc/" {
+package "library/gc" publisher="canopa" summary="Conservative garbage collector for C and C++" license="Boehm-GC AND HPND-sell-variant" homepage="https://www.hboehm.info/gc/" {
     collect "usr/**"
 }

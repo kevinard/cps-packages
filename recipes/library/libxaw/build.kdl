@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/libxaw 1.0.16-1 (BLFS 13.1-systemd,
-// batch xorg-libraries). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch xorg-libraries).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7lib.html#xorg7-lib
 build architecture="x86_64" epoch=1710092398 {
     toolchain solver="sat-v2" {
@@ -18,7 +17,7 @@ build architecture="x86_64" epoch=1710092398 {
         package "devel/xorgproto"
     }
     version "1.0.16-2" upstream-version="1.0.16"
-    manifest "package.kdl" sha256="c98cc91322d7df35d3bb8b70ffbbb9f1e7de9acf4b6234fe7098af172b36a370"
+    manifest "package.kdl" sha256="58342c762fc596281720b28dfe553006a8d0a576ee0f883aed08c74c744d14f4"
     source "libXaw-1.0.16.tar.xz" size=602848 sha256="731d572b54c708f81e197a6afa8016918e2e06dfd3025e066ca642a5b8c39c8f" {
         url "https://xorg.freedesktop.org/archive/individual/lib/libXaw-1.0.16.tar.xz"
     }
@@ -38,7 +37,6 @@ build architecture="x86_64" epoch=1710092398 {
     make
     run_test make check
     make DESTDIR="$DESTDIR" install
-    # Test note from canopa-linux: The original configured check target completed. Upstream disables interactive Xaw examples by default; they require an X server and remain separately tracked for later graphical integration. No executable upstream pass claimed.
     cd "$build"
     for license in LICENSE LICENSE.* LICENSE-* LICENCE LICENCE.* COPYING COPYING.* COPYING-* Copyright COPYRIGHT COPYRIGHT.* NOTICE NOTICE.*;do
      [[ -f "$license" ]] || continue

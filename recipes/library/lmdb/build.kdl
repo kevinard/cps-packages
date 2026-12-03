@@ -1,14 +1,13 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/lmdb 1.0.1-1 (BLFS 13.1-systemd,
-// batch authentication). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch authentication).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/server/lmdb.html#lmdb
 build architecture="x86_64" epoch=1792682456 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/base"
     }
-    version "1.0.3-2" upstream-version="1.0.3"
+    version "1.0.3-3" upstream-version="1.0.3"
     manifest "package.kdl" sha256="973d1408d21b4b53ef0e758a184386fcdbf31b430a2dd7520786fa8d353469f4"
     manifest "apps-lmdb.kdl" sha256="929d4652e7dc394df8bdb0eb7723bca23ed63062c2d4e2d0370eab397729e805"
     source "openldap-2.7.2.tgz" size=6513229 sha256="aad731aa22118ff327b9b4ddfc4b6f18ef9476586205da88a532e90940b523d2" {
@@ -33,7 +32,6 @@ build architecture="x86_64" epoch=1792682456 {
     grep -Eq '^#define MDB_VERSION_PATCH[[:space:]]+3$' lmdb.h
     make
     sed -i 's| liblmdb.a||' Makefile
-    # Test note from canopa-linux: BLFS: this package does not come with a test suite. The installed LMDB database transaction and mdb tools are checked separately.
     make DESTDIR="$DESTDIR" prefix=/usr install
     find "$DESTDIR" -name "*.la" -delete
     if [[ -f $DESTDIR/usr/share/info/dir ]]; then unlink "$DESTDIR/usr/share/info/dir"; fi

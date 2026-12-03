@@ -22,6 +22,4 @@ which the merged-`/usr` step folds into `/usr/bin`.
 
 ## Tests
 
-None run: the book prescribes no upstream test target. canopa-linux
-checked the installed tools by hand; those checks are not part of this
-recipe.
+None: the book prescribes no upstream test target.

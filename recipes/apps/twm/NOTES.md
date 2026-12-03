@@ -19,3 +19,8 @@ configuration under `/etc/X11/app-defaults`. The toolchain requests
 ## Tests
 
 None: the package has no test suite.
+
+## License
+
+`COPYING`: MIT-open-group (The Open Group), HPND (Evans & Sutherland)
+and X11 (The XFree86 Project).

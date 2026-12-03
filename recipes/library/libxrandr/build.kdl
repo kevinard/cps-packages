@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/libxrandr 1.5.5-1 (BLFS 13.1-systemd,
-// batch xorg-libraries). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch xorg-libraries).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7lib.html#xorg7-lib
 build architecture="x86_64" epoch=1769387147 {
     toolchain solver="sat-v2" {
@@ -15,7 +14,7 @@ build architecture="x86_64" epoch=1769387147 {
         package "devel/xorgproto"
     }
     version "1.5.5-2" upstream-version="1.5.5"
-    manifest "package.kdl" sha256="293cf1ababca1991a752635815afe827be42ba1dad0b292fcc68728107d29c87"
+    manifest "package.kdl" sha256="59772af88316fb9b7bcdd17cb576e5ce0037a138700889e4adfccd5369787aed"
     source "libXrandr-1.5.5.tar.xz" size=288912 sha256="72b922c2e765434e9e9f0960148070bd4504b288263e2868a4ccce1b7cf2767a" {
         url "https://xorg.freedesktop.org/archive/individual/lib/libXrandr-1.5.5.tar.xz"
     }
@@ -35,7 +34,6 @@ build architecture="x86_64" epoch=1769387147 {
     make
     run_test make check
     make DESTDIR="$DESTDIR" install
-    # Test note from canopa-linux: The unchanged configured upstream check target completed; this release declares no executable suite.
     cd "$build"
     for license in LICENSE LICENSE.* LICENSE-* LICENCE LICENCE.* COPYING COPYING.* COPYING-* Copyright COPYRIGHT COPYRIGHT.* NOTICE NOTICE.*;do
      [[ -f "$license" ]] || continue

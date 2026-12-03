@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/xcb-util-wm 0.4.2-1 (BLFS 13.1-systemd,
-// batch xorg-utility-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch xorg-utility-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/xcb-utilities.html#xcb-utilities
 build architecture="x86_64" epoch=1666145052 {
     toolchain solver="sat-v2" {
@@ -13,7 +12,7 @@ build architecture="x86_64" epoch=1666145052 {
         package "devel/m4"
     }
     version "0.4.2-2" upstream-version="0.4.2"
-    manifest "package.kdl" sha256="afc5c2cc536708ac806f9d2b4094224ecb27be367d6c03b9b858466d6888217e"
+    manifest "package.kdl" sha256="fcc4d470a9f3196d1e9569f18945f323f9bad7dddb88d067b2a0ecf46a8a50f1"
     source "xcb-util-wm-0.4.2.tar.xz" size=285152 sha256="62c34e21d06264687faea7edbf63632c9f04d55e72114aa4a57bb95e4f888a0b" {
         url "https://xorg.freedesktop.org/archive/individual/lib/xcb-util-wm-0.4.2.tar.xz"
     }
@@ -33,7 +32,6 @@ build architecture="x86_64" epoch=1666145052 {
     make
     run_test make check
     make DESTDIR="$DESTDIR" install
-    # Test note from canopa-linux: The unchanged configured upstream check target completed; this release declares no executable suite.
     cd "$build"
     for license in LICENSE LICENSE.* LICENSE-* LICENCE LICENCE.* COPYING COPYING.* COPYING-* Copyright COPYRIGHT COPYRIGHT.* NOTICE NOTICE.*;do
      [[ -f "$license" ]] || continue
