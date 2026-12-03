@@ -160,6 +160,7 @@ Each cycle in the tree is one kind of bootstrap request:
 | `library/libva` | `library/mesa`, `apps/mesa` | nothing: no GLX support |
 | `system/blfs-shell-config` | `devel/xorg-build-config` | nothing |
 | `library/libgudev` | `library/umockdev`, which links it | nothing: the tests are not built |
+| `system/hwdata` | `system/pciutils`, whose `lspci` its tests run | not staged; `make check` needs `lspci` |
 
 Every other toolchain request is ordered: every recipe outside the loop
 requests `build/base`, or a [`build/` theme](../CONTRIBUTING.md#toolchains)

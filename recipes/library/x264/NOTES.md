@@ -16,6 +16,8 @@ the `x264` command-line encoder, as the book does.
 
 ## Tests
 
-None run. The book gives no test target, but upstream's `make checkasm`
-builds `checkasm8` and `checkasm10`, which check the assembly routines
-against the C ones; it is not run yet.
+The book gives no test target. The script runs upstream's
+`make checkasm` and the `checkasm8` and `checkasm10` it builds, which
+check every assembly routine the build machine's CPU supports against
+the C version, at 8 and 10 bits. Routines for instruction sets the CPU
+lacks are not checked. Nothing is skipped.

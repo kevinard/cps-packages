@@ -12,6 +12,6 @@
 
 ## Tests
 
-Upstream has a suite that is not run yet: `make check` runs
-`tests/test-enc-dec`, which round-trips silence through `oggenc`,
-`oggdec`, `vorbiscomment` and `ogginfo`.
+`make check` runs `tests/test-enc-dec`, which round-trips silence
+through the built `oggenc`, `oggdec`, `vorbiscomment` and `ogginfo`.
+Nothing is skipped.

@@ -7,17 +7,15 @@ build architecture="x86_64" epoch=1782704677 {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/base"
         package "library/zlib"
+        package "devel/python"
     }
-    version "3.02-2" upstream-version="3.02"
+    version "3.02-3" upstream-version="3.02"
     manifest "package.kdl" sha256="f1a9387504d3cf8b0fde61b2a086ac8f9aebda1cfc0fab681880f45f98bdc767"
     source "nasm-3.02.tar.xz" size=1531636 sha256="87336eba53b4acfe917424ab5d500d2b0054d9f5148d35c2273ccf2cfb712f0d" {
         url "https://www.nasm.us/pub/nasm/releasebuilds/3.02/nasm-3.02.tar.xz"
     }
     script """
     set -o pipefail
-    # canopa-linux ran these steps as an unprivileged "builder" user and kept
-    # their logs; CPS builds run unprivileged and keep the build log.
-    run_test() { "$@"; }
     # Instructions: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/nasm.html#nasm
     # Retain upstream outcomes and install through a CPS prototype.
     export LC_ALL=C.UTF-8
@@ -28,6 +26,13 @@ build architecture="x86_64" epoch=1782704677 {
     cd "$build"
     ./configure --prefix=/usr
     make
+    # Upstream's CI suite. `make test` compares against golden files that a
+    # previous run must have generated, so it checks nothing in a fresh tree.
+    # `make travis` ignores the runner's status and fails on FAIL lines, so
+    # also check that tests ran (grep -c fails the assignment on zero).
+    make travis
+    passed=$(grep -c ' PASS ===$' travis.log)
+    echo "nasm-t.py: $passed passed, $(grep -c ' SKIP ===$' travis.log || :) skipped"
     make DESTDIR="$DESTDIR" install
     find "$DESTDIR" -name '*.la' -delete
     rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"

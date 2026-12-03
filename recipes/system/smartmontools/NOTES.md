@@ -15,6 +15,6 @@ with `gpg`.
 
 ## Tests
 
-None run. The book says there is no test suite, but upstream's
-`make check` checks the drive database syntax with the built
-`smartctl`; it is not run yet.
+The book says there is no test suite. The script runs upstream's
+`make check`, which checks the syntax of the built-in and the source
+drive database with the built `smartctl -P showall`. Nothing is skipped.

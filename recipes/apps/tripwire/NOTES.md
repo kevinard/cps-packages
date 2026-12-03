@@ -24,9 +24,18 @@ installs them writable (0755).
 
 ## Tests
 
-Upstream has a suite that is not run yet: `make check` runs the Perl
-harness in `src/test-harness` (`twtest.pl`) and the unit tests in
-`bin/twtest`.
+`make check` runs the Perl harness in `src/test-harness` (`twtest.pl`,
+which creates keys, a policy and a database in a scratch tree and runs
+the four programs against it) and the unit tests in `bin/twtest all`.
+The toolchain requests `devel/perl` for the harness and
+`system/procps-ng` for the `ps` the siggen test hashes.
+
+All 23 harness tests pass. `twtest` passes 103 unit tests and skips 6
+by itself: five are disabled or unimplemented upstream
+(`CodeConvert/DbToMb`, `CodeConvert/MbToDb`, `FCODatabaseFile/Basic`,
+`TextReportViewer/Basic`, `UserNotifyStdout/Basic`), and
+`TWLocale/Itoa` needs a locale with `,` grouping, which the build root
+does not have.
 
 ## License
 

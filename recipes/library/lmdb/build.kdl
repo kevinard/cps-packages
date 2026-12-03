@@ -7,7 +7,7 @@ build architecture="x86_64" epoch=1792682456 {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/base"
     }
-    version "1.0.3-3" upstream-version="1.0.3"
+    version "1.0.3-4" upstream-version="1.0.3"
     manifest "package.kdl" sha256="973d1408d21b4b53ef0e758a184386fcdbf31b430a2dd7520786fa8d353469f4"
     manifest "apps-lmdb.kdl" sha256="929d4652e7dc394df8bdb0eb7723bca23ed63062c2d4e2d0370eab397729e805"
     source "openldap-2.7.2.tgz" size=6513229 sha256="aad731aa22118ff327b9b4ddfc4b6f18ef9476586205da88a532e90940b523d2" {
@@ -15,9 +15,6 @@ build architecture="x86_64" epoch=1792682456 {
     }
     script """
     set -o pipefail
-    # canopa-linux ran these steps as an unprivileged "builder" user and kept
-    # their logs; CPS builds run unprivileged and keep the build log.
-    run_test() { "$@"; }
     # Stage installation in a CPS prototype and retain upstream test outcomes.
     export LC_ALL=C.UTF-8
     cd /sources
@@ -31,6 +28,9 @@ build architecture="x86_64" epoch=1792682456 {
     grep -Eq '^#define MDB_VERSION_MINOR[[:space:]]+0$' lmdb.h
     grep -Eq '^#define MDB_VERSION_PATCH[[:space:]]+3$' lmdb.h
     make
+    # Before the sed below, which also drops liblmdb.a from the test
+    # programs' prerequisites.
+    make test
     sed -i 's| liblmdb.a||' Makefile
     make DESTDIR="$DESTDIR" prefix=/usr install
     find "$DESTDIR" -name "*.la" -delete

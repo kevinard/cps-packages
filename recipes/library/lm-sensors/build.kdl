@@ -9,7 +9,7 @@ build architecture="x86_64" epoch=1705161811 {
         package "devel/bison"
         package "devel/flex"
     }
-    version "3.6.2-2" upstream-version="3.6.2"
+    version "3.6.2-3" upstream-version="3.6.2"
     manifest "package.kdl" sha256="c1f8ebacd502f9c24480efaa1c1f605682d913437c651208b8641d8dee4801b3"
     manifest "system-lm-sensors.kdl" sha256="fa30d2d86dc7781bdf197bc305b836716bcdf163ddbbbe308954df19d2915737"
     source "lm-sensors-3-6-2.tar.gz" size=292327 sha256="c6a0587e565778a40d88891928bf8943f27d353f382d5b745a997d635978a8f0" {
@@ -24,6 +24,17 @@ build architecture="x86_64" epoch=1705161811 {
     tar -xf /sources/lm-sensors-3-6-2.tar.gz -C "$build" --strip-components=1
     cd "$build"
     make PREFIX=/usr BUILD_STATIC_LIB=0 MANDIR=/usr/share/man
+    # `make check` runs lib/test/test-scanner.pl, which needs Perl's
+    # Test::Cmd (not packaged). Run its checks directly: each scenario must
+    # exit 0, print exactly the expected stdout, and print nothing on stderr.
+    (
+        cd lib/test
+        for conf in *.conf; do
+            ./test-scanner < "$conf" > "$conf.out" 2> "$conf.err"
+            cmp "$conf.out" "$conf.stdout"
+            test ! -s "$conf.err"
+        done
+    )
     make PREFIX=/usr BUILD_STATIC_LIB=0 MANDIR=/usr/share/man DESTDIR="$DESTDIR" install
     install -dm755 "$DESTDIR/usr/share/doc/lm-sensors-3-6-2"
     cp -r README INSTALL doc/* "$DESTDIR/usr/share/doc/lm-sensors-3-6-2/"

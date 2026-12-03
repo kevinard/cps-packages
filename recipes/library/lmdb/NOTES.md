@@ -20,6 +20,7 @@
 
 ## Tests
 
-Upstream has a small test that is not run yet: `make test` in
-`libraries/liblmdb` runs `mtest` and `mdb_stat` on a scratch database.
-The book says LMDB has no test suite.
+`make test` in `libraries/liblmdb` runs `mtest` and `mdb_stat` on a
+scratch database. It runs before the `Makefile` edit that drops
+`liblmdb.a`, because that edit also removes the library from the test
+programs' prerequisites. The book says LMDB has no test suite.

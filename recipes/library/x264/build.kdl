@@ -8,16 +8,13 @@ build architecture="x86_64" epoch=1755322269 {
         package "build/base"
         package "devel/nasm"
     }
-    version "20250815-2" upstream-version="20250815"
+    version "20250815-3" upstream-version="20250815"
     manifest "package.kdl" sha256="b9df051de1586993c4ed3cb4bd8d35bd21566cd6188fe64a5c0b15e8215f03a8"
     source "x264-20250815.tar.xz" size=746072 sha256="eb9c8febcf4889d01a4fd97f67a9bec74981a67c89d04e492b74e81edd720031" {
         url "https://anduin.linuxfromscratch.org/BLFS/x264/x264-20250815.tar.xz"
     }
     script """
     set -o pipefail
-    # canopa-linux ran these steps as an unprivileged "builder" user and kept
-    # their logs; CPS builds run unprivileged and keep the build log.
-    run_test() { "$@"; }
     export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
     cd /sources
     build=/build/x264
@@ -26,6 +23,11 @@ build architecture="x86_64" epoch=1755322269 {
     cd "$build"
     ./configure --prefix=/usr --enable-shared --disable-cli
     make
+    # Check the assembly routines this CPU runs against the C ones, at both
+    # bit depths.
+    make checkasm
+    ./checkasm8
+    ./checkasm10
     make DESTDIR="$DESTDIR" install
     install -Dm644 COPYING "$DESTDIR/usr/share/licenses/x264/COPYING"
     find "$DESTDIR" -name '*.la' -delete

@@ -19,7 +19,10 @@
 
 ## Tests
 
-Upstream has a suite that is not run yet: `make check` runs
-`lib/test/test-scanner.pl`, which checks the configuration file scanner
-against expected output (needs Perl). The book says there is no test
-suite. Sensor probing needs real hardware.
+Upstream's `make check` runs `lib/test/test-scanner.pl`, which feeds
+each `lib/test/*.conf` to `test-scanner` and checks the exit status,
+stdout against `*.conf.stdout`, and an empty stderr. The script needs
+Perl's `Test::Cmd`, which is not packaged, so the build script runs the
+same nine scenarios and three checks in a shell loop. Packaging
+`Test::Cmd` would let it run `make check` instead. The book says there
+is no test suite. Sensor probing needs real hardware and is not tested.

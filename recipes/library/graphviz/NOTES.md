@@ -33,8 +33,19 @@ installed system.
 
 ## Tests
 
-Not run yet. Upstream has a pytest suite in `tests/`; the book says it
-gives no meaningful results.
+None run. The book says the suite gives no meaningful results, and
+neither upstream suite can run with the published packages:
+
+- The pytest suite in `tests/` and `ci/tests.py` (what upstream's CI
+  runs against an installed Graphviz) imports `pexpect` in its shared
+  `tests/gvtest.py`, so no module loads without it, and
+  `test_regression.py`, nearly all of its tests, also imports Pillow.
+  The tree has no recipe for `pexpect`, its dependency `ptyprocess`, or
+  Pillow. With those published, run it against `$DESTDIR` with `PATH`,
+  `LD_LIBRARY_PATH`, `PKG_CONFIG_PATH`, `TCLLIBPATH` and a private
+  `GVBINDIR` pointing there.
+- The C++ tests (`-Dwith_cxx_tests=ON`, run by `ctest`) need Catch2,
+  RapidXML and SVG++, which the tree does not package either.
 
 ## Workarounds
 
