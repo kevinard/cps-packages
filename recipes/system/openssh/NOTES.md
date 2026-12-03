@@ -25,7 +25,10 @@
   machine generates its missing keys when the service first starts.
 - `sshd_config` gets `PermitRootLogin no`, as the book recommends, and
   also turns off password and keyboard-interactive login, so only key
-  login works. That policy came with the canopa-linux import.
+  login works. That policy came with the canopa-linux import. Open
+  question (2026-12-03): a remote install needs a way to put the first
+  key in place, or a first-boot password login, before this policy
+  works for it. Kept as is until the installer settles that.
 - `ssh-copy-id` and its manual page are installed from `contrib`.
   Revision 10.6p2-3 fixed the manual page install: 10.6p2-2 shipped a
   regular file at `usr/share/man/man1`, which conflicted with other

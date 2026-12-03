@@ -7,9 +7,24 @@
 
 ## Build
 
-The built-in PNG, GIF, JPEG and TIFF loaders and the thumbnailer are
-disabled; the reason is not recorded. Glycin support is enabled only when
-`pkgconf glycin-2` succeeds, and the toolchain does not request glycin.
+The PNG and JPEG loaders are built into the library, the GIF and TIFF
+loaders are modules under `usr/lib/gdk-pixbuf-2.0/2.10.0/loaders`, and
+`apps/gdk-pixbuf` ships `gdk-pixbuf-thumbnailer` with its
+`usr/share/thumbnailers` entry. The toolchain requests libpng, libjpeg and
+tiff for them.
+
+Glycin is off (`-D glycin=disabled`). It is upstream's default on Linux:
+it replaces these loaders with ones that run each decoder in a bwrap
+sandbox, which is a real security gain, and adds formats such as AVIF,
+JPEG XL and HEIF. It has no recipe yet. Enabling it later means:
+
+- a `library/glycin` recipe (Meson and Cargo, vendored crates in the
+  release tarball), needing lcms2, libseccomp and fontconfig, with
+  bubblewrap at run time;
+- `-D glycin=enabled` here, which also turns the built-in loaders and the
+  thumbnailer off by default;
+- checking whether the tests can still run: glycin starts its loaders
+  through bwrap, and the build sandbox denies nested user namespaces.
 
 The recipe publishes `library/gdk-pixbuf` (the library, empty loader
 directory, GIR data, installed tests and translations) and
@@ -30,4 +45,12 @@ read-only here.
 ## Workarounds
 
 Build toolchains do not run triggers, so no loader cache exists at build
-time.
+time, and neither does shared-mime-info's database. The loaders identify
+images through that database, so the script compiles a private copy with
+`update-mime-database` and points `XDG_DATA_DIRS` at it for the build and
+the tests.
+
+## License
+
+LGPL-2.1-or-later. The installed tests in `apps/gdk-pixbuf`
+(`usr/libexec/installed-tests`) are GPL-2.0-or-later.

@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/efibootmgr 18-1 (BLFS 13.1-systemd,
-// batch security-services). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch security-services).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/efibootmgr.html#efibootmgr
 build architecture="x86_64" epoch=1657230472 {
     toolchain solver="sat-v2" {
@@ -11,7 +10,7 @@ build architecture="x86_64" epoch=1657230472 {
         package "system/efivar"
         package "library/popt"
     }
-    version "18-1" upstream-version="18"
+    version "18-2" upstream-version="18"
     manifest "package.kdl" sha256="6db34773a581c81c4a52b906d9b77bd1ccbbe9101830a178e6ea34ab00f56249"
     source "efibootmgr-18.tar.gz" size=45220 sha256="442867d12f8525034a404fc8af3036dba8e1fc970998af2486c3b940dfad0874" {
         url "https://github.com/rhboot/efibootmgr/archive/18/efibootmgr-18.tar.gz"
@@ -28,9 +27,9 @@ build architecture="x86_64" epoch=1657230472 {
     mkdir -p "$build"
     tar -xf /sources/efibootmgr-18.tar.gz -C "$build" --strip-components=1
     cd "$build"
-    make EFIDIR=LFS EFI_LOADER=grubx64.efi
-    make DESTDIR="$DESTDIR" install EFIDIR=LFS
-    # Test note from canopa-linux: BLFS13.1 states this package has no test suite. Installed acceptance checks the CLI, documentation and read-only firmware listing when available; no firmware variable is changed.
+    # EFI/canopa is the default ESP directory for entries made without -l.
+    make EFIDIR=canopa
+    make DESTDIR="$DESTDIR" install EFIDIR=canopa
 
     for license in LICENSE LICENSES LICENSE.* LICENCE LICENCE.* COPYING COPYING.* Copyright COPYRIGHT COPYRIGHT.*; do
      [[ -f "$license" ]] || continue

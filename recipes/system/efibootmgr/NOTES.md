@@ -7,9 +7,11 @@
 
 ## Build
 
-`EFIDIR=LFS EFI_LOADER=grubx64.efi` are the book's values: they set the
-default ESP directory (`\EFI\LFS`) and loader name that `efibootmgr` uses
-when creating an entry without `-l`. The recipe keeps them as recorded.
+`EFIDIR=canopa` sets the default ESP directory (`\EFI\canopa`) that
+`efibootmgr` uses when it creates an entry without `-l`; the book uses
+`LFS`. The loader name keeps upstream's default, `grubx64.efi`. Canopa
+boots with systemd-boot, whose entry `bootctl` creates, so pass `-l` when
+adding entries by hand.
 
 ## Tests
 

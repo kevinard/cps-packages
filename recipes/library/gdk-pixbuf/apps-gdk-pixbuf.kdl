@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "apps/gdk-pixbuf" publisher="canopa" summary="gdk-pixbuf graphics and layout library (tools)" license="LicenseRef-gdk-pixbuf-Notices" homepage="https://gitlab.gnome.org/GNOME/gdk-pixbuf" {
+package "apps/gdk-pixbuf" publisher="canopa" summary="gdk-pixbuf graphics and layout library (tools)" license="LGPL-2.1-or-later AND GPL-2.0-or-later" homepage="https://gitlab.gnome.org/GNOME/gdk-pixbuf" {
     require "system/glibc"
     require "system/shared-mime-info"
     require "library/gdk-pixbuf" version="={version}"
@@ -13,4 +13,5 @@ package "apps/gdk-pixbuf" publisher="canopa" summary="gdk-pixbuf graphics and la
     collect "usr/bin/**"
     collect "usr/libexec/**"
     collect "usr/share/man/**"
+    collect "usr/share/thumbnailers/**"
 }

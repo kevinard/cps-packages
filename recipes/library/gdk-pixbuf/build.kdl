@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Imported from canopa-linux system/gdk-pixbuf 2.44.7-1 (BLFS 13.1-systemd,
-// batch graphics-library-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch graphics-library-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/gdk-pixbuf.html#gdk-pixbuf
 build architecture="x86_64" epoch=1786541081 {
     toolchain solver="sat-v2" {
@@ -11,30 +10,41 @@ build architecture="x86_64" epoch=1786541081 {
         package "library/glib"
         package "apps/glib"
         package "system/shared-mime-info"
+        package "library/libpng"
+        package "library/libjpeg"
+        package "library/tiff"
         package "devel/gettext"
     }
     version "2.44.8-2" upstream-version="2.44.8"
-    manifest "package.kdl" sha256="0a2d647872797ebe159dd7764f0eae943f4647a8e56911e3e3b9352e7d37fa26"
-    manifest "apps-gdk-pixbuf.kdl" sha256="05cf3b0e5c395ba9fe9fa3ed6f9998b9ba46fa1081b7fbb44817f3f37c2b5dc4"
+    manifest "package.kdl" sha256="42b24caa867fa39e3f9d5b860f9a53af320e782d303f61bb8ea542a815219063"
+    manifest "apps-gdk-pixbuf.kdl" sha256="1988f7c10a8b03459c8aa88587a3e6007c068c6da91b1333551880688e3b3c6a"
     source "gdk-pixbuf-2.44.8.tar.xz" size=6037756 sha256="919f529512961a12e81cd4b4b466a48c3933469e7f9a310c6513cd4fb252ba3c" {
         url "https://download.gnome.org/sources/gdk-pixbuf/2.44/gdk-pixbuf-2.44.8.tar.xz"
     }
     script """
     set -o pipefail
-    # canopa-linux ran these steps as an unprivileged "builder" user and kept
-    # their logs; CPS builds run unprivileged and keep the build log.
-    run_test() { "$@"; }
     export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
     cd /sources
     build=/build/gdk-pixbuf
     mkdir -p "$build"
     tar -xf /sources/gdk-pixbuf-2.44.8.tar.xz -C "$build" --strip-components=1
     cd "$build"
+    # The loaders identify images through shared-mime-info, whose database a
+    # trigger builds on installed systems; toolchains run no triggers, so the
+    # test resources and tests use a private copy.
+    mkdir -p "$build/xdg-data/mime"
+    cp -r /usr/share/mime/packages "$build/xdg-data/mime/"
+    update-mime-database "$build/xdg-data/mime"
+    export XDG_DATA_DIRS="$build/xdg-data:/usr/share"
     mkdir build
     cd build
-    meson setup .. --prefix=/usr --buildtype=release -D png=disabled -D gif=disabled -D jpeg=disabled -D tiff=disabled -D thumbnailer=disabled --wrap-mode=nofallback $(pkgconf glycin-2 || echo -D glycin=disabled)
+    # The PNG and JPEG loaders are built in, GIF and TIFF are modules. Glycin,
+    # upstream's Linux default, is off until it has a recipe; see NOTES.md.
+    meson setup .. --prefix=/usr --buildtype=release --wrap-mode=nofallback \\
+        -D png=enabled -D jpeg=enabled -D gif=enabled -D tiff=enabled \\
+        -D thumbnailer=enabled -D glycin=disabled
     ninja -j "$CPS_BUILD_JOBS"
-    run_test ninja test
+    ninja test
     DESTDIR="$DESTDIR" ninja install
     binary_version=$(sed -n 's/^gdk_pixbuf_binary_version=//p' "$DESTDIR/usr/lib/pkgconfig/gdk-pixbuf-2.0.pc")
     [[ "$binary_version" =~ ^[0-9]+\\.[0-9]+\\.[0-9]+$ ]]
