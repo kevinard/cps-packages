@@ -106,9 +106,45 @@ and SHA-256. Do not edit digests by hand:
   pin no longer matches the file it pins.
 - Every source lists its HTTPS URLs as `url` children, unless it is checked
   in next to the recipe. CPS tries them in order and follows up to 10
-  redirects that stay on HTTPS, so GitHub release assets work. Put the
-  upstream release URL first; add a byte-identical mirror after it only
-  when upstream is unreliable.
+  redirects that stay on HTTPS, so GitHub release assets work.
+- Download from where upstream says to: its release server, forge, or
+  release page. A mirror upstream endorses is fine (`ftp.gnu.org` and
+  `ftpmirror.gnu.org`, `download.savannah.gnu.org`). Use a trusted third
+  party, such as the LFS and BLFS mirrors or Debian's archive, only when
+  upstream publishes no tarball over HTTPS, and say why in the recipe's
+  notes. Never use a mirror that merely happens to carry the file.
+
+## Notes
+
+Each recipe directory has a `NOTES.md` that records why the recipe is the
+way it is: where its source comes from and where to look for new releases,
+what each patch does, the build and test choices that differ from
+upstream's defaults, and the workarounds the sandbox or the tree needs.
+Comments in `build.kdl` say what a line does; the notes keep the reasoning
+and the history. `NOTES.md` is not pinned, so editing it never rebuilds a
+package. Update it in the same change as the recipe.
+
+```markdown
+# CATEGORY/NAME
+
+- Upstream: project home page or repository
+- Releases: the page or directory to check for new versions
+- Source: where the recipe downloads from, and why there
+- Book: the LFS or BLFS page the recipe follows, if any
+
+## Patches
+## Build
+## Tests
+## Workarounds
+```
+
+Leave out a section that has nothing to say. `Patches` names each patch
+file: what it changes, why the package needs it, and whether upstream has
+it. `Build` covers configure options, disabled features, extra toolchain
+requests and package splits that a reader would not expect. `Tests` says
+what runs and what is skipped, deselected or not run, and why.
+`Workarounds` covers sandbox and toolchain limits: no network, a read-only
+root, an empty `/sys`, triggers that do not run in build toolchains.
 
 ## Manifests, facets, and packages
 

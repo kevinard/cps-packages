@@ -1,0 +1,126 @@
+# Working in cps-packages
+
+Canopa OS's build recipes, built and published with
+[CPS](https://github.com/kevinard/cps). Read [README.md](README.md) for the
+layout and [CONTRIBUTING.md](CONTRIBUTING.md) for the recipe rules; this
+file covers how to work here without breaking a build or a published
+package.
+
+## Before changing a recipe
+
+- Read its `NOTES.md` first. It records why the recipe is the way it is:
+  the source, each patch, build and test choices, workarounds. Update it in
+  the same change, and keep the reasoning there rather than in long
+  `build.kdl` comments.
+- Fix packaging problems in this tree: the script, the toolchain, a patch,
+  a `build/` metapackage. CPS is the mechanism and carries no knowledge of
+  how Canopa's packages build. Propose a CPS change only for a sandbox
+  limit no recipe can work around, and ask the maintainer first.
+- Every byte of `build.kdl` is hashed into the build attestation, comments
+  and URLs included, and so are the manifests and patches it pins.
+  `NOTES.md` is not.
+
+## Published versions are immutable
+
+A published version (listed in `.cache/stage2/published.tsv`) cannot
+change. Before you change the `build.kdl`, a manifest or a patch of a
+published version, bump its revision once:
+
+```sh
+python3 tools/stage.py bump recipes/CATEGORY/NAME/build.kdl
+```
+
+Without the bump the next build rebuilds it and fails with "already has a
+different build attestation". An unpublished version needs no bump.
+
+`tools/build.sh` copies `recipes/` when a stage starts. A recipe that a
+running build is about to publish must not be edited until it finishes:
+the build publishes the old text under the current version, and your edit
+then needs another bump.
+
+## Pins and sources
+
+- Never edit digests by hand. After changing a manifest, a patch or a
+  source URL, run `tools/update-pins.sh recipes/CATEGORY/NAME`.
+- Download from upstream's own release location or a mirror upstream
+  endorses; a trusted third party only when upstream has no HTTPS tarball,
+  with the reason in `NOTES.md` (CONTRIBUTING.md, "Pins"). When moving a
+  source, compare sha256 first: a byte-identical file needs no repin.
+- Downloads are cached by file name in `.cache/distfiles`. A stale file
+  with the same name fails the fetch with "source length mismatch";
+  replace it.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `tools/check.sh` | Pins, build order, lint. Run it before handing work back. |
+| `tools/try.sh CATEGORY/NAME` | Builds one recipe against the published catalog without publishing. The log is `.cache/try/CATEGORY-NAME/build.log`. Safe beside a running build. |
+| `tools/build.sh --stage self --keep-going` | Builds and publishes every new or changed recipe. Takes hours. |
+| `tools/update-pins.sh PATH` | Repins manifests and sources. |
+| `tools/bump-cps.sh COMMIT` | Moves the tree to another CPS commit (CONTRIBUTING.md, "The CPS pin"). |
+
+Test a recipe change with `tools/try.sh` before handing it back. Run the
+full build only when asked. Start it detached, with its output in a
+numbered log, and never under `nohup` (the ignored SIGHUP reaches the
+sandbox and breaks Bash's trap tests):
+
+```sh
+setsid -f tools/build.sh --stage self --keep-going > .cache/run-N.log 2>&1 < /dev/null
+```
+
+Hosts missing seed tools pass `STAGE0_EXTRA_ROOTS`, and pre-downloaded
+sources go in `CANOPA_DISTFILES` (both described in `tools/build.sh`).
+A build is running when `ps -eo args | grep '^bash tools/build.sh'` shows
+it (`pgrep -f` also matches your own shell). Per-recipe logs are in
+`.cache/stage2/logs/CATEGORY-NAME.log`; failures are the `==> ... failed`
+lines of the run log.
+
+## The build sandbox
+
+Most build failures come from one of these:
+
+- No network. Sockets are UNIX-only unless the recipe lifts the
+  restriction: `sandbox { allow "socket:inet" "socket:inet6" }` for
+  loopback servers in tests, `"socket:netlink-route"` for interface
+  queries; CPS's build manual lists the others, such as
+  `"syscall:ptrace"` and `"user-namespaces"`. There is no uevent netlink
+  socket.
+- The root is read-only, and the build runs unprivileged as `builder`. No
+  `chown`, no `ldconfig` cache, no writes under `/usr` or `/etc`.
+- CPS exports `DESTDIR` to the whole script. Test suites that install
+  somewhere themselves need `env -u DESTDIR`.
+- `/sys` is an empty directory, not sysfs. There is no usbfs and no
+  `/etc/localtime`.
+- Build toolchains do not run package triggers, so the caches they build
+  on a real system are missing. Recipes that need one build a private
+  copy: `glib-compile-schemas --targetdir`, `GVBINDIR` plus `dot -c` for
+  Graphviz, `XML_CATALOG_FILES` for DocBook. This is deliberate; don't
+  change CPS for it.
+- Only what the toolchain requests is installed. A tool `configure` only
+  probes for is easy to miss, and a test runner such as
+  `dbus-run-session` needs its package (`system/dbus`) in the toolchain.
+- MakeMaker installs XS modules read-only, and CPS strips them in place:
+  Perl recipes with C code run `chmod u+w` on their `.so` files.
+
+## Tests
+
+Tests run in every recipe that has them, and a failure fails the build.
+Never ignore a suite's exit status. When a test cannot pass in the
+sandbox, skip that test alone, with a comment saying why, and list it
+under `Tests` in `NOTES.md`.
+
+Some recipes still carry leftovers of canopa-linux, the VM-based build
+these recipes were imported from: `/build/evidence` copies, `run_test`
+and `as_builder` wrappers, review scripts. The wrappers just run the
+command; remove the evidence steps when you touch a recipe.
+
+The header comment "Not built in this tree yet" marks an imported draft,
+and `tools/stage.py` uses it to choose the default build set. Many
+published recipes still carry it. Don't remove it in passing: it is a
+recipe change, so a published version needs a bump and a rebuild.
+
+## Git
+
+Commit and push only when the maintainer asks. Commit messages describe
+the problem and the fix; see `git log` for the style.

@@ -1,0 +1,18 @@
+# system/smartmontools
+
+- Upstream: https://www.smartmontools.org/
+- Releases: https://sourceforge.net/projects/smartmontools/files/smartmontools/
+- Source: SourceForge download path
+- Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/smartmontools.html
+
+## Build
+
+Installs a systemd preset, `90-canopa-smartd.preset`, that disables `smartd.service`, so the service ships disabled. The script checks that `$DESTDIR/var` holds no files and removes it; the service creates those directories at runtime.
+
+The manifest requires `curl` and `gnupg2` for `update-smart-drivedb`,
+which downloads the drive database with `curl` and verifies its signature
+with `gpg`.
+
+## Tests
+
+None; the package has no test suite.

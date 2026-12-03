@@ -1,0 +1,16 @@
+# library/libxfont2
+
+- Upstream: https://gitlab.freedesktop.org/xorg/lib/libxfont2
+- Releases: https://xorg.freedesktop.org/archive/individual/lib/
+- Source: X.Org's release archive on `xorg.freedesktop.org`.
+  `https://www.x.org/pub/` redirects to plain HTTP, which CPS refuses
+  (docs/blfs-migration.md).
+- Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7lib.html#xorg7-lib
+
+## Build
+
+`--disable-devel-docs`, as the book configures libXfont2.
+
+## Tests
+
+`make check` runs upstream's tests.

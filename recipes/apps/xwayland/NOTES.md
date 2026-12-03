@@ -1,0 +1,23 @@
+# apps/xwayland
+
+- Upstream: https://gitlab.freedesktop.org/xorg/xserver
+- Releases: https://xorg.freedesktop.org/archive/individual/xserver/
+- Source: x.org's release archive on xorg.freedesktop.org, because
+  www.x.org/pub redirects to plain HTTP, which CPS refuses
+  (`docs/blfs-migration.md`).
+- Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/xwayland.html
+
+## Build
+
+`apps/xorg-server` owns `Xserver.1` and `/usr/lib/xorg/protocol.txt`,
+so the script deletes Xwayland's copies of both from `$DESTDIR`. The
+book's `sed` on `meson.build`, meant to keep Xwayland from installing
+`Xserver.1`, no longer matches this release and is dropped. Before
+deleting `protocol.txt`, the script checks that `X_REGISTRY_REQUEST`,
+its only user, is off. `Xwayland.1` stays in the package.
+
+## Tests
+
+`ninja test` runs the upstream Meson tests. The X protocol suites need
+the xts and piglit frameworks, which existed only in canopa-linux's VM
+and are not in the tree, so they skip.

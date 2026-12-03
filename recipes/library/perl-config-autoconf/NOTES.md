@@ -1,0 +1,18 @@
+# library/perl-config-autoconf
+
+- Upstream: https://metacpan.org/dist/Config-AutoConf
+- Releases: https://metacpan.org/dist/Config-AutoConf
+- Source: CPAN (`cpan.metacpan.org`).
+- Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/perl-deps.html#perl-config-autoconf
+
+## Build
+
+- The package requires a compiler, `make` and the shell tools at run time:
+  Config::AutoConf runs compiler checks for the modules that use it.
+- MakeMaker writes `$DESTDIR` into the `.packlist`; an inline Python
+  script (hence `devel/python` in the toolchain) strips the prefix and
+  checks every entry against the staged files.
+
+## Tests
+
+`make test TEST_VERBOSE=1` runs the module's suite.

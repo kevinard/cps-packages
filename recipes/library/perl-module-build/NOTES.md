@@ -1,0 +1,17 @@
+# library/perl-module-build
+
+- Upstream: https://metacpan.org/release/Module-Build
+- Releases: https://metacpan.org/dist/Module-Build
+- Source: CPAN, the author's directory `authors/id/L/LE/LEONT/` on
+  `cpan.metacpan.org`.
+- Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/perl-modules.html#perl-module-build
+
+## Build
+
+The manifest requires GCC, binutils, make, bash and coreutils, the tools
+Module::Build runs to compile a distribution's C and XS code.
+
+The installer writes `.packlist` entries with the `$DESTDIR` prefix. A
+Python step rewrites them to the installed paths and checks that each
+listed file is in the payload, which is why the toolchain requests
+`devel/python`.

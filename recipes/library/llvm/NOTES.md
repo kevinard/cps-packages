@@ -1,0 +1,43 @@
+# library/llvm
+
+- Upstream: https://llvm.org/ and https://github.com/llvm/llvm-project
+- Releases: https://github.com/llvm/llvm-project/releases
+- Source: the project's GitHub release asset (the whole
+  `llvm-project` source tree).
+- Book: https://www.linuxfromscratch.org/blfs/view/svn/general/llvm.html
+
+The recipe follows the BLFS development book, which moved to LLVM 23 (see
+docs/blfs-migration.md); canopa-linux built 22.1.8.
+
+## Patches
+
+- `0002-llvm-027da639d255a4990d0d83262a5f66c0628a1438-tsan-glibc244.patch`:
+  upstream commit 027da639, "[tsan] Calibrate jmp_buf pointer mangling".
+  Glibc 2.44 moved the pointer guard out of the TCB, and TSan's hardcoded
+  guard handling can no longer find the saved stack pointer in `longjmp`
+  (`ThreadSanitizer: can't find longjmp buf`). The patch derives the
+  mangling scheme at run time. Merged upstream after 23.1.0; canopa-linux
+  carried it.
+
+## Build
+
+- LLVM with Clang and compiler-rt, as the book builds them: one shared
+  `libLLVM` (`LLVM_BUILD_LLVM_DYLIB`, `LLVM_LINK_LLVM_DYLIB`), RTTI, FFI,
+  the host and AMDGPU targets (AMDGPU for Mesa), PIE by default.
+- `ENABLE_LINKER_BUILD_ID=ON` is not in the book: Clang then passes
+  `--build-id` to the linker, so the compiler-rt runtimes it links have
+  build IDs, which CPS needs to split their debug data.
+- As the book does, Python shebangs are changed from `python` to
+  `python3`, `FileCheck` is installed as a tool, and
+  `/etc/clang/clang.cfg` and `clang++.cfg` set `-fstack-protector-strong`
+  for Clang. The book installs those files before running the tests; the
+  build root is read-only here, so they go only into `$DESTDIR`.
+- Two packages: `library/llvm` (libraries, headers, Clang resource files,
+  static archives in the `devel` facet) and `devel/llvm` (programs,
+  `/etc/clang`, `usr/libexec`, manual pages).
+
+## Tests
+
+None by default. `FULL_TESTS=1` runs `ninja -k0 check-all`, which takes
+hours. canopa-linux ran `check-all` and accepted four failures that it
+reviewed against the book; that check was not carried over.
