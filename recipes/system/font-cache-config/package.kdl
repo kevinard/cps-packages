@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
-package "system/font-cache-config" publisher="canopa" summary="Image-local Fontconfig cache integration" license="MIT AND CC-BY-NC-SA-2.0" homepage="https://www.linuxfromscratch.org/blfs/" {
+package "system/font-cache-config" publisher="canopa" summary="Image-local Fontconfig cache integration" license="MIT" homepage="https://www.linuxfromscratch.org/blfs/" {
     require "library/fontconfig"
     require "apps/fontconfig"
     require "system/bash"

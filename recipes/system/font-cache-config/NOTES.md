@@ -2,8 +2,8 @@
 
 - Upstream: https://www.linuxfromscratch.org/blfs/
 - Releases: https://www.linuxfromscratch.org/blfs/downloads/
-- Source: the BLFS 13.1-systemd HTML book tarball, for the fonts page and
-  the MIT notice that the package installs.
+- Source: the BLFS 13.1-systemd HTML book tarball, for the MIT notice
+  that the package installs.
 - Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/TTF-and-OTF-fonts.html
 
 The package keeps the Fontconfig cache in the image instead of under
@@ -36,5 +36,6 @@ None: there is no upstream suite.
 ## License
 
 The wrapper and configuration follow the book's instructions, which BLFS
-licenses as MIT (`mit.html`, installed). The book page installed under
-`usr/share/doc` is CC-BY-NC-SA-2.0, like the rest of the book.
+licenses as MIT (`mit.html`, installed). Revisions up to 13.1-2 also
+installed the book's fonts page under `usr/share/doc`; it was dropped
+because the book's prose is CC-BY-NC-SA-2.0 and nothing used the copy.
