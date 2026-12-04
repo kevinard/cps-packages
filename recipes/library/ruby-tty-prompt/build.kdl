@@ -1,0 +1,22 @@
+schema-version 1 kind="build-recipe"
+// A dependency of library/tidy-html5's regression tests, written for this tree.
+build architecture="x86_64" epoch=1618683487 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/minimal"
+        package "devel/ruby"
+    }
+    version "0.23.1-1" upstream-version="0.23.1"
+    manifest "package.kdl" sha256="3678f7633c4787f15a85c666235c95b137d681d0754b2e4f776cf677d522ee40"
+    source "tty-prompt-0.23.1.gem" size=49664 sha256="fcdbce905238993f27eecfdf67597a636bc839d92192f6a0eef22b8166449ec8" {
+        url "https://rubygems.org/downloads/tty-prompt-0.23.1.gem"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8
+    gem install --local --ignore-dependencies --no-document --build-root "$DESTDIR" /sources/tty-prompt-0.23.1.gem
+    # The cached copy of the .gem only serves `gem pristine`.
+    rm -r "$DESTDIR"/usr/lib/ruby/gems/*/cache
+    install -Dm644 "$DESTDIR"/usr/lib/ruby/gems/*/gems/tty-prompt-0.23.1/LICENSE.txt "$DESTDIR/usr/share/licenses/ruby-tty-prompt/LICENSE.txt"
+    """
+}

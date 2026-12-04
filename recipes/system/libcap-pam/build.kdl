@@ -11,17 +11,13 @@ build architecture="x86_64" epoch=1775412577 {
         package "library/linux-pam"
         package "system/linux-pam"
     }
-    version "2.78-3" upstream-version="2.78"
+    version "2.78-4" upstream-version="2.78"
     manifest "package.kdl" sha256="3ff2d95c88f224b1caa969c0d6c8a0540ee8e6f43acd043937bb12907cfa2e01"
     source "libcap-2.78.tar.xz" size=201040 sha256="0d621e562fd932ccf67b9660fb018e468a683d7b827541df27813228c996bb11" {
         url "https://www.kernel.org/pub/linux/libs/security/linux-privs/libcap2/libcap-2.78.tar.xz"
     }
     script """
     set -o pipefail
-    # canopa-linux ran these steps as an unprivileged "builder" user and kept
-    # their logs; CPS builds run unprivileged and keep the build log.
-    run_test() { "$@"; }
-    # Prepared BLFS13.1-systemd PAM foundation; activated only by its reviewed batch.
     export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
     cd /sources
     build=/build/libcap-pam
@@ -29,6 +25,8 @@ build architecture="x86_64" epoch=1775412577 {
     tar -xf /sources/libcap-2.78.tar.xz -C "$build" --strip-components=1
     cd "$build"
     make -C pam_cap
+    # `test` runs unprivileged; `sudotest` needs root (NOTES.md).
+    make -C pam_cap test
     install -Dm644 pam_cap/License "$DESTDIR/usr/share/licenses/libcap-pam/pam_cap-License"
     install -Dm755 pam_cap/pam_cap.so "$DESTDIR/usr/lib/security/pam_cap.so"
     install -Dm644 pam_cap/capability.conf "$DESTDIR/etc/security/capability.conf"

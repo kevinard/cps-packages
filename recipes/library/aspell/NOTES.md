@@ -17,6 +17,17 @@ manuals are installed, and the `ispell` and `spell` wrapper scripts go to
 
 ## Tests
 
-Not run yet. Upstream ships a standalone suite in `test/` with its own
-Makefile, not wired to `make check`. It builds a private install and
-needs the `aspell6-en-2018.04.16-0` dictionary tarball.
+Upstream's standalone suite in `test/` runs (`make -C test`; it is not
+wired to `make check`). It configures and installs a private static
+aspell under `test/inst`, builds the English dictionary into it, and
+runs the sanity, Markdown filter, suggestion, wide-character and C++
+warning tests. Its Makefile downloads `aspell6-en-2018.04.16-0.tar.bz2`
+with curl; the recipe pins that file from ftp.gnu.org and copies it in.
+
+The suite configures the source out of tree, which `configure` refuses
+once the tree itself is configured, so it runs before the main build.
+`DESTDIR` is unset for it, since its private installs would otherwise
+land in the package. Its Perl scripts need `devel/perl`, and
+`filter-test`'s `use autodie qw(:all)` needs IPC::System::Simple
+(`library/perl-ipc-system-simple`). The dictionary's `configure` finds
+`aspell` and `prezip-bin` with `which` (`apps/which`).

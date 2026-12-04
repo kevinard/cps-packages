@@ -7,5 +7,8 @@
 
 ## Tests
 
-Not run yet: as in the book, `BUILD_TESTING=OFF`, because the suite
-needs GoogleTest, which this tree does not package.
+`BUILD_TESTING=ON` with `HWY_SYSTEM_GTEST=ON` builds the suite against
+the packaged GoogleTest (`devel/googletest`) instead of downloading it,
+and CTest runs it for every SIMD target the build machine supports. The
+book turns the tests off. `libhwy_test` and `libhwy-test.pc` are
+installed either way (`HWY_ENABLE_TESTS` defaults to on).

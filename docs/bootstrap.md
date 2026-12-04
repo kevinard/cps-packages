@@ -160,6 +160,8 @@ Each cycle in the tree is one kind of bootstrap request:
 | `library/libva` | `library/mesa`, `apps/mesa` | nothing: no GLX support |
 | `system/blfs-shell-config` | `devel/xorg-build-config` | nothing |
 | `library/libgudev` | `library/umockdev`, which links it | nothing: the tests are not built |
+| `library/freetype` | `library/harfbuzz`, which links it | nothing: one test skips itself |
+| Python recipes that build their own test tools, such as pytest's build closure, setuptools, packaging, Jinja2, attrs, and filelock | the test tools: pytest, hypothesis, virtualenv, trio, pytest-xdist, and others | nothing: the tests that need them do not run |
 | `system/hwdata` | `system/pciutils`, whose `lspci` its tests run | not staged; `make check` needs `lspci` |
 
 Every other toolchain request is ordered: every recipe outside the loop

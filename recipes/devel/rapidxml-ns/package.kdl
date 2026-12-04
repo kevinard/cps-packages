@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "devel/rapidxml-ns" publisher="canopa" summary="RapidXML with XML namespace support, a header-only C++ XML parser" license="BSL-1.0 OR MIT" homepage="https://github.com/svgpp/rapidxml_ns" {
+    collect "usr/**"
+}

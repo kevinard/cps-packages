@@ -16,10 +16,14 @@ tablet database in `usr/share/libwacom`) and `apps/libwacom-tools` (the
 
 ## Tests
 
-Only the C tests run (`meson test --no-suite not-in-valgrind`): load,
-database verification, tablet and stylus validity, and the device
-listings. The four pytest files are left out. They need the Python
-`libevdev` and `pyudev` modules, which the tree does not package, and
-`test_udev_rules` also needs a uinput device, which the sandbox lacks.
-With tests enabled, `meson setup` requires those Python modules, so the
-script edits `meson.build` to look up Python without them.
+`meson test` runs the whole suite: the C tests (load, database
+verification, tablet and stylus validity, device listings) and the four
+pytest files, which need the Python `libevdev` and `pyudev` modules
+(`library/python-libevdev`, `library/python-pyudev`).
+Two tests skip themselves:
+
+- `test_udev_rules.py`: its session fixture installs a hwdb file in
+  `/etc/udev/hwdb.d`, which the read-only root refuses, and the tests
+  need uinput devices and a running udev, which the sandbox lacks.
+- `files-in-git`: it compares the data files with `git ls-files`, and
+  the release tarball is not a git checkout.

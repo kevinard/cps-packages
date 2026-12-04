@@ -1,0 +1,22 @@
+schema-version 1 kind="build-recipe"
+// A dependency of library/tidy-html5's regression tests, written for this tree.
+build architecture="x86_64" epoch=1702852181 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/minimal"
+        package "devel/ruby"
+    }
+    version "0.8.2-1" upstream-version="0.8.2"
+    manifest "package.kdl" sha256="e2a480ee2a16cd6023cdc7d7aa8cdebf21cc41f7376a3ffe48056aa6ada19ea2"
+    source "tty-screen-0.8.2.gem" size=11264 sha256="c090652115beae764336c28802d633f204fb84da93c6a968aa5d8e319e819b50" {
+        url "https://rubygems.org/downloads/tty-screen-0.8.2.gem"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8
+    gem install --local --ignore-dependencies --no-document --build-root "$DESTDIR" /sources/tty-screen-0.8.2.gem
+    # The cached copy of the .gem only serves `gem pristine`.
+    rm -r "$DESTDIR"/usr/lib/ruby/gems/*/cache
+    install -Dm644 "$DESTDIR"/usr/lib/ruby/gems/*/gems/tty-screen-0.8.2/LICENSE.txt "$DESTDIR/usr/share/licenses/ruby-tty-screen/LICENSE.txt"
+    """
+}

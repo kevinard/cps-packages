@@ -18,7 +18,13 @@ build architecture="x86_64" epoch=1794006203 {
         package "devel/gettext"
         package "devel/python"
     }
-    version "1.22.3-2" upstream-version="1.22.3"
+    // The tests run KDCs and kadmind on loopback, and the KEYRING ccache
+    // tests need the kernel keyring.
+    sandbox {
+        allow "socket:inet" "socket:inet6"
+        allow "syscall:add_key" "syscall:keyctl" "syscall:request_key"
+    }
+    version "1.22.3-3" upstream-version="1.22.3"
     manifest "package.kdl" sha256="b111380ccf664f24826d151b5d039a73efa5cef44b693744b3ba3d1e0e759a58"
     manifest "system-mitkrb.kdl" sha256="c5482f344d92c4067e467116e293043c37f79ef363dcdd4be59fe4eb2e5b5056"
     source "krb5-1.22.3.tar.gz" size=8758584 sha256="fe90af8441ad9fa9b064b8e53077cefb782a96f8a68276b031dc54af1789ff0b" {
@@ -41,6 +47,9 @@ build architecture="x86_64" epoch=1794006203 {
     sed -i -e '/eq 0/{N;s/12 //}' plugins/kdb/db2/libdb2/test/run.test
     ./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var/lib --runstatedir=/run --with-system-et --with-system-ss --with-system-verto=no --enable-dns-for-realm --disable-rpath
     make
+    # The book's invocation. -k runs every directory's tests before make
+    # exits nonzero for any failure.
+    make -j1 -k check
     make DESTDIR="$DESTDIR" install
     install -dm755 "$DESTDIR/usr/share/doc/krb5-1.22.3"
     cp -r ../doc/. "$DESTDIR/usr/share/doc/krb5-1.22.3/"

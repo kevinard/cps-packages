@@ -1,0 +1,22 @@
+schema-version 1 kind="build-recipe"
+// A dependency of library/tidy-html5's regression tests, written for this tree.
+build architecture="x86_64" epoch=1593872029 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/minimal"
+        package "devel/ruby"
+    }
+    version "0.8.0-1" upstream-version="0.8.0"
+    manifest "package.kdl" sha256="9c1876a06904c84266f0e6e295c2ff143b3765bcfa0a987108b7fb7dea994707"
+    source "pastel-0.8.0.gem" size=15872 sha256="481da9fb7d2f6e6b1a08faf11fa10363172dc40fd47848f096ae21209f805a75" {
+        url "https://rubygems.org/downloads/pastel-0.8.0.gem"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8
+    gem install --local --ignore-dependencies --no-document --build-root "$DESTDIR" /sources/pastel-0.8.0.gem
+    # The cached copy of the .gem only serves `gem pristine`.
+    rm -r "$DESTDIR"/usr/lib/ruby/gems/*/cache
+    install -Dm644 "$DESTDIR"/usr/lib/ruby/gems/*/gems/pastel-0.8.0/LICENSE.txt "$DESTDIR/usr/share/licenses/ruby-pastel/LICENSE.txt"
+    """
+}

@@ -1,0 +1,54 @@
+schema-version 1 kind="build-recipe"
+// A test dependency of library/graphviz and devel/svgpp, written for
+// this tree.
+build architecture="x86_64" epoch=1496913859 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+    }
+    version "1.13.2-1" upstream-version="1.13.2"
+    manifest "package.kdl" sha256="ba60d2c69a124ac8198ba2ca16d714f9b471df6291cd364abd5bb49e2428529d"
+    source "rapidxml_ns-1.13.2.tar.gz" size=4831871 sha256="50f6ebb4e34031ae7abac28539a9d7c7605a73c60664a2c7cf256f553610bc76" {
+        url "https://github.com/svgpp/rapidxml_ns/archive/v1.13.2/rapidxml_ns-1.13.2.tar.gz"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8
+    build=/build/rapidxml-ns
+    mkdir -p "$build"
+    tar -xf /sources/rapidxml_ns-1.13.2.tar.gz -C "$build" --strip-components=1
+    cd "$build/tests"
+    # Upstream's .gitattributes stripped the CR that test_nodes expects in
+    # these two fixtures.
+    sed -i 's/$/\\r/' xml_files/simple_attributes.xml xml_files/simple_doctype.xml
+    # Well-formed XML that is not namespace-well-formed (colons in names,
+    # undeclared prefixes), which this parser rejects by design. A leading
+    # ";" comments a file out of the list.
+    for xml in eduni/namespaces/1.0/013.xml eduni/namespaces/1.0/014.xml \\
+        eduni/namespaces/1.0/015.xml eduni/namespaces/1.0/016.xml \\
+        eduni/namespaces/1.0/025.xml eduni/namespaces/1.0/026.xml \\
+        ibm/xml-1.1/valid/P04/ibm04v01.xml ibm/xml-1.1/valid/P05/ibm05v01.xml \\
+        ibm/xml-1.1/valid/P05/ibm05v03.xml oasis/p04pass1.xml oasis/p05pass1.xml \\
+        xmltest/valid/sa/012.xml xmltest/valid/sa/out/012.xml; do
+        grep -qx "xml_files/xmlts/$xml" test_non_comparative/filelist.txt
+        sed -i "s|^xml_files/xmlts/$xml\\$|;&|" test_non_comparative/filelist.txt
+    done
+    # The top-level Makefile reports failures but always succeeds, so run
+    # each project's own build and run targets. test_comparative needs the
+    # original rapidxml.hpp, and test_speed is a benchmark against bundled
+    # parsers that no longer compile.
+    mkdir -p g++
+    for project in test_allocation_1 test_allocation_2 test_alignment test_interface \\
+        test_invalid test_multimodule test_no_exceptions test_nodes test_non_comparative \\
+        test_size test_wchar; do
+        make -C "$project" --no-print-directory build CONFIG=g++ CC=g++ \\
+            COPTIONS="-O2 -Wall" CDEFINES=TIXML_USE_STL || { cat "$project/build-log.txt"; exit 1; }
+        make -C "$project" --no-print-directory run CONFIG=g++ || { cat "$project/run-log.txt"; exit 1; }
+        tail -n 1 "$project/run-log.txt"
+    done
+    cd "$build"
+    install -Dm644 -t "$DESTDIR/usr/include/rapidxml_ns" rapidxml_ns.hpp rapidxml_ns_print.hpp rapidxml_ns_utils.hpp
+    install -Dm644 manual.html "$DESTDIR/usr/share/doc/rapidxml-ns/manual.html"
+    install -Dm644 license.txt "$DESTDIR/usr/share/licenses/rapidxml-ns/license.txt"
+    """
+}

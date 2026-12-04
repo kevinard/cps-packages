@@ -11,4 +11,10 @@ The `stunnel` account (UID and GID 51) comes from a shipped `sysusers.d` file an
 
 ## Tests
 
-`make check` does not run. Its harness, `tests/maketest.py`, needs Python's `cryptography`, which the tree does not package yet.
+`make check` generates test certificates with `openssl` and runs
+`tests/maketest.py`, which starts stunnel against Python peers and an
+OCSP responder on loopback and checks the logs of each plugin in
+`tests/plugins/`. The harness needs Python's `cryptography`
+(`library/python-cryptography`). Results: 62 succeeded, 4 skipped. The
+skipped ones are the four FIPS-mode tests, which the harness skips
+because the OpenSSL build has no FIPS provider.

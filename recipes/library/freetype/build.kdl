@@ -5,15 +5,17 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1791751642 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/base"
+        package "build/meson"
         package "library/brotli"
         package "apps/brotli"
         package "library/bzip2"
         package "library/libpng"
         package "apps/libpng-tools"
         package "library/zlib"
+        // Only the issue-1441 test loads it; library/harfbuzz links FreeType.
+        package "library/harfbuzz" bootstrap=#true
     }
-    version "2.15.0-2" upstream-version="2.15.0"
+    version "2.15.0-3" upstream-version="2.15.0"
     manifest "package.kdl" sha256="dd66dbf44f18855fde86dad70d2aba430be1f747235977dd5af478123a361a23"
     source "freetype-2.15.0.tar.xz" size=2716928 sha256="93cd47eb719c325107f2d3cf087d06299e944c3b48a40b55537302304dea1dd5" {
         url "https://downloads.sourceforge.net/project/freetype/freetype2/2.15.0/freetype-2.15.0.tar.xz"
@@ -24,9 +26,6 @@ build architecture="x86_64" epoch=1791751642 {
     }
     script """
     set -o pipefail
-    # canopa-linux ran these steps as an unprivileged "builder" user and kept
-    # their logs; CPS builds run unprivileged and keep the build log.
-    run_test() { "$@"; }
     export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
     cd /sources
     build=/build/freetype
@@ -36,6 +35,13 @@ build architecture="x86_64" epoch=1791751642 {
     tar -xf /sources/freetype-doc-2.15.0.tar.xz --strip-components=2 -C docs
     sed -ri "s:.*(AUX_MODULES.*valid):\\1:" modules.cfg
     sed -r "s:.*(#.*SUBPIXEL_RENDERING) .*:\\1:" -i include/freetype/config/ftoption.h
+    # Upstream's tests build only with Meson: build the same configured
+    # source with Meson for them, before Autotools writes into the tree.
+    # issue-1063's font is not redistributable (NOTES.md).
+    meson setup test-build --buildtype=release --wrap-mode=nodownload -Dtests=enabled \\
+        -Dharfbuzz=dynamic -Dbrotli=enabled -Dbzip2=enabled -Dpng=enabled -Dzlib=system
+    ninja -C test-build
+    meson test -C test-build --print-errorlogs --exclude issue-1063
     ./configure --prefix=/usr --disable-static --enable-freetype-config --with-harfbuzz=dynamic
     make
     make DESTDIR="$DESTDIR" install

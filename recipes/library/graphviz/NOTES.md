@@ -8,6 +8,13 @@
 Graphviz 16 renamed `libcgraph.so.10` and `libxdot.so.5`, so their users
 need a rebuild (`docs/blfs-migration.md`).
 
+## Patches
+
+- `0001-tests-link-gd-plugin-only-when-built.patch`: the C++ tests link
+  `gvplugin_gd` unconditionally, but the target exists only when CMake
+  finds libgd, which the tree does not package. The patch links it
+  under `GD_FOUND`, as `cmd/dot` does. Not upstream.
+
 ## Build
 
 The two `sed`s are the book's: they drop the `$ORIGIN` RPATH from
@@ -33,19 +40,49 @@ installed system.
 
 ## Tests
 
-None run. The book says the suite gives no meaningful results, and
-neither upstream suite can run with the published packages:
+Both upstream suites run:
 
-- The pytest suite in `tests/` and `ci/tests.py` (what upstream's CI
-  runs against an installed Graphviz) imports `pexpect` in its shared
-  `tests/gvtest.py`, so no module loads without it, and
-  `test_regression.py`, nearly all of its tests, also imports Pillow.
-  The tree has no recipe for `pexpect`, its dependency `ptyprocess`, or
-  Pillow. With those published, run it against `$DESTDIR` with `PATH`,
-  `LD_LIBRARY_PATH`, `PKG_CONFIG_PATH`, `TCLLIBPATH` and a private
-  `GVBINDIR` pointing there.
-- The C++ tests (`-Dwith_cxx_tests=ON`, run by `ctest`) need Catch2,
-  RapidXML and SVG++, which the tree does not package either.
+- The C++ tests (`with_cxx_tests=ON`, Catch2 with RapidXML NS and
+  SVG++ to parse the SVG output) run under `ctest` after the build,
+  with the build tree's plugins registered in `plugin/dot_layout`
+  through `GVBINDIR`, as upstream's CI does. The toolchain requests
+  `devel/catch2`, `devel/rapidxml-ns`, `devel/svgpp` and
+  `library/boost` for them. They link the C++ API, so the build
+  enables it (`with_cxx_api=ON`, as upstream's CI does) and
+  `library/graphviz` ships `libcgraph++` and `libgvc++` with their
+  headers since revision 16.1.2-5.
+- The pytest suite in `tests/` runs after the install, against
+  `$DESTDIR`: `PATH`, `LD_LIBRARY_PATH` and `TCLLIBPATH` point there,
+  `GVBINDIR` at a private directory where `dot -c` registers the
+  installed plugins, and `CFLAGS`/`LDFLAGS` let the tests that compile
+  C programs find the headers and libraries (`build_system=cmake`
+  tells them not to use pkg-config). It needs `library/python-pexpect`
+  and `library/python-pillow`. Tests for tools this build does not
+  have (gvedit, smyrna, mingle, GNU PIC, groff, ps2pdf, shellcheck) and
+  for other platforms skip themselves.
+
+The toolchain requests `apps/dejavu-fonts`: the node sizes the overlap
+tests check follow the font metrics, and without a font the `plain` and
+`triangle` shapes fail them.
+
+These pytest tests are deselected, because they hardcode things this
+build lacks:
+
+- `test_1648` (gif), `test_1648_1` (bmp, ico, jpe, jpeg, jpg, tif,
+  tiff), `test_2609` (gif), `test_2712` (jpe) and `test_2732` (jpg,
+  `png:cairo:gdk`, `jpg:cairo:gd`) render to formats that come from the
+  libgd and GDK plugins, which are not built (no libgd in the tree,
+  and `library/gdk-pixbuf` is not requested).
+- `test_2241` and `test_gvmap_add_coordinate` need a triangulation
+  library (GTS), which the tree does not package; upstream marks both
+  as expected failures on Rocky Linux for the same reason.
+- `test_2798` builds upstream's examples with the exported CMake
+  config after clearing `LD_LIBRARY_PATH`, so the linker cannot find
+  the libraries `libgvc` needs in `$DESTDIR`.
+
+`ci/tests.py` does not run: it checks which tools and plugins each of
+upstream's CI images is expected to build, keyed on `/etc/os-release`.
+The book says the suite gives no meaningful results.
 
 ## Workarounds
 

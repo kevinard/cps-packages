@@ -13,5 +13,7 @@ runs.
 
 ## Tests
 
-Not run yet. Upstream has a CMake suite in `test/`, built with
-`GLM_BUILD_TESTS=ON`; the book installs the headers without it.
+Upstream's CMake suite in `test/` builds with `GLM_BUILD_TESTS=ON` (the
+library and install targets off) and runs under `ctest`. It needs only
+the C++ compiler, so the toolchain is `build/cmake` instead of the
+book's `build/minimal`; CMake plays no part in the installed headers.

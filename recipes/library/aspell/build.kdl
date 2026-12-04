@@ -10,18 +10,22 @@ build architecture="x86_64" epoch=1793223920 {
         package "system/ncurses-tools"
         package "devel/gettext"
         package "devel/texinfo"
+        package "devel/perl"
+        package "library/perl-ipc-system-simple"
+        package "apps/which"
     }
-    version "0.60.8.3-3" upstream-version="0.60.8.3"
+    version "0.60.8.3-4" upstream-version="0.60.8.3"
     manifest "package.kdl" sha256="391e15ffb3dd38437700aad1fd7f5f6f6cf566032cfd7abe1c7fe32be7b72d17"
     manifest "apps-aspell.kdl" sha256="321b07ae0841c9482ce827dc3a117258fe721ebf165befe48b6f72afa0bb5ce1"
     source "aspell-0.60.8.3.tar.gz" size=3616417 sha256="0534eae11132405120d11e46bf595bd5dd189bc124ba77a5dd6aae861b48a162" {
         url "https://ftp.gnu.org/gnu/aspell/aspell-0.60.8.3.tar.gz"
     }
+    // The English dictionary that test/Makefile downloads.
+    source "aspell6-en-2018.04.16-0.tar.bz2" size=185332 sha256="f11071e74b0c0753f4afabf024941a5c3a96bafe3879211ebd47bc34e76fbd2f" {
+        url "https://ftp.gnu.org/gnu/aspell/dict/en/aspell6-en-2018.04.16-0.tar.bz2"
+    }
     script """
     set -o pipefail
-    # canopa-linux ran these steps as an unprivileged "builder" user and kept
-    # their logs; CPS builds run unprivileged and keep the build log.
-    run_test() { "$@"; }
     # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/aspell.html#aspell
     export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
     cd /sources
@@ -29,6 +33,11 @@ build architecture="x86_64" epoch=1793223920 {
     mkdir -p "$build"
     tar -xf /sources/aspell-0.60.8.3.tar.gz -C "$build" --strip-components=1
     cd "$build"
+    # The standalone suite configures its own static aspell from this source
+    # tree, so it runs before the tree is configured, and installs it under
+    # test/inst, so DESTDIR must not leak into it.
+    cp /sources/aspell6-en-2018.04.16-0.tar.bz2 test/
+    env -u DESTDIR make -C test
     ./configure --prefix=/usr
     make
     make DESTDIR="$DESTDIR" install

@@ -17,6 +17,7 @@ build architecture="x86_64" epoch=1795227502 {
         package "system/expat-tools"
         package "library/fontconfig"
         package "apps/fontconfig"
+        package "apps/dejavu-fonts"
         package "library/glib"
         package "apps/glib"
         package "library/harfbuzz"
@@ -34,19 +35,23 @@ build architecture="x86_64" epoch=1795227502 {
         package "devel/tcl"
         package "library/zlib"
         package "devel/python"
+        package "library/boost"
+        package "devel/catch2"
+        package "devel/rapidxml-ns"
+        package "devel/svgpp"
+        package "library/python-pytest"
+        package "library/python-pexpect"
+        package "library/python-pillow"
     }
-    version "16.1.2-4" upstream-version="16.1.2"
+    version "16.1.2-5" upstream-version="16.1.2"
     manifest "package.kdl" sha256="0042b9fc5cfa9b35f3cf47ea6aac9a1c60d504a7990d364dcaa3d7acf3b2c459"
     manifest "apps-graphviz.kdl" sha256="c7eb17f93ca20805622e673c40b1a47a02eaab032e593c6e4e58c4149a3db8a9"
     source "graphviz-16.1.2.tar.bz2" size=36630918 sha256="3b4788642c123657fd1b3e177dc31e4948f6c334dfdaee3ade73927554d7746c" {
         url "https://gitlab.com/graphviz/graphviz/-/archive/16.1.2/graphviz-16.1.2.tar.bz2"
     }
+    source "0001-tests-link-gd-plugin-only-when-built.patch" size=833 sha256="1cf3340e8b02a83b3ac131ac653193d3de251c3ade44f57fab96520e82ef4f5f"
     script """
     set -o pipefail
-    # canopa-linux ran these steps as an unprivileged "builder" user and kept
-    # their logs; CPS builds run unprivileged and keep the build log.
-    run_root_test() { "$@"; }
-    run_test() { "$@"; }
     export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
     ulimit -c 0
     cd /sources
@@ -54,18 +59,41 @@ build architecture="x86_64" epoch=1795227502 {
     mkdir -p "$build"
     tar -xf /sources/graphviz-16.1.2.tar.bz2 -C "$build" --strip-components=1
     cd "$build"
+    patch --batch --forward --fuzz=0 -p1 -i /sources/0001-tests-link-gd-plugin-only-when-built.patch
     sed '/ORIGIN/d' -i lib/CMakeLists.txt
-    mkdir build &&
-    cd    build &&
-
+    mkdir build
+    cd build
     cmake -D CMAKE_INSTALL_PREFIX=/usr \\
           -D CMAKE_BUILD_TYPE=Release  \\
-          ..                           &&
-
-    sed -i '/GZIP/s/:.*$/=/' CMakeCache.txt &&
-
-    make
+          -D with_cxx_api=ON           \\
+          -D with_cxx_tests=ON         \\
+          ..
+    sed -i '/GZIP/s/:.*$/=/' CMakeCache.txt
+    make -j "$CPS_BUILD_JOBS"
+    # The C++ tests load plugins from the build tree, registered in
+    # plugin/dot_layout, as upstream's CI does.
+    GVBINDIR=$PWD/plugin/dot_layout cmd/dot/dot -c
+    GVBINDIR=$PWD/plugin/dot_layout ctest --output-on-failure -j "$CPS_BUILD_JOBS"
     DESTDIR="$DESTDIR" make install
+    # The pytest suite runs against the installed tree, with the plugins
+    # registered in a private directory.
+    mkdir "$build/gvplugins"
+    ln -s "$DESTDIR"/usr/lib/graphviz/*.so* "$build/gvplugins/"
+    (
+        export PATH="$DESTDIR/usr/bin:$PATH" LD_LIBRARY_PATH="$DESTDIR/usr/lib" \\
+            GVBINDIR="$build/gvplugins" TCLLIBPATH="$DESTDIR/usr/lib/graphviz/tcl" \\
+            build_system=cmake CFLAGS="-I$DESTDIR/usr/include" LDFLAGS="-L$DESTDIR/usr/lib"
+        dot -c
+        cd "$build"
+        # NOTES.md says why each of these is deselected.
+        set --
+        for id in 'test_1648['{1,2,3,4,5}'-gif]' 'test_1648_1['{bmp,ico,jpe,jpeg,jpg,tif,tiff}']' \\
+            test_2609 test_2712 'test_2732['{png:cairo:gdk,jpg,jpg:cairo:gd}']' \\
+            test_2241 test_gvmap_add_coordinate test_2798; do
+            set -- "$@" --deselect "tests/test_regression.py::$id"
+        done
+        python3 -m pytest -ra tests "$@"
+    )
     # The install runs dot -c; the graphviz-plugins trigger owns its output.
     rm "$DESTDIR/usr/lib/graphviz/config8"
     cd "$build"

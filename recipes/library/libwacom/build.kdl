@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Curated from canopa-linux system/libwacom 2.19.1-1 (BLFS 13.1-systemd,
-// batch desktop-accessibility-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch desktop-accessibility-foundation).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libwacom.html#libwacom
 build architecture="x86_64" epoch=1788763839 {
     toolchain solver="sat-v2" {
@@ -16,9 +15,11 @@ build architecture="x86_64" epoch=1788763839 {
         package "devel/libxml2-tools"
         package "library/pkgconf"
         package "library/python-pytest"
+        package "library/python-libevdev"
+        package "library/python-pyudev"
         package "devel/python"
     }
-    version "2.20.0-2" upstream-version="2.20.0"
+    version "2.20.0-3" upstream-version="2.20.0"
     manifest "package.kdl" sha256="a73613c4841e01bd33ef8a37093d65081a16885f9767ac0bffb4a908b003e012"
     manifest "apps-libwacom-tools.kdl" sha256="b02154fca51b6efa2760e9cf965de1bc19a6b41a467095b6c617603ace53ac68"
     source "libwacom-2.20.0.tar.xz" size=186424 sha256="370b45b5e05a91960df0aeb9c9481ae05846aab92ab2d4ec66945a0da4216888" {
@@ -26,10 +27,6 @@ build architecture="x86_64" epoch=1788763839 {
     }
     script """
     set -o pipefail
-    # canopa-linux ran these steps as an unprivileged "builder" user and kept
-    # their logs; CPS builds run unprivileged and keep the build log.
-    run_build() { "$@"; }
-    run_test() { "$@"; }
     export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
     ulimit -c 0
     cd /sources
@@ -37,15 +34,14 @@ build architecture="x86_64" epoch=1788763839 {
     mkdir -p "$build"
     tar -xf /sources/libwacom-2.20.0.tar.xz -C "$build" --strip-components=1
     cd "$build"
-    # The pytest files need the libevdev and pyudev Python modules, which the
-    # tree does not package, and a uinput device. Keep the C tests only.
-    sed -i "s/find_installation(modules: [^)]*)/find_installation()/" meson.build
-    run_build mkdir build
+    mkdir build
     cd build
-    run_build meson setup .. --prefix=/usr --buildtype=release --wrap-mode=nofallback -Dtests=enabled
-    run_build ninja -j "$CPS_BUILD_JOBS"
+    meson setup .. --prefix=/usr --buildtype=release --wrap-mode=nofallback -Dtests=enabled
+    ninja -j "$CPS_BUILD_JOBS"
     DESTDIR="$DESTDIR" ninja install
-    run_test meson test --no-rebuild --print-errorlogs --no-suite not-in-valgrind
+    # test_udev_rules (needs /etc/udev/hwdb.d and uinput devices) and
+    # files-in-git (needs a git checkout) skip themselves.
+    meson test --no-rebuild --print-errorlogs
     cd "$build"
     for license in LICENSE LICENSE.* LICENSES/* COPYING COPYING.* NOTICE; do
      [[ -f "$build/$license" ]] || continue

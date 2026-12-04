@@ -1,0 +1,22 @@
+schema-version 1 kind="build-recipe"
+// A dependency of library/tidy-html5's regression tests, written for this tree.
+build architecture="x86_64" epoch=1579968905 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/minimal"
+        package "devel/ruby"
+    }
+    version "0.7.1-1" upstream-version="0.7.1"
+    manifest "package.kdl" sha256="8c62dea81a2deae5ec4a033acff130626717e034b89a3df4a030f5480ddaa21b"
+    source "tty-cursor-0.7.1.gem" size=9728 sha256="79534185e6a777888d88628b14b6a1fdf5154a603f285f80b1753e1908e0bf48" {
+        url "https://rubygems.org/downloads/tty-cursor-0.7.1.gem"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8
+    gem install --local --ignore-dependencies --no-document --build-root "$DESTDIR" /sources/tty-cursor-0.7.1.gem
+    # The cached copy of the .gem only serves `gem pristine`.
+    rm -r "$DESTDIR"/usr/lib/ruby/gems/*/cache
+    install -Dm644 "$DESTDIR"/usr/lib/ruby/gems/*/gems/tty-cursor-0.7.1/LICENSE.txt "$DESTDIR/usr/share/licenses/ruby-tty-cursor/LICENSE.txt"
+    """
+}

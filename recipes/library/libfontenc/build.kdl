@@ -5,33 +5,29 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1794962662 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/base"
-        package "devel/util-macros"
-        package "devel/xorg-build-config"
+        package "build/meson"
         package "devel/xorgproto"
+        package "library/python-pytest"
         package "library/zlib"
     }
-    version "1.1.10-2" upstream-version="1.1.10"
+    version "1.1.10-3" upstream-version="1.1.10"
     manifest "package.kdl" sha256="20917edf88c53f480e6fdd5f2458d5c30fc45bd7e5a1c9156b8776117a01a954"
     source "libfontenc-1.1.10.tar.xz" size=288648 sha256="daa186a49e3cc2b6fc585ca09971351e6f010f618abc6a164eda82e42e4aa4d6" {
         url "https://xorg.freedesktop.org/archive/individual/lib/libfontenc-1.1.10.tar.xz"
     }
     script """
     set -o pipefail
-    # canopa-linux ran these steps as an unprivileged "builder" user and kept
-    # their logs; CPS builds run unprivileged and keep the build log.
-    run_test() { "$@"; }
     export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
-    source /etc/profile.d/xorg.sh
     cd /sources
     build=/build/libfontenc
     mkdir -p "$build"
     tar -xf /sources/libfontenc-1.1.10.tar.xz -C "$build" --strip-components=1
     cd "$build"
-    ./configure $XORG_CONFIG --docdir="$XORG_PREFIX/share/doc/libfontenc-1.1.10"
-    make
-    run_test make check
-    make DESTDIR="$DESTDIR" install
+    # Meson, not the book's Autotools: only its build has the pytest suite.
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload
+    ninja -C build
+    meson test -C build --print-errorlogs
+    DESTDIR="$DESTDIR" ninja -C build install
     cd "$build"
     for license in LICENSE LICENSE.* LICENSE-* LICENCE LICENCE.* COPYING COPYING.* COPYING-* Copyright COPYRIGHT COPYRIGHT.* NOTICE NOTICE.*;do
      [[ -f "$license" ]] || continue

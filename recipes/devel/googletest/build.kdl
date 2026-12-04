@@ -1,0 +1,30 @@
+schema-version 1 kind="build-recipe"
+// A test dependency of library/abseil-cpp, library/highway and
+// devel/svgpp, written for this tree.
+build architecture="x86_64" epoch=1786383466 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "devel/python"
+    }
+    version "1.18.0-2" upstream-version="1.18.0"
+    manifest "package.kdl" sha256="4d103d052a938fd691464532c4fd52fb90671009b7c185b4fed1416d57e19d73"
+    source "googletest-1.18.0.tar.gz" size=894741 sha256="6e3191c1455468b3fc35a417fb565c1c5071aee1b7e7f85e30cf48a98d37d8b5" {
+        url "https://github.com/google/googletest/releases/download/v1.18.0/googletest-1.18.0.tar.gz"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    build=/build/googletest
+    mkdir -p "$build"
+    tar -xf /sources/googletest-1.18.0.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    cmake -S . -B out -G Ninja -D CMAKE_INSTALL_PREFIX=/usr -D CMAKE_INSTALL_LIBDIR=lib \\
+        -D CMAKE_BUILD_TYPE=Release -D BUILD_SHARED_LIBS=ON \\
+        -D gtest_build_tests=ON -D gmock_build_tests=ON
+    ninja -C out -j "$CPS_BUILD_JOBS"
+    ctest --test-dir out --output-on-failure -j "$CPS_BUILD_JOBS"
+    DESTDIR="$DESTDIR" ninja -C out install
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/googletest/LICENSE"
+    """
+}

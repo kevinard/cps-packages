@@ -1,0 +1,47 @@
+schema-version 1 kind="build-recipe"
+// A test dependency of library/lm-sensors, written for this tree.
+build architecture="x86_64" epoch=1445773821 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/perl"
+        package "devel/python"
+    }
+    version "1.09-1" upstream-version="1.09"
+    manifest "package.kdl" sha256="0e267e85fe16e3590fa274322fa745d46082a38c23c2c9424db88b96d4a830eb"
+    source "Test-Cmd-1.09.tar.gz" size=40032 sha256="cf3320ecdde791e0b8945a20c1f6f265d90f1e3dab18f1e23cb677c79d729684" {
+        url "https://cpan.metacpan.org/authors/id/N/NE/NEILB/Test-Cmd-1.09.tar.gz"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8 PERL_MM_USE_DEFAULT=1
+    build=/build/perl-test-cmd
+    mkdir -p "$build"
+    tar -xf /sources/Test-Cmd-1.09.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    # Keep site manuals distinct from dual-life modules in the Perl core.
+    perl Makefile.PL MAN3EXT=3pm
+    make
+    make test
+    make DESTDIR="$DESTDIR" install
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/perl-test-cmd/LICENSE"
+    # perllocal.pod is a journal shared by every MakeMaker install, not
+    # this module's file.
+    find "$DESTDIR" -name perllocal.pod -delete
+    # MakeMaker records DESTDIR in .packlist entries: strip it and check
+    # that every entry is staged.
+    python3 - "$DESTDIR" <<'PYPACKLIST'
+    from pathlib import Path
+    import sys
+    root=Path(sys.argv[1]);prefix=str(root)
+    for path in root.rglob('.packlist'):
+        lines=[]
+        for line in path.read_text().splitlines():
+            if line.startswith(prefix+'/'):line=line[len(prefix):]
+            assert line.startswith('/') and prefix not in line,line
+            target=root/line.lstrip('/')
+            assert target.is_file() or target.is_symlink(),line
+            lines.append(line)
+        path.write_text('\\n'.join(lines)+'\\n')
+    PYPACKLIST
+    """
+}

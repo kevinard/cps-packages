@@ -33,5 +33,20 @@
 
 ## Tests
 
-Upstream has a suite that is not run yet. The book runs
-`make -j1 -k check` in `src/`; parts of it need kernel keyring support.
+`make -j1 -k check` runs in `src/`, as the book says. `-k` makes every
+directory run its tests, and make still exits nonzero when any of them
+fails. The sandbox allows loopback inet sockets, for the KDCs, kadmind
+and kpasswd servers the Python tests (`k5test.py`) start, and the
+`add_key`, `keyctl` and `request_key` syscalls, so the KEYRING ccache
+tests (`lib/krb5/ccache/t_cc`, `t_cccol.py`, `tests/t_ccache.py`) run
+instead of skipping. Nothing is skipped by the recipe; the suite skips
+these groups itself and lists them at the end of the run:
+
+- `t_locate_kdc` and the sn2princ tests: they resolve names in public
+  DNS, and the build has no network.
+- URI discovery: needs resolv_wrapper, which the tree does not package.
+- Socket activation: needs `systemd-socket-activate`, not in the
+  toolchain.
+- PKCS11 (SoftHSMv2), OTP (Python pyrad), HTTP proxy (Python kdcproxy)
+  and the cmocka unit tests: none of these is packaged.
+- LDAP KDB: the LDAP KDB module is not built (no OpenLDAP).

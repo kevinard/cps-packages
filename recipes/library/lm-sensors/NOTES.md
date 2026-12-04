@@ -19,10 +19,9 @@
 
 ## Tests
 
-Upstream's `make check` runs `lib/test/test-scanner.pl`, which feeds
-each `lib/test/*.conf` to `test-scanner` and checks the exit status,
-stdout against `*.conf.stdout`, and an empty stderr. The script needs
-Perl's `Test::Cmd`, which is not packaged, so the build script runs the
-same nine scenarios and three checks in a shell loop. Packaging
-`Test::Cmd` would let it run `make check` instead. The book says there
-is no test suite. Sensor probing needs real hardware and is not tested.
+`make check` runs `lib/test/test-scanner.pl`, which feeds each
+`lib/test/*.conf` to `test-scanner` with Perl's `Test::Cmd`
+(`library/perl-test-cmd`) and checks the exit status, stdout against
+`*.conf.stdout`, and an empty stderr. The toolchain requests
+`devel/perl` and `library/perl-test-cmd` for it. The book says there is
+no test suite. Sensor probing needs real hardware and is not tested.

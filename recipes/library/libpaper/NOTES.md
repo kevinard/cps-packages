@@ -20,6 +20,15 @@ documentation, section 5 man page) and `apps/libpaper-tools` (`paper`,
 
 ## Tests
 
-Upstream has a suite (`tests/`, run by `make check`) that is not run
-yet: the book says it does not work with the standard installation
-location.
+`make check` runs upstream's 21 tests in `tests/`, in a second,
+test-only configuration of the source (`$build-check`). Each test runs
+`make install` into a scratch directory and has `paper` read a
+`paperspecs` it writes to that directory's sysconfdir, which works only
+when libpaper is built with `--enable-relocatable` and the sysconfdir
+lies under the prefix (`tests/run-test`; README.md says so). With the
+book's `--sysconfdir=/etc`, `run-test` prints "cannot run test" and
+exits 0, so every test would pass without running: this is what the
+book means by "does not work with the standard installation location".
+The test configuration uses `--sysconfdir=/usr/etc --enable-relocatable`;
+the shipped build keeps `/etc` and is not relocatable (which also keeps
+the library under the MIT license, README.md).

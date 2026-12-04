@@ -19,7 +19,9 @@ removes anything under `/var`.
 
 ## Tests
 
-None run. The book's PAM module section gives no test, but upstream's
-`pam_cap/Makefile` has a `test` target that builds and runs
-`test_pam_cap` and runs the module as an executable; it is not run yet.
-Its `sudotest` target needs root.
+`make -C pam_cap test` runs upstream's unprivileged module tests: it
+builds and runs `test_pam_cap` (statically linked, with the user and
+group lookups stubbed), links `testlink` against the module, and runs
+`pam_cap.so` as an executable. `test_pam_cap` skips its privileged cases
+itself when not run as root. `sudotest`, which checks the capability
+changes for several users, needs root and does not run.

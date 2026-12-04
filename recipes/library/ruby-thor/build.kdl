@@ -1,0 +1,22 @@
+schema-version 1 kind="build-recipe"
+// A dependency of library/tidy-html5's regression tests, written for this tree.
+build architecture="x86_64" epoch=1767738756 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/minimal"
+        package "devel/ruby"
+    }
+    version "1.5.0-1" upstream-version="1.5.0"
+    manifest "package.kdl" sha256="5949bedddd3d137d94590f93ad5b8faa13e04ae51f36e74c4cea76d2d6bebf2a"
+    source "thor-1.5.0.gem" size=56832 sha256="e3a9e55fe857e44859ce104a84675ab6e8cd59c650a49106a05f55f136425e73" {
+        url "https://rubygems.org/downloads/thor-1.5.0.gem"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8
+    gem install --local --ignore-dependencies --no-document --build-root "$DESTDIR" /sources/thor-1.5.0.gem
+    # The cached copy of the .gem only serves `gem pristine`.
+    rm -r "$DESTDIR"/usr/lib/ruby/gems/*/cache
+    install -Dm644 "$DESTDIR"/usr/lib/ruby/gems/*/gems/thor-1.5.0/LICENSE.md "$DESTDIR/usr/share/licenses/ruby-thor/LICENSE.md"
+    """
+}

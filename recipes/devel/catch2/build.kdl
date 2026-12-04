@@ -1,0 +1,30 @@
+schema-version 1 kind="build-recipe"
+// A test dependency of library/graphviz, written for this tree.
+build architecture="x86_64" epoch=1791463995 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "devel/python"
+    }
+    version "3.16.1-1" upstream-version="3.16.1"
+    manifest "package.kdl" sha256="b68611f83ed62d629fc11053c57a0b129199b6182e58eb9199c4c36bdaba78cc"
+    source "Catch2-3.16.1.tar.gz" size=1228880 sha256="d16bd1b8b2364918bd472cb216394acb93bde6784890df0d91bccfb3f28d777d" {
+        url "https://github.com/catchorg/Catch2/archive/v3.16.1/Catch2-3.16.1.tar.gz"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    build=/build/catch2
+    mkdir -p "$build"
+    tar -xf /sources/Catch2-3.16.1.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    # The development build adds the SelfTest suite; -Werror would fail
+    # the build on any new compiler warning.
+    cmake -S . -B out -G Ninja -D CMAKE_INSTALL_PREFIX=/usr -D CMAKE_INSTALL_LIBDIR=lib \\
+        -D CMAKE_BUILD_TYPE=Release -D CATCH_DEVELOPMENT_BUILD=ON -D CATCH_ENABLE_WERROR=OFF
+    ninja -C out -j "$CPS_BUILD_JOBS"
+    ctest --test-dir out --output-on-failure -j "$CPS_BUILD_JOBS"
+    DESTDIR="$DESTDIR" ninja -C out install
+    install -Dm644 LICENSE.txt "$DESTDIR/usr/share/licenses/catch2/LICENSE.txt"
+    """
+}

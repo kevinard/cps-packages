@@ -1,0 +1,38 @@
+Subject: Install test-only libraries only as requested test helpers
+Origin: Canopa CPS recipe (local)
+Upstream-Status: Not submitted
+
+With ABSL_BUILD_TESTING=ON, absl_cc_library installs the TESTONLY
+libraries (scoped_mock_log, the hash and container test helpers, ...)
+and their pkg-config files like any other, so running the suite adds
+libraries that link GoogleTest to the installed package. Install them
+only when ABSL_BUILD_TEST_HELPERS asks for them.
+
+--- a/CMake/AbseilHelpers.cmake
++++ b/CMake/AbseilHelpers.cmake
+@@ -151,8 +151,15 @@
+     set(_build_type "static")
+   endif()
+ 
++  # Test-only libraries are installed only when requested as test helpers.
++  if(ABSL_ENABLE_INSTALL AND (NOT ABSL_CC_LIB_TESTONLY OR ABSL_BUILD_TEST_HELPERS))
++    set(_absl_install ON)
++  else()
++    set(_absl_install OFF)
++  endif()
++
+   # Generate a pkg-config file for every library:
+-  if(ABSL_ENABLE_INSTALL)
++  if(_absl_install)
+     if(absl_VERSION)
+       set(PC_VERSION "${absl_VERSION}")
+     else()
+@@ -350,7 +357,7 @@
+     endif()
+   endif()
+ 
+-  if(ABSL_ENABLE_INSTALL)
++  if(_absl_install)
+     install(TARGETS ${_NAME} EXPORT ${PROJECT_NAME}Targets
+           RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+           LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}

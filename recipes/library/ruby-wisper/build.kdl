@@ -1,0 +1,24 @@
+schema-version 1 kind="build-recipe"
+// A dependency of library/tidy-html5's regression tests, written for this tree.
+build architecture="x86_64" epoch=1571235882 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/minimal"
+        package "devel/ruby"
+    }
+    version "2.0.1-1" upstream-version="2.0.1"
+    manifest "package.kdl" sha256="d315116417d5360619628db2b2fc76266d23104586a18e34d0541e9ae1ee5173"
+    source "wisper-2.0.1.gem" size=26112 sha256="ce17bc5c3a166f241a2e6613848b025c8146fce2defba505920c1d1f3f88fae6" {
+        url "https://rubygems.org/downloads/wisper-2.0.1.gem"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8
+    gem install --local --ignore-dependencies --no-document --build-root "$DESTDIR" /sources/wisper-2.0.1.gem
+    # The gemspec lists the repository's bin/ helper scripts as executables.
+    rm "$DESTDIR/usr/bin/console" "$DESTDIR/usr/bin/setup"
+    # The cached copy of the .gem only serves `gem pristine`.
+    rm -r "$DESTDIR"/usr/lib/ruby/gems/*/cache
+    install -Dm644 "$DESTDIR"/usr/lib/ruby/gems/*/gems/wisper-2.0.1/README.md "$DESTDIR/usr/share/licenses/ruby-wisper/LICENSE"
+    """
+}

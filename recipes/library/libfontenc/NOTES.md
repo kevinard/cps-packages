@@ -11,13 +11,17 @@ docs/blfs-migration.md); canopa-linux built 1.1.9.
 
 ## Build
 
-The script sources `/etc/profile.d/xorg.sh` from
-`devel/xorg-build-config` for the book's `XORG_CONFIG` options.
+The recipe builds with Meson instead of the book's Autotools, because
+only the Meson build runs upstream's test suite. Both builds install the
+same files (the library, `fontenc.h` and `fontenc.pc`) and derive the
+same encodings directory, `/usr/share/fonts/X11/encodings`, when
+font-util's `fontutil.pc` is absent.
 
 ## Tests
 
-`make check` runs, but the Autotools build declares no tests. The Meson
-build has a pytest suite in `test/` that is not run yet.
+`meson test` runs upstream's pytest suite in `test/`, which loads a
+test helper library through ctypes. Meson skips it when pytest is
+missing, so the toolchain requests `library/python-pytest`.
 
 ## License
 

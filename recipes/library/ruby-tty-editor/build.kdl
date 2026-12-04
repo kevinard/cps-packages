@@ -1,0 +1,22 @@
+schema-version 1 kind="build-recipe"
+// A dependency of library/tidy-html5's regression tests, written for this tree.
+build architecture="x86_64" epoch=1622458842 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/minimal"
+        package "devel/ruby"
+    }
+    version "0.7.0-1" upstream-version="0.7.0"
+    manifest "package.kdl" sha256="83ef644ecd114308dea0e48a57f6878773d926ba51558e38f6d95483983078d2"
+    source "tty-editor-0.7.0.gem" size=12288 sha256="b6cdea43d50ce87ffebffbd9c3e5b04c6fc003734ad9f75472aabe7c00ea14ca" {
+        url "https://rubygems.org/downloads/tty-editor-0.7.0.gem"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8
+    gem install --local --ignore-dependencies --no-document --build-root "$DESTDIR" /sources/tty-editor-0.7.0.gem
+    # The cached copy of the .gem only serves `gem pristine`.
+    rm -r "$DESTDIR"/usr/lib/ruby/gems/*/cache
+    install -Dm644 "$DESTDIR"/usr/lib/ruby/gems/*/gems/tty-editor-0.7.0/LICENSE.txt "$DESTDIR/usr/share/licenses/ruby-tty-editor/LICENSE.txt"
+    """
+}

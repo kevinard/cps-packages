@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "devel/googletest" publisher="canopa" summary="Google's C++ testing and mocking framework" license="BSD-3-Clause" homepage="https://github.com/google/googletest" {
+    collect "usr/**"
+}
