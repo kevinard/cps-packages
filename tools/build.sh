@@ -276,9 +276,13 @@ approve() {
 }
 
 build_one() {
-    local recipe=$1 rel=$2 dir_=${2%/*} bundle log staging sha recipe_sha input_sha manifest name version
+    local recipe=$1 rel=$2 dir_=${2%/*} bundle next log staging sha recipe_sha input_sha manifest name version
     local publishers=()
     bundle=$dir/bundles/${dir_//\//-}
+    # The new build goes to $next and replaces $bundle and its markers only
+    # once it is published (or, in the check, built). A failed rebuild keeps
+    # the record of the version that is published.
+    next=$bundle.next
     log=$dir/logs/${dir_//\//-}.log
     if ! "$cps" recipe repin --check --manifests --local-sources "$recipe" > /dev/null; then
         return 1
@@ -354,7 +358,7 @@ build_one() {
         return 1
     fi
     rm -rf -- "$staging"
-    rm -rf -- "$bundle" "$bundle.published" "$bundle.inputs"
+    rm -rf -- "$next"
     # Publishing stages build once and sign a provenance attestation by default;
     # --check-reproducible runs a second sandbox build synchronously before
     # signing. The check stage compares against stage 2 and publishes nothing.
@@ -364,7 +368,7 @@ build_one() {
         ! $check_reproducible || signing=(--check-reproducible "${signing[@]}")
     fi
     if ! "$cps" build --toolchain-config "$(toolchain_config "${publishers[@]}")" --source-cache "$cache/sources" \
-        --output "$bundle" "${signing[@]}" "$recipe" >> "$log" 2>&1; then
+        --output "$next" "${signing[@]}" "$recipe" >> "$log" 2>&1; then
         note "build failed for $dir_; last lines of $log:"
         tail -n 25 -- "$log" >&2
         return 1
@@ -372,14 +376,15 @@ build_one() {
     built+=("$dir_")
     # The bundle's recipe is the one CPS built and signed: the staged recipe
     # with the worker's environment added. Publication approves that one.
-    sha=$(sha "$bundle/build.kdl")
+    sha=$(sha "$next/build.kdl")
     # Packages never ship files under /var; see CONTRIBUTING.md.
-    if grep -rqE '^ *(file|dir|symlink|hardlink) "var(/|")' "$bundle/manifests"; then
-        grep -rnE '^ *(file|dir|symlink|hardlink) "var(/|")' "$bundle/manifests" >&2
+    if grep -rqE '^ *(file|dir|symlink|hardlink) "var(/|")' "$next/manifests"; then
+        grep -rnE '^ *(file|dir|symlink|hardlink) "var(/|")' "$next/manifests" >&2
         note "$dir_ ships paths under /var"
         return 1
     fi
     if [[ $stage == check ]]; then
+        replace_bundle "$bundle"
         printf '%s\n' "$input_sha" > "$bundle.inputs"
         compare_one "$bundle" "$dir_"
         return 0
@@ -388,7 +393,7 @@ build_one() {
     # publishes a draft that another one takes an earlier build of.
     local complete=(--complete) absent
     [[ $stage != @(1|self) ]] || complete=()
-    if ! absent=$(python3 "$top/tools/stage.py" attestation "$bundle" "$publisher" "${complete[@]}" 2>> "$log"); then
+    if ! absent=$(python3 "$top/tools/stage.py" attestation "$next" "$publisher" "${complete[@]}" 2>> "$log"); then
         note "stage $stage: $dir_ did not build from this stage's packages; see $log"
         tail -n 5 -- "$log" >&2
         return 1
@@ -404,21 +409,28 @@ build_one() {
         version=$(sed -n '2s/^package .* version="\([^"]*\)".*/\1/p' "$manifest")
         [[ -n $name && -n $version ]] || die "cannot read the package of $manifest"
         approve "$name" "$version" "$sha"
-    done < <(find "$bundle/manifests" -name '*.kdl' -print0)
+    done < <(find "$next/manifests" -name '*.kdl' -print0)
     if ! "$cps" publish bundle --repo "$repo" --key "$keys/$publisher.der" \
         --builder-key "$keys/builder-public.der" --recipe-sha256 "$sha" \
-        --source-cache "$cache/sources" "$bundle" >> "$log" 2>&1; then
+        --source-cache "$cache/sources" "$next" >> "$log" 2>&1; then
         exec {publish_lock_fd}>&-
         note "publication failed for $dir_; last lines of $log:"
         tail -n 15 -- "$log" >&2
         return 1
     fi
     exec {publish_lock_fd}>&-
+    replace_bundle "$bundle"
     printf '%s\n' "$sha" > "$bundle.published"
     printf '%s\n' "$input_sha" > "$bundle.inputs"
     printf '%s\n' "$recipe_sha" > "$bundle.recipe"
     python3 "$top/tools/stage.py" published "$dir/bundles"
     published+=("$dir_")
+}
+
+# BUNDLE replaces the bundle and its markers with the new build, BUNDLE.next.
+replace_bundle() {
+    rm -rf -- "$1" "$1.published" "$1.inputs" "$1.recipe"
+    mv -- "$1.next" "$1"
 }
 
 # BUNDLE DIR compares a check build with the stage-2 build of its recipe.

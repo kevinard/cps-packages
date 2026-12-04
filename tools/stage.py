@@ -142,8 +142,8 @@ def compare(bundle, other):
 
 
 def published(bundles):
-    # Read the repository, not the bundles: a rebuild that fails to publish
-    # has already replaced the bundle of the version that is published.
+    # Read the repository, not the bundles: it is what is published, also
+    # for versions whose bundle a later build replaced.
     stage = Path(bundles).parent
     rows = set()
     for manifest in (stage / 'repo' / 'manifests').iterdir():
