@@ -2,7 +2,8 @@
 
 - Upstream: https://github.com/krisleech/wisper
 - Releases: https://rubygems.org/gems/wisper
-- Source: rubygems.org
+- Source: rubygems.org, and GitHub's archive of the `v2.0.1` tag for the
+  specs.
 
 Written for this tree: a dependency of `library/ruby-tty-reader`; no book page.
 
@@ -14,8 +15,12 @@ script removes their `/usr/bin` wrappers.
 
 ## Tests
 
-Not run. The gem includes the suite (`spec/`), but it runs with RSpec,
-and its `spec_helper.rb` loads coveralls; the tree packages neither.
+The gem ships its specs, but they run from the tag's tree like the
+other gems', after a check that its `lib/` is identical to the installed
+one. RSpec comes from `library/ruby-rspec`.
+
+The spec helper reports coverage to Coveralls, which the tree does not
+package; the script deletes those lines.
 
 ## License
 

@@ -2,11 +2,14 @@
 
 - Upstream: https://github.com/piotrmurach/tty-prompt
 - Releases: https://rubygems.org/gems/tty-prompt
-- Source: rubygems.org
+- Source: rubygems.org, and GitHub's archive of the `v0.23.1` tag for the
+  specs.
 
 Written for this tree: a dependency of `library/ruby-tty-editor`; no book page.
 
 ## Tests
 
-Not run. The suite (`spec/`, run with `rspec`) is not in the published
-gem, and it needs RSpec, which the tree does not package.
+The gem does not ship its specs, so they run from the tag's tree with
+`rspec` (`library/ruby-rspec`), after a check that its `lib/` is
+identical to the installed one. The toolchain requests the gem's runtime
+dependencies for them.

@@ -20,12 +20,18 @@ including minitest, test-unit, rake and bundler) install with Ruby.
 
 The script runs the targets of `make check` with `make -k`: `test` (the
 bootstrap and basic tests), `test-tool`, `test-all` and `test-spec`
-(ruby/spec). It leaves out `test-syntax-suggest`, which installs RSpec
-from rubygems.org first. The tests serve on loopback, so the sandbox
-allows inet sockets, and `Socket.getifaddrs` needs a netlink-route
-socket. The toolchain adds `system/tzdata` for `TestTimeTZ`,
-`system/iana-etc` for the `/etc/services` lookups in the Addrinfo tests,
-and `system/procps-ng` for the specs that run `ps` and `pgrep`.
+(ruby/spec). `test-syntax-suggest` runs on its own after them: its
+prepare step installs RSpec from rubygems.org, so the script skips that
+step (`PREPARE_SYNTAX_SUGGEST=`), copies the toolchain's `rspec` binstub
+to `.bundle/bin`, where the step would put it, and points `GEM_PATH` at
+the toolchain's gems (on make's command line: `common.mk` clears it).
+`library/ruby-rspec` needs Ruby, so it is a bootstrap request, and a
+build without it skips this target. The tests serve on loopback, so the
+sandbox allows inet sockets, and `Socket.getifaddrs` needs a
+netlink-route socket. The toolchain adds `system/tzdata` for
+`TestTimeTZ`, `system/iana-etc` for the `/etc/services` lookups in the
+Addrinfo tests, and `system/procps-ng` for the specs that run `ps` and
+`pgrep`.
 
 Results: `test` passes all 2046 bootstrap tests and the basic tests,
 `test-tool` 205 tests (44 skips), `test-all` 33555 tests (360 skips),

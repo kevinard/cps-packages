@@ -162,6 +162,10 @@ Each cycle in the tree is one kind of bootstrap request:
 | `library/libgudev` | `library/umockdev`, which links it | nothing: the tests are not built |
 | `library/freetype` | `library/harfbuzz`, which links it | nothing: one test skips itself |
 | Python recipes that build their own test tools, such as pytest's build closure, setuptools, packaging, Jinja2, attrs, and filelock | the test tools: pytest, hypothesis, virtualenv, trio, pytest-xdist, and others | nothing: the tests that need them do not run |
+| `library/ruby-diff-lcs` | `library/ruby-rspec`, which needs it at run time | not staged; a build without it runs no specs |
+| `library/ruby-coderay` | `library/ruby-rspec`, whose specs check its highlighting | not staged; a build without it skips the specs |
+| `library/ruby-rspec` | `library/ruby-thread-order`, whose specs run with RSpec | not staged; a build without it skips the two specs that use it |
+| `devel/ruby` | `library/ruby-rspec`, which needs Ruby | not staged; a build without it skips `test-syntax-suggest` |
 | `system/hwdata` | `system/pciutils`, whose `lspci` its tests run | not staged; `make check` needs `lspci` |
 
 Every other toolchain request is ordered: every recipe outside the loop

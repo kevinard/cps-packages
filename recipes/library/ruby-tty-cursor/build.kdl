@@ -5,11 +5,15 @@ build architecture="x86_64" epoch=1579968905 {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/minimal"
         package "devel/ruby"
+        package "library/ruby-rspec"
     }
-    version "0.7.1-1" upstream-version="0.7.1"
+    version "0.7.1-2" upstream-version="0.7.1"
     manifest "package.kdl" sha256="8c62dea81a2deae5ec4a033acff130626717e034b89a3df4a030f5480ddaa21b"
     source "tty-cursor-0.7.1.gem" size=9728 sha256="79534185e6a777888d88628b14b6a1fdf5154a603f285f80b1753e1908e0bf48" {
         url "https://rubygems.org/downloads/tty-cursor-0.7.1.gem"
+    }
+    source "tty-cursor-0.7.1.tar.gz" size=11015 sha256="d957a1151af0d747607b359be00d526f10e2831f94c2eaf2548778ab2bdcc3e3" {
+        url "https://github.com/piotrmurach/tty-cursor/archive/refs/tags/v0.7.1.tar.gz"
     }
     script """
     set -o pipefail
@@ -18,5 +22,15 @@ build architecture="x86_64" epoch=1579968905 {
     # The cached copy of the .gem only serves `gem pristine`.
     rm -r "$DESTDIR"/usr/lib/ruby/gems/*/cache
     install -Dm644 "$DESTDIR"/usr/lib/ruby/gems/*/gems/tty-cursor-0.7.1/LICENSE.txt "$DESTDIR/usr/share/licenses/ruby-tty-cursor/LICENSE.txt"
+
+    # The specs are not in the gem: they run from the tag's tree, whose lib/
+    # must be what was installed.
+    gemdir=$DESTDIR$(ruby -e 'print Gem.default_dir')
+    build=/build/ruby-tty-cursor
+    mkdir -p "$build"
+    tar -xf /sources/tty-cursor-0.7.1.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    diff -r lib "$gemdir/gems/tty-cursor-0.7.1/lib"
+    rspec
     """
 }
