@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/python-hypothesis" publisher="canopa" summary="The property-based testing library for Python" license="MPL-2.0 AND MIT AND Unicode-3.0" homepage="https://hypothesis.works/" {
+    require "library/python"
+    require "devel/python"
+    require "library/python-sortedcontainers"
+    collect "usr/**"
+}

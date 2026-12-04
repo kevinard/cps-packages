@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/python-pyudev" publisher="canopa" summary="Python bindings for libudev" license="LGPL-2.1-or-later" homepage="https://github.com/pyudev/pyudev" {
+    require "library/python"
+    require "devel/python"
+    require "library/systemd"
+    collect "usr/**"
+}

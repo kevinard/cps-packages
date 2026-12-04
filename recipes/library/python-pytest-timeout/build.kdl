@@ -1,0 +1,32 @@
+schema-version 1 kind="build-recipe"
+// A test dependency of library/python-setuptools and others, written for
+// this tree.
+build architecture="x86_64" epoch=1746474274 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/python"
+        package "library/python-setuptools"
+        package "library/python-pytest"
+        package "library/python-pexpect"
+    }
+    version "2.4.0-1" upstream-version="2.4.0"
+    manifest "package.kdl" sha256="5026f5ef4594d83543a15d59f278a6b092714763fa3bca8f55958b6b257a7c51"
+    source "pytest_timeout-2.4.0.tar.gz" size=17973 sha256="7e68e90b01f9eff71332b25001f85c75495fc4e3a836701876183c4bcfd0540a" {
+        url "https://files.pythonhosted.org/packages/ac/82/4c9ecabab13363e72d880f2fb504c5f750433b2b6f16e99f4ec21ada284c/pytest_timeout-2.4.0.tar.gz"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    build=/build/pytest-timeout
+    mkdir -p "$build/test-home"
+    tar -xf /sources/pytest_timeout-2.4.0.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" pytest_timeout
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/pytest-timeout/LICENSE"
+    # The tests run against the built wheel.
+    python3 -m venv --system-site-packages "$build/testenv"
+    "$build/testenv/bin/python3" -m pip install --no-index --no-deps --no-compile --ignore-installed dist/*.whl
+    env HOME="$build/test-home" TZ=UTC "$build/testenv/bin/python3" -m pytest
+    """
+}

@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/python-more-itertools" publisher="canopa" summary="More routines for operating on iterables, beyond itertools" license="MIT" homepage="https://github.com/more-itertools/more-itertools" {
+    require "library/python"
+    require "devel/python"
+    collect "usr/**"
+}

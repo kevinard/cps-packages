@@ -1,15 +1,15 @@
 schema-version 1 kind="build-recipe"
 // A test dependency of library/python-pytest-mock, written for this tree.
-// Not built in this tree yet; see docs/blfs-migration.md.
 build architecture="x86_64" epoch=1794500858 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/python"
+        package "library/python-hypothesis" bootstrap=#true
         package "library/python-pytest"
         package "library/python-setuptools"
         package "library/python-setuptools-scm"
     }
-    version "1.5.0-1" upstream-version="1.5.0"
+    version "1.5.0-2" upstream-version="1.5.0"
     manifest "package.kdl" sha256="772fc55c05f98001975bb58969d872eb8c10ef6b781bfa8df9b6ec9f80441c49"
     source "pytest_asyncio-1.5.0.tar.gz" size=146227 sha256="92c8fa83ca419fd0d4bd6a34df6520dae435841d3733c319343249492adf37f7" {
         url "https://files.pythonhosted.org/packages/2c/de/80724f9b5b9eca1a654179cae6edc51aaa0a355a9834a736e2a188b91780/pytest_asyncio-1.5.0.tar.gz"
@@ -27,7 +27,10 @@ build architecture="x86_64" epoch=1794500858 {
     # The tests run against the built wheel.
     python3 -m venv --system-site-packages "$build/testenv"
     "$build/testenv/bin/python3" -m pip install --no-index --no-deps --no-compile --ignore-installed dist/*.whl
-    # tests/hypothesis needs hypothesis, which is not packaged.
-    env HOME="$build/test-home" TZ=UTC "$build/testenv/bin/python3" -m pytest --ignore=tests/hypothesis
+    # hypothesis is a bootstrap request: it reaches pytest-asyncio through
+    # pytest-xdist and filelock, so tests/hypothesis runs only when present.
+    skip=()
+    python3 -c 'import hypothesis' 2>/dev/null || skip=(--ignore=tests/hypothesis)
+    env HOME="$build/test-home" TZ=UTC "$build/testenv/bin/python3" -m pytest "${skip[@]}"
     """
 }

@@ -1,0 +1,32 @@
+schema-version 1 kind="build-recipe"
+// A test dependency of library/libwacom, written for this tree.
+build architecture="x86_64" epoch=1763105231 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/python"
+        package "library/python-hatchling"
+        package "library/libevdev"
+        package "library/python-pytest"
+    }
+    version "0.13.1-1" upstream-version="0.13.1"
+    manifest "package.kdl" sha256="d0c609348dccdd242079e253e8cfd0f3733ef2722b11410e8dae25b22e6362de"
+    source "libevdev-0.13.1.tar.gz" size=61523 sha256="dc3369cd1401767b9ecb1117cd6b73faba9038e3bd9e1695a710a9e9d9415e8d" {
+        url "https://files.pythonhosted.org/packages/86/ff/4f8ab38330965168be742b772bcd151a7a052ea17b2481c43a607875d4ed/libevdev-0.13.1.tar.gz"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    build=/build/python-libevdev
+    mkdir -p "$build/test-home"
+    tar -xf /sources/libevdev-0.13.1.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" libevdev
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/python-libevdev/COPYING"
+    # The tests run against the built wheel. The uinput tests need root
+    # and skip themselves.
+    python3 -m venv --system-site-packages "$build/testenv"
+    "$build/testenv/bin/python3" -m pip install --no-index --no-deps --no-compile --ignore-installed dist/*.whl
+    env HOME="$build/test-home" "$build/testenv/bin/python3" -m pytest -ra
+    """
+}

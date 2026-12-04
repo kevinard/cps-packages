@@ -1,0 +1,35 @@
+schema-version 1 kind="build-recipe"
+// A test dependency of library/python-setuptools, written for this tree.
+build architecture="x86_64" epoch=1698074039 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/python"
+        package "library/python-setuptools"
+        package "library/python-setuptools-scm"
+        package "library/python-pytest"
+        package "library/python-path"
+        package "library/python-virtualenv"
+    }
+    version "2.6.0-1" upstream-version="2.6.0"
+    manifest "package.kdl" sha256="00d959f3e0c7b39a3657d2fd3a6e1c5a0023bec9fd31a9fb26ed89e3da844dee"
+    source "jaraco.envs-2.6.0.tar.gz" size=8028 sha256="809195c406640db256ee01eebf4f6a369dd85759d8178c3921704308dd0360f5" {
+        url "https://files.pythonhosted.org/packages/a7/10/233134945fdba69d4b87224e8a76bd39c6770a5215c3056d592b936d96d7/jaraco.envs-2.6.0.tar.gz"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    build=/build/jaraco.envs
+    mkdir -p "$build/test-home"
+    tar -xf /sources/jaraco.envs-2.6.0.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" jaraco.envs
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/jaraco.envs/LICENSE"
+    # The tests run against the built wheel.
+    python3 -m venv --system-site-packages "$build/testenv"
+    "$build/testenv/bin/python3" -m pip install --no-index --no-deps --no-compile --ignore-installed dist/*.whl
+    # The VirtualEnv doctest installs a package from PyPI.
+    env HOME="$build/test-home" TZ=UTC "$build/testenv/bin/python3" -m pytest \\
+        --deselect jaraco/envs.py::envs.VirtualEnv
+    """
+}

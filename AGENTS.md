@@ -103,7 +103,9 @@ Most build failures come from one of these:
 - The toolchain can already hold an older build of the package itself,
   for example through pytest. `pip3 install --root` then reports it as
   satisfied and installs nothing, so Python recipes pass
-  `--ignore-installed`. Check that a bundle has more than its licenses.
+  `--ignore-installed`. Check that a bundle has more than its licenses;
+  an import check passes on the toolchain's copy unless it asserts that
+  the module's `__file__` is under `$DESTDIR`.
 - MakeMaker installs XS modules read-only, and CPS strips them in place:
   Perl recipes with C code run `chmod u+w` on their `.so` files.
 

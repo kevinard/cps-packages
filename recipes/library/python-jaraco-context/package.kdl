@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/python-jaraco-context" publisher="canopa" summary="Useful decorators and context managers" license="MIT" homepage="https://github.com/jaraco/jaraco.context" {
+    require "library/python"
+    require "devel/python"
+    collect "usr/**"
+}

@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/python-distlib" publisher="canopa" summary="Low-level components of distutils2/packaging" license="PSF-2.0" homepage="https://github.com/pypa/distlib" {
+    require "library/python"
+    require "devel/python"
+    collect "usr/**"
+}

@@ -9,5 +9,7 @@ Written for this tree as a test dependency of `library/python-pytest-mock`
 
 ## Tests
 
-pytest runs against the built wheel in a venv, without `tests/hypothesis`:
-it needs hypothesis, which the tree does not package.
+pytest runs the whole suite against the built wheel in a venv.
+`library/python-hypothesis` is a bootstrap request (hypothesis needs
+pytest-xdist, whose filelock needs pytest-asyncio), so `tests/hypothesis`
+runs only when hypothesis is present and is ignored otherwise.

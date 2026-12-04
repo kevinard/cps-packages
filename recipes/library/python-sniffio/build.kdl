@@ -1,0 +1,35 @@
+schema-version 1 kind="build-recipe"
+// A dependency of library/python-trio, written for this tree.
+build architecture="x86_64" epoch=1708903204 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/python"
+        package "library/python-pytest"
+        package "library/python-setuptools"
+        package "library/python-setuptools-scm"
+    }
+    version "1.3.1-1" upstream-version="1.3.1"
+    manifest "package.kdl" sha256="8f81f37125c085a9cfb63150ffa159b11cacdf0e2e7576158cb1533afc5ed42c"
+    source "sniffio-1.3.1.tar.gz" size=20372 sha256="f4324edc670a0f49750a81b895f35c3adb843cca46f0530f79fc1babb23789dc" {
+        url "https://files.pythonhosted.org/packages/a2/87/a6771e1546d97e7e041b6ae58d80074f81b7d5121207425c964ddf5cfdbd/sniffio-1.3.1.tar.gz"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    build=/build/sniffio
+    mkdir -p "$build/test-home"
+    tar -xf /sources/sniffio-1.3.1.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" sniffio
+    for license in LICENSE LICENSE.APACHE2 LICENSE.MIT; do
+        install -Dm644 "$license" "$DESTDIR/usr/share/licenses/sniffio/$license"
+    done
+    # The tests ship inside the package and run against the built wheel,
+    # from outside the source tree, as upstream's ci.sh does.
+    python3 -m venv --system-site-packages "$build/testenv"
+    "$build/testenv/bin/python3" -m pip install --no-index --no-deps --no-compile --ignore-installed dist/*.whl
+    cd "$build/test-home"
+    env HOME="$build/test-home" TZ=UTC "$build/testenv/bin/python3" -m pytest -W error -ra --pyargs sniffio
+    """
+}

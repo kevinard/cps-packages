@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/python-configupdater" publisher="canopa" summary="Parser like ConfigParser but for updating configuration files" license="MIT" homepage="https://github.com/pyscaffold/configupdater" {
+    require "library/python"
+    require "devel/python"
+    collect "usr/**"
+}

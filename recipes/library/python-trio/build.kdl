@@ -1,0 +1,62 @@
+schema-version 1 kind="build-recipe"
+// A test dependency of library/python-jinja2, written for this tree.
+build architecture="x86_64" epoch=1793489815 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/python"
+        package "library/python-attrs"
+        package "library/python-idna"
+        package "library/python-outcome"
+        package "library/python-pytest"
+        package "library/python-setuptools"
+        package "library/python-sniffio"
+        package "library/python-sortedcontainers"
+        package "library/python-yaml"
+        package "system/iana-etc"
+    }
+    version "0.35.0-1" upstream-version="0.35.0"
+    // The socket tests serve on loopback.
+    sandbox {
+        allow "socket:inet" "socket:inet6"
+    }
+    manifest "package.kdl" sha256="9fca39302aea2a7e77bf29e3ae355fe7a5b942ea1af39a89ca174a256ba2f15f"
+    source "trio-0.35.0.tar.gz" size=609525 sha256="7efb295c78a0ecd1235c5759e620b5da564ca80d2efcb0055423588547248b96" {
+        url "https://files.pythonhosted.org/packages/9c/e2/1db4e79abb730bbf048c1024a622b0e1e895f5b0e18c59f3f6b3e4b296ef/trio-0.35.0.tar.gz"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    build=/build/trio
+    mkdir -p "$build/test-home"
+    tar -xf /sources/trio-0.35.0.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" trio
+    for license in LICENSE LICENSE.APACHE2 LICENSE.MIT; do
+        install -Dm644 "$license" "$DESTDIR/usr/share/licenses/trio/$license"
+    done
+    # The tests ship inside the package and run against the built wheel
+    # as upstream's ci.sh runs them: pyproject.toml's addopts without its
+    # plugin, which ci.sh loads after _trio_check_attrs_aliases so that the
+    # alias check sees trio's attrs classes created. --skip-optional-imports
+    # skips the modules that need tools the tree lacks (pyOpenSSL and
+    # trustme for SSL and DTLS, jedi, pylint, mypy, black, astor), and the
+    # mark deselects the tests upstream marks for redistributors to skip.
+    # The thread-name tests find libpthread with ctypes.util.find_library,
+    # which needs the ldconfig cache that build toolchains lack.
+    # A build started as a shell's background job inherits SIGINT ignored,
+    # and Python then installs no KeyboardInterrupt handler, which the KI
+    # tests need: restore it before pytest starts.
+    python3 -m venv --system-site-packages "$build/testenv"
+    "$build/testenv/bin/python3" -m pip install --no-index --no-deps --no-compile --ignore-installed dist/*.whl
+    tests=testenv/lib/python3.15/site-packages/trio/_tests
+    env HOME="$build/test-home" TZ=UTC PYTHONPATH="$build/tests" "$build/testenv/bin/python3" -c \\
+        'import signal, sys, pytest; signal.signal(signal.SIGINT, signal.default_int_handler); sys.exit(pytest.main())' -ra \\
+        -o addopts='--strict-markers --strict-config --import-mode=importlib' \\
+        -p _trio_check_attrs_aliases -p trio._tests.pytest_plugin --run-slow --skip-optional-imports \\
+        -m 'not redistributors_should_skip' \\
+        --deselect "$tests/test_threads.py::test_named_thread_os" \\
+        --deselect "$tests/test_threads.py::test_has_pthread_setname_np" \\
+        --pyargs trio
+    """
+}

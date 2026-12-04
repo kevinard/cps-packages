@@ -1,0 +1,32 @@
+schema-version 1 kind="build-recipe"
+// A dependency of library/python-hypothesis and library/python-trio,
+// written for this tree.
+build architecture="x86_64" epoch=1621202622 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/python"
+        package "library/python-pytest"
+        package "library/python-setuptools"
+    }
+    version "2.4.0-1" upstream-version="2.4.0"
+    manifest "package.kdl" sha256="e1e52dc74babaa5b692f4793cbcdbb0d5cccde6a59adb63985ef56571a82a899"
+    source "python-sortedcontainers-2.4.0.tar.gz" size=9229380 sha256="70e22f4fd29b204f75f989e3c1e847aa1de267a028aab4233c0db783aaff78c1" {
+        url "https://github.com/grantjenks/python-sortedcontainers/archive/v2.4.0/python-sortedcontainers-2.4.0.tar.gz"
+    }
+    source "0001-drop-setup-py-test-command.patch" size=1158 sha256="2b5fb91ad717167f429140c7f98b777091729153c9db0f5e80e799e448e31e7b"
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    build=/build/sortedcontainers
+    mkdir -p "$build/test-home"
+    tar -xf /sources/python-sortedcontainers-2.4.0.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    patch --batch --forward --fuzz=0 -p1 -i /sources/0001-drop-setup-py-test-command.patch
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" sortedcontainers
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/sortedcontainers/LICENSE"
+    # tox.ini's pytest settings run the tests and the doctests of the
+    # modules and docs/, which import the package from the source tree.
+    env HOME="$build/test-home" TZ=UTC python3 -m pytest
+    """
+}

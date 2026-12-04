@@ -1,0 +1,33 @@
+schema-version 1 kind="build-recipe"
+// A test dependency of library/python-jaraco-functools, written for this
+// tree.
+build architecture="x86_64" epoch=1711870056 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/python"
+        package "library/python-setuptools"
+        package "library/python-setuptools-scm"
+        package "library/python-pytest"
+        package "library/python-more-itertools"
+    }
+    version "3.4.0-1" upstream-version="3.4.0"
+    manifest "package.kdl" sha256="10c9102935dc97f94a62a5d01e5d12264c5333b9dbff32807065cd77abd02989"
+    source "jaraco.classes-3.4.0.tar.gz" size=11780 sha256="47a024b51d0239c0dd8c8540c6c7f484be3b8fcf0b2d85c13825780d3b3f3acd" {
+        url "https://files.pythonhosted.org/packages/06/c0/ed4a27bc5571b99e3cff68f8a9fa5b56ff7df1c2251cc715a652ddd26402/jaraco.classes-3.4.0.tar.gz"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    build=/build/jaraco.classes
+    mkdir -p "$build/test-home"
+    tar -xf /sources/jaraco.classes-3.4.0.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" jaraco.classes
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/jaraco.classes/LICENSE"
+    # The tests run against the built wheel.
+    python3 -m venv --system-site-packages "$build/testenv"
+    "$build/testenv/bin/python3" -m pip install --no-index --no-deps --no-compile --ignore-installed dist/*.whl
+    env HOME="$build/test-home" TZ=UTC "$build/testenv/bin/python3" -m pytest
+    """
+}

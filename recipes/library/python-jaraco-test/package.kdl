@@ -1,0 +1,9 @@
+schema-version 1 kind="package-manifest"
+package "library/python-jaraco-test" publisher="canopa" summary="Testing support by jaraco" license="MIT" homepage="https://github.com/jaraco/jaraco.test" {
+    require "library/python"
+    require "devel/python"
+    require "library/python-jaraco-collections"
+    require "library/python-jaraco-context"
+    require "library/python-jaraco-functools"
+    collect "usr/**"
+}

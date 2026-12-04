@@ -1,0 +1,41 @@
+schema-version 1 kind="build-recipe"
+// A test dependency of library/python-setuptools, written for this tree.
+build architecture="x86_64" epoch=1778401374 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/python"
+        package "library/python-setuptools"
+        package "library/python-pytest"
+        package "library/python-pytest-asyncio"
+        package "library/python-pytest-rerunfailures"
+        package "library/python-pytest-timeout"
+        package "library/python-docutils"
+        package "library/python-pygments"
+    }
+    version "1.6.0-1" upstream-version="1.6.0"
+    manifest "package.kdl" sha256="9b778b35ffc93be14436c7867e2c149018b6ae8ed8d280feefeddd9d46467916"
+    source "pytest_subprocess-1.6.0.tar.gz" size=47910 sha256="b2d746eb1b768a6f9087e5c7c91f87fb9d40c7fdc777550dc00397af428a0654" {
+        url "https://files.pythonhosted.org/packages/76/7a/0d5855132e11de2a96da26e596560757ebbbf8190cfe36cbf85d7423f384/pytest_subprocess-1.6.0.tar.gz"
+    }
+    source "0001-optional-anyio.patch" size=686 sha256="9c5f7037ead8ce8aae481451b4814a28c081db4f0806afedc46247b7c757f257"
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    build=/build/pytest-subprocess
+    mkdir -p "$build/test-home"
+    tar -xf /sources/pytest_subprocess-1.6.0.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    patch --batch --forward --fuzz=0 -p1 -i /sources/0001-optional-anyio.patch
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" pytest_subprocess
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/pytest-subprocess/LICENSE"
+    # The tests run against the built wheel.
+    python3 -m venv --system-site-packages "$build/testenv"
+    "$build/testenv/bin/python3" -m pip install --no-index --no-deps --no-compile --ignore-installed dist/*.whl
+    # The README example runs "python", which only the venv provides.
+    # test_check_call expects the CalledProcessError message of Python 3.14
+    # and older; 3.15 dropped the quotes around the command.
+    env HOME="$build/test-home" TZ=UTC PATH="$build/testenv/bin:$PATH" "$build/testenv/bin/python3" -m pytest \\
+        --deselect tests/test_subprocess.py::test_check_call
+    """
+}

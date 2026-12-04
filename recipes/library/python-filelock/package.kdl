@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/python-filelock" publisher="canopa" summary="A platform-independent file lock for Python" license="MIT" homepage="https://github.com/tox-dev/filelock" {
+    require "library/python"
+    require "devel/python"
+    collect "usr/**"
+}

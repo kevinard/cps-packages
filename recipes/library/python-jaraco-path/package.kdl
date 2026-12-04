@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/python-jaraco-path" publisher="canopa" summary="Miscellaneous path functions" license="MIT" homepage="https://github.com/jaraco/jaraco.path" {
+    require "library/python"
+    require "devel/python"
+    collect "usr/**"
+}

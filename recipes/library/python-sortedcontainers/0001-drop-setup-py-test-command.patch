@@ -1,0 +1,40 @@
+Subject: Drop the setup.py test command
+Origin: Canopa CPS recipe (local)
+Upstream-Status: Not submitted (upstream has had no release since 2021)
+
+setup.py imports setuptools.command.test for a `setup.py test` command that
+runs tox. setuptools 72 removed that module, so the build fails at import.
+Drop the command; the recipe runs pytest itself.
+
+--- a/setup.py
++++ b/setup.py
+@@ -1,20 +1,8 @@
+ from setuptools import setup
+-from setuptools.command.test import test as TestCommand
+ 
+ import sortedcontainers
+ 
+ 
+-class Tox(TestCommand):
+-    def finalize_options(self):
+-        TestCommand.finalize_options(self)
+-        self.test_args = []
+-        self.test_suite = True
+-    def run_tests(self):
+-        import tox
+-        errno = tox.cmdline(self.test_args)
+-        exit(errno)
+-
+-
+ with open('README.rst') as reader:
+     readme = reader.read()
+ 
+@@ -28,8 +16,6 @@
+     url='http://www.grantjenks.com/docs/sortedcontainers/',
+     license='Apache 2.0',
+     packages=['sortedcontainers'],
+-    tests_require=['tox'],
+-    cmdclass={'test': Tox},
+     install_requires=[],
+     classifiers=[
+         'Development Status :: 5 - Production/Stable',

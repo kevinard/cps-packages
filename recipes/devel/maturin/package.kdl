@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "devel/maturin" publisher="canopa" summary="Build and publish Rust crates as Python packages" license="MIT AND Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-3-Clause AND ISC AND MPL-2.0 AND Unicode-3.0 AND Zlib AND 0BSD AND MIT-0 AND bzip2-1.0.6 AND CDLA-Permissive-2.0" homepage="https://www.maturin.rs/" {
+    require "system/glibc"
+    require "devel/python"
+    require "devel/rust"
+    collect "usr/**"
+}

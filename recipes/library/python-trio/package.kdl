@@ -1,0 +1,11 @@
+schema-version 1 kind="package-manifest"
+package "library/python-trio" publisher="canopa" summary="A friendly Python library for async concurrency and I/O" license="MIT OR Apache-2.0" homepage="https://github.com/python-trio/trio" {
+    require "library/python"
+    require "devel/python"
+    require "library/python-attrs"
+    require "library/python-idna"
+    require "library/python-outcome"
+    require "library/python-sniffio"
+    require "library/python-sortedcontainers"
+    collect "usr/**"
+}

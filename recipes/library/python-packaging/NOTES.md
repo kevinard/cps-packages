@@ -6,27 +6,24 @@
 
 Converted from Canopa's LFS 13.1-systemd build, not from a BLFS draft.
 
-## Patches
-
-- `0001-packaging-optional-test-deps.patch`: a local Canopa patch, not
-  submitted. Canopa does not package pretend or tomli-w, two test-only
-  dependencies. Five test modules import them at the top, and
-  `test_specifiers.py` imports `test_version.py`, so collection fails
-  without them. The patch makes the imports optional and skips the tests
-  that use them: `test_compare_other` (version), four tests in `test_tags.py`,
-  `test_get_musl_version`, the two `pretend.raiser` cases of
-  `test_glibc_version_string_confstr_fail` (manylinux), and
-  `test_toml_roundtrip` (pylock, tomli-w).
-
 ## Build
 
-pytest is built from this package, so the toolchain requests
-`library/python-pytest` with `bootstrap=#true` (docs/bootstrap.md).
+pytest is built from this package, and hypothesis, pretend and tomli-w
+build and test with pytest, so the toolchain requests all four with
+`bootstrap=#true` (docs/bootstrap.md).
 
 ## Tests
 
-pytest runs upstream's suite against the staged tree. The tests run only
-when pytest is in the toolchain: a first build without it prints a note
-instead. `tests/property` is ignored: it imports hypothesis, which the
-tree lacks, and upstream's `-m "not property"` deselects it by default
-anyway. The tests the patch skips are listed under Patches.
+pytest runs upstream's suite against the staged tree, then the property
+tests in `tests/property`, which upstream makes opt-in (`-m property`).
+Each part runs only when the toolchain has what it imports:
+
+- without pytest (a first build), no tests run and a note says so;
+- without pretend or tomli-w, the modules that import them are ignored:
+  `test_manylinux.py`, `test_musllinux.py`, `test_pylock.py`,
+  `test_tags.py`, `test_version.py`, and `test_specifiers.py`, which
+  imports `test_version.py`;
+- without hypothesis, the property tests do not run.
+
+Once canopa publishes them, the recipe is stale and `--bump-stale`
+rebuilds it with the whole suite.

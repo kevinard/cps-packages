@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/python-time-machine" publisher="canopa" summary="Travel through time in your Python tests" license="MIT" homepage="https://github.com/adamchainz/time-machine" {
+    require "library/python"
+    require "devel/python"
+    collect "usr/**"
+}

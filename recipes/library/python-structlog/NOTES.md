@@ -14,9 +14,8 @@ plugins. hatch-vcs takes the version from the sdist's `PKG-INFO`.
 
 ## Tests
 
-pytest runs against the built wheel in a venv, with pytest-asyncio for
-the async tests. `tests/test_generic.py` and
-`tests/processors/test_renderers.py` are not run: they import
-time-machine, which the tree does not package. Tests for the optional
+pytest runs the whole suite against the built wheel in a venv, with
+pytest-asyncio for the async tests and time-machine for the tests that
+freeze the clock. Tests for the optional
 integrations (Twisted, Rich, simplejson, greenlet, colorama,
 better-exceptions) skip themselves.

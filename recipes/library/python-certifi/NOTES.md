@@ -21,5 +21,6 @@ backend.
 
 ## Tests
 
-None run. The release ships `certifi/tests/test_certify.py`, a small
-pytest suite, which is not run yet. The book gives no test command.
+pytest runs `certifi/tests/test_certify.py`, which the wheel leaves out,
+against the built wheel in a venv, from a copy outside the source tree so
+that it imports the installed bundle.

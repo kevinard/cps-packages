@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/python-pretend" publisher="canopa" summary="A library for stubbing in Python" license="BSD-3-Clause" homepage="https://github.com/alex/pretend" {
+    require "library/python"
+    require "devel/python"
+    collect "usr/**"
+}

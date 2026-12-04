@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "library/python-jaraco-envs" publisher="canopa" summary="Classes for orchestrating Python (virtual) environments" license="MIT" homepage="https://github.com/jaraco/jaraco.envs" {
+    require "library/python"
+    require "devel/python"
+    require "library/python-path"
+    require "library/python-virtualenv"
+    collect "usr/**"
+}

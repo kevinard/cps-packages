@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/python-jaraco-classes" publisher="canopa" summary="Utility functions for Python class constructs" license="MIT" homepage="https://github.com/jaraco/jaraco.classes" {
+    require "library/python"
+    require "devel/python"
+    require "library/python-more-itertools"
+    collect "usr/**"
+}

@@ -1,0 +1,9 @@
+schema-version 1 kind="package-manifest"
+package "library/python-jaraco-text" publisher="canopa" summary="Module for text manipulation" license="MIT" homepage="https://github.com/jaraco/jaraco.text" {
+    require "library/python"
+    require "devel/python"
+    require "library/python-jaraco-context"
+    require "library/python-jaraco-functools"
+    require "library/python-more-itertools"
+    collect "usr/**"
+}

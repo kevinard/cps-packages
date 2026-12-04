@@ -8,8 +8,9 @@ build architecture="x86_64" epoch=1741204277 {
         package "library/python-flit-core"
         package "library/python-markupsafe"
         package "library/python-pytest" bootstrap=#true
+        package "library/python-trio" bootstrap=#true
     }
-    version "3.1.6-5" upstream-version="3.1.6"
+    version "3.1.6-6" upstream-version="3.1.6"
     manifest "package.kdl" sha256="f6915f0bb8cf52cfc9892a783a553173001bde880cbc92040350e7394fff8bc0"
     source "jinja2-3.1.6.tar.gz" size=245115 sha256="0137fb05990d35f1275a587e9aee6d56da821fc83491a0fb838183be43f66d6d" {
         url "https://files.pythonhosted.org/packages/df/bf/f7da0350254c0ed7c72f3e33cef02e048281fec7ecec5f032d4aac52226b/jinja2-3.1.6.tar.gz"
@@ -28,11 +29,16 @@ build architecture="x86_64" epoch=1741204277 {
     pip3 install --ignore-installed --no-deps --root="$DESTDIR" --no-compile --no-index --find-links dist Jinja2
     
     # pytest's build closure needs this package (through git and systemd),
-    # so it is a bootstrap request, and the tests run once canopa has
-    # published it. The async tests import trio, which the tree lacks.
+    # and trio's tests need pytest, so both are bootstrap requests, and the
+    # tests run once canopa has published pytest. The async tests import
+    # trio at the top, so they run once it has published trio too.
     if python3 -c 'import pytest' 2>/dev/null; then
-        PYTHONPATH="$DESTDIR/usr/lib/python3.15/site-packages" PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python3 -P -m pytest \\
-            --ignore=tests/test_async.py --ignore=tests/test_async_filters.py
+        ignore=()
+        if ! python3 -c 'import trio' 2>/dev/null; then
+            echo 'trio is not published yet: the async tests do not run'
+            ignore=(--ignore=tests/test_async.py --ignore=tests/test_async_filters.py)
+        fi
+        PYTHONPATH="$DESTDIR/usr/lib/python3.15/site-packages" PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python3 -P -m pytest "${ignore[@]}"
     else
         echo 'pytest is not published yet: the tests do not run'
     fi

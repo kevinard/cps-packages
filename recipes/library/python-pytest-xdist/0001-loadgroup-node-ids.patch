@@ -1,0 +1,27 @@
+Subject: Fix --dist=loadgroup with pytest 9.2's structured node IDs
+Origin: upstream, https://github.com/pytest-dev/pytest-xdist/commit/8f83805569c1fb03a6f686409e65a1723614743e
+Upstream-Status: Backport (pytest-dev/pytest-xdist#1386, after 3.8.0)
+
+pytest 9.2 builds node IDs from a structured _id and ignores writes to
+_nodeid, so the group suffix that loadgroup adds was lost and every
+group spread over all workers. Set the suffix through _id when it
+exists. The changelog fragment is left out.
+
+diff --git a/src/xdist/remote.py b/src/xdist/remote.py
+index 4d7c9267..ae8968e3 100644
+--- a/src/xdist/remote.py
++++ b/src/xdist/remote.py
+@@ -261,7 +261,12 @@ def pytest_collection_modifyitems(
+                     gnames.add(str(name))
+                 if not gnames:
+                     continue
+-                item._nodeid = f"{item.nodeid}@{'_'.join(sorted(gnames))}"
++                nodeid = f"{item.nodeid}@{'_'.join(sorted(gnames))}"
++                node_id = getattr(item, "_id", None)
++                if node_id is None:
++                    item._nodeid = nodeid
++                else:
++                    item._id = node_id.parse(nodeid)
+ 
+     @pytest.hookimpl
+     def pytest_collection_finish(self, session: pytest.Session) -> None:

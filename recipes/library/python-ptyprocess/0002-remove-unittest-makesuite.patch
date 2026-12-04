@@ -1,0 +1,18 @@
+Subject: Remove unittest.makeSuite, gone from Python 3.13
+Origin: https://github.com/pexpect/ptyprocess/commit/a44312974b
+Upstream-Status: Backport
+
+tests/test_invalid_binary.py builds an unused suite with
+unittest.makeSuite at import time, which fails on Python 3.13 and later.
+
+diff --git a/tests/test_invalid_binary.py b/tests/test_invalid_binary.py
+index cf28098..545f9f7 100755
+--- a/tests/test_invalid_binary.py
++++ b/tests/test_invalid_binary.py
+@@ -69,6 +69,3 @@ def test_invalid_binary(self):
+ 
+ if __name__ == '__main__':
+     unittest.main()
+-
+-suite = unittest.makeSuite(InvalidBinaryChars,'test')
+-

@@ -1,0 +1,26 @@
+Subject: Run pytest-subprocess's asyncio tests without anyio installed
+Origin: Canopa CPS recipe (local)
+Upstream-Status: Inappropriate (Canopa-specific test selection)
+
+tests/test_asyncio.py imports anyio at the top for test_anyio alone.
+Canopa does not package anyio, so import it in that test with
+importorskip, and let the other asyncio tests run.
+
+--- a/tests/test_asyncio.py
++++ b/tests/test_asyncio.py
+@@ -3,7 +3,6 @@
+ import sys
+ import time
+ 
+-import anyio
+ import pytest
+ 
+ from pytest_subprocess.fake_popen import AsyncFakePopen
+@@ -274,6 +273,7 @@
+ 
+ @pytest.mark.asyncio
+ async def test_anyio(fp):
++    anyio = pytest.importorskip("anyio")
+     await anyio.sleep(0.01)
+ 
+ 

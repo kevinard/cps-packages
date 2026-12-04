@@ -1,0 +1,39 @@
+schema-version 1 kind="build-recipe"
+// A dependency of library/python-virtualenv, written for this tree.
+build architecture="x86_64" epoch=1796053831 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/python"
+        package "library/python-hatchling"
+        package "library/python-hatch-vcs"
+        package "library/python-hatch-fancy-pypi-readme"
+        package "library/python-filelock"
+        package "library/python-pytest"
+        package "library/python-pytest-mock"
+        package "library/python-setuptools"
+    }
+    version "1.9.9-1" upstream-version="1.9.9"
+    manifest "package.kdl" sha256="3a550d2dbacdcca1e3607500a3f2b3a5dadcaa796dfb47a389ff80559a29a4aa"
+    source "python_discovery-1.9.9.tar.gz" size=153198 sha256="6dfa5a9d3bb478eaf4f4e6afe55dc8367ec4bcca61715c7f5542d3c5b2df51e8" {
+        url "https://files.pythonhosted.org/packages/a7/8b/8ba2210506a25f82481d554833e475218d9d36e8bf1bb91649ba7d5ace32/python_discovery-1.9.9.tar.gz"
+    }
+    source "0001-drop-python-sbom-hook.patch" size=792 sha256="a871001d7bd58d4800f07b2fe041a62fc01786c0d5d5b569e47b0fecbf137319"
+    source "0002-optional-vermin.patch" size=976 sha256="1be2a1e7d254b878b31392256040dd40bbd76b6b685d2582822116e225eb8f70"
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    build=/build/python-discovery
+    mkdir -p "$build/test-home"
+    tar -xf /sources/python_discovery-1.9.9.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    patch --batch --forward --fuzz=0 -p1 -i /sources/0001-drop-python-sbom-hook.patch
+    patch --batch --forward --fuzz=0 -p1 -i /sources/0002-optional-vermin.patch
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" python_discovery
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/python-discovery/LICENSE"
+    # The tests run against the built wheel.
+    python3 -m venv --system-site-packages "$build/testenv"
+    "$build/testenv/bin/python3" -m pip install --no-index --no-deps --no-compile --ignore-installed dist/*.whl
+    env HOME="$build/test-home" TZ=UTC "$build/testenv/bin/python3" -m pytest
+    """
+}

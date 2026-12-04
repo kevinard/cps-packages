@@ -1,17 +1,18 @@
 schema-version 1 kind="build-recipe"
 // A test dependency of library/python-freezegun, written for this tree.
-// Not built in this tree yet; see docs/blfs-migration.md.
 build architecture="x86_64" epoch=1709318173 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/python"
+        package "library/python-freezegun" bootstrap=#true
+        package "library/python-hypothesis"
         package "library/python-pytest"
         package "library/python-setuptools"
         package "library/python-setuptools-scm"
         package "library/python-six"
         package "system/tzdata"
     }
-    version "2.9.0.post0-2" upstream-version="2.9.0.post0"
+    version "2.9.0.post0-3" upstream-version="2.9.0.post0"
     manifest "package.kdl" sha256="1f46fe6a9e5be9b2f21208a6bf1a0a3cc930b42f1b8b5fe087e7b5ee6b223a88"
     source "python-dateutil-2.9.0.post0.tar.gz" size=342432 sha256="37dd54208da7e1cd875388217d5e00ebd4179249f90fb72437e91a35459a0ad3" {
         url "https://files.pythonhosted.org/packages/66/c0/0c8b6ad9f17a802ee498c46e004a0eb49bc148f2fd230864601a86dcf6db/python-dateutil-2.9.0.post0.tar.gz"
@@ -29,12 +30,16 @@ build architecture="x86_64" epoch=1709318173 {
     # The tests run against the built wheel.
     python3 -m venv --system-site-packages "$build/testenv"
     "$build/testenv/bin/python3" -m pip install --no-index --no-deps --no-compile --ignore-installed dist/*.whl
-    # The property tests need hypothesis, which is not packaged, and
-    # test_utils.py and test_rrule.py need freezegun, which depends on
-    # this package. Its warnings-as-errors setting predates pytest 9.
+    # test_utils.py and test_rrule.py need freezegun, which depends on this
+    # package: it is a bootstrap request, and they run once canopa has
+    # published it. The warnings-as-errors setting predates pytest 9.
     # trim_colon reads /etc/localtime, which the sandbox does not have.
+    ignore=()
+    if ! python3 -c 'import freezegun' 2>/dev/null; then
+        echo 'freezegun is not published yet: test_utils.py and test_rrule.py do not run'
+        ignore=(--ignore=tests/test_utils.py --ignore=tests/test_rrule.py)
+    fi
     env HOME="$build/test-home" TZ=UTC "$build/testenv/bin/python3" -m pytest -o filterwarnings= \\
-        --ignore=tests/property --ignore=tests/test_utils.py --ignore=tests/test_rrule.py \\
-        -k 'not trim_colon'
+        "${ignore[@]}" -k 'not trim_colon'
     """
 }

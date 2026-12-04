@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/python-path" publisher="canopa" summary="A module wrapper for os.path" license="MIT" homepage="https://github.com/jaraco/path" {
+    require "library/python"
+    require "devel/python"
+    collect "usr/**"
+}

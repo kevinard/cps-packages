@@ -6,9 +6,10 @@ build architecture="x86_64" epoch=1792462300 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/python"
+        package "library/python-pytest"
         package "library/python-setuptools"
     }
-    version "2026.10.19-2" upstream-version="2026.10.19"
+    version "2026.10.19-3" upstream-version="2026.10.19"
     manifest "package.kdl" sha256="837b4d6d77e4fa81ad3468f84f2bc0e436663df53132c09432326390bba2fd4a"
     source "certifi-2026.10.19.tar.gz" size=137598 sha256="035c1e85572b141bf1c3a3eff0e33a8eb74917522f2559075ff8d2fea780a1ae" {
         url "https://files.pythonhosted.org/packages/a6/bd/1436c50cc46699de0230fbaacc1d1de7bfec413176099949e9d5112e88f2/certifi-2026.10.19.tar.gz"
@@ -16,9 +17,6 @@ build architecture="x86_64" epoch=1792462300 {
     source "0001-certifi-2026-10-19-emsign-distrust-1.patch" size=3500 sha256="17b65731f5b44834879e987a05a1194c26cc40cc4b4bcec6f1346e81b97c1ee0"
     script """
     set -o pipefail
-    # canopa-linux ran these steps as an unprivileged "builder" user and kept
-    # their logs; CPS builds run unprivileged and keep the build log.
-    run_test() { "$@"; }
     export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
     cd /sources
     build=/build/certifi
@@ -38,6 +36,16 @@ build architecture="x86_64" epoch=1792462300 {
       install -Dm644 "$license" "$DESTDIR/usr/share/licenses/certifi/${license##*/}"
      fi
     done
+    # The tests are not in the wheel: run a copy against the built wheel
+    # from outside the source tree, so that they import the installed
+    # bundle.
+    python3 -m venv --system-site-packages "$build/testenv"
+    "$build/testenv/bin/python3" -m pip install --no-index --no-deps --no-compile --ignore-installed dist/*.whl
+    mkdir -p "$build/test-home" "$build/tests"
+    cp certifi/tests/test_certify.py "$build/tests/"
+    cd "$build/tests"
+    env HOME="$build/test-home" "$build/testenv/bin/python3" -m pytest test_certify.py
+    cd "$build"
 
     # Canopa has a merged /usr: sbin directories merge into usr/bin.
     for directory in bin sbin usr/sbin; do

@@ -1,0 +1,11 @@
+schema-version 1 kind="package-manifest"
+package "library/python-ini2toml" publisher="canopa" summary="Converts .ini and .cfg files to TOML equivalents" license="MPL-2.0" homepage="https://github.com/abravalheri/ini2toml" {
+    require "library/python"
+    require "devel/python"
+    require "library/python-packaging"
+    require "library/python-setuptools"
+    require "library/python-configupdater"
+    require "library/python-tomlkit"
+    require "library/python-tomli-w"
+    collect "usr/**"
+}

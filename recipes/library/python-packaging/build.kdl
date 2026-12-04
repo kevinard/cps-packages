@@ -7,13 +7,15 @@ build architecture="x86_64" epoch=1785787087 {
         package "build/python"
         package "library/python-flit-core"
         package "library/python-pytest" bootstrap=#true
+        package "library/python-hypothesis" bootstrap=#true
+        package "library/python-pretend" bootstrap=#true
+        package "library/python-tomli-w" bootstrap=#true
     }
-    version "26.3-5" upstream-version="26.3"
+    version "26.3-6" upstream-version="26.3"
     manifest "package.kdl" sha256="da1fcac05a4e410c2db6ff6d3451b748ef266a283d49016b3f44b5cb29676ec8"
     source "packaging-26.3.tar.gz" size=313412 sha256="94edc256424af38762eb31306eed28beb9f0efc50a8837492c9d6fd6004aed79" {
         url "https://files.pythonhosted.org/packages/7d/fa/3944b40b07da9ce895c0e6303a5ab7d53da063554f534556b134a54d6093/packaging-26.3.tar.gz"
     }
-    source "0001-packaging-optional-test-deps.patch" size=4472 sha256="171e9c268b9efaebb5c6d377c8c3707f15ea5fc987a59bbf1d433712e081bbdc"
     script """
     export PYTHONHASHSEED=0 PYTHONDONTWRITEBYTECODE=1
     export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"
@@ -22,19 +24,33 @@ build architecture="x86_64" epoch=1785787087 {
     mkdir -p "$DESTDIR"/usr/{bin,lib/pkgconfig,include,share/{doc,info,man}} "$DESTDIR/etc"
     tar -xf "$CPS_SOURCES/packaging-26.3.tar.gz"
     cd "packaging-26.3"
-    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0001-packaging-optional-test-deps.patch"
     pip3 wheel -w dist --no-cache-dir --no-build-isolation --no-deps $PWD
     
     # The toolchain already has packaging, through pytest, so pip must not
     # treat it as installed.
     pip3 install --root="$DESTDIR" --no-compile --no-index --ignore-installed --find-links dist packaging
     
-    # pytest is built from this package, so it is a bootstrap request, and
-    # the tests run once canopa has published it. The property tests import
-    # hypothesis, which the tree lacks; upstream deselects them by default.
+    # pytest is built from this package, and the test dependencies need
+    # pytest, so they are bootstrap requests, and each part of the suite
+    # runs once canopa has published what it imports. Five modules import
+    # pretend or tomli-w, and test_specifiers.py imports test_version.py.
     if python3 -c 'import pytest' 2>/dev/null; then
-        PYTHONPATH="$DESTDIR/usr/lib/python3.15/site-packages" PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python3 -P -m pytest \\
-            --ignore=tests/property
+        export PYTHONPATH="$DESTDIR/usr/lib/python3.15/site-packages" PYTEST_DISABLE_PLUGIN_AUTOLOAD=1
+        ignore=()
+        if ! python3 -c 'import pretend, tomli_w' 2>/dev/null; then
+            echo 'pretend or tomli-w is not published yet: the tests that import them do not run'
+            for module in manylinux musllinux pylock specifiers tags version; do
+                ignore+=(--ignore="tests/test_$module.py")
+            done
+        fi
+        python3 -P -m pytest --ignore=tests/property "${ignore[@]}"
+        # The property tests are opt-in upstream (-m property).
+        if python3 -c 'import hypothesis' 2>/dev/null; then
+            python3 -P -m pytest -m property tests/property
+        else
+            echo 'hypothesis is not published yet: the property tests do not run'
+        fi
+        unset PYTHONPATH PYTEST_DISABLE_PLUGIN_AUTOLOAD
     else
         echo 'pytest is not published yet: the tests do not run'
     fi

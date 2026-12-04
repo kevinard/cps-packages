@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/python-pytest-subprocess" publisher="canopa" summary="A plugin to fake subprocess for pytest" license="MIT" homepage="https://github.com/aklajnert/pytest-subprocess" {
+    require "library/python"
+    require "devel/python"
+    require "library/python-pytest"
+    collect "usr/**"
+}

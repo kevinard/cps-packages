@@ -10,9 +10,7 @@
 
 ## Tests
 
-pytest runs against the built wheel in a venv, without:
-
-- `tests/test_integration.py` and the `network` and `isolated` markers:
-  they download packages, or install build requirements from an index.
-- `tests/test_env.py::test_virtualenv_no_wheel_flag`: it imports
-  virtualenv, which the tree does not package.
+pytest runs against the built wheel in a venv, with virtualenv for the
+virtualenv environment backend tests, without
+`tests/test_integration.py` and the `network` and `isolated` markers:
+they download packages, or install build requirements from an index.

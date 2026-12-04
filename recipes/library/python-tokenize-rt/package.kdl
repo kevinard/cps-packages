@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/python-tokenize-rt" publisher="canopa" summary="A wrapper around the stdlib tokenize which roundtrips" license="MIT" homepage="https://github.com/asottile/tokenize-rt" {
+    require "library/python"
+    require "devel/python"
+    collect "usr/**"
+}

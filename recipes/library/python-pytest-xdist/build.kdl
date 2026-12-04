@@ -1,0 +1,44 @@
+schema-version 1 kind="build-recipe"
+// A test dependency of library/python-setuptools and others, written for
+// this tree.
+build architecture="x86_64" epoch=1751376659 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/python"
+        package "library/python-setuptools"
+        package "library/python-setuptools-scm"
+        package "library/python-execnet"
+        package "library/python-filelock"
+        package "library/python-pytest"
+    }
+    // A warning test opens a loopback socket.
+    sandbox {
+        allow "socket:inet" "socket:inet6"
+    }
+    version "3.8.0-1" upstream-version="3.8.0"
+    manifest "package.kdl" sha256="bc5e1ca91b61ab067bc51005bbf639e3caabffca6f2e46dfe5c98dc789b92b13"
+    source "pytest_xdist-3.8.0.tar.gz" size=88069 sha256="7e578125ec9bc6050861aa93f2d59f1d8d085595d6551c2c90b6f4fad8d3a9f1" {
+        url "https://files.pythonhosted.org/packages/78/b4/439b179d1ff526791eb921115fca8e44e596a13efeda518b9d845a619450/pytest_xdist-3.8.0.tar.gz"
+    }
+    source "0001-loadgroup-node-ids.patch" size=1253 sha256="72135211393935bf8544ea2a547581f4f1c9bdae17624e8bbc36b3a81c47c4be"
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    build=/build/pytest-xdist
+    mkdir -p "$build/test-home"
+    tar -xf /sources/pytest_xdist-3.8.0.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    patch --batch --forward --fuzz=0 -p1 -i /sources/0001-loadgroup-node-ids.patch
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" pytest_xdist
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/pytest-xdist/LICENSE"
+    # The tests run against the built wheel.
+    python3 -m venv --system-site-packages "$build/testenv"
+    "$build/testenv/bin/python3" -m pip install --no-index --no-deps --no-compile --ignore-installed dist/*.whl
+    # These two tests expect pytest 9.1's internals: a Config._parser
+    # attribute, and a short summary line without the failure reason.
+    env HOME="$build/test-home" TZ=UTC "$build/testenv/bin/python3" -m pytest \\
+        --deselect testing/test_remote.py::test_remote_usage_prog \\
+        --deselect testing/test_newhooks.py::TestCrashItem::test_handlecrashitem_one
+    """
+}

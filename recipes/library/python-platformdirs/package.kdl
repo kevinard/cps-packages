@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/python-platformdirs" publisher="canopa" summary="Determines platform-specific directories for user data, configuration and caches" license="MIT" homepage="https://github.com/tox-dev/platformdirs" {
+    require "library/python"
+    require "devel/python"
+    collect "usr/**"
+}

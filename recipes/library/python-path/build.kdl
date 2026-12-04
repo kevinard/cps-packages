@@ -1,0 +1,32 @@
+schema-version 1 kind="build-recipe"
+// A test dependency of library/python-setuptools, written for this tree.
+build architecture="x86_64" epoch=1753648823 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/python"
+        package "library/python-setuptools"
+        package "library/python-setuptools-scm"
+        package "library/python-pytest"
+        package "library/python-more-itertools"
+    }
+    version "17.1.1-1" upstream-version="17.1.1"
+    manifest "package.kdl" sha256="8eacc30fdfdc1fb12f50997e26ab479004fc0af2d5aeefec4a92bbdf604dfdf3"
+    source "path-17.1.1.tar.gz" size=50528 sha256="2dfcbfec8b4d960f3469c52acf133113c2a8bf12ac7b98d629fa91af87248d42" {
+        url "https://files.pythonhosted.org/packages/dd/52/a7bdd5ef8488977d354b7915d1e75009bebbd04f73eff14e52372d5e9435/path-17.1.1.tar.gz"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    build=/build/path
+    mkdir -p "$build/test-home"
+    tar -xf /sources/path-17.1.1.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" path
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/path/LICENSE"
+    # The tests run against the built wheel.
+    python3 -m venv --system-site-packages "$build/testenv"
+    "$build/testenv/bin/python3" -m pip install --no-index --no-deps --no-compile --ignore-installed dist/*.whl
+    env HOME="$build/test-home" TZ=UTC "$build/testenv/bin/python3" -m pytest
+    """
+}

@@ -126,21 +126,17 @@ libvpx's test vectors; and a downmix of fdk-aac's test sample. None of them
 is used here. Every test input comes from the tree or from upstream:
 
 - **Python tests** request the tree's pytest and plugins like any other
-  toolchain package. Eight test dependencies were written for this:
-  `library/python-pytest-mock`, `-pytest-asyncio`, `-pytest-rerunfailures`,
-  `-freezegun`, `-dateutil`, `-testpath`, `-xmlschema`, and `-elementpath`.
-  They are drafts too. Coverage reports are dropped. Tests that need
-  hypothesis (it builds with maturin, which the tree lacks) or virtualenv
-  are skipped, as each recipe says; pytest's own tests skip them with a
-  checked-in patch.
-- **pytest's build closure** (iniconfig, pathspec, pluggy, pygments,
-  setuptools-scm, tomlkit, trove-classifiers, and vcs-versioning) requests
-  pytest with `bootstrap=#true`, and setuptools-scm requests
-  `library/python-build` the same way. The first build has neither and
-  skips the tests; once canopa publishes pytest, the recipe is stale and
-  `--bump-stale` rebuilds it with them (docs/bootstrap.md). poetry-core's
-  tests need virtualenv, and hatchling's sdist ships only downstream
-  tests that download packages, so neither runs tests.
+  toolchain package. The test tools are recipes too, such as
+  `library/python-pytest-mock`, `-hypothesis`, `-virtualenv`,
+  `-pytest-xdist`, and `-trio`. Coverage reports are dropped.
+- **Test tools built with the package under test**, such as pytest's
+  build closure (iniconfig, pathspec, pluggy, pygments, setuptools-scm,
+  tomlkit, trove-classifiers, and vcs-versioning), setuptools, and
+  packaging, request them with `bootstrap=#true`. A build without them
+  skips the tests that need them; once canopa publishes them, the recipe
+  is stale and `--bump-stale` rebuilds it with them (docs/bootstrap.md).
+  hatchling's sdist ships only downstream tests that download packages,
+  so it runs none.
 - **charset-normalizer and roman-numerals** build with the tree's
   setuptools and flit-core, newer than their caps (`<82.1`, `<4`): with
   `--no-build-isolation`, pip does not check build requirements.

@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/python-pytest-timeout" publisher="canopa" summary="pytest plugin to abort hanging tests" license="MIT" homepage="https://github.com/pytest-dev/pytest-timeout" {
+    require "library/python"
+    require "devel/python"
+    require "library/python-pytest"
+    collect "usr/**"
+}

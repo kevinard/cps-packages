@@ -1,0 +1,33 @@
+schema-version 1 kind="build-recipe"
+// A test dependency of library/python-setuptools, written for this tree.
+build architecture="x86_64" epoch=1783992482 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/python"
+        package "library/python-setuptools"
+        package "library/python-setuptools-scm"
+        package "library/python-pytest"
+        package "library/python-more-itertools"
+        package "library/python-jaraco-classes"
+    }
+    version "4.6.0-1" upstream-version="4.6.0"
+    manifest "package.kdl" sha256="e36315ecd189df743010f7093af1f71b4d7ce50026eb7f7ff9a0d265c92789e3"
+    source "jaraco_functools-4.6.0.tar.gz" size=20837 sha256="880c577ec9720b3a052d5bc611fb9f2269b3d87902ef42440df443b88e443280" {
+        url "https://files.pythonhosted.org/packages/6c/1f/c23395957d41ccf27c4e535c3d334c4051e5395b3752057ba4cbaec35c56/jaraco_functools-4.6.0.tar.gz"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    build=/build/jaraco.functools
+    mkdir -p "$build/test-home"
+    tar -xf /sources/jaraco_functools-4.6.0.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" jaraco.functools
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/jaraco.functools/LICENSE"
+    # The tests run against the built wheel.
+    python3 -m venv --system-site-packages "$build/testenv"
+    "$build/testenv/bin/python3" -m pip install --no-index --no-deps --no-compile --ignore-installed dist/*.whl
+    env HOME="$build/test-home" TZ=UTC "$build/testenv/bin/python3" -m pytest
+    """
+}

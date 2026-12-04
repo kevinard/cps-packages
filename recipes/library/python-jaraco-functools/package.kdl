@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/python-jaraco-functools" publisher="canopa" summary="Functools like those found in stdlib" license="MIT" homepage="https://github.com/jaraco/jaraco.functools" {
+    require "library/python"
+    require "devel/python"
+    require "library/python-more-itertools"
+    collect "usr/**"
+}

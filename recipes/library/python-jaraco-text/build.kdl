@@ -1,0 +1,36 @@
+schema-version 1 kind="build-recipe"
+// A test dependency of library/python-setuptools, written for this tree.
+build architecture="x86_64" epoch=1783896287 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/python"
+        package "library/python-setuptools"
+        package "library/python-setuptools-scm"
+        package "library/python-pytest"
+        package "library/python-jaraco-context"
+        package "library/python-jaraco-functools"
+        package "library/python-more-itertools"
+    }
+    version "4.3.0-1" upstream-version="4.3.0"
+    manifest "package.kdl" sha256="708c080d4a76b0ed5f01c0dc10327e96cd66594e302d012cbf3810790aac58ec"
+    source "jaraco_text-4.3.0.tar.gz" size=20673 sha256="ddd5eb6259d0701e08cb642c8d6b63bcc73947d03df9239ea67bbef911b3e4e1" {
+        url "https://files.pythonhosted.org/packages/be/8c/c74f1107719400477289d99cd2c0b5b7809a45f60acecfb5ef961c3533c8/jaraco_text-4.3.0.tar.gz"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    build=/build/jaraco.text
+    mkdir -p "$build/test-home"
+    tar -xf /sources/jaraco_text-4.3.0.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" jaraco.text
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/jaraco.text/LICENSE"
+    # The tests run against the built wheel.
+    python3 -m venv --system-site-packages "$build/testenv"
+    "$build/testenv/bin/python3" -m pip install --no-index --no-deps --no-compile --ignore-installed dist/*.whl
+    # These two command-line scripts import typer and inflect.
+    env HOME="$build/test-home" TZ=UTC "$build/testenv/bin/python3" -m pytest \\
+        --ignore=jaraco/text/show-newlines.py --ignore=jaraco/text/strip-prefix.py
+    """
+}

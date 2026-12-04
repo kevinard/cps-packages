@@ -14,16 +14,15 @@
 
 ## Build
 
-pytest is built from this package, so the toolchain requests
-`library/python-pytest` with `bootstrap=#true` (docs/bootstrap.md). The
-tests need git, so it also requests `devel/git`.
+pytest, pytest-timeout and pytest-xdist are built from this package, so
+the toolchain requests them with `bootstrap=#true` (docs/bootstrap.md).
+The tests need git, so it also requests `devel/git`.
 
 ## Tests
 
-The tests run only when pytest is in the toolchain. The first build has
-none and prints a note instead; once canopa publishes pytest, the recipe
-is stale and `--bump-stale` rebuilds it with the tests
-(docs/blfs-migration.md, "Test inputs"). `addopts` is overridden without
-`--strict-config`, and the unknown config option warning is ignored:
-pytest-timeout and pytest-xdist are not packaged, and strict config
-rejects their settings.
+The tests run only when pytest, pytest-timeout and pytest-xdist are all in
+the toolchain. A first build without them prints a note instead; once
+canopa publishes them, the recipe is stale and `--bump-stale` rebuilds it
+with the tests (docs/blfs-migration.md, "Test inputs"). They run in
+parallel with pytest-xdist, under upstream's `addopts` and the per-test
+timeout its configuration sets.

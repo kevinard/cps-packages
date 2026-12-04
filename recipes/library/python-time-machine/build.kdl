@@ -1,0 +1,39 @@
+schema-version 1 kind="build-recipe"
+// A test dependency of library/python-structlog, written for this tree.
+build architecture="x86_64" epoch=1792962826 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/python"
+        package "library/python-dateutil"
+        package "library/python-freezegun"
+        package "library/python-hypothesis"
+        package "library/python-pytest"
+        package "library/python-setuptools"
+        package "library/python-tokenize-rt"
+        package "system/tzdata"
+    }
+    version "3.6.0-1" upstream-version="3.6.0"
+    manifest "package.kdl" sha256="59e1dc3bc526cc4e6162e034f5e1fc0cd22464df7e6ccc987f71fc9d3ed424ff"
+    source "time-machine-3.6.0.tar.gz" size=145893 sha256="5c82e32875f9c7ee58629eae89b6f9e87f35e3b9fd0d77093f23caa45a66722c" {
+        url "https://github.com/adamchainz/time-machine/archive/3.6.0/time-machine-3.6.0.tar.gz"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"
+    export LDFLAGS="-Wl,--build-id -Wl,-z,relro,-z,now"
+    build=/build/time-machine
+    mkdir -p "$build/test-home"
+    tar -xf /sources/time-machine-3.6.0.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" time-machine
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/time-machine/LICENSE"
+    # The tests run against the built wheel, with upstream's test
+    # dependencies except coverage and pytest-randomly, and tokenize-rt
+    # for the migrate command.
+    python3 -m venv --system-site-packages "$build/testenv"
+    "$build/testenv/bin/python3" -m pip install --no-index --no-deps --no-compile --ignore-installed dist/*.whl
+    env HOME="$build/test-home" "$build/testenv/bin/python3" -m pytest tests
+    """
+}

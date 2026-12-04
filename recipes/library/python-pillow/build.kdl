@@ -1,0 +1,42 @@
+schema-version 1 kind="build-recipe"
+// A test dependency of library/graphviz, written for this tree.
+build architecture="x86_64" epoch=1792189089 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/python"
+        package "library/python-setuptools"
+        package "library/zlib"
+        package "library/libjpeg"
+        package "library/tiff"
+        package "library/freetype"
+        package "library/lcms2"
+        package "library/libwebp"
+        package "library/libxcb"
+        package "library/python-pytest"
+        package "library/python-packaging"
+    }
+    version "13.0.0-1" upstream-version="13.0.0"
+    manifest "package.kdl" sha256="f2f9df8139bb5cc2ef9da38643c592fcee4c6060000e3f84d602366326b3d9f4"
+    source "pillow-13.0.0.tar.gz" size=47058631 sha256="cdcd1ba258178f7356d74170c9a81ba4eab6a5d55748bc402a5a2a6fe6be3510" {
+        url "https://files.pythonhosted.org/packages/ce/a4/9cc30690a394a8305e8be4c9036aa16d0dfddadd09079860b582f562496d/pillow-13.0.0.tar.gz"
+    }
+    source "0001-build-without-pybind11.patch" size=848 sha256="2b8b433b2a506fd7fe1fc09ad29cf9c8d61287a1395c8e785bbc32d77331aab9"
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    build=/build/pillow
+    mkdir -p "$build/test-home"
+    tar -xf /sources/pillow-13.0.0.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    patch --batch --forward --fuzz=0 -p1 -i /sources/0001-build-without-pybind11.patch
+    export MAX_CONCURRENCY="$CPS_BUILD_JOBS"
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" pillow
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/pillow/LICENSE"
+    # The tests run against the built wheel.
+    python3 -m venv --system-site-packages "$build/testenv"
+    "$build/testenv/bin/python3" -m pip install --no-index --no-deps --no-compile --ignore-installed dist/*.whl
+    env HOME="$build/test-home" "$build/testenv/bin/python3" selftest.py
+    env HOME="$build/test-home" "$build/testenv/bin/python3" -m pytest -ra Tests
+    """
+}

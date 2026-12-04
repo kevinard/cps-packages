@@ -1,0 +1,33 @@
+schema-version 1 kind="build-recipe"
+// A test dependency of library/python-time-machine, written for this tree.
+build architecture="x86_64" epoch=1748044080 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/python"
+        package "library/python-pytest"
+        package "library/python-setuptools"
+    }
+    version "6.2.0-1" upstream-version="6.2.0"
+    manifest "package.kdl" sha256="f22fbd35c8f78884ba1ac2fd8e1652acaef6e4db1ffe2fa084340a784b058245"
+    source "tokenize-rt-6.2.0.tar.gz" size=7871 sha256="31bb2c9c5a954cb6c29d60218f83ea07be08faac5e2f4431d0463f9adb63fb6e" {
+        url "https://github.com/asottile/tokenize-rt/archive/v6.2.0/tokenize-rt-6.2.0.tar.gz"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    build=/build/tokenize-rt
+    mkdir -p "$build/test-home" "$build/run"
+    tar -xf /sources/tokenize-rt-6.2.0.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" tokenize_rt
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/tokenize-rt/LICENSE"
+    # The tests run against the built wheel, from a copy outside the
+    # source tree so that they import the installed module.
+    python3 -m venv --system-site-packages "$build/testenv"
+    "$build/testenv/bin/python3" -m pip install --no-index --no-deps --no-compile --ignore-installed dist/*.whl
+    cp -r tests testing "$build/run/"
+    cd "$build/run"
+    env HOME="$build/test-home" "$build/testenv/bin/python3" -m pytest tests
+    """
+}

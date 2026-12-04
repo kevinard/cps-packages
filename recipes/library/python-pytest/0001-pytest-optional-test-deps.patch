@@ -2,10 +2,9 @@ Subject: Run pytest's tests without attrs and hypothesis installed
 Origin: Canopa CPS recipe (local)
 Upstream-Status: Not submitted (packaging-specific test selection)
 
-Canopa builds pytest before attrs, whose own build and tests need pytest,
-and does not package hypothesis, which builds with maturin. Three test
-modules import them, so without them collection fails. Skip the tests that
-use them instead.
+Canopa builds pytest before attrs and hypothesis, whose own tests need
+pytest, so a first build has neither. Three test modules import them, so
+without them collection fails. Skip the tests that use them instead.
 
 --- a/testing/test_assertion.py
 +++ b/testing/test_assertion.py

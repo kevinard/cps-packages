@@ -1,0 +1,40 @@
+schema-version 1 kind="build-recipe"
+// A dependency of library/python-trio and library/python-outcome, and a
+// test dependency of library/python-pytest, written for this tree.
+build architecture="x86_64" epoch=1773930145 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/python"
+        package "library/python-hatchling"
+        package "library/python-hatch-vcs"
+        package "library/python-hatch-fancy-pypi-readme"
+        package "library/python-pytest"
+        package "library/python-hypothesis" bootstrap=#true
+    }
+    version "26.1.0-2" upstream-version="26.1.0"
+    manifest "package.kdl" sha256="c0cdf823f4900d4f3cbfc1941fb29935ff19acda0a9b2a5c09f29265afa41a28"
+    source "attrs-26.1.0.tar.gz" size=952055 sha256="d03ceb89cb322a8fd706d4fb91940737b6642aa36998fe130a9bc96c985eff32" {
+        url "https://files.pythonhosted.org/packages/9a/8e/82a0fe20a541c03148528be8cac2408564a6c9a0cc7e9171802bc1d26985/attrs-26.1.0.tar.gz"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    build=/build/attrs
+    mkdir -p "$build/test-home"
+    tar -xf /sources/attrs-26.1.0.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" attrs
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/attrs/LICENSE"
+    # hypothesis's tests need this package, so it is a bootstrap request,
+    # and the tests, whose conftest.py imports it, run once canopa has
+    # published it.
+    if python3 -c 'import hypothesis' 2>/dev/null; then
+        python3 -m venv --system-site-packages "$build/testenv"
+        "$build/testenv/bin/python3" -m pip install --no-index --no-deps --no-compile --ignore-installed dist/*.whl
+        env HOME="$build/test-home" TZ=UTC "$build/testenv/bin/python3" -m pytest
+    else
+        echo 'hypothesis is not published yet: the tests do not run'
+    fi
+    """
+}

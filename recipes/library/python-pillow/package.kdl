@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/python-pillow" publisher="canopa" summary="Python imaging library" license="MIT-CMU" homepage="https://python-pillow.org/" {
+    require "library/python"
+    require "devel/python"
+    collect "usr/**"
+}

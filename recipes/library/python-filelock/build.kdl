@@ -1,0 +1,42 @@
+schema-version 1 kind="build-recipe"
+// A dependency of library/python-virtualenv, written for this tree.
+build architecture="x86_64" epoch=1795820312 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/python"
+        package "library/python-hatchling"
+        package "library/python-hatch-vcs"
+        package "library/python-hatch-fancy-pypi-readme"
+        package "library/python-pytest"
+        package "library/python-pytest-asyncio"
+        package "library/python-pytest-mock"
+        package "library/python-pytest-timeout"
+        package "library/python-virtualenv" bootstrap=#true
+    }
+    version "4.3.2-2" upstream-version="4.3.2"
+    manifest "package.kdl" sha256="7291a710df9abb8d9c3973dfeed9b8f84a018977425ddcf6101f89c4cf8dddf8"
+    source "filelock-4.3.2.tar.gz" size=744182 sha256="4f0a21c70447782453c06bb20a9863ee385ead1abaef22049af79289496851b3" {
+        url "https://files.pythonhosted.org/packages/b2/de/99f4266dc2b97503fe35af46d4bf54ea4d434bc322992103145c9de7da95/filelock-4.3.2.tar.gz"
+    }
+    source "0001-drop-python-sbom-hook.patch" size=755 sha256="0bd87c925615e84c9c68ea923853f535856eba04668ce04fa5ea63ea572eb498"
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    build=/build/filelock
+    mkdir -p "$build/test-home"
+    tar -xf /sources/filelock-4.3.2.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    patch --batch --forward --fuzz=0 -p1 -i /sources/0001-drop-python-sbom-hook.patch
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" filelock
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/filelock/LICENSE"
+    # The tests run against the built wheel.
+    python3 -m venv --system-site-packages "$build/testenv"
+    "$build/testenv/bin/python3" -m pip install --no-index --no-deps --no-compile --ignore-installed dist/*.whl
+    # virtualenv needs filelock, so it is a bootstrap request, and the test
+    # that creates a virtualenv runs once canopa has published it.
+    skip=()
+    python3 -c 'import virtualenv' 2>/dev/null || skip=(--ignore=tests/test_installed_package.py)
+    env HOME="$build/test-home" TZ=UTC "$build/testenv/bin/python3" -m pytest "${skip[@]}"
+    """
+}

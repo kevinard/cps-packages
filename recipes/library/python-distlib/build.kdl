@@ -1,0 +1,29 @@
+schema-version 1 kind="build-recipe"
+// A dependency of library/python-virtualenv, written for this tree.
+build architecture="x86_64" epoch=1792158994 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/python"
+        package "library/python-setuptools"
+        package "library/python-wheel"
+    }
+    version "0.4.4-1" upstream-version="0.4.4"
+    manifest "package.kdl" sha256="6455e3553ca806efc59591b0698ab53e54a3367d432e5b320b50de7e16df7d1f"
+    source "distlib-0.4.4.tar.gz" size=621304 sha256="ca4175b4ac7f71223cc30ed7248c45d2b38c2439d8ee6e498ab67ed63cf3508d" {
+        url "https://files.pythonhosted.org/packages/68/bc/d36966de7304047a1001a7559fbf266c464bb5d8cc85464536ef8c9bcc32/distlib-0.4.4.tar.gz"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    build=/build/distlib
+    mkdir -p "$build/test-home"
+    tar -xf /sources/distlib-0.4.4.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" distlib
+    install -Dm644 LICENSE.txt "$DESTDIR/usr/share/licenses/distlib/LICENSE.txt"
+    # Upstream's tox.ini runs the unittest suite this way. SKIP_ONLINE skips
+    # the tests that reach PyPI.
+    env HOME="$build/test-home" TZ=UTC PYTHONHASHSEED=0 SKIP_ONLINE=1 SKIP_EXT_PACKAGE_DATA=1 python3 tests/test_all.py -v
+    """
+}

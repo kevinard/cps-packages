@@ -1,0 +1,44 @@
+schema-version 1 kind="build-recipe"
+// A test dependency of library/python-setuptools, written for this tree.
+build architecture="x86_64" epoch=1715622536 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/python"
+        package "library/python-setuptools"
+        package "library/python-setuptools-scm"
+        package "library/python-wheel"
+        package "library/python-pytest"
+        package "library/python-configupdater"
+        package "library/python-tomlkit"
+        package "library/python-tomli-w"
+    }
+    version "0.15-1" upstream-version="0.15"
+    manifest "package.kdl" sha256="da4c0be98b1f79509585aa447d3dc73488d237ddda2203045e81cde1c3235370"
+    source "ini2toml-0.15.tar.gz" size=109236 sha256="d619139b1b9a92a92a56cd2f24a4fb31bf10a1b75c2968d8fe8f0ed3af5d64ce" {
+        url "https://files.pythonhosted.org/packages/c6/e6/2fc3c04091dedffafa6a91be12259b481d0262ca0c7c4e5eadc1b8faa62c/ini2toml-0.15.tar.gz"
+    }
+    source "0001-tests-without-tomli.patch" size=3240 sha256="20a85f50d93c7260f4328188b3e5d7c41a9903f80fe8b21189c49fe754768f39"
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    build=/build/ini2toml
+    mkdir -p "$build/test-home"
+    tar -xf /sources/ini2toml-0.15.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    patch --batch --forward --fuzz=0 -p1 -i /sources/0001-tests-without-tomli.patch
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" ini2toml
+    install -Dm644 LICENSE.txt "$DESTDIR/usr/share/licenses/ini2toml/LICENSE.txt"
+    install -Dm644 NOTICE.txt "$DESTDIR/usr/share/licenses/ini2toml/NOTICE.txt"
+    # The tests run against the built wheel.
+    python3 -m venv --system-site-packages "$build/testenv"
+    "$build/testenv/bin/python3" -m pip install --no-index --no-deps --no-compile --ignore-installed dist/*.whl
+    # Upstream's addopts add pytest-cov options, and pytest-cov is not packaged.
+    # test_auto_formatting needs pyproject-fmt, the experimental extra. The
+    # multiline-addopts case keeps a leading newline that configupdater 4
+    # drops; ini2toml 0.15 was released for configupdater 3.
+    env HOME="$build/test-home" TZ=UTC "$build/testenv/bin/python3" -m pytest -o addopts="-vv --doctest-modules" \\
+        --deselect tests/test_cli.py::test_auto_formatting \\
+        --deselect "tests/plugins/test_pytest.py::test_pytest[convert0-multiline-addopts]"
+    """
+}

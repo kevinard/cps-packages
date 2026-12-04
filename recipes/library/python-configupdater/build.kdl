@@ -1,0 +1,31 @@
+schema-version 1 kind="build-recipe"
+// A dependency of library/python-ini2toml, written for this tree.
+build architecture="x86_64" epoch=1793626562 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/python"
+        package "library/python-hatchling"
+        package "library/python-hatch-vcs"
+        package "library/python-pytest"
+    }
+    version "4.1.1-1" upstream-version="4.1.1"
+    manifest "package.kdl" sha256="17d00e553e0d9d8a7c4952c487c398f2fc3801a0257e8dffa72af874003b8702"
+    source "configupdater-4.1.1.tar.gz" size=145738 sha256="5e56383fd05367f4204a9d46bf20b1bbb88b45257cb933938ff6f87bc17057e7" {
+        url "https://files.pythonhosted.org/packages/2e/3f/3fe38cf9a61b306b497058cd1334e232d8f60fd5ae144350ffcbdff82b00/configupdater-4.1.1.tar.gz"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    build=/build/configupdater
+    mkdir -p "$build/test-home"
+    tar -xf /sources/configupdater-4.1.1.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" configupdater
+    install -Dm644 LICENSE.txt "$DESTDIR/usr/share/licenses/configupdater/LICENSE.txt"
+    # The tests run against the built wheel.
+    python3 -m venv --system-site-packages "$build/testenv"
+    "$build/testenv/bin/python3" -m pip install --no-index --no-deps --no-compile --ignore-installed dist/*.whl
+    env HOME="$build/test-home" TZ=UTC "$build/testenv/bin/python3" -m pytest
+    """
+}

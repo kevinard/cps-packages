@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/python-execnet" publisher="canopa" summary="Rapid multi-Python deployment" license="MIT" homepage="https://execnet.readthedocs.io/" {
+    require "library/python"
+    require "devel/python"
+    collect "usr/**"
+}

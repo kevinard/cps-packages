@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/python-ptyprocess" publisher="canopa" summary="Runs a Python subprocess in a pseudo terminal" license="ISC" homepage="https://github.com/pexpect/ptyprocess" {
+    require "library/python"
+    require "devel/python"
+    collect "usr/**"
+}

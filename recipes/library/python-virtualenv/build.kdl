@@ -1,0 +1,64 @@
+schema-version 1 kind="build-recipe"
+// A test dependency of library/python-setuptools and others, written for
+// this tree.
+build architecture="x86_64" epoch=1795820548 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/python"
+        package "library/python-hatchling"
+        package "library/python-hatch-vcs"
+        package "library/python-hatch-fancy-pypi-readme"
+        package "library/python-distlib"
+        package "library/python-filelock"
+        package "library/python-platformdirs"
+        package "library/python-discovery"
+        package "library/python-pytest"
+        package "library/python-pytest-mock"
+        package "library/python-pytest-timeout"
+        package "library/python-pytest-xdist"
+        package "library/python-setuptools"
+        package "library/python-time-machine"
+    }
+    // The index and periodic update tests serve on loopback.
+    sandbox {
+        allow "socket:inet" "socket:inet6"
+    }
+    version "21.15.14-1" upstream-version="21.15.14"
+    manifest "package.kdl" sha256="5fbd0a5ea5cf0243444915a2a6c9357b8be98f4e568fad9f03a84d883b738571"
+    source "virtualenv-21.15.14.tar.gz" size=5737917 sha256="6c6e7aaf88064767c75c32a9df92eaa425cee5db4cc21caf031a78d89375d57f" {
+        url "https://files.pythonhosted.org/packages/20/e2/3f823c1394acf9e22d1f0e700d0edf3398209e99c04f69bcd50c279913ea/virtualenv-21.15.14.tar.gz"
+    }
+    source "0001-drop-python-sbom-hook.patch" size=842 sha256="49668ca147c78fef9b17c1f64ff89b8ebfb15373f069432ded7c7b7df7a28096"
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    build=/build/virtualenv
+    mkdir -p "$build/test-home"
+    tar -xf /sources/virtualenv-21.15.14.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    patch --batch --forward --fuzz=0 -p1 -i /sources/0001-drop-python-sbom-hook.patch
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" virtualenv
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/virtualenv/LICENSE"
+    install -Dm644 THIRD-PARTY-NOTICES.md "$DESTDIR/usr/share/licenses/virtualenv/THIRD-PARTY-NOTICES.md"
+    # The tests run against the built wheel.
+    python3 -m venv --system-site-packages "$build/testenv"
+    "$build/testenv/bin/python3" -m pip install --no-index --no-deps --no-compile --ignore-installed dist/*.whl
+    # Upstream's tox.toml runs the unit and integration tests in parallel.
+    # PYTHONIOENCODING is what pytest-env would set from pyproject.toml.
+    # A build started as a background job of a non-interactive shell
+    # inherits an ignored SIGINT, which Python then leaves ignored: restore
+    # the default handler, which the interrupt tests and their child
+    # processes expect. The zipapp tests download the wheels they bundle;
+    # the cross-device cache test chowns to a supplementary group, which
+    # the sandbox's user namespace does not map.
+    env HOME="$build/test-home" TZ=UTC PYTHONIOENCODING=utf-8 "$build/testenv/bin/python3" -c '
+    import runpy, signal, sys
+    signal.signal(signal.SIGINT, signal.default_int_handler)
+    sys.argv[0] = "pytest"
+    runpy.run_module("pytest", run_name="__main__")
+    ' tests --int -n auto --dist loadfile \\
+        --ignore=tests/integration/test_zipapp.py \\
+        --deselect tests/unit/test_util.py::test_cross_device_shared_cache_keeps_group_during_copy
+    """
+}

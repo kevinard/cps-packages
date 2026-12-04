@@ -1,0 +1,35 @@
+schema-version 1 kind="build-recipe"
+// A test dependency of library/python-setuptools, written for this tree.
+build architecture="x86_64" epoch=1783874169 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/python"
+        package "devel/git"
+        package "library/python-setuptools"
+        package "library/python-setuptools-scm"
+        package "library/python-pytest"
+        package "library/python-jaraco-collections"
+        package "library/python-jaraco-context"
+        package "library/python-jaraco-functools"
+    }
+    version "5.7.0-1" upstream-version="5.7.0"
+    manifest "package.kdl" sha256="22a92a0bb451a71deae6490429060e278895acb4d04671d51da08b29a4475fad"
+    source "jaraco_test-5.7.0.tar.gz" size=11762 sha256="dd4e17584be825986d6938518346b23bbb984b81f0bbb84e5c656fba61a63054" {
+        url "https://files.pythonhosted.org/packages/97/53/d0ab8dff42fe697c61c4a3f59f1f25045aed8eb850d69bc9d4fe4cbba768/jaraco_test-5.7.0.tar.gz"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    build=/build/jaraco.test
+    mkdir -p "$build/test-home"
+    tar -xf /sources/jaraco_test-5.7.0.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" jaraco.test
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/jaraco.test/LICENSE"
+    # The tests run against the built wheel.
+    python3 -m venv --system-site-packages "$build/testenv"
+    "$build/testenv/bin/python3" -m pip install --no-index --no-deps --no-compile --ignore-installed dist/*.whl
+    env HOME="$build/test-home" TZ=UTC "$build/testenv/bin/python3" -m pytest
+    """
+}

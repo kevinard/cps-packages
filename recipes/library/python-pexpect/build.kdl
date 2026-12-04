@@ -1,0 +1,42 @@
+schema-version 1 kind="build-recipe"
+// A test dependency of library/graphviz, written for this tree.
+build architecture="x86_64" epoch=1700903246 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/python"
+        package "library/python-setuptools"
+        package "library/python-ptyprocess"
+        package "library/python-pytest"
+        package "system/openssl"
+        package "system/man-db"
+        package "apps/which"
+    }
+    version "4.9.0-1" upstream-version="4.9.0"
+    // The socket tests serve on loopback.
+    sandbox {
+        allow "socket:inet" "socket:inet6"
+    }
+    manifest "package.kdl" sha256="48ca8306cb2ca47feab61c6e2a77777eb39a2ffb3e3a9a754b92c0c27cdcbfde"
+    source "pexpect-4.9.0.tar.gz" size=166450 sha256="ee7d41123f3c9911050ea2c2dac107568dc43b2d3b0c7557a33212c398ead30f" {
+        url "https://files.pythonhosted.org/packages/42/92/cc564bf6381ff43ce1f4d06852fc19a2f11d180f23dc32d9588bee2f149d/pexpect-4.9.0.tar.gz"
+    }
+    source "0001-tests-avoid-forkserver.patch" size=4200 sha256="c5db4f931ab58cc47a52925f23c98e832619f47cfd62253a8f0f6f1cfa59aafb"
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    build=/build/pexpect
+    mkdir -p "$build/test-home"
+    tar -xf /sources/pexpect-4.9.0.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    patch --batch --forward --fuzz=0 -p1 -i /sources/0001-tests-avoid-forkserver.patch
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" pexpect
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/pexpect/LICENSE"
+    # The tests run against the built wheel.
+    python3 -m venv --system-site-packages "$build/testenv"
+    "$build/testenv/bin/python3" -m pip install --no-index --no-deps --no-compile --ignore-installed dist/*.whl
+    # test_zsh drives zsh, which is not built yet.
+    env HOME="$build/test-home" "$build/testenv/bin/python3" -m pytest -ra \\
+        --deselect tests/test_replwrap.py::REPLWrapTestCase::test_zsh
+    """
+}

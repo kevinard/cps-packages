@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "library/python-pytest-xdist" publisher="canopa" summary="pytest plugin for distributed testing, most importantly across multiple CPUs" license="MIT" homepage="https://github.com/pytest-dev/pytest-xdist" {
+    require "library/python"
+    require "devel/python"
+    require "library/python-execnet"
+    require "library/python-pytest"
+    collect "usr/**"
+}

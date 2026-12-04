@@ -1,0 +1,19 @@
+Subject: Build filelock without the python-sbom wheel hook
+Origin: Canopa CPS recipe (local)
+Upstream-Status: Inappropriate (python-sbom is not packaged)
+
+Drop the python-sbom build hook from the hatch
+configuration. The hook only writes a CycloneDX SBOM into the wheel's
+.dist-info, and python-sbom needs a newer hatchling and three more
+packages that Canopa does not have. The installed module is unchanged.
+
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -127,7 +127,6 @@
+ metadata.hooks.fancy-pypi-readme.content-type = "text/markdown"
+ metadata.hooks.fancy-pypi-readme.fragments = [ { path = "README.md" } ]
+ build.hooks.vcs.version-file = "src/filelock/version.py"
+-build.hooks.python-sbom = {}
+ build.targets.sdist.include = [
+   "/docs",
+   "/src",

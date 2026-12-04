@@ -1,0 +1,36 @@
+schema-version 1 kind="build-recipe"
+// A test dependency of library/graphviz (through python-pexpect), written
+// for this tree.
+build architecture="x86_64" epoch=1609168530 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/python"
+        package "library/python-flit-core"
+        package "library/python-pytest"
+        package "devel/bc"
+    }
+    version "0.7.0-1" upstream-version="0.7.0"
+    manifest "package.kdl" sha256="1ce63fdfbf4c9ce7c3918e45e52ec8f1fe6a0c7ef312a2e9dff2d231eb6a381f"
+    source "ptyprocess-0.7.0.tar.gz" size=70762 sha256="5c5d0a3b48ceee0b48485e0c26037c0acd7d29765ca3fbb5cb3831d347423220" {
+        url "https://files.pythonhosted.org/packages/20/e5/16ff212c1e452235a90aeb09066144d0c5a6a8c0834397e03f5224495c4e/ptyprocess-0.7.0.tar.gz"
+    }
+    source "0001-use-pep-621-metadata.patch" size=1105 sha256="9a2305f003ce67cf7cf741848dce81b09bf21f8dd54fd68f4c2575c9af04ed19"
+    source "0002-remove-unittest-makesuite.patch" size=612 sha256="d18e7f30e401414079882f00e118b9f4e3bfeac55d15c069c8d7ec76b0863fd6"
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    build=/build/ptyprocess
+    mkdir -p "$build/test-home"
+    tar -xf /sources/ptyprocess-0.7.0.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    patch --batch --forward --fuzz=0 -p1 -i /sources/0001-use-pep-621-metadata.patch
+    patch --batch --forward --fuzz=0 -p1 -i /sources/0002-remove-unittest-makesuite.patch
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" ptyprocess
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/ptyprocess/LICENSE"
+    # The tests run against the built wheel.
+    python3 -m venv --system-site-packages "$build/testenv"
+    "$build/testenv/bin/python3" -m pip install --no-index --no-deps --no-compile --ignore-installed dist/*.whl
+    env HOME="$build/test-home" "$build/testenv/bin/python3" -m pytest -ra
+    """
+}

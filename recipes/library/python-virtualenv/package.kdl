@@ -1,0 +1,11 @@
+schema-version 1 kind="package-manifest"
+package "library/python-virtualenv" publisher="canopa" summary="Virtual Python environment builder" license="MIT" homepage="https://virtualenv.pypa.io/" {
+    require "library/python"
+    require "devel/python"
+    require "library/python-distlib"
+    require "library/python-filelock"
+    require "library/python-platformdirs"
+    require "library/python-discovery"
+    require "library/python-packaging"
+    collect "usr/**"
+}

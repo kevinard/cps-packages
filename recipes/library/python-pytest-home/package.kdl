@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/python-pytest-home" publisher="canopa" summary="Home directory fixtures for pytest" license="MIT" homepage="https://github.com/jaraco/pytest-home" {
+    require "library/python"
+    require "devel/python"
+    require "library/python-pytest"
+    collect "usr/**"
+}

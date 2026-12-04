@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/python-libevdev" publisher="canopa" summary="Python bindings for libevdev" license="MIT" homepage="https://gitlab.freedesktop.org/libevdev/python-libevdev" {
+    require "library/python"
+    require "devel/python"
+    require "library/libevdev"
+    collect "usr/**"
+}

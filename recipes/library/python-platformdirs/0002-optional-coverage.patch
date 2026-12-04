@@ -1,0 +1,31 @@
+Subject: Run platformdirs' isolation tests without coverage installed
+Origin: Canopa CPS recipe (local)
+Upstream-Status: Inappropriate (Canopa-specific test selection)
+
+tests/test_testing.py imports coverage only to save the data of a child
+process when coverage is measuring. Canopa does not package coverage, so
+import it optionally and skip the save without it.
+
+--- a/tests/test_testing.py
++++ b/tests/test_testing.py
+@@ -12,7 +12,10 @@
+ from typing import TYPE_CHECKING, Final
+ 
+ import pytest
+-from coverage import Coverage
++try:
++    from coverage import Coverage
++except ImportError:
++    Coverage = None
+ 
+ import platformdirs
+ from platformdirs.android import Android
+@@ -339,7 +342,7 @@
+         assert platformdirs.user_config_path("app") == root / "user_config" / "app"
+         _enter_isolation(root / "child")
+         assert platformdirs.user_config_path("app") == root / "user_config" / "app"
+-        if (coverage := Coverage.current()) is not None:
++        if Coverage is not None and (coverage := Coverage.current()) is not None:
+             coverage.save()
+ 
+ 

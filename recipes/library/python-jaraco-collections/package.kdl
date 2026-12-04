@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/python-jaraco-collections" publisher="canopa" summary="Collection objects similar to those in stdlib by jaraco" license="MIT" homepage="https://github.com/jaraco/jaraco.collections" {
+    require "library/python"
+    require "devel/python"
+    require "library/python-jaraco-text"
+    collect "usr/**"
+}

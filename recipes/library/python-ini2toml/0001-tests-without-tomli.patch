@@ -1,0 +1,108 @@
+Subject: Run ini2toml's tests without tomli and validate-pyproject
+Origin: Canopa CPS recipe (local)
+Upstream-Status: Inappropriate (Canopa-specific test selection)
+
+The tests parse TOML with tomli, which Python 3.11 and later ship in the
+standard library as tomllib: fall back to it. tests/test_examples.py
+also checks each translation with validate-pyproject, which Canopa does
+not package: without it, the tests still compare every translation with
+the expected TOML, and skip only the schema validation.
+
+--- a/tests/plugins/test_coverage.py
++++ b/tests/plugins/test_coverage.py
+@@ -1,6 +1,9 @@
+ from textwrap import dedent
+ 
+-import tomli
++try:
++    import tomli
++except ImportError:  # Python 3.11 ships tomli as tomllib
++    import tomllib as tomli
+ 
+ from ini2toml.drivers import full_toml, lite_toml
+ from ini2toml.plugins import coverage
+--- a/tests/plugins/test_isort.py
++++ b/tests/plugins/test_isort.py
+@@ -1,6 +1,9 @@
+ from textwrap import dedent
+ 
+-import tomli
++try:
++    import tomli
++except ImportError:  # Python 3.11 ships tomli as tomllib
++    import tomllib as tomli
+ 
+ from ini2toml.drivers import full_toml, lite_toml
+ from ini2toml.plugins import isort
+--- a/tests/plugins/test_mypy.py
++++ b/tests/plugins/test_mypy.py
+@@ -1,6 +1,9 @@
+ from textwrap import dedent
+ 
+-import tomli
++try:
++    import tomli
++except ImportError:  # Python 3.11 ships tomli as tomllib
++    import tomllib as tomli
+ 
+ from ini2toml.drivers import full_toml, lite_toml
+ from ini2toml.plugins import mypy
+--- a/tests/plugins/test_pytest.py
++++ b/tests/plugins/test_pytest.py
+@@ -1,7 +1,10 @@
+ from textwrap import dedent
+ 
+ import pytest
+-import tomli
++try:
++    import tomli
++except ImportError:  # Python 3.11 ships tomli as tomllib
++    import tomllib as tomli
+ 
+ from ini2toml.drivers import full_toml, lite_toml
+ from ini2toml.plugins.pytest import activate
+--- a/tests/plugins/test_setuptools_pep621.py
++++ b/tests/plugins/test_setuptools_pep621.py
+@@ -1,5 +1,8 @@
+ import pytest
+-import tomli
++try:
++    import tomli
++except ImportError:  # Python 3.11 ships tomli as tomllib
++    import tomllib as tomli
+ 
+ from ini2toml.plugins.profile_independent_tasks import remove_empty_table_headers
+ from ini2toml.plugins.setuptools_pep621 import (
+--- a/tests/test_examples.py
++++ b/tests/test_examples.py
+@@ -3,9 +3,18 @@
+ from pathlib import Path
+ 
+ import pytest
+-import tomli
+-from validate_pyproject.api import Validator
+-from validate_pyproject.errors import ValidationError
++try:
++    import tomli
++except ImportError:  # Python 3.11 ships tomli as tomllib
++    import tomllib as tomli
++try:
++    from validate_pyproject.api import Validator
++    from validate_pyproject.errors import ValidationError
++except ImportError:  # compare the translations without validating them
++    Validator = None
++
++    class ValidationError(Exception):
++        pass
+ 
+ from ini2toml import cli
+ from ini2toml.drivers import configparser, full_toml, lite_toml
+@@ -33,7 +42,7 @@
+ @pytest.fixture(scope="module")
+ def validate():
+     """Use ``validate-pyproject`` to validate the generated TOML"""
+-    return Validator()
++    return Validator() if Validator else (lambda config: config)
+ 
+ 
+ @pytest.mark.filterwarnings("ignore::DeprecationWarning")

@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/python-wcag-contrast-ratio" publisher="canopa" summary="Compute contrast ratios as required by WCAG 2.0" license="MIT" homepage="https://github.com/gsnedders/wcag-contrast-ratio" {
+    require "library/python"
+    require "devel/python"
+    collect "usr/**"
+}

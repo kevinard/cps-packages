@@ -1,0 +1,35 @@
+schema-version 1 kind="build-recipe"
+// A test dependency of library/python-pygments, written for this tree.
+build architecture="x86_64" epoch=1438293100 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/python"
+        package "library/python-hypothesis"
+        package "library/python-pytest"
+        package "library/python-setuptools"
+    }
+    version "0.9-1" upstream-version="0.9"
+    manifest "package.kdl" sha256="cd344dfabaeeebe9c623c937edec59a1698fac6ca1a0ffb1530e69bffbbe5ede"
+    source "wcag-contrast-ratio-0.9.tar.gz" size=3347 sha256="5263b7b2d0f5a8de2eb409421284947df6229b67bca0055fa10da38153835815" {
+        url "https://github.com/gsnedders/wcag-contrast-ratio/archive/0.9/wcag-contrast-ratio-0.9.tar.gz"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    build=/build/wcag-contrast-ratio
+    mkdir -p "$build/test-home"
+    tar -xf /sources/wcag-contrast-ratio-0.9.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" wcag-contrast-ratio
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/wcag-contrast-ratio/LICENSE"
+    # The tests run against the built wheel, from a copy outside the
+    # source tree so that they import the installed package.
+    python3 -m venv --system-site-packages "$build/testenv"
+    "$build/testenv/bin/python3" -m pip install --no-index --no-deps --no-compile --ignore-installed dist/*.whl
+    mkdir "$build/tests"
+    cp test.py "$build/tests/"
+    cd "$build/tests"
+    env HOME="$build/test-home" TZ=UTC "$build/testenv/bin/python3" -m pytest test.py
+    """
+}

@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/python-attrs" publisher="canopa" summary="Classes without boilerplate" license="MIT" homepage="https://www.attrs.org/" {
+    require "library/python"
+    require "devel/python"
+    collect "usr/**"
+}

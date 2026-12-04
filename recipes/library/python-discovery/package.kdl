@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/python-discovery" publisher="canopa" summary="Python interpreter discovery" license="MIT" homepage="https://github.com/tox-dev/python-discovery" {
+    require "library/python"
+    require "devel/python"
+    require "library/python-filelock"
+    collect "usr/**"
+}

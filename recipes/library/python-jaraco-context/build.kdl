@@ -1,0 +1,36 @@
+schema-version 1 kind="build-recipe"
+// A test dependency of library/python-setuptools, written for this tree.
+build architecture="x86_64" epoch=1774044813 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/python"
+        package "library/python-setuptools"
+        package "library/python-setuptools-scm"
+        package "library/python-pytest"
+    }
+    version "6.1.2-1" upstream-version="6.1.2"
+    manifest "package.kdl" sha256="b1920b436dfc014610e080b84c2343cada10d20ef87ac5ea9f283036dd97795c"
+    source "jaraco_context-6.1.2.tar.gz" size=16801 sha256="f1a6c9d391e661cc5b8d39861ff077a7dc24dc23833ccee564b234b81c82dfe3" {
+        url "https://files.pythonhosted.org/packages/af/50/4763cd07e722bb6285316d390a164bc7e479db9d90daa769f22578f698b4/jaraco_context-6.1.2.tar.gz"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    build=/build/jaraco.context
+    mkdir -p "$build/test-home"
+    tar -xf /sources/jaraco_context-6.1.2.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" jaraco.context
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/jaraco.context/LICENSE"
+    # The tests run against the built wheel.
+    python3 -m venv --system-site-packages "$build/testenv"
+    "$build/testenv/bin/python3" -m pip install --no-index --no-deps --no-compile --ignore-installed dist/*.whl
+    # conftest.py imports portend, which the tree does not package, for the
+    # server that only the tarball doctest uses. repo_context clones from
+    # GitHub through jaraco.test fixtures.
+    env HOME="$build/test-home" TZ=UTC "$build/testenv/bin/python3" -m pytest --noconftest --ignore=conftest.py \\
+        --deselect jaraco/context/__init__.py::jaraco.context.tarball \\
+        --deselect jaraco/context/__init__.py::jaraco.context.repo_context
+    """
+}

@@ -1,0 +1,27 @@
+Subject: Run python-discovery's collection tests without vermin installed
+Origin: Canopa CPS recipe (local)
+Upstream-Status: Inappropriate (Canopa-specific test selection)
+
+tests/test_py_info_collect.py imports vermin at the top for one test that
+checks the collection script still parses on Python 2.7. Canopa does not
+package vermin, so import it in that test with importorskip, and let the
+rest of the module run.
+
+--- a/tests/test_py_info_collect.py
++++ b/tests/test_py_info_collect.py
+@@ -13,7 +13,6 @@
+ from typing import TYPE_CHECKING, Final, NamedTuple
+ 
+ import pytest
+-import vermin
+ 
+ import python_discovery
+ from python_discovery import PythonInfo
+@@ -36,6 +35,7 @@
+ 
+ 
+ def test_script_parses_down_to_python27() -> None:
++    vermin = pytest.importorskip("vermin")
+     py2, py3 = vermin.detect(_SCRIPT.read_text(encoding="utf-8"))
+     assert py2 is not None, "script no longer parses on Python 2.7, the version gate cannot run there"
+     assert py2 <= (2, 7)

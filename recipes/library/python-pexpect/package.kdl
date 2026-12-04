@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/python-pexpect" publisher="canopa" summary="Controls interactive programs in a pseudo terminal from Python" license="ISC" homepage="https://github.com/pexpect/pexpect" {
+    require "library/python"
+    require "devel/python"
+    require "library/python-ptyprocess"
+    collect "usr/**"
+}
