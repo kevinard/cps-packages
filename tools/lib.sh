@@ -24,29 +24,47 @@ cps_binary() {
     fi
 }
 
-# NAME creates an Ed25519 key pair under .cache/keys on first use and
+# NAME creates an ML-DSA-65 key pair under .cache/keys on first use and
 # prints nothing. The keys are local and throwaway: they sign only this
 # machine's repositories.
 keypair() {
     local name=$1 keys=$cache/keys
     mkdir -p -m 700 -- "$keys"
     if [[ ! -f $keys/$name.der ]]; then
-        openssl genpkey -algorithm ED25519 -outform DER -out "$keys/$name.der.tmp"
+        openssl genpkey -algorithm ML-DSA-65 -outform DER -out "$keys/$name.der.tmp"
+        chmod 600 -- "$keys/$name.der.tmp"
         mv -- "$keys/$name.der.tmp" "$keys/$name.der"
     fi
     if [[ ! -f $keys/$name-public.der ]]; then
-        openssl pkey -inform DER -in "$keys/$name.der" -pubout -outform DER -out "$keys/$name-public.der"
+        openssl pkey -inform DER -in "$keys/$name.der" -pubout -outform DER -out "$keys/$name-public.der.tmp"
+        mv -- "$keys/$name-public.der.tmp" "$keys/$name-public.der"
     fi
 }
 
+# REPO prints the path of the newest trust root file under REPO/trust.
+newest_trust_root() {
+    local repo=$1 path newest= max=0 base version
+    for path in "$repo"/trust/*.json; do
+        [[ -f $path ]] || continue
+        base=${path##*/}
+        version=${base%.json}
+        if [[ $version =~ ^[1-9][0-9]*$ ]] && ((version > max)); then
+            max=$version
+            newest=$path
+        fi
+    done
+    [[ -n $newest ]] || die "$repo has no trust root"
+    printf '%s\n' "$newest"
+}
+
 # REPO PUBLISHER KEY creates a repository with a 1-of-1 trust root on first
-# use and copies the trust root to .cache/keys/PUBLISHER.trust.json.
+# use and copies its newest trust root to .cache/keys/PUBLISHER.trust.json.
 repository() {
     local repo=$1 publisher=$2 key=$3
     if [[ ! -d $repo/trust ]]; then
         "$cps" repo trust init --repo "$repo" --publisher "$publisher" --key "$cache/keys/$key.der" >/dev/null
     fi
-    cp -- "$repo/trust/1.json" "$cache/keys/$publisher.trust.json"
+    cp -- "$(newest_trust_root "$repo")" "$cache/keys/$publisher.trust.json"
 }
 
 # RECIPE_DIR DIR NAME WORK prints the path of source NAME of the recipe in
