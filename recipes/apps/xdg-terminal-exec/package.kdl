@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/xdg-terminal-exec" publisher="canopa" summary="Launcher for the user's preferred terminal emulator" license="GPL-3.0-or-later" homepage="https://github.com/Vladimir-csp/xdg-terminal-exec" {
+    require "system/bash"
+    collect "usr/**"
+}

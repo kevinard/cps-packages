@@ -13,7 +13,7 @@ build architecture="x86_64" epoch=1795034783 {
         package "apps/sqlite"
         package "library/zlib"
     }
-    version "3.134-2" upstream-version="3.134"
+    version "3.134-3" upstream-version="3.134"
     manifest "package.kdl" sha256="87e16e71722b58fee38a3bd5476bc71118af6678ea5481e88e86cd22bbd63f9f"
     manifest "apps-nss.kdl" sha256="80c5b9716cb277e8f8b2cedf311790fc28e3b1a58977a6da1760aa7fb654ffe0"
     source "nss-3.134.tar.gz" size=87716785 sha256="bb3b300b457f44da9a9486917c3b33bbc5935ae3cdf60aa759a6880889439c50" {
@@ -44,6 +44,9 @@ build architecture="x86_64" epoch=1795034783 {
     install -m644 "$platform"/lib/*.chk "$DESTDIR/usr/lib/"
     cp -RL public/nss/. "$DESTDIR/usr/include/nss/"
     cp -RL private/nss/. "$DESTDIR/usr/include/nss/"
+    # mozpkix is a static library NSS does not install; Firefox and
+    # Thunderbird build their own copy, and these headers would shadow it.
+    rm -r "$DESTDIR/usr/include/nss/mozpkix"
     install -m755 "$platform"/bin/{certutil,nss-config,pk12util} "$DESTDIR/usr/bin/"
     install -m644 "$platform/lib/pkgconfig/nss.pc" "$DESTDIR/usr/lib/pkgconfig/"
     # The required p11-kit package already owns the book's exact shared-trust

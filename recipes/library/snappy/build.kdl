@@ -1,0 +1,31 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: Snappy, Google's fast compression library.
+build architecture="x86_64" epoch=1789728466 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "devel/googletest"
+        package "library/zlib"
+    }
+    version "1.3.1-1" upstream-version="1.3.1"
+    manifest "package.kdl" sha256="2a8687fa55fd80655273a355e7ca3ada7e58ef8860132e7f84fd5b0e12ba8db0"
+    source "snappy-1.3.1.tar.gz" size=1116583 sha256="893f708a0bf4b5529d555ffcee390e940e932fcf90261f682604475a76cd0247" {
+        url "https://github.com/google/snappy/archive/1.3.1/snappy-1.3.1.tar.gz"
+    }
+    source "0001-pkg-config-file.patch" size=1168 sha256="75d2ea8e901c59ff12f558429cd50d2b18a92ac1475e5793c5a80ae2f5a8930b"
+    source "0002-system-gtest.patch" size=1122 sha256="286f55269b732496b3eac370dfd5044b736f0d9e4478d0c3e6bb35683ff7a28d"
+    source "0003-reenable-rtti.patch" size=1111 sha256="f375ca32454e1f8d3dc2efc4c6f6f9779e1608a63307feb6e2aee277feaeb5f3"
+    script """
+    tar -xf /sources/snappy-1.3.1.tar.gz
+    cd snappy-1.3.1
+    for patch in 0001-pkg-config-file 0002-system-gtest 0003-reenable-rtti; do
+        patch --batch --forward --fuzz=0 -p1 -i "/sources/$patch.patch"
+    done
+    cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \\
+        -DCMAKE_CXX_STANDARD=23 -DBUILD_SHARED_LIBS=ON -DSNAPPY_BUILD_BENCHMARKS=OFF -Wno-dev
+    cmake --build build
+    ctest --test-dir build --output-on-failure --no-tests=error
+    DESTDIR="$DESTDIR" cmake --install build
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/snappy/COPYING"
+    """
+}

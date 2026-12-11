@@ -1,0 +1,12 @@
+schema-version 1 kind="package-manifest"
+package "apps/gcr" publisher="canopa" summary="Library for crypto UI and parsing, version 3 (viewer and prompter)" license="LGPL-2.1-or-later" homepage="https://gitlab.gnome.org/GNOME/gcr" {
+    require "system/glibc"
+    require "library/gcr" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/libexec/**"
+    collect "usr/share/applications/**"
+    collect "usr/share/dbus-1/**"
+    collect "usr/share/glib-2.0/**"
+    collect "usr/share/icons/**"
+    collect "usr/share/mime/**"
+}

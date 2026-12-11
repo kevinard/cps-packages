@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/dav1d" publisher="canopa" summary="AV1 decoder library" license="BSD-2-Clause" homepage="https://code.videolan.org/videolan/dav1d" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+}

@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/dbus-glib" publisher="canopa" summary="Deprecated GLib bindings for D-Bus (dbus-binding-tool)" license="AFL-2.1 OR GPL-2.0-or-later" homepage="https://www.freedesktop.org/wiki/Software/DBusBindings/" {
+    require "system/glibc"
+    require "library/dbus-glib" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+}

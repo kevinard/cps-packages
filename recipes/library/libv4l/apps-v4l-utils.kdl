@@ -1,0 +1,11 @@
+schema-version 1 kind="package-manifest"
+package "apps/v4l-utils" publisher="canopa" summary="Video4Linux, DVB, CEC and IR remote tools: v4l2-ctl, media-ctl, cec-ctl, ir-keytable and more" license="GPL-2.0-only AND GPL-2.0-or-later" homepage="https://linuxtv.org/" {
+    require "system/glibc"
+    require "library/libv4l" version="={version}"
+    // ir-keytable's udev rule loads keymaps listed in /etc/rc_maps.cfg.
+    collect "etc/**" preserve=#true
+    collect "usr/bin/**"
+    collect "usr/lib/udev/**"
+    collect "usr/share/locale/*/LC_MESSAGES/v4l-utils.mo"
+    collect "usr/share/man/**"
+}

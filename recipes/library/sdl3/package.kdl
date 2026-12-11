@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/sdl3" publisher="canopa" summary="Simple DirectMedia Layer 3: windows, input, audio and GPU access" license="Zlib" homepage="https://www.libsdl.org/" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+}

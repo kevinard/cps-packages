@@ -1,0 +1,47 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: libaom, the AV1 reference codec, and aomenc and aomdec.
+build architecture="x86_64" epoch=1792611921 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "devel/nasm"
+        package "devel/perl"
+    }
+    version "3.15.3-1" upstream-version="3.15.3"
+    manifest "package.kdl" sha256="24a32dbcf54915bab2f0f72c2da62e8cab4a0fdc1eedce78657568730723a932"
+    manifest "apps-aom.kdl" sha256="7a1749974d5e4dc453ce2b720ad306c642a03b36a4a7aaf43942d97585eeb474"
+    source "libaom-3.15.3.tar.gz" size=6632070 sha256="12c01dc731ed7b5a999e28120b45bf58a002ba3435a4ba2cfbc1e084a27c9c04" {
+        url "https://storage.googleapis.com/aom-releases/libaom-3.15.3.tar.gz"
+    }
+    script """
+    tar -xf /sources/libaom-3.15.3.tar.gz
+    cd libaom-3.15.3
+    # Install only the shared library.
+    sed -i 's/aom aom_static/aom/' cmake/aom_install.cmake
+    # Upstream builds Release with _FORTIFY_SOURCE off.
+    cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \\
+        -DBUILD_SHARED_LIBS=1 -DENABLE_DOCS=0 -DENABLE_TESTS=1 -DENABLE_TESTDATA=0
+    cmake --build build
+    # The unit tests, without the suites that read the 3.7 GB test-data
+    # corpus (any suite named in a test source that opens a test file) and
+    # without the *Large* tests upstream's quick runs leave out (NOTES.md).
+    data=$(grep -lE 'I420VideoSource|YUVVideoSource|Y4mVideoSource|IVFVideoSource|WebMVideoSource|GetDataPath|OpenTestDataFile|test_vectors|LIBAOM_TEST_DATA' test/*.cc |
+        xargs grep -ohE '^(TEST|TEST_P|TEST_F)\\(\\s*\\w+|AV1_INSTANTIATE_TEST_SUITE\\(\\s*\\w+' |
+        sed -E 's/.*\\(\\s*//' | sort -u | sed 's/.*/*&.*/' | paste -sd:)
+    export GTEST_FILTER="-*Large*:$data" GTEST_TOTAL_SHARDS=$CPS_BUILD_JOBS
+    pids=()
+    for ((shard = 0; shard < GTEST_TOTAL_SHARDS; shard++)); do
+        GTEST_SHARD_INDEX=$shard build/test_libaom > "test-$shard.log" 2>&1 &
+        pids+=($!)
+    done
+    failed=0
+    for shard in "${!pids[@]}"; do
+        wait "${pids[shard]}" || { failed=1; tail -50 "test-$shard.log"; }
+        tail -3 "test-$shard.log"
+    done
+    ((failed == 0))
+    DESTDIR="$DESTDIR" cmake --install build
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/aom/LICENSE"
+    install -Dm644 PATENTS "$DESTDIR/usr/share/licenses/aom/PATENTS"
+    """
+}

@@ -1,0 +1,10 @@
+schema-version 1 kind="build-recipe"
+build architecture="x86_64" epoch=1795996800 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/minimal"
+    }
+    version "1.0.0-1" upstream-version="1.0.0"
+    manifest "package.kdl" sha256="3e6f4bc996aa1d28ffc3c41a2e1f561fc529da62d0eff202c63be406db4ade82"
+    script ":"
+}

@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/python-tqdm" publisher="canopa" summary="Fast, extensible progress meter" license="MPL-2.0 AND MIT" homepage="https://tqdm.github.io/" {
+    require "library/python"
+    require "devel/python"
+    collect "usr/**"
+}

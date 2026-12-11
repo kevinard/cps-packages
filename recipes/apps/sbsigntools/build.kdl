@@ -1,0 +1,46 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: sbsigntools, tools to sign and verify EFI binaries for Secure Boot.
+build architecture="x86_64" epoch=1679260079 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/autotools"
+        package "devel/gnu-efi"
+        package "library/binutils"
+        package "library/openssl"
+        package "system/openssl"
+        package "system/util-linux"
+    }
+    version "0.9.5-1" upstream-version="0.9.5"
+    manifest "package.kdl" sha256="8d368402309bdd84c79305498013f69202e269bbbbd9d6518cfcccbdf8f38a31"
+    source "sbsigntools-0.9.5.tar.gz" size=57876 sha256="a2323e54be6d17f50ceb3253ca6ed063171a5bcb7079bfa594008cd2aeb7fdea" {
+        url "https://git.kernel.org/pub/scm/linux/kernel/git/jejb/sbsigntools.git/snapshot/sbsigntools-0.9.5.tar.gz"
+    }
+    source "ccan-b1f28e17227f2320d07fe052a8a48942fe17caa5.tar.gz" size=2022948 sha256="d479cffd70764aa6078d7b198472a9ec0b517b2123479fb578b3e5c8ddaa01b0" {
+        url "https://github.com/rustyrussell/ccan/archive/b1f28e17227f2320d07fe052a8a48942fe17caa5.tar.gz"
+    }
+    source "0001-Add-support-for-openssl-3-providers-and-building-without-engines.patch" size=8584 sha256="6d689cb96621ed813552721188e2f0336186829c0ef9c5a32c8b4de1ac95a175"
+    script """
+    tar -xf /sources/sbsigntools-0.9.5.tar.gz
+    cd sbsigntools-0.9.5
+    patch --batch --forward --fuzz=0 -p1 \\
+        -i /sources/0001-Add-support-for-openssl-3-providers-and-building-without-engines.patch
+    # autogen.sh without git: fill the lib/ccan.git submodule from its pinned
+    # commit, build the ccan subset, then run the autotools.
+    tar -xf /sources/ccan-b1f28e17227f2320d07fe052a8a48942fe17caa5.tar.gz -C lib/ccan.git --strip-components=1
+    lib/ccan.git/tools/create-ccan-tree --build-type=automake lib/ccan \\
+        talloc read_write_all build_assert array_size endian
+    touch AUTHORS ChangeLog
+    # The fixture has ELF input and PE output.
+    sed -i 's/FORMAT = --target=/FORMAT = --output-target=/' tests/Makefile.am
+    aclocal
+    autoheader
+    autoconf
+    automake --add-missing -Wno-portability
+    CFLAGS="${CFLAGS:-} -fshort-wchar -Wno-error" ./configure --prefix=/usr
+    # The manual pages are generated with help2man, which is not in the tree.
+    make man1_MANS=
+    make check man1_MANS=
+    make DESTDIR="$DESTDIR" install man1_MANS=
+    install -Dm644 COPYING LICENSE.GPLv3 -t "$DESTDIR/usr/share/licenses/sbsigntools"
+    """
+}

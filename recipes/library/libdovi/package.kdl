@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/libdovi" publisher="canopa" summary="Library to read and write Dolby Vision metadata" license="MIT" homepage="https://github.com/quietvoid/dovi_tool/tree/main/dolby_vision" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+}

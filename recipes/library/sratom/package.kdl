@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/sratom" publisher="canopa" summary="LV2 Atom RDF serialisation library" license="ISC" homepage="https://drobilla.net/software/sratom.html" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+}

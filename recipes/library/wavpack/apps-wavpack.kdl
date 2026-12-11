@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/wavpack" publisher="canopa" summary="WavPack command-line tools: wavpack, wvunpack, wvgain, wvtag" license="BSD-3-Clause" homepage="https://www.wavpack.com/" {
+    require "system/glibc"
+    require "library/wavpack" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+}

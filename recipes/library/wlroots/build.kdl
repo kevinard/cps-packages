@@ -43,7 +43,7 @@ build architecture="x86_64" epoch=1783460769 {
         package "apps/xkbcomp"
         package "apps/xwayland"
     }
-    version "0.20.2-2" upstream-version="0.20.2"
+    version "0.20.2-3" upstream-version="0.20.2"
     manifest "package.kdl" sha256="f754ab58c8f6c811399416557750a0f38be42d284e929543097d46acf1c59a73"
     source "wlroots-0.20.2.tar.bz2" size=525240 sha256="20c37b521dc3054b6e9627b79bdd45fc716db9ebc58bdf97e57e84d04b04610f" {
         url "https://gitlab.freedesktop.org/wlroots/wlroots/-/archive/0.20.2/wlroots-0.20.2.tar.bz2"

@@ -1,0 +1,24 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: the Theora video codec library.
+build architecture="x86_64" epoch=1743228501 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/libogg"
+    }
+    version "1.2.0-1" upstream-version="1.2.0"
+    manifest "package.kdl" sha256="162ae45f791ba234c3c78627b4c9b749f995a8e108106fbde646f882ea20a6ee"
+    source "libtheora-1.2.0.tar.xz" size=1803124 sha256="ebdf77a8f5c0a8f7a9e42323844fa09502b34eb1d1fece7b5f54da41fe2122ec" {
+        url "https://downloads.xiph.org/releases/theora/libtheora-1.2.0.tar.xz"
+    }
+    script """
+    tar -xf /sources/libtheora-1.2.0.tar.xz
+    cd libtheora-1.2.0
+    ./configure --prefix=/usr --disable-static --disable-examples
+    make
+    make check
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/libtheora" LICENSE COPYING
+    """
+}

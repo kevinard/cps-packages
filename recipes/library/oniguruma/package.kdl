@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/oniguruma" publisher="canopa" summary="Oniguruma regular expression library" license="BSD-2-Clause" homepage="https://github.com/kkos/oniguruma" {
+    collect "usr/bin/onig-config" facet="devel"
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/**"
+}

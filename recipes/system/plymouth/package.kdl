@@ -1,0 +1,11 @@
+schema-version 1 kind="package-manifest"
+package "system/plymouth" publisher="canopa" summary="Graphical boot splash screen" license="GPL-2.0-or-later" homepage="https://www.freedesktop.org/wiki/Software/Plymouth/" {
+    require "system/glibc"
+    require "system/bash"
+    require "apps/cantarell-fonts"
+    require "system/xkeyboard-config"
+    file "usr/lib/tmpfiles.d/plymouth.conf" mode="0644"
+    tmpfiles "plymouth.conf"
+    collect "etc/**" preserve=#true
+    collect "usr/**"
+}

@@ -1,0 +1,18 @@
+--- a/testsuite/gtk/gestures.c
++++ b/testsuite/gtk/gestures.c
+@@ -52,6 +52,7 @@ show_toplevel (GtkWindow *window)
+   while (gdk_surface_get_width (surface) <= 1 ||
+          gdk_surface_get_height (surface) <= 1)
+     g_main_context_iteration (NULL, TRUE);
++  gtk_test_widget_wait_for_draw (GTK_WIDGET (window));
+ }
+ 
+ static void
+@@ -1594,6 +1595,7 @@ test_click_widget_moved (void)
+   gtk_window_set_default_size (GTK_WINDOW (window), 100, 100);
+   gtk_window_set_child (GTK_WINDOW (window), fixed);
+   show_toplevel (GTK_WINDOW (window));
++  g_object_set (gtk_widget_get_settings (window), "gtk-double-click-time", 5000, NULL);
+ 
+   gesture = gtk_gesture_click_new ();
+   g_signal_connect (gesture, "pressed", G_CALLBACK (click_pressed_cb), &data);

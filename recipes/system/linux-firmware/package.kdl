@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "system/linux-firmware" publisher="canopa" summary="Firmware for devices other than Intel's" license="LicenseRef-linux-firmware" homepage="https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git" {
+    collect "usr/**"
+}

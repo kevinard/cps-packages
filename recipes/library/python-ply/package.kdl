@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/python-ply" publisher="canopa" summary="PLY, an implementation of lex and yacc for Python" license="BSD-3-Clause" homepage="https://www.dabeaz.com/ply/" {
+    require "library/python"
+    require "devel/python"
+    collect "usr/**"
+}

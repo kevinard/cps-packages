@@ -1,0 +1,14 @@
+schema-version 1 kind="package-manifest"
+package "system/tlp" publisher="canopa" summary="TLP laptop power management: tlp, tlp-stat and the radio switches" license="GPL-2.0-or-later" homepage="https://linrunner.de/tlp" {
+    require "system/bash"
+    require "devel/perl"
+    require "system/hdparm"
+    require "system/iw"
+    require "system/pciutils"
+    require "system/usbutils"
+    require "system/util-linux"
+    file "usr/lib/tmpfiles.d/tlp.conf" mode="0644"
+    tmpfiles "tlp.conf"
+    collect "etc/**" preserve=#true
+    collect "usr/**"
+}

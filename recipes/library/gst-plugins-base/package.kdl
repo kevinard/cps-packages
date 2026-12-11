@@ -1,0 +1,10 @@
+schema-version 1 kind="package-manifest"
+package "library/gst-plugins-base" publisher="canopa" summary="GStreamer base libraries and plugins (audio, video, GL, playback, ALSA, Ogg, Vorbis, Opus, Theora)" license="LGPL-2.1-or-later" homepage="https://gstreamer.freedesktop.org/" {
+    require "library/gstreamer"
+    collect "usr/share/gir-1.0/**" facet="devel"
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/gst-plugins-base/**"
+    collect "usr/share/licenses/**"
+    collect "usr/share/locale/**"
+}

@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/libshout-tools" publisher="canopa" summary="shout, a command-line Icecast source client" license="LGPL-2.0-or-later" homepage="https://icecast.org/" {
+    require "system/glibc"
+    require "library/libshout" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+}

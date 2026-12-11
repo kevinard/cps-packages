@@ -1,0 +1,25 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: the cloud providers DBus API library.
+build architecture="x86_64" epoch=1793803913 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "library/glib"
+        package "apps/glib"
+        package "devel/vala"
+    }
+    version "0.4.2-1" upstream-version="0.4.2"
+    manifest "package.kdl" sha256="c8d163a69bdb48f3c6667acb00f9187cce88d1d83892cdf1c0293810e7f41bdf"
+    source "libcloudproviders-0.4.2.tar.xz" size=24556 sha256="935e3768a7e549a40ffc8a26c0de719c6c36ad9c055a13ecefe3ea9a9bc9feab" {
+        url "https://download.gnome.org/sources/libcloudproviders/0.4/libcloudproviders-0.4.2.tar.xz"
+    }
+    script """
+    tar -xf /sources/libcloudproviders-0.4.2.tar.xz
+    cd libcloudproviders-0.4.2
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload
+    ninja -C build -j "$CPS_BUILD_JOBS"
+    meson test -C build --print-errorlogs
+    DESTDIR="$DESTDIR" ninja -C build install
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/libcloudproviders/LICENSE"
+    """
+}

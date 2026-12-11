@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "system/cifs-utils" publisher="canopa" summary="SMB/CIFS mount helper and tools: mount.cifs, cifs.upcall, cifscreds, smbinfo" license="GPL-3.0-or-later" homepage="https://wiki.samba.org/index.php/LinuxCIFS_utils" {
+    require "system/glibc"
+    require "system/keyutils"
+    require "devel/python"
+    collect "etc/request-key.d/cifs.spnego.conf" preserve=#true
+    collect "usr/**"
+}

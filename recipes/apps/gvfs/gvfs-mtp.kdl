@@ -1,0 +1,12 @@
+schema-version 1 kind="package-manifest"
+package "apps/gvfs-mtp" publisher="canopa" summary="Virtual filesystem implementation for GIO (MTP backend for Android and media players)" license="LGPL-2.0-or-later" homepage="https://gitlab.gnome.org/GNOME/gvfs" {
+    require "system/glibc"
+    require "apps/gvfs" version="={version}"
+    collect "usr/libexec/gvfs-mtp-volume-monitor"
+    collect "usr/libexec/gvfsd-mtp"
+    collect "usr/lib/systemd/user/gvfs-mtp-volume-monitor.service"
+    collect "usr/share/dbus-1/services/org.gtk.vfs.MTPVolumeMonitor.service"
+    collect "usr/share/gvfs/mounts/mtp.mount"
+    collect "usr/share/gvfs/remote-volume-monitors/mtp.monitor"
+    collect "usr/share/licenses/gvfs-mtp/**"
+}

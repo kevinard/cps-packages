@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/libfido2" publisher="canopa" summary="Library for FIDO2 security keys" license="BSD-2-Clause" homepage="https://developers.yubico.com/libfido2/" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+}

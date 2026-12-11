@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/gst-plugins-base" publisher="canopa" summary="GStreamer tools: gst-play-1.0, gst-discoverer-1.0, gst-device-monitor-1.0" license="LGPL-2.1-or-later" homepage="https://gstreamer.freedesktop.org/" {
+    require "system/glibc"
+    require "library/gst-plugins-base" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+}

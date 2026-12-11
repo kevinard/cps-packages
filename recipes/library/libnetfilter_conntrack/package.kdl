@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/libnetfilter_conntrack" publisher="canopa" summary="Interface to the netfilter connection tracking table" license="GPL-2.0-or-later" homepage="https://www.netfilter.org/projects/libnetfilter_conntrack/" {
+    collect "usr/**"
+}

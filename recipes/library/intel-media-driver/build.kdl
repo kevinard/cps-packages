@@ -1,0 +1,25 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: Intel's VA-API driver (iHD) for Broadwell and newer GPUs.
+build architecture="x86_64" epoch=1789384747 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "library/gmmlib"
+        package "library/libva"
+        package "library/libdrm"
+    }
+    version "26.3.5-1" upstream-version="26.3.5"
+    manifest "package.kdl" sha256="a673bf2779668a7d029752aa450b205faf784cedf7077b842d97b5bce85d439d"
+    source "intel-media-driver-26.3.5.tar.gz" size=29841145 sha256="76f41c06cefc91d57e0b7d366b7a91b8420ec77939326491795f9fb26afca7e7" {
+        url "https://github.com/intel/media-driver/archive/intel-media-26.3.5/intel-media-driver-26.3.5.tar.gz"
+    }
+    script """
+    tar -xf /sources/intel-media-driver-26.3.5.tar.gz
+    cd media-driver-intel-media-26.3.5
+    cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \\
+        -DCMAKE_INSTALL_LIBDIR=lib -DINSTALL_DRIVER_SYSCONF=OFF -DMEDIA_BUILD_FATAL_WARNINGS=OFF -Wno-author
+    ninja -C build
+    DESTDIR="$DESTDIR" ninja -C build install
+    install -Dm644 LICENSE.md "$DESTDIR/usr/share/licenses/intel-media-driver/LICENSE.md"
+    """
+}

@@ -1,0 +1,11 @@
+schema-version 1 kind="package-manifest"
+package "library/modemmanager" publisher="canopa" summary="ModemManager client library (libmm-glib) and D-Bus interface definitions" license="LGPL-2.1-or-later" homepage="https://modemmanager.org/" {
+    collect "usr/share/gir-1.0/**" facet="devel"
+    collect "usr/share/vala/**" facet="devel"
+    collect "usr/include/**"
+    collect "usr/lib/libmm-glib.so*"
+    collect "usr/lib/girepository-1.0/**"
+    collect "usr/lib/pkgconfig/**"
+    collect "usr/share/dbus-1/interfaces/**"
+    collect "usr/share/licenses/**"
+}

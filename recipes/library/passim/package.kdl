@@ -1,0 +1,10 @@
+schema-version 1 kind="package-manifest"
+package "library/passim" publisher="canopa" summary="libpassim, the client library for the Passim local caching server" license="LGPL-2.1-or-later" homepage="https://github.com/hughsie/passim" {
+    collect "usr/share/gir-1.0/**" facet="devel"
+    collect "usr/include/**"
+    collect "usr/lib/libpassim.so*"
+    collect "usr/lib/girepository-1.0/**"
+    collect "usr/lib/pkgconfig/**"
+    collect "usr/share/dbus-1/interfaces/**"
+    collect "usr/share/licenses/**"
+}

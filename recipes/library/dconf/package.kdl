@@ -1,0 +1,10 @@
+schema-version 1 kind="package-manifest"
+package "library/dconf" publisher="canopa" summary="Low-level configuration system and GSettings backend (library and service)" license="LGPL-2.1-or-later" homepage="https://gitlab.gnome.org/GNOME/dconf" {
+    require "system/glibc"
+    collect "usr/share/vala/**" facet="devel"
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/libexec/**"
+    collect "usr/share/dbus-1/**"
+    collect "usr/share/licenses/**"
+}

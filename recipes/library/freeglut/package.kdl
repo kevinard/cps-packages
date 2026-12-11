@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/freeglut" publisher="canopa" summary="Free OpenGL Utility Toolkit (GLUT replacement)" license="X11" homepage="https://freeglut.sourceforge.net/" {
+    // GL/freeglut_std.h includes GL/glu.h.
+    require "library/glu"
+    collect "usr/**"
+}

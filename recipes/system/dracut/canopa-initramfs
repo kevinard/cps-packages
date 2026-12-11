@@ -1,0 +1,15 @@
+#!/bin/bash
+# The initramfs trigger of system/dracut: write usr/lib/modules/RELEASE/initrd
+# for every installed kernel. CPS runs it in a sandbox with the image
+# read-only at /, so dracut works in /tmp, and the result is written in
+# full over the output rather than renamed onto it.
+set -euo pipefail
+shopt -s nullglob
+for dir in /usr/lib/modules/*/; do
+    release=$(basename -- "$dir")
+    [[ -f $dir/vmlinuz ]] || continue
+    work=$(mktemp -d /tmp/canopa-initramfs.XXXXXX)
+    dracut --quiet --force --tmpdir "$work" --kver "$release" "$work/initrd"
+    cat -- "$work/initrd" > "$dir/initrd"
+    rm -rf -- "$work"
+done

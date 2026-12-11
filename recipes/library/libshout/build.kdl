@@ -1,0 +1,28 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: libshout, a library for streaming to Icecast and Shoutcast servers.
+build architecture="x86_64" epoch=1649614748 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/libogg"
+        package "library/libvorbis"
+        package "library/openssl"
+        package "library/speex"
+    }
+    version "2.4.6-1" upstream-version="2.4.6"
+    manifest "package.kdl" sha256="3b1b40346353e7335b9ce8ffddc5438f2ba35a55c30f2656fd27feeb9f7b7401"
+    manifest "apps-libshout-tools.kdl" sha256="50691aaec6964e8fecf1e9e70d9d3c287affb78ade429ca7bd1ff87f4a0abcfb"
+    source "libshout-2.4.6.tar.gz" size=571153 sha256="39cbd4f0efdfddc9755d88217e47f8f2d7108fa767f9d58a2ba26a16d8f7c910" {
+        url "https://downloads.xiph.org/releases/libshout/libshout-2.4.6.tar.gz"
+    }
+    script """
+    tar -xf /sources/libshout-2.4.6.tar.gz
+    cd libshout-2.4.6
+    ./configure --prefix=/usr --disable-static --disable-theora
+    make
+    make check
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/libshout/COPYING"
+    """
+}

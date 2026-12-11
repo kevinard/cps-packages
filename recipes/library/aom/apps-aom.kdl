@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "apps/aom" publisher="canopa" summary="AV1 reference encoder and decoder tools: aomenc and aomdec" license="BSD-3-Clause" homepage="https://aomedia.org/" {
+    require "system/glibc"
+    require "library/aom" version="={version}"
+    collect "usr/bin/**"
+}

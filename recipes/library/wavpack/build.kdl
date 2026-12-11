@@ -1,0 +1,24 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: WavPack, a lossless, lossy and hybrid audio compression format.
+build architecture="x86_64" epoch=1768697181 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+    }
+    version "5.9.0-1" upstream-version="5.9.0"
+    manifest "package.kdl" sha256="ee98319a431b3df8b48e044557e82ec3aa37c995593856a912777f46af9dc1f7"
+    manifest "apps-wavpack.kdl" sha256="784f5f5f8397221904ac3499bddbacb3cbd6b57f81fec128dcddc832da2a4dac"
+    source "wavpack-5.9.0.tar.xz" size=812996 sha256="b5291bc4e6d69ebbd3da3800c5bf4a70f19bb92679b23e09b3b612c1e648d1ff" {
+        url "https://github.com/dbry/WavPack/releases/download/5.9.0/wavpack-5.9.0.tar.xz"
+    }
+    script """
+    tar -xf /sources/wavpack-5.9.0.tar.xz
+    cd wavpack-5.9.0
+    ./configure --prefix=/usr --disable-static --disable-asm
+    make
+    make check
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/wavpack/COPYING"
+    """
+}

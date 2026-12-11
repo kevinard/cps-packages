@@ -1,0 +1,34 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: dm-crypt and LUKS setup, for systemd-cryptsetup
+// and the encrypted root of laptop installs.
+build architecture="x86_64" epoch=1795453686 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "devel/gettext"
+        package "library/device-mapper"
+        package "library/json-c"
+        package "library/openssl"
+        package "library/popt"
+        package "system/util-linux"
+    }
+    version "2.8.9-1" upstream-version="2.8.9"
+    manifest "package.kdl" sha256="a24fa5fbf468510945fea1be2f052cbdd4008bc9f9a986798bcdb6b652e64b05"
+    manifest "system-cryptsetup.kdl" sha256="8f2aa6efd3f29fd946492a913b15f2ff5d370e74fbaf9fa30f8a34033aa8bb2e"
+    source "cryptsetup-2.8.9.tar.xz" size=12006612 sha256="8667085a4f59174928948b501b4a2a68f7f1cce1cfe46170b8f40fa6534742b3" {
+        url "https://www.kernel.org/pub/linux/utils/cryptsetup/v2.8/cryptsetup-2.8.9.tar.xz"
+    }
+    script """
+    tar -xf /sources/cryptsetup-2.8.9.tar.xz
+    cd cryptsetup-2.8.9
+    ./configure --prefix=/usr --sbindir=/usr/bin --disable-static \\
+        --disable-ssh-token --disable-asciidoc
+    make
+    make check
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/cryptsetup" \\
+        docs/licenses/COPYING.GPL-2.0-or-later-WITH-cryptsetup-OpenSSL-exception \\
+        docs/licenses/COPYING.LGPL-2.1-or-later-WITH-cryptsetup-OpenSSL-exception
+    """
+}

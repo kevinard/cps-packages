@@ -1,5 +1,8 @@
 schema-version 1 kind="package-manifest"
 package "library/upower" publisher="canopa" summary="UPower client library (libupower-glib), D-Bus interface and policy files" license="GPL-2.0-or-later" homepage="https://upower.freedesktop.org/" {
+    // upower-glib.pc lists polkit-gobject-1 in Requires, so pkg-config
+    // fails for every consumer without it, though the library never links it.
+    require "library/polkit"
     collect "usr/share/gir-1.0/**" facet="devel"
     collect "usr/include/**"
     collect "usr/lib/*"

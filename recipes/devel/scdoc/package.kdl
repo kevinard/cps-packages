@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "devel/scdoc" publisher="canopa" summary="Tool for generating roff manual pages from a simple markup" license="MIT" homepage="https://git.sr.ht/~sircmpwn/scdoc" {
+    require "system/glibc"
+    collect "usr/**"
+}

@@ -1,0 +1,9 @@
+schema-version 1 kind="package-manifest"
+package "apps/ffmpeg" publisher="canopa" summary="FFmpeg conversion, playback and analysis tools" license="GPL-3.0-or-later" homepage="https://ffmpeg.org/" {
+    require "system/glibc"
+    require "library/ffmpeg" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/ffmpeg/**"
+    collect "usr/share/man/**"
+    collect "usr/share/doc/**"
+}

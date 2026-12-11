@@ -1,0 +1,23 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: libfreeaptx, an open source aptX and aptX HD codec library.
+build architecture="x86_64" epoch=1741207505 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+    }
+    version "0.2.2-1" upstream-version="0.2.2"
+    manifest "package.kdl" sha256="eecd4187ccf0fb97f5732a306e5a1e94bcdd6fc23eb27b8730f5809b844ccc1f"
+    manifest "apps-libfreeaptx-tools.kdl" sha256="ea9619aae0ecf72147a77867c56b152b92b64221fe4f99d81626d69ea940103d"
+    source "libfreeaptx-0.2.2.tar.gz" size=27871 sha256="5ab5ebddf3f2eb7ce47a505b87460b00fc1ede99c70010796d3575ab31ea80bf" {
+        url "https://github.com/regularhunter/libfreeaptx/archive/refs/tags/0.2.2.tar.gz"
+    }
+    script """
+    tar -xf /sources/libfreeaptx-0.2.2.tar.gz
+    cd libfreeaptx-0.2.2
+    # The Makefile is .POSIX (CC defaults to c99) and links with -s; build with
+    # cc and leave stripping to CPS so it keeps debug symbols.
+    make PREFIX=/usr CC=cc CFLAGS="-O2 -W -Wall" LDFLAGS=
+    make PREFIX=/usr CC=cc CFLAGS="-O2 -W -Wall" LDFLAGS= DESTDIR="$DESTDIR" install
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/libfreeaptx/COPYING"
+    """
+}

@@ -1,0 +1,22 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: vid.stab, the video stabilization library.
+build architecture="x86_64" epoch=1767538394 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+    }
+    version "1.1.2-1" upstream-version="1.1.2"
+    manifest "package.kdl" sha256="08dd99a57e733d094678cfb80d0f5767d981b16ca5e4ec6bde0aa870b11d1487"
+    source "vid.stab-1.1.2.tar.gz" size=131556 sha256="96db34d48a9e3aa13736a48744b56dfb76731ac9bb5193c716de8534c9fd709d" {
+        url "https://github.com/georgmartius/vid.stab/archive/v1.1.2/vid.stab-1.1.2.tar.gz"
+    }
+    script """
+    tar -xf /sources/vid.stab-1.1.2.tar.gz
+    cd vid.stab-1.1.2
+    cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \\
+        -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+    cmake --build build
+    DESTDIR="$DESTDIR" cmake --install build
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/vid.stab/LICENSE"
+    """
+}

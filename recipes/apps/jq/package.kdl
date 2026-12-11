@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/jq" publisher="canopa" summary="Command-line JSON processor" license="MIT AND ICU AND CC-BY-3.0" homepage="https://jqlang.org/" {
+    require "system/glibc"
+    collect "usr/**"
+}

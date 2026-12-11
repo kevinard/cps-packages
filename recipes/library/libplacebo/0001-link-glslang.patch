@@ -1,0 +1,18 @@
+Link libglslang itself when building against glslang.
+
+glslang 1.3.296.0 and newer no longer pull libglslang in through
+libSPIRV, so the glslang back end fails to link without it.
+
+Taken from Arch's libplacebo package (fix_glslang_linking.patch); not
+upstream.
+
+--- a/src/glsl/meson.build
++++ b/src/glsl/meson.build
+@@ -30,6 +30,7 @@
+ elif not glslang_req.disabled()
+ 
+   glslang_deps = [
++    cxx.find_library('glslang', required: false),
+     cxx.find_library('glslang-default-resource-limits', required: false)
+   ]
+ 

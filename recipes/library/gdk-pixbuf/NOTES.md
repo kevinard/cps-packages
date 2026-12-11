@@ -32,6 +32,9 @@ directory, GIR data, installed tests and translations) and
 version `2.10.0`; the script checks that the `.pc` file's binary version
 has the expected form.
 
+The library requires shared-mime-info to identify image formats at
+runtime. Its pkg-config file also refers to shared-mime-info for builds.
+
 `apps/gdk-pixbuf`'s `pixbuf-loaders` trigger runs
 `gdk-pixbuf-query-loaders --update-cache` on the installed system to
 write `loaders.cache`. canopa-linux ran it on the build root, which is

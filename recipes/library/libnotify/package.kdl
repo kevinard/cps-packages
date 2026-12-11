@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/libnotify" publisher="canopa" summary="Library for sending desktop notifications" license="LGPL-2.1-or-later" homepage="https://gitlab.gnome.org/GNOME/libnotify" {
+    collect "usr/share/gir-1.0/**" facet="devel"
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+}

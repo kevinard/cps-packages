@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/gst-plugin-pipewire" publisher="canopa" summary="GStreamer pipewiresrc and pipewiresink elements and device provider" license="MIT" homepage="https://pipewire.org/" {
+    require "library/pipewire" version="={version}"
+    require "library/gstreamer"
+    collect "usr/lib/gstreamer-1.0/**"
+}

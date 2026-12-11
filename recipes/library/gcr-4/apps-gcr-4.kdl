@@ -1,0 +1,9 @@
+schema-version 1 kind="package-manifest"
+package "apps/gcr-4" publisher="canopa" summary="Library for crypto UI and parsing, version 4 (ssh agent and viewer)" license="LGPL-2.1-or-later" homepage="https://gitlab.gnome.org/GNOME/gcr" {
+    require "system/glibc"
+    require "system/openssh"
+    require "library/gcr-4" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/lib/systemd/user/**"
+    collect "usr/libexec/**"
+}

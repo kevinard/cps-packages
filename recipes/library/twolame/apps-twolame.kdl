@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/twolame" publisher="canopa" summary="twolame, the MP2 command-line encoder" license="LGPL-2.1-or-later" homepage="https://www.twolame.org/" {
+    require "system/glibc"
+    require "library/twolame" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+}

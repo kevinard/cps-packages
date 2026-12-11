@@ -1,0 +1,41 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: gcr 4 (gck-2, gcr-4 and gcr-ssh-agent).
+build architecture="x86_64" epoch=1789290995 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "apps/glib"
+        package "apps/gnupg2"
+        package "devel/gettext"
+        package "devel/vala"
+        package "library/glib"
+        package "library/gnutls"
+        package "library/gtk4"
+        package "library/libsecret"
+        package "library/p11-kit"
+        package "library/systemd"
+        package "system/dbus"
+        package "system/openssh"
+        package "system/systemd"
+    }
+    version "4.4.1-1" upstream-version="4.4.1"
+    manifest "package.kdl" sha256="9a32c9f28c29c3a086922aee27e2e583da11e7c8b2ddc15497819467682c9948"
+    manifest "apps-gcr-4.kdl" sha256="4d6371d7c943eac1cf34ce3244bf4a82aa5b5f51c5cd5421369cbf01b0d78820"
+    source "gcr-4.4.1.tar.xz" size=750804 sha256="c4442c15d4330f17a1f5194df08c576877af68412ab2521446a93bd5e24c931b" {
+        url "https://download.gnome.org/sources/gcr/4.4/gcr-4.4.1.tar.xz"
+    }
+    script """
+    tar -xf /sources/gcr-4.4.1.tar.xz
+    cd gcr-4.4.1
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload \\
+        -D crypto=gnutls \\
+        -D gtk4=true \\
+        -D ssh_agent=true \\
+        -D systemd=enabled \\
+        -D gtk_doc=false
+    ninja -C build -j "$CPS_BUILD_JOBS"
+    dbus-run-session -- meson test -C build --print-errorlogs
+    DESTDIR="$DESTDIR" ninja -C build install
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/gcr-4/COPYING"
+    """
+}

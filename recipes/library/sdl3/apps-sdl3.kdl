@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "apps/sdl3" publisher="canopa" summary="SDL 3 gamepad tester (testcontroller)" license="Zlib" homepage="https://www.libsdl.org/" {
+    require "system/glibc"
+    require "library/sdl3" version="={version}"
+    collect "usr/bin/**"
+}

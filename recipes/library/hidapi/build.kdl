@@ -1,0 +1,23 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: HIDAPI, the USB/Bluetooth HID device library.
+build architecture="x86_64" epoch=1747592713 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "library/libusb"
+        package "library/systemd"
+    }
+    version "0.15.0-1" upstream-version="0.15.0"
+    manifest "package.kdl" sha256="ce69e57108179720f6e9a48f1dc23b6d08068971076e3b97f052e2e480d4ff32"
+    source "hidapi-0.15.0.tar.gz" size=363838 sha256="5d84dec684c27b97b921d2f3b73218cb773cf4ea915caee317ac8fc73cef8136" {
+        url "https://github.com/libusb/hidapi/archive/hidapi-0.15.0.tar.gz"
+    }
+    script """
+    tar -xf /sources/hidapi-0.15.0.tar.gz
+    cd hidapi-hidapi-0.15.0
+    cmake -B build -G Ninja -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
+    cmake --build build
+    DESTDIR="$DESTDIR" cmake --install build
+    install -Dm644 LICENSE*.txt -t "$DESTDIR/usr/share/licenses/hidapi"
+    """
+}

@@ -1,0 +1,63 @@
+schema-version 1 kind="build-recipe"
+build architecture="x86_64" epoch=1792769386 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/python"
+        package "build/perl"
+        package "apps/which"
+        package "apps/libtasn1-tools"
+        package "devel/bison"
+        package "devel/docbook-xml"
+        package "devel/docbook-xsl"
+        package "devel/flex"
+        package "devel/libxslt-tools"
+        package "library/acl"
+        package "library/avahi"
+        package "library/gnutls"
+        package "library/icu"
+        package "library/jansson"
+        package "library/keyutils"
+        package "library/libarchive"
+        package "library/libcap"
+        package "library/libnsl"
+        package "library/lmdb"
+        package "library/mitkrb"
+        package "library/openldap"
+        package "library/perl-parse-yapp"
+        package "library/popt"
+        package "library/readline"
+        package "library/talloc"
+        package "system/mitkrb"
+    }
+    version "4.25.1-2" upstream-version="4.25.1"
+    manifest "package.kdl" sha256="f43e34c400e4c88076431382cac884e1ebb918da5c9369afaef3c5df50a7dfb5"
+    manifest "client.kdl" sha256="4896bf104bff4a86155683b28a88c5b2b040be871e15332b9cfac9c64910fadf"
+    source "samba-4.25.1.tar.gz" size=43590836 sha256="7f367545bca69aa96897628f82f0f04d4b66b3bcb36cb978b9bb952c4b4c428d" {
+        url "https://download.samba.org/samba/ftp/stable/samba-4.25.1.tar.gz"
+    }
+    script """
+    tar -xf /sources/samba-4.25.1.tar.gz -C /build
+    cd /build/samba-4.25.1
+    export XML_CATALOG_FILES="$(echo /usr/share/xml/catalog.d/*.xml) /etc/xml/catalog"
+    ./configure --enable-fhs --prefix=/usr --sysconfdir=/etc --localstatedir=/var \\
+        --libdir=/usr/lib --sbindir=/usr/bin --with-configdir=/etc/samba \\
+        --with-privatelibdir=/usr/lib --with-modulesdir=/usr/lib/samba \\
+        --with-system-mitkrb5 --without-ad-dc --disable-python \\
+        --disable-cups --disable-iprint --disable-glusterfs --without-pam \\
+        --without-systemd --disable-wsp --disable-rpath-install \\
+        --bundled-libraries='!talloc,!popt' --private-libraries=ldb,tdb,tevent
+    make -j "$CPS_BUILD_JOBS"
+    bin/smbclient --version | grep -Fx 'Version 4.25.1'
+    make -j "$CPS_BUILD_JOBS" install DESTDIR=/build/samba-install
+    cd /build/samba-install
+    cp -a --parents usr/lib/lib*.so* usr/lib/samba/ldb \\
+        usr/include/samba-4.0/libsmbclient.h usr/lib/pkgconfig/smbclient.pc \\
+        usr/share/man/man7/libsmbclient.7 "$DESTDIR"
+    for tool in nmblookup rpcclient smbcacls smbclient smbcquotas smbget smbtree; do
+        cp -a --parents "usr/bin/$tool" "usr/share/man/man1/$tool.1" "$DESTDIR"
+    done
+    cd /build/samba-4.25.1
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/libsmbclient/COPYING"
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/smbclient/COPYING"
+    """
+}

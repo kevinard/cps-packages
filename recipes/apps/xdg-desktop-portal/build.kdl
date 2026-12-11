@@ -1,0 +1,70 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: the xdg-desktop-portal D-Bus service.
+build architecture="x86_64" epoch=1781715017 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "apps/glib"
+        package "apps/gstreamer"
+        package "devel/gettext"
+        package "devel/python"
+        package "library/fuse3"
+        package "library/gdk-pixbuf"
+        package "library/librsvg"
+        package "library/glib"
+        package "library/gst-plugins-base"
+        package "library/gst-plugins-good"
+        package "library/json-glib"
+        package "library/libgudev"
+        package "library/pipewire"
+        package "library/python-dbus"
+        package "library/python-dbusmock"
+        package "library/python-docutils"
+        package "library/python-gobject"
+        package "library/python-pytest"
+        package "library/systemd"
+        package "devel/umockdev"
+        package "library/umockdev"
+        package "system/bubblewrap"
+        package "system/dbus"
+    }
+    version "1.22.1-1" upstream-version="1.22.1"
+    manifest "package.kdl" sha256="52ec669ba2d7648e986f553153828ef7b00148d8d9f698d180d6e7d61d65566f"
+    source "xdg-desktop-portal-1.22.1.tar.xz" size=1264992 sha256="d4879ddb3d65ff1a8f19187497e6f13dc5d267bcac404a5d501218be355753d3" {
+        url "https://github.com/flatpak/xdg-desktop-portal/releases/download/1.22.1/xdg-desktop-portal-1.22.1.tar.xz"
+    }
+    script """
+    tar -xf /sources/xdg-desktop-portal-1.22.1.tar.xz
+    cd xdg-desktop-portal-1.22.1
+    # Flatpak and GeoClue are not in the tree yet; the Sphinx documentation
+    # is off. The tarball carries the gvdb and libglnx subprojects. The
+    # helpers go in /usr/lib, as Arch has them (see NOTES.md).
+    # The Location portal is not built without GeoClue.
+    sed -i "/'test_location.py',/d" tests/meson.build
+    meson setup build --prefix=/usr --libexecdir=/usr/lib --buildtype=release --wrap-mode=nodownload \\
+        -D flatpak-interfaces=disabled \\
+        -D geoclue=disabled \\
+        -D gudev=enabled \\
+        -D systemd=enabled \\
+        -D documentation=disabled \\
+        -D man-pages=enabled
+    ninja -C build -j "$CPS_BUILD_JOBS"
+    mkdir -p /build/xdg-data/mime
+    cp -r /usr/share/mime/packages /build/xdg-data/mime/
+    update-mime-database /build/xdg-data/mime
+    export XDG_DATA_DIRS=/build/xdg-data:/usr/share
+    # Toolchains run no triggers: the dynamic launcher test's SVG icon needs
+    # a loaders cache naming librsvg's GdkPixbuf loader.
+    gdk-pixbuf-query-loaders /usr/lib/gdk-pixbuf-2.0/2.10.0/loaders/*.so > /build/loaders.cache
+    export GDK_PIXBUF_MODULE_FILE=/build/loaders.cache
+    # Icon and sound validation run their helpers in bubblewrap, which cannot
+    # create namespaces in the build sandbox; check them unsandboxed, as Arch
+    # does (upstream issue 1589).
+    # The slowest integration tests take over half their 120 s limit on a
+    # loaded builder.
+    XDP_VALIDATE_ICON_INSECURE=1 XDP_VALIDATE_SOUND_INSECURE=1 \\
+        meson test -C build --print-errorlogs --timeout-multiplier 3
+    DESTDIR="$DESTDIR" ninja -C build install
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/xdg-desktop-portal/COPYING"
+    """
+}

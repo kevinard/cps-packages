@@ -1,0 +1,32 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: FIDO2 security keys over USB HID, for systemd's
+// cryptenroll and pam-u2f.
+// systemd requests this recipe with bootstrap=#true, so its own request
+// for libudev (library/systemd) is ordered.
+build architecture="x86_64" epoch=1776236562 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "library/libcbor"
+        package "library/openssl"
+        package "library/systemd"
+        package "library/zlib"
+    }
+    version "1.17.0-1" upstream-version="1.17.0"
+    manifest "package.kdl" sha256="b28168161da29814003164578f224a1b74747c20c25d8534ad0c043aeb4b9630"
+    manifest "apps-libfido2-tools.kdl" sha256="c1df17a39d286b575781cbdabb645a1f5fc047f95f79c7ac00b64b86753fd384"
+    source "libfido2-1.17.0.tar.gz" size=714675 sha256="c1012c8871d71b65872fd5ff1a9d6b0838a55683a03e85ba97479ce57129c736" {
+        url "https://developers.yubico.com/libfido2/Releases/libfido2-1.17.0.tar.gz"
+    }
+    script """
+    tar -xf /sources/libfido2-1.17.0.tar.gz
+    cd libfido2-1.17.0
+    cmake -S . -B build -G Ninja -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib \\
+        -DCMAKE_BUILD_TYPE=Release -DBUILD_STATIC_LIBS=OFF -DBUILD_EXAMPLES=OFF \\
+        -DBUILD_MANPAGES=OFF -DBUILD_TESTS=ON
+    cmake --build build
+    ctest --test-dir build --output-on-failure
+    DESTDIR="$DESTDIR" cmake --install build
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/libfido2/LICENSE"
+    """
+}

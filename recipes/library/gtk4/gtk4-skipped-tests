@@ -1,0 +1,11 @@
+gtk:compare cairo dmabuf-mipmap colorflip
+gtk:compare cairo dmabuf-mipmap flip
+gtk:compare cairo dmabuf-mipmap mask
+gtk:compare cairo dmabuf-mipmap opaque
+gtk:compare cairo dmabuf-mipmap plain
+gtk:compare cairo dmabuf-mipmap repeat
+gtk:compare cairo dmabuf-mipmap replay
+gtk:compare cairo dmabuf-mipmap rotate
+gtk:compare cairo dmabuf-mipmap serialize
+gtk:svg renderer text-decorations-galore.svg
+gtk:svg renderer text-text-03-b.svg

@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/libusbmuxd-tools" publisher="canopa" summary="Client library to multiplex connections to iOS devices (iproxy, inetcat)" license="GPL-2.0-or-later" homepage="https://libimobiledevice.org/" {
+    require "system/glibc"
+    require "library/libusbmuxd" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+}

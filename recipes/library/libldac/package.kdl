@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/libldac" publisher="canopa" summary="LDAC Bluetooth audio encoder library" license="Apache-2.0" homepage="https://github.com/EHfive/ldacBT" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+}

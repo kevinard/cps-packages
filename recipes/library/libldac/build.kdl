@@ -1,0 +1,24 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: LDAC Bluetooth encoder library (ldacBT).
+build architecture="x86_64" epoch=1782568592 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+    }
+    version "2.0.2.6-1" upstream-version="2.0.2.6"
+    manifest "package.kdl" sha256="2dca9880a2ddb8c1855777f4ade4b7c2cb8af596ee1d2be534b3fc22038ad2a6"
+    source "ldacBT-2.0.2.6.tar.gz" size=77368 sha256="fee05740e86ee66f4540486d92683ee8e8071119907b57ca762c7e5d943ecef0" {
+        url "https://github.com/EHfive/ldacBT/releases/download/v2.0.2.6/ldacBT-2.0.2.6.tar.gz"
+    }
+    script """
+    # The release archive has no top-level directory.
+    mkdir ldacBT
+    tar -xf /sources/ldacBT-2.0.2.6.tar.gz -C ldacBT
+    cd ldacBT
+    cmake -S . -B build -G Ninja -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release -DLDAC_SOFT_FLOAT=OFF
+    cmake --build build -j "$CPS_BUILD_JOBS"
+    DESTDIR="$DESTDIR" cmake --install build
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/libldac/LICENSE"
+    install -Dm644 libldac/NOTICE "$DESTDIR/usr/share/licenses/libldac/NOTICE"
+    """
+}

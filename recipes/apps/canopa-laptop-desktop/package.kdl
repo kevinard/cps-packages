@@ -1,0 +1,11 @@
+schema-version 1 kind="package-manifest"
+package "apps/canopa-laptop-desktop" publisher="canopa" summary="Canopa desktop session and audio packages for an Intel UEFI laptop" license="CC0-1.0" homepage="https://github.com/kevinard/cps-packages" {
+    require "apps/canopa-oo7"
+    require "library/intel-media-driver"
+    require "library/pipewire-alsa"
+    require "system/alsa-topology-conf"
+    require "system/alsa-ucm-conf"
+    require "system/canopa-laptop"
+    require "system/rtkit"
+    require "system/wireplumber"
+}

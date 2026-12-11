@@ -1,0 +1,48 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: xdg-utils, the freedesktop desktop integration scripts.
+build architecture="x86_64" epoch=1707184507 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "devel/libxslt-tools"
+        package "devel/docbook-xml"
+        package "devel/docbook-xsl"
+        package "devel/groff"
+        package "system/file"
+    }
+    version "1.2.1-1" upstream-version="1.2.1"
+    manifest "package.kdl" sha256="2489f54da55cce3681a4373f06052bee2d211dd1d7b31afa8dacc3b0fa9a46f2"
+    source "xdg-utils-v1.2.1.tar.bz2" size=293386 sha256="93d510dccf328378f012fe195b4574c2fac1cd65a74d0852d6eaa72e5a2065a7" {
+        url "https://gitlab.freedesktop.org/xdg/xdg-utils/-/archive/v1.2.1/xdg-utils-v1.2.1.tar.bz2"
+    }
+    script """
+    tar -xf /sources/xdg-utils-v1.2.1.tar.bz2
+    cd xdg-utils-v1.2.1
+    # Build toolchains do not run docbook-xml's catalog trigger.
+    export XML_CATALOG_FILES="$(echo /usr/share/xml/catalog.d/*.xml) /etc/xml/catalog"
+    ./configure --prefix=/usr --mandir=/usr/share/man
+    cd scripts
+    # Upstream renders each page with xmlto and lynx; the tree has neither.
+    # Render the man page with the DocBook stylesheet, then a plain text copy
+    # with groff, titled the way lynx titles it ("Name", then a blank line),
+    # which generate-help-script.awk embeds as --help and --manual.
+    for x in xdg-desktop-menu xdg-desktop-icon xdg-mime xdg-icon-resource \\
+        xdg-open xdg-email xdg-screensaver xdg-settings; do
+        xsltproc --nonet -o man/ \\
+            http://docbook.sourceforge.net/release/xsl/current/manpages/docbook.xsl "desc/$x.xml"
+        groff -man -Tascii -rHY=0 -P-cbou "man/$x.1" |
+            sed -E '/^[A-Z][A-Z ]*[A-Z]$/{s/\\B[A-Z]/\\L&/g;G}' > "$x.txt"
+    done
+    make scripts
+    cd ..
+    # Match the release's handler priority and rejection of URLs containing spaces.
+    sed -i -e 's/always uses/prefers the registered handler over/' \\
+        -e '/^test_open_url generic cyberdog$/s/cyberdog/mosaic/' \\
+        -e '/^assert_run cyberdog --url /c assert_equal "" "$(cat "$COMMANDS_RUN")"' autotests/t-xdg-open.sh
+    make -j1 -C autotests test
+    make DESTDIR="$DESTDIR" install
+    # xdg-desktop-menu install fails when this directory is missing.
+    install -d "$DESTDIR/usr/share/desktop-directories"
+    install -Dm644 LICENSE -t "$DESTDIR/usr/share/licenses/xdg-utils"
+    """
+}

@@ -1,0 +1,52 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: libcamera, the camera stack (simple pipeline with software ISP for the IPU6 laptop camera, UVC).
+build architecture="x86_64" epoch=1783678358 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "devel/googletest"
+        package "library/glib"
+        package "library/gnutls"
+        package "library/gst-plugins-base"
+        package "library/gstreamer"
+        package "library/libdrm"
+        package "library/libevent"
+        package "library/libjpeg"
+        package "library/libunwind"
+        package "library/libyaml"
+        package "library/mesa"
+        package "library/python-jinja2"
+        package "library/python-ply"
+        package "library/python-yaml"
+        package "library/systemd"
+        package "library/tiff"
+    }
+    version "0.7.2-1" upstream-version="0.7.2"
+    manifest "package.kdl" sha256="24cbbfef77d40279d488dae6a69a1304c68854475f206d454109bd9187e40a80"
+    manifest "apps-libcamera-tools.kdl" sha256="87ecfcdd530f5fed90775689c10bac6929dbc7461b8648a9b97416d77c1e322b"
+    manifest "library-gst-plugin-libcamera.kdl" sha256="be0f8a5a941acf78c12735e78fe48118e189d400a61ae684e447d8251d16bae3"
+    source "libcamera-v0.7.2.tar.gz" size=2177743 sha256="64881a4bafbda02f34861153d8f0d42be9ff46f5598408f9b585b07a10c448c9" {
+        url "https://gitlab.freedesktop.org/camera/libcamera/-/archive/v0.7.2/libcamera-v0.7.2.tar.gz"
+    }
+    script """
+    tar -xf /sources/libcamera-v0.7.2.tar.gz
+    cd libcamera-v0.7.2
+    # The tag archive has no git metadata to derive the version from.
+    echo 0.7.2 > .tarball-version
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload -Dwerror=false \\
+        -Dpipelines=ipu3,simple,uvcvideo -Dipas=ipu3,simple \\
+        -Dv4l2=enabled -Dgstreamer=enabled -Dcam=enabled -Dcam-output-kms=enabled -Dcam-output-sdl2=disabled \\
+        -Dcam-jpeg=enabled -Dapps-output-dng=enabled -Dlc-compliance=enabled -Dqcam=disabled \\
+        -Dsoftisp-gpu=enabled -Dudev=enabled -Dlibunwind=enabled -Dlibdw=disabled \\
+        -Dtracing=disabled -Dpycamera=disabled -Ddocumentation=disabled -Dandroid=disabled -Dtest=true
+    ninja -C build -j "$CPS_BUILD_JOBS"
+    # Hardware suites require sysfs media devices. The other exclusions
+    # instantiate a camera manager or create a nested namespace.
+    test_list=$(meson test -C build --list --no-suite camera --no-suite media_device \\
+        --no-suite v4l2_subdevice --no-suite v4l2_videodevice)
+    mapfile -t tests < <(awk '$NF !~ /(^|:)(camera-sensor|delayed_controls|fence|mapped-buffer|control_info_map|control_list|ipa_interface_test|unixsocket_ipc|log_process|process_test|control_serialization|ipa_data_serializer_test)$/ {print $NF}' <<< "$test_list")
+    meson test -C build --print-errorlogs --num-processes "$CPS_BUILD_JOBS" "${tests[@]}"
+    DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/libcamera" LICENSES/*
+    """
+}

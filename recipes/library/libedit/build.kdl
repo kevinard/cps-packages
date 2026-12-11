@@ -1,0 +1,23 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: the NetBSD command-line editing library.
+build architecture="x86_64" epoch=1778614144 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/ncurses"
+    }
+    version "20260512.3.1-1" upstream-version="20260512-3.1"
+    manifest "package.kdl" sha256="c602c2db2513fff764813afeb4671b054af293a6b73dbba9b53771c15930e9a1"
+    source "libedit-20260512-3.1.tar.gz" size=550471 sha256="432d5e7ea8b0116dd39f2eca7bc11d0eed77faa6b77ea526ace89907c23ea4a0" {
+        url "https://thrysoee.dk/editline/libedit-20260512-3.1.tar.gz"
+    }
+    script """
+    tar -xf /sources/libedit-20260512-3.1.tar.gz
+    cd libedit-20260512-3.1
+    ./configure --prefix=/usr --disable-static
+    make
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/libedit/COPYING"
+    """
+}

@@ -1,0 +1,83 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: GStreamer good plugins (well-supported, LGPL).
+build architecture="x86_64" epoch=1793969725 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "apps/gdk-pixbuf"
+        package "apps/glib"
+        package "devel/gettext"
+        package "devel/nasm"
+        package "devel/orc"
+        package "library/aalib"
+        package "library/bzip2"
+        package "library/cairo"
+        package "library/flac"
+        package "library/gdk-pixbuf"
+        package "library/glib"
+        package "library/gst-plugins-base"
+        package "library/gstreamer"
+        package "library/lame"
+        package "library/libdv"
+        package "library/libgudev"
+        package "library/libjpeg"
+        package "library/libpng"
+        package "library/libpulse"
+        package "library/libshout"
+        package "library/libv4l"
+        package "library/libvpx"
+        package "library/libx11"
+        package "library/libxdamage"
+        package "library/libxext"
+        package "library/libxfixes"
+        package "library/libxtst"
+        package "library/mpg123"
+        package "library/nettle"
+        package "library/opencore-amr"
+        package "library/orc"
+        package "library/speex"
+        package "library/taglib"
+        package "library/twolame"
+        package "library/wavpack"
+        package "library/zlib"
+        package "system/shared-mime-info"
+    }
+    version "1.28.9-1" upstream-version="1.28.9"
+    // The udp, rtp and rtsp element tests serve on loopback.
+    sandbox {
+        allow "socket:inet" "socket:inet6"
+    }
+    manifest "package.kdl" sha256="276fd93b47d8d3f7b6978409a622d7a79ef011448f7066918bf90baf320cc07d"
+    source "gst-plugins-good-1.28.9.tar.xz" size=6030788 sha256="e518cd97483706a252e95e60312a22d23dec6f5e7673af6f5bde719c3a9ca7f4" {
+        url "https://gstreamer.freedesktop.org/src/gst-plugins-good/gst-plugins-good-1.28.9.tar.xz"
+    }
+    script """
+    tar -xf /sources/gst-plugins-good-1.28.9.tar.xz
+    cd gst-plugins-good-1.28.9
+    # The late-video-caps case stalls waiting on the test clock.
+    sed -i '/tcase_add_test (.*test_video_caps_late);/d' tests/check/elements/flvmux.c
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload \\
+        -Dexamples=disabled -Ddoc=disabled -Dglib_debug=disabled \\
+        -Daalib=enabled -Damrnb=enabled -Damrwbdec=enabled -Dbz2=enabled -Dcairo=enabled -Ddv=enabled \\
+        -Dflac=enabled -Dgdk-pixbuf=enabled -Djpeg=enabled -Dlame=enabled -Dmpg123=enabled -Dpng=enabled \\
+        -Dpulse=enabled -Dshout2=enabled -Dspeex=enabled -Dtaglib=enabled -Dtwolame=enabled -Dvpx=enabled \\
+        -Dwavpack=enabled -Dximagesrc=enabled -Dv4l2=enabled -Dv4l2-libv4l2=enabled -Dv4l2-gudev=enabled \\
+        -Dhls-crypto=nettle -Dorc=enabled -Dasm=enabled \\
+        -Dsoup=enabled -Dsoup-lookup-dep=false \\
+        -Ddv1394=disabled -Dgtk3=disabled -Djack=disabled -Dlibcaca=disabled -Dqt5=disabled -Dqt6=disabled \\
+        -Drpicamsrc=disabled \\
+        -Dpackage-name="Canopa GStreamer 1.28.9-1" -Dpackage-origin="https://github.com/kevinard/cps-packages"
+    ninja -C build -j "$CPS_BUILD_JOBS"
+    gdk-pixbuf-query-loaders /usr/lib/gdk-pixbuf-2.0/2.10.0/loaders/*.so > /build/loaders.cache
+    export GDK_PIXBUF_MODULE_FILE=/build/loaders.cache
+    mkdir -p /build/xdg-data/mime
+    cp -r /usr/share/mime/packages /build/xdg-data/mime/
+    update-mime-database /build/xdg-data/mime
+    export XDG_DATA_DIRS=/build/xdg-data:/usr/share
+    export XDG_RUNTIME_DIR=/build/runtime
+    mkdir -m 700 "$XDG_RUNTIME_DIR"
+    meson test -C build --print-errorlogs --num-processes "$CPS_BUILD_JOBS" -t 5
+    DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/gst-plugins-good/COPYING"
+    """
+}

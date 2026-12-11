@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "system/nftables" publisher="canopa" summary="Netfilter tables userspace tools (nft) and libnftables" license="GPL-2.0-only" homepage="https://www.netfilter.org/projects/nftables/" {
+    require "system/glibc"
+    collect "usr/**"
+}

@@ -1,0 +1,68 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: GStreamer base plugins and libraries (audio, video, GL, playback).
+build architecture="x86_64" epoch=1793969707 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "apps/glib"
+        package "devel/gettext"
+        package "devel/orc"
+        package "devel/wayland"
+        package "devel/wayland-protocols"
+        package "library/alsa-lib"
+        package "library/cairo"
+        package "library/glib"
+        package "library/graphene"
+        package "library/gstreamer"
+        package "library/libdrm"
+        package "library/libgudev"
+        package "library/libjpeg"
+        package "library/libogg"
+        package "library/libpng"
+        package "library/libtheora"
+        package "library/libvorbis"
+        package "library/libx11"
+        package "library/libxcb"
+        package "library/libxext"
+        package "library/libxi"
+        package "library/libxv"
+        package "library/mesa"
+        package "library/opus"
+        package "library/orc"
+        package "library/pango"
+        package "library/wayland"
+        package "library/zlib"
+        package "system/iso-codes"
+    }
+    version "1.28.9-1" upstream-version="1.28.9"
+    // The tcp element tests serve on loopback.
+    sandbox {
+        allow "socket:inet" "socket:inet6"
+    }
+    manifest "package.kdl" sha256="01e4e7599ddf6cecbfffa1472ebeea1e28839bc34202406be89cd0f9c6944a75"
+    manifest "apps-gst-plugins-base.kdl" sha256="f578ad677c5409c23cf6ba55ec6321b14bfb0d0f87d936044fce6dcba9bba1ee"
+    source "gst-plugins-base-1.28.9.tar.xz" size=2579548 sha256="c1fda668b520e6aef763c0eb962c032c9fe52bce322e8b00c69b4e9e847bddc1" {
+        url "https://gstreamer.freedesktop.org/src/gst-plugins-base/gst-plugins-base-1.28.9.tar.xz"
+    }
+    script """
+    tar -xf /sources/gst-plugins-base-1.28.9.tar.xz
+    cd gst-plugins-base-1.28.9
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload \\
+        -Dexamples=disabled -Ddoc=disabled -Dglib_debug=disabled -Dintrospection=enabled \\
+        -Dalsa=enabled -Dogg=enabled -Dopus=enabled -Dpango=enabled -Dtheora=enabled -Dvorbis=enabled \\
+        -Dgl=enabled -Dx11=enabled -Dxvideo=enabled -Dxshm=enabled -Dxi=enabled -Ddrm=enabled \\
+        -Diso-codes=enabled -Dorc=enabled \\
+        -Dcdparanoia=disabled -Dlibvisual=disabled -Dtremor=disabled -Dqt5=disabled \\
+        -Dpackage-name="Canopa GStreamer 1.28.9-1" -Dpackage-origin="https://github.com/kevinard/cps-packages"
+    ninja -C build -j "$CPS_BUILD_JOBS"
+    export XDG_RUNTIME_DIR=/build/runtime
+    mkdir -m 700 "$XDG_RUNTIME_DIR"
+    # These tests create GL contexts or sinks, which need a display or GPU.
+    no_display='(libs_gstgl(colorconvert|context|query|shader|slstage|upload|headers|memory)|elements_gl(imagesink|stereo|mixer|filter)|pipelines_gl_launch_lines)'
+    test_list=$(meson test -C build --list)
+    mapfile -t tests < <(awk -v excluded="$no_display" '$NF !~ ("(^|:)" excluded "$") {print $NF}' <<< "$test_list")
+    meson test -C build --print-errorlogs --num-processes "$CPS_BUILD_JOBS" -t 5 "${tests[@]}"
+    DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/gst-plugins-base/COPYING"
+    """
+}

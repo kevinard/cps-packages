@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/serd" publisher="canopa" summary="Lightweight C library for RDF syntax (Turtle, NTriples)" license="(0BSD OR ISC) AND BSD-3-Clause AND ISC" homepage="https://drobilla.net/software/serd.html" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+}

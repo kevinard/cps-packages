@@ -1,0 +1,29 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: pam-u2f, Yubico's PAM module for FIDO2/U2F security keys.
+build architecture="x86_64" epoch=1742895347 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/libfido2"
+        package "library/linux-pam"
+        package "library/openssl"
+    }
+    version "1.4.0-1" upstream-version="1.4.0"
+    manifest "package.kdl" sha256="dfd40604b74f783296561e6276d9abc8e345e27f017aacc4b41b5acae57498f2"
+    source "pam_u2f-1.4.0.tar.gz" size=486434 sha256="a59927cea38ea8d91a6836a04e20fc629edde4204b16082f703f6db378e9c634" {
+        url "https://developers.yubico.com/pam-u2f/Releases/pam_u2f-1.4.0.tar.gz"
+    }
+    script """
+    tar -xf /sources/pam_u2f-1.4.0.tar.gz
+    cd pam_u2f-1.4.0
+    ./configure --prefix=/usr --with-pam-dir=/usr/lib/security --disable-man
+    make
+    make check
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    # The release ships the rendered manual pages.
+    install -Dm644 man/pam_u2f.8 -t "$DESTDIR/usr/share/man/man8"
+    install -Dm644 man/pamu2fcfg.1 -t "$DESTDIR/usr/share/man/man1"
+    install -Dm644 COPYING -t "$DESTDIR/usr/share/licenses/pam-u2f"
+    """
+}

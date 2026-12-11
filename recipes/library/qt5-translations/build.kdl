@@ -1,0 +1,22 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: translations of Qt 5 itself.
+build architecture="x86_64" epoch=1763583683 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "devel/qt5-tools"
+    }
+    version "5.15.19-1" upstream-version="5.15.19"
+    manifest "package.kdl" sha256="017f770a96185e859dabeae7719cd0d57dbc2bb02012f1f1b0f909c2c3c5353e"
+    source "qttranslations-everywhere-opensource-src-5.15.19.tar.xz" size=1612928 sha256="967e0d259af13f47e853f183cffc9671cc054380188fee28402f6425132a2c7b" {
+        url "https://download.qt.io/archive/qt/5.15/5.15.19/submodules/qttranslations-everywhere-opensource-src-5.15.19.tar.xz"
+    }
+    script """
+    tar -xf /sources/qttranslations-everywhere-opensource-src-5.15.19.tar.xz
+    cd qttranslations-everywhere-src-5.15.19
+    qmake
+    make
+    make INSTALL_ROOT="$DESTDIR" install
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/qt5-translations" LICENSE.*
+    """
+}

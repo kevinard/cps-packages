@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/lilv" publisher="canopa" summary="C library for hosting LV2 plugins" license="(0BSD OR ISC) AND ISC" homepage="https://drobilla.net/software/lilv.html" {
+    require "library/lv2"
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+}

@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "apps/libblockdev-tools" publisher="canopa" summary="libblockdev tools (lvm-cache-stats)" license="LGPL-2.1-or-later" homepage="https://github.com/storaged-project/libblockdev" {
+    require "system/glibc"
+    require "library/libblockdev" version="={version}"
+    collect "usr/bin/lvm-cache-stats"
+}

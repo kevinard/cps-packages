@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "system/linux-firmware-intel" publisher="canopa" summary="Firmware for Intel devices: graphics, Wi-Fi, Bluetooth, IPU, ISH, audio DSP topologies" license="LicenseRef-linux-firmware" homepage="https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git" {
+    collect "usr/**"
+}

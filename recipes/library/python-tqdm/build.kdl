@@ -1,0 +1,32 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: tqdm, a fast, extensible progress bar for Python and the command line.
+build architecture="x86_64" epoch=1789111501 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/python"
+        package "library/python-setuptools"
+        package "library/python-setuptools-scm"
+        package "library/python-pytest"
+        package "library/python-pytest-timeout"
+        package "library/python-pytest-asyncio"
+    }
+    version "4.70.1-1" upstream-version="4.70.1"
+    manifest "package.kdl" sha256="1cba262c3e70511a3ef0dda64ad7e2bceb6153c30a7c1d15848a307bccf6a7f6"
+    source "tqdm-4.70.1.tar.gz" size=171846 sha256="cefd0eca11b2a37a3aee776544d4f4ae913f02688135b5556b8788dfa474afc4" {
+        url "https://files.pythonhosted.org/packages/source/t/tqdm/tqdm-4.70.1.tar.gz"
+    }
+    script """
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    tar -xf /sources/tqdm-4.70.1.tar.gz -C /build
+    cd /build/tqdm-4.70.1
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" tqdm
+    site=$(python3 -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+    # -P keeps the source tree in the working directory off sys.path.
+    PYTHONPATH="$DESTDIR$site" python3 -P -c 'import tqdm, os, sys; assert tqdm.__file__.startswith(os.environ["DESTDIR"]), tqdm.__file__' 
+    # The numpy, pandas, dask, keras and rich tests skip themselves.
+    PYTHONPATH="$DESTDIR$site" python3 -m pytest -o timeout=120
+    install -Dm644 tqdm/completion.sh "$DESTDIR/usr/share/bash-completion/completions/tqdm"
+    install -Dm644 LICENCE "$DESTDIR/usr/share/licenses/python-tqdm/LICENCE"
+    """
+}

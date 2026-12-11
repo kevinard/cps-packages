@@ -1,0 +1,31 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: Tesseract, the OCR engine (libtesseract, tesseract and the training tools).
+build architecture="x86_64" epoch=1795712550 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/autotools"
+        package "library/cairo"
+        package "library/curl"
+        package "library/icu"
+        package "library/leptonica"
+        package "library/libarchive"
+        package "library/pango"
+    }
+    version "5.5.5-1" upstream-version="5.5.5"
+    manifest "package.kdl" sha256="6d45fc6d10c7e535bbd8ae1c830c420cb0192cbca4b26b3c9cee5f164f839385"
+    manifest "apps-tesseract.kdl" sha256="33e23d36a65821e72fb7cf4c15c82c1fae82b935536ff5c9260ca14702e76471"
+    source "tesseract-5.5.5.tar.gz" size=2092678 sha256="b02cf6f37cfc95be5bf7e4b2d39e51997b1ac41f7beb4e2bd16777bb67561c79" {
+        url "https://github.com/tesseract-ocr/tesseract/archive/5.5.5/tesseract-5.5.5.tar.gz"
+    }
+    script """
+    tar -xf /sources/tesseract-5.5.5.tar.gz
+    cd tesseract-5.5.5
+    ./autogen.sh
+    ./configure --prefix=/usr --disable-static --disable-doc
+    make
+    make training
+    make DESTDIR="$DESTDIR" install training-install
+    find "$DESTDIR" -name '*.la' -delete
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/tesseract/LICENSE"
+    """
+}

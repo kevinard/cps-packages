@@ -1,0 +1,116 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: GTK 3 with the Wayland, X11 and Broadway backends.
+build architecture="x86_64" epoch=1774233797 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "apps/adwaita-icon-theme"
+        package "apps/cantarell-fonts"
+        package "apps/dejavu-fonts"
+        package "apps/gdk-pixbuf"
+        package "apps/glib"
+        package "apps/gsettings-desktop-schemas"
+        package "apps/hicolor-icon-theme"
+        package "apps/xkbcomp"
+        package "apps/xorg-server"
+        package "devel/docbook-xml"
+        package "devel/docbook-xsl"
+        package "devel/gettext"
+        package "devel/libxslt-tools"
+        package "devel/wayland"
+        package "devel/wayland-protocols"
+        package "library/at-spi2-core"
+        package "library/cairo"
+        package "library/fontconfig"
+        package "library/fribidi"
+        package "library/gdk-pixbuf"
+        package "library/glib"
+        package "library/harfbuzz"
+        package "library/libcloudproviders"
+        package "library/libepoxy"
+        package "library/librsvg"
+        package "library/mesa"
+        package "library/libx11"
+        package "library/libxcomposite"
+        package "library/libxcursor"
+        package "library/libxdamage"
+        package "library/libxext"
+        package "library/libxfixes"
+        package "library/libxi"
+        package "library/libxinerama"
+        package "library/libxkbcommon"
+        package "library/libxrandr"
+        package "library/libxrender"
+        package "library/pango"
+        package "library/wayland"
+        package "system/dbus"
+        package "system/iso-codes"
+        package "system/shared-mime-info"
+        package "system/xkeyboard-config"
+    }
+    version "3.24.52-1" upstream-version="3.24.52"
+    manifest "package.kdl" sha256="a974d95a87ceea8c8e29da07e1a9f0792c2b4faf1f792c0ef3b80b799ba9699e"
+    manifest "apps-gtk3.kdl" sha256="2e193365ce262e790f949fed9db17e47964d2b90b61c51c22be1c1cf926fc42e"
+    manifest "apps-gtk3-demos.kdl" sha256="597d71bd81fb53f9a89ad6cc57adb938cae3dc444644f1c5181a1bed177ae6fc"
+    source "gtk-3.24.52.tar.xz" size=13578032 sha256="80931fa472a77b9a164f6740e3c0b444fac6770054632d35a7ff9d679e5e7b9f" {
+        url "https://download.gnome.org/sources/gtk/3.24/gtk-3.24.52.tar.xz"
+    }
+    script """
+    tar -xf /sources/gtk-3.24.52.tar.xz
+    cd gtk-3.24.52
+    # Xvfb has no window manager to assign focus to the test's toplevel.
+    sed -i '/test_a11y_tree_focus);/d' testsuite/a11y/tree-relationships.c
+    # Build toolchains do not run docbook-xml's catalog trigger.
+    export XML_CATALOG_FILES="$(echo /usr/share/xml/catalog.d/*.xml) /etc/xml/catalog"
+    # colord, CUPS and Tracker are off: their libraries are not in the tree
+    # yet (see NOTES.md).
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload \\
+        -D broadway_backend=true \\
+        -D cloudproviders=true \\
+        -D colord=no \\
+        -D print_backends=file,lpr \\
+        -D tracker3=false \\
+        -D introspection=true \\
+        -D man=true \\
+        -D examples=false
+    ninja -C build -j "$CPS_BUILD_JOBS"
+
+    # Toolchains run no triggers. AT-SPI also needs its GSettings schemas.
+    gdk-pixbuf-query-loaders /usr/lib/gdk-pixbuf-2.0/2.10.0/loaders/*.so > "$PWD/loaders.cache"
+    export GDK_PIXBUF_MODULE_FILE="$PWD/loaders.cache"
+    mkdir -p xdg-data/mime xdg-data/glib-2.0/schemas
+    cp -r /usr/share/mime/packages xdg-data/mime/
+    update-mime-database xdg-data/mime
+    glib-compile-schemas --targetdir="$PWD/xdg-data/glib-2.0/schemas" /usr/share/glib-2.0/schemas
+    export XDG_DATA_DIRS="$PWD/xdg-data:/usr/share"
+
+    export XDG_RUNTIME_DIR="$PWD/xdg-runtime"
+    mkdir -m 700 "$XDG_RUNTIME_DIR"
+    mkdir -p /tmp/.X11-unix
+    Xvfb -displayfd 3 -screen 0 1280x720x24 -nolisten tcp 3>/build/xvfb-display &
+    xvfb=$!
+    trap 'kill "$xvfb" 2>/dev/null || :' EXIT
+    for attempt in {1..100}; do
+        [[ ! -s /build/xvfb-display ]] || break
+        kill -0 "$xvfb"
+        sleep .1
+    done
+    test -s /build/xvfb-display
+    export DISPLAY=":$(cat /build/xvfb-display)" GDK_BACKEND=x11 LC_ALL=C.UTF-8
+    dbus-run-session -- \\
+        meson test -C build --no-rebuild --print-errorlogs \\
+        --num-processes "$CPS_BUILD_JOBS" --timeout-multiplier 5
+
+    DESTDIR="$DESTDIR" ninja -C build install
+    install -Dm644 /dev/stdin "$DESTDIR/usr/share/gtk-3.0/settings.ini" <<'END'
+    [Settings]
+    gtk-icon-theme-name = Adwaita
+    gtk-theme-name = Adwaita
+    gtk-font-name = Adwaita Sans 11
+    END
+    # apps/gtk-update-icon-cache, built by GTK 4, is the icon cache tool of
+    # both versions.
+    rm "$DESTDIR/usr/bin/gtk-update-icon-cache" "$DESTDIR/usr/share/man/man1/gtk-update-icon-cache.1"
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/gtk3/COPYING"
+    """
+}

@@ -1,0 +1,50 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: libsoup 3, GNOME's HTTP library.
+build architecture="x86_64" epoch=1792948512 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "apps/glib"
+        package "apps/glib-networking"
+        package "devel/gettext"
+        package "devel/vala"
+        package "library/brotli"
+        package "library/glib"
+        package "library/gnutls"
+        package "library/libpsl"
+        package "library/mitkrb"
+        package "library/nghttp2"
+        package "library/sqlite"
+        package "library/zlib"
+        package "library/zstd"
+        package "system/ca-certificates"
+    }
+    sandbox {
+        allow "socket:inet" "socket:inet6"
+    }
+    version "3.8.1-1" upstream-version="3.8.1"
+    manifest "package.kdl" sha256="1ef1160bedfa4d015ebeb2b35947cb9039660ac54b85063db88c6bfd49f3856b"
+    source "libsoup-3.8.1.tar.xz" size=1621608 sha256="5013dcef9136f6f861e6529fca578af50c1f52a39219027fb5aff652d1371a04" {
+        url "https://download.gnome.org/sources/libsoup/3.8/libsoup-3.8.1.tar.xz"
+    }
+    script """
+    tar -xf /sources/libsoup-3.8.1.tar.xz
+    cd libsoup-3.8.1
+    # NTLM needs Samba's ntlm_auth at build time and sysprof is not in the
+    # tree; the Autobahn suite needs a network service.
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload \\
+        -D gssapi=enabled \\
+        -D ntlm=disabled \\
+        -D brotli=enabled \\
+        -D zstd=enabled \\
+        -D introspection=enabled \\
+        -D vapi=enabled \\
+        -D docs=disabled \\
+        -D sysprof=disabled \\
+        -D autobahn=disabled
+    ninja -C build -j "$CPS_BUILD_JOBS"
+    meson test -C build --print-errorlogs --num-processes "$CPS_BUILD_JOBS"
+    DESTDIR="$DESTDIR" ninja -C build install
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/libsoup3/COPYING"
+    """
+}

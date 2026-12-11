@@ -1,0 +1,21 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: ALSA topology configuration files.
+build architecture="x86_64" epoch=1615488529 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/minimal"
+    }
+    version "1.2.5.1-1" upstream-version="1.2.5.1"
+    manifest "package.kdl" sha256="af6f3caba177b5d46396f84ae94dd53c6af334043c68b3525c797d58babdf1d6"
+    source "alsa-topology-conf-1.2.5.1.tar.bz2" size=11697 sha256="f7c5bae1545abcd73824bc97f4e72c340e11abea188ba0f1c06f5e0ad776b179" {
+        url "https://www.alsa-project.org/files/pub/lib/alsa-topology-conf-1.2.5.1.tar.bz2"
+    }
+    script """
+    tar -xf /sources/alsa-topology-conf-1.2.5.1.tar.bz2
+    cd alsa-topology-conf-1.2.5.1
+    for dir in topology/*/; do
+        install -Dm644 -t "$DESTDIR/usr/share/alsa/topology/$(basename "$dir")" "$dir"*.conf
+    done
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/alsa-topology-conf/LICENSE"
+    """
+}

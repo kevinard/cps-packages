@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/gst-libav" publisher="canopa" summary="GStreamer plugin wrapping FFmpeg's decoders, encoders, demuxers and muxers" license="LGPL-2.1-or-later" homepage="https://gstreamer.freedesktop.org/" {
+    require "library/gst-plugins-base"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+}

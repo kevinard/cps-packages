@@ -1,0 +1,48 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: fprintd, the D-Bus service and PAM module for fingerprint readers.
+build architecture="x86_64" epoch=1740082851 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "devel/gettext"
+        package "devel/perl"
+        package "devel/python"
+        package "library/cairo"
+        package "library/dbus"
+        package "library/glib"
+        package "apps/glib"
+        package "library/libfprint"
+        package "library/linux-pam"
+        package "library/polkit"
+        package "library/systemd"
+        package "library/python-cairo"
+        package "library/python-dbus"
+        package "library/python-dbusmock"
+        package "library/python-gobject"
+        package "system/dbus"
+    }
+    version "1.94.5-1" upstream-version="1.94.5"
+    manifest "package.kdl" sha256="ce97233ffd1c67815e2c803993cd9827b6f33bea9ef8689836a516b7f5d60ab3"
+    source "fprintd-v1.94.5.tar.gz" size=681370 sha256="a026ef34c31b25975275cc29a5e4eba2b54524769672095a5228098a08acd82c" {
+        url "https://gitlab.freedesktop.org/libfprint/fprintd/-/archive/v1.94.5/fprintd-v1.94.5.tar.gz"
+    }
+    source "0001-tests-fprintd-fix-tests-to-use-new-GLib-version.patch" size=1908 sha256="9f18f06ac8db5751e26ca00a4f0e958c2d5a61bfc30e172550c72949e830708b"
+    script """
+    tar -xf /sources/fprintd-v1.94.5.tar.gz
+    cd fprintd-v1.94.5
+    patch --batch --forward --fuzz=0 -p1 -i /sources/0001-tests-fprintd-fix-tests-to-use-new-GLib-version.patch
+    # The PAM module tests load pam_wrapper, which is not in the tree.
+    sed -i "/subdir('pam')/d" tests/meson.build
+    meson setup build --prefix=/usr --buildtype=release \\
+        -Dpam_modules_dir=/usr/lib/security
+    ninja -C build
+    meson test -C build --print-errorlogs
+    DESTDIR="$DESTDIR" ninja -C build install
+    # fprintd falls back to its file storage, the shipped setting, when
+    # /etc/fprintd.conf is missing; keep the file as documentation.
+    install -d "$DESTDIR/usr/share/doc/fprintd"
+    mv "$DESTDIR/etc/fprintd.conf" "$DESTDIR/usr/share/doc/fprintd/"
+    rmdir "$DESTDIR/etc"
+    install -Dm644 COPYING -t "$DESTDIR/usr/share/licenses/fprintd"
+    """
+}

@@ -1,0 +1,15 @@
+schema-version 1 kind="package-manifest"
+package "library/device-mapper" publisher="canopa" summary="Device-mapper library, dmsetup and dmeventd" license="LGPL-2.1-only" homepage="https://sourceware.org/dm/" {
+    require "system/glibc"
+    collect "usr/include/libdevmapper*"
+    collect "usr/lib/libdevmapper.so*"
+    collect "usr/lib/libdevmapper-event.so*"
+    collect "usr/lib/pkgconfig/devmapper*"
+    collect "usr/bin/dm*"
+    collect "usr/lib/udev/rules.d/*-dm.rules"
+    collect "usr/lib/udev/rules.d/*-dm-disk.rules"
+    collect "usr/lib/udev/rules.d/*-dm-notify.rules"
+    collect "usr/lib/systemd/system/dm-event.*"
+    collect "usr/share/man/man8/dm*"
+    collect "usr/share/licenses/device-mapper/**"
+}

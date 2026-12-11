@@ -1,0 +1,30 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: a PE file parser, which systemd's ukify uses to
+// assemble unified kernel images.
+build architecture="x86_64" epoch=1724705705 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/python"
+        package "library/python-setuptools"
+    }
+    version "2024.8.26-1" upstream-version="2024.8.26"
+    manifest "package.kdl" sha256="c7d47752feecd20d479f3cda5ff276339c0227ab1e55e8e5ed5f90cb000f0f28"
+    source "pefile-2024.8.26.tar.gz" size=64348242 sha256="116ec29b689ea4f0ede7327ebbd794ce8977e5eaa97565393441d3404deecda3" {
+        url "https://github.com/erocarrera/pefile/archive/v2024.8.26/pefile-2024.8.26.tar.gz"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    tar -xf /sources/pefile-2024.8.26.tar.gz
+    cd pefile-2024.8.26
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" pefile
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/python-pefile/LICENSE"
+    # The installed module must import from DESTDIR, not the source tree.
+    cd /
+    PYTHONPATH="$(echo "$DESTDIR"/usr/lib/python3*/site-packages)" python3 -c '
+    import os, pefile
+    assert pefile.__file__.startswith(os.environ["DESTDIR"]), pefile.__file__
+    '
+    """
+}

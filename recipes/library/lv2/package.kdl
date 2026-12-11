@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/lv2" publisher="canopa" summary="LV2 plugin standard: headers and specification bundles" license="ISC" homepage="https://lv2plug.in/" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+}

@@ -1,0 +1,133 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: GTK 4 with the Wayland, X11 and Broadway backends.
+build architecture="x86_64" epoch=1795401845 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "apps/cantarell-fonts"
+        package "apps/dejavu-fonts"
+        package "apps/gdk-pixbuf"
+        package "apps/glib"
+        package "apps/hicolor-icon-theme"
+        package "devel/gettext"
+        package "devel/glslc"
+        package "devel/vulkan-headers"
+        package "devel/wayland"
+        package "devel/wayland-protocols"
+        package "library/cairo"
+        package "library/fontconfig"
+        package "library/fribidi"
+        package "library/gdk-pixbuf"
+        package "library/glib"
+        package "library/graphene"
+        package "library/harfbuzz"
+        package "library/libcloudproviders"
+        package "library/libdrm"
+        package "library/libepoxy"
+        package "library/libjpeg"
+        package "library/libpng"
+        package "library/librsvg"
+        package "library/mesa"
+        package "library/libx11"
+        package "library/libxcursor"
+        package "library/libxdamage"
+        package "library/libxext"
+        package "library/libxfixes"
+        package "library/libxi"
+        package "library/libxinerama"
+        package "library/libxkbcommon"
+        package "library/libxrandr"
+        package "library/libxrender"
+        package "library/pango"
+        package "library/python-docutils"
+        package "library/tiff"
+        package "library/vulkan-loader"
+        package "library/wayland"
+        package "system/dbus"
+        package "system/iso-codes"
+        package "system/shared-mime-info"
+        package "system/xkeyboard-config"
+    }
+    sandbox {
+        allow "socket:inet" "socket:inet6"
+    }
+    version "4.24.2-1" upstream-version="4.24.2"
+    manifest "package.kdl" sha256="66e78cce15433c13a5c9888e4b8d47e401ff0e896395e3fc50d88bcf8c9e2d92"
+    manifest "apps-gtk4.kdl" sha256="f49aad2e30c7935490929bf211258c11ffd7812daca077cb3d0fa4b5aafe4dd0"
+    manifest "apps-gtk4-demos.kdl" sha256="4cabb6cc9c9af775753fd2521cbce3e4a91b86ce95c85db09705335f18d0fb61"
+    manifest "apps-gtk-update-icon-cache.kdl" sha256="1bc3309868fd67a6e14e20aa033d1930edc0b63a3237a97767cb7a5a3c47232a"
+    source "gtk-4.24.2.tar.xz" size=17653788 sha256="05561abc25d1b1400136bf79ab68830cb4b053d1922ae97e551b3f19755bf3cb" {
+        url "https://download.gnome.org/sources/gtk/4.24/gtk-4.24.2.tar.xz"
+    }
+    source "gtk4-skipped-tests" size=433 sha256="f363978761fe0ba72082dfa45bd2a2895c5c0cdf2e882908374df97d483f2e1d"
+    source "gtk-update-icon-caches" size=545 sha256="bec96954209ce3922e3f72aae41a4aec749d8bcc2fc2d1035a3494ed25ca4961"
+    source "gesture-layout.patch" size=752 sha256="90f6287fecbd89472aeb08e5f1cb516f9b42e7f846dbff0d5cf70fa1e5c796fb"
+    script """
+    tar -xf /sources/gtk-4.24.2.tar.xz
+    cd gtk-4.24.2
+    export LC_ALL=C.UTF-8
+    # Broadway can resize the surface before laying out its child widgets.
+    patch -p1 -i /sources/gesture-layout.patch
+    # GStreamer media, CUPS printing, colord, Tracker search and sysprof are
+    # off: their libraries are not in the tree yet (see NOTES.md).
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload \\
+        -D broadway-backend=true \\
+        -D media-gstreamer=disabled \\
+        -D print-cups=disabled \\
+        -D cloudproviders=enabled \\
+        -D colord=disabled \\
+        -D tracker=disabled \\
+        -D sysprof=disabled \\
+        -D introspection=enabled \\
+        -D man-pages=true \\
+        -D build-examples=false \\
+        -D build-tests=false
+    ninja -C build -j "$CPS_BUILD_JOBS"
+
+    # Toolchains run no triggers: give the tests private GdkPixbuf loader
+    # and MIME caches (SVG icons load through librsvg's loader).
+    gdk-pixbuf-query-loaders /usr/lib/gdk-pixbuf-2.0/2.10.0/loaders/*.so > "$PWD/loaders.cache"
+    export GDK_PIXBUF_MODULE_FILE="$PWD/loaders.cache"
+    mkdir -p xdg-data/mime
+    cp -r /usr/share/mime/packages xdg-data/mime/
+    update-mime-database xdg-data/mime
+    export XDG_DATA_DIRS="$PWD/xdg-data:/usr/share"
+
+    # The suite runs headless on the Broadway backend, as upstream CI does
+    # (.gitlab-ci/run-tests.sh); the sandbox has no X or Wayland server. It
+    # leaves out the suites CI leaves out, the GL and Vulkan renderer suites
+    # and the udmabuf ones (no /dev/dri, no /dev/udmabuf), and the tests in
+    # gtk4-skipped-tests (see NOTES.md).
+    export XDG_RUNTIME_DIR="$PWD/xdg-runtime"
+    mkdir -m 700 "$XDG_RUNTIME_DIR"
+    exclude=()
+    while IFS= read -r name; do
+        exclude+=(--exclude "$name")
+    done < /sources/gtk4-skipped-tests
+    build/gdk/broadway/gtk4-broadwayd :5 &
+    broadwayd=$!
+    export BROADWAY_DISPLAY=:5
+    rc=0
+    dbus-run-session -- meson test -C build --no-rebuild \\
+        --print-errorlogs --num-processes "$CPS_BUILD_JOBS" --timeout-multiplier 4 \\
+        --setup=broadway --no-suite=failing --no-suite=broadway_failing --no-suite=flaky \\
+        --no-suite=headless --no-suite=gsk-compare-broadway \\
+        --no-suite=gsk-gl --no-suite=gsk-vulkan --no-suite=needs-udmabuf \\
+        "${exclude[@]}" || rc=$?
+    kill "$broadwayd"
+    test "$rc" = 0
+
+    DESTDIR="$DESTDIR" ninja -C build install
+    install -Dm644 /dev/stdin "$DESTDIR/usr/share/gtk-4.0/settings.ini" <<'END'
+    [Settings]
+    gtk-icon-theme-name = Adwaita
+    gtk-theme-name = Adwaita
+    gtk-font-name = Adwaita Sans 11
+    END
+    # gtk4-update-icon-cache is also the icon cache tool of GTK 3.
+    ln -s gtk4-update-icon-cache "$DESTDIR/usr/bin/gtk-update-icon-cache"
+    ln -s gtk4-update-icon-cache.1 "$DESTDIR/usr/share/man/man1/gtk-update-icon-cache.1"
+    install -Dm755 /sources/gtk-update-icon-caches "$DESTDIR/usr/libexec/canopa/gtk-update-icon-caches"
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/gtk4/COPYING"
+    """
+}

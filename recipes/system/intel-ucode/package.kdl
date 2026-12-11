@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "system/intel-ucode" publisher="canopa" summary="Microcode update files for Intel CPUs" license="LicenseRef-intel-ucode" homepage="https://github.com/intel/Intel-Linux-Processor-Microcode-Data-Files" {
+    collect "usr/**"
+}

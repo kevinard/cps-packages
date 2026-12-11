@@ -1,0 +1,29 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: dav1d, the AV1 decoder library and its dav1d tool.
+build architecture="x86_64" epoch=1794927729 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "devel/nasm"
+    }
+    version "1.5.5-1" upstream-version="1.5.5"
+    manifest "package.kdl" sha256="aa8dc4aeca225144b4edddfb2c141faa7807d6ac874257233f5e66e919338e10"
+    manifest "apps-dav1d.kdl" sha256="0115a3d410f1707f64464717d480aee7658e7e8d754406300704b9be5efa24bf"
+    source "dav1d-1.5.5.tar.xz" size=1051484 sha256="ca96b1d0ba3f01f55de7231d775892b64994ba061aaeeaaa4f662a390b3abf9e" {
+        url "https://downloads.videolan.org/pub/videolan/dav1d/1.5.5/dav1d-1.5.5.tar.xz"
+    }
+    source "dav1d-test-data-1.5.5.tar.gz" size=54279317 sha256="4c669b60f8f5e4ea4a7808787a1ee3a2de9cc01a6a4c1101d7d2a698a66c06ff" {
+        url "https://code.videolan.org/videolan/dav1d-test-data/-/archive/1.5.5/dav1d-test-data-1.5.5.tar.gz"
+    }
+    script """
+    tar -xf /sources/dav1d-1.5.5.tar.xz
+    tar -xf /sources/dav1d-test-data-1.5.5.tar.gz -C dav1d-1.5.5/tests
+    cd dav1d-1.5.5
+    mv tests/dav1d-test-data-1.5.5 tests/dav1d-test-data
+    meson setup build --prefix=/usr --buildtype=release -Dtestdata_tests=true -Denable_docs=false
+    ninja -C build
+    meson test -C build --print-errorlogs
+    DESTDIR="$DESTDIR" ninja -C build install
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/dav1d/COPYING"
+    """
+}

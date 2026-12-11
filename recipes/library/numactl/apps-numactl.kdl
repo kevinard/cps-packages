@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/numactl" publisher="canopa" summary="NUMA policy tools: numactl, numastat, migratepages, memhog" license="GPL-2.0-only" homepage="https://github.com/numactl/numactl" {
+    require "system/glibc"
+    require "library/numactl" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/man8/**"
+}

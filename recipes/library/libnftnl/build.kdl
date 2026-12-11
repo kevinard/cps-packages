@@ -1,0 +1,24 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: Netlink interface to the nf_tables kernel subsystem.
+build architecture="x86_64" epoch=1788196479 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/libmnl"
+    }
+    version "1.3.2-1" upstream-version="1.3.2"
+    manifest "package.kdl" sha256="bba4adfc2128fdc71f0377d2d2c3fdcc99fd3186594b832d81dc3f3c24c743bf"
+    source "libnftnl-1.3.2.tar.xz" size=349268 sha256="c97abc3409f8fa396b4462b2bb7f147a3a47a4ddc97cfa0b2f18890c9cfde8b0" {
+        url "https://www.netfilter.org/projects/libnftnl/files/libnftnl-1.3.2.tar.xz"
+    }
+    script """
+    tar -xf /sources/libnftnl-1.3.2.tar.xz
+    cd libnftnl-1.3.2
+    ./configure --prefix=/usr --disable-static
+    make
+    make check
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/libnftnl/COPYING"
+    """
+}

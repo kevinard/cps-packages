@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "apps/x265" publisher="canopa" summary="H.265/HEVC video encoder command-line tool" license="GPL-2.0-or-later" homepage="https://www.x265.org/" {
+    require "system/glibc"
+    require "library/x265" version="={version}"
+    collect "usr/bin/**"
+}

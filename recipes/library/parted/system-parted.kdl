@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "system/parted" publisher="canopa" summary="GNU Parted partition editor and partprobe" license="GPL-3.0-or-later" homepage="https://www.gnu.org/software/parted/" {
+    require "system/glibc"
+    require "library/parted" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/info/**"
+    collect "usr/share/man/**"
+}

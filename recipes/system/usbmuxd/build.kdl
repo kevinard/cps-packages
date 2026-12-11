@@ -1,0 +1,33 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: usbmuxd, the USB multiplexing daemon for Apple devices.
+build architecture="x86_64" epoch=1592250496 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/libusb"
+        package "library/libplist"
+        package "library/libimobiledevice"
+        package "library/libimobiledevice-glue"
+        package "library/libusbmuxd"
+        package "library/libtatsu"
+    }
+    version "1.1.1-1" upstream-version="1.1.1"
+    manifest "package.kdl" sha256="396643e9af0519d12f4a482761bd441694717c3fee7a1a4426dcef4d521e5928"
+    source "usbmuxd-1.1.1.tar.bz2" size=345290 sha256="c0ec9700172bf635ccb5bed98daae607d2925c2bc3597f25706ecd9dfbfd2d9e" {
+        url "https://github.com/libimobiledevice/usbmuxd/releases/download/1.1.1/usbmuxd-1.1.1.tar.bz2"
+    }
+    source "0001-libplist-2.3.patch" size=1418 sha256="173b3e2e40e5d6187920f1a46896cff84e1b1921da6092d7317a8baad032f33c"
+    source "usbmuxd.conf" size=26 sha256="f6d893827741f91bfe744ca4ed48e4461b0fa743a8b54e07314d486d871eaad0"
+    script """
+    tar -xf /sources/usbmuxd-1.1.1.tar.bz2 -C /build
+    cd /build/usbmuxd-1.1.1
+    patch --batch --forward --fuzz=0 -p1 -i /sources/0001-libplist-2.3.patch
+    ./configure --prefix=/usr --sbindir=/usr/bin --sysconfdir=/etc --localstatedir=/var \\
+        --with-udevrulesdir=/usr/lib/udev/rules.d \\
+        --with-systemdsystemunitdir=/usr/lib/systemd/system
+    make
+    make DESTDIR="$DESTDIR" install
+    install -Dm644 /sources/usbmuxd.conf "$DESTDIR/usr/lib/sysusers.d/usbmuxd.conf"
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/usbmuxd" COPYING.GPLv2 COPYING.GPLv3
+    """
+}

@@ -1,0 +1,20 @@
+schema-version 1 kind="package-manifest"
+package "system/cups" publisher="canopa" summary="OpenPrinting CUPS print scheduler, backends and client commands" license="Apache-2.0 WITH LLVM-exception" homepage="https://openprinting.github.io/cups/" {
+    require "system/glibc"
+    require "library/cups" version="={version}"
+    file "usr/lib/sysusers.d/cups.conf" mode="0644"
+    sysusers "cups.conf"
+    file "usr/lib/tmpfiles.d/cups.conf" mode="0644"
+    tmpfiles "cups.conf"
+    collect "etc/cups/*.default"
+    collect "etc/cups/**" preserve=#true
+    collect "etc/pam.d/cups" preserve=#true
+    collect "usr/bin/**"
+    collect "usr/lib/cups/**"
+    collect "usr/lib/systemd/**"
+    collect "usr/share/applications/**"
+    collect "usr/share/cups/**"
+    collect "usr/share/dbus-1/**"
+    collect "usr/share/icons/**"
+    collect "usr/share/man/**"
+}

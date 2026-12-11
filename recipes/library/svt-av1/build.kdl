@@ -1,0 +1,49 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: SVT-AV1, the scalable AV1 encoder library, and SvtAv1EncApp.
+build architecture="x86_64" epoch=1793604012 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "devel/nasm"
+    }
+    version "4.3.0-1" upstream-version="4.3.0"
+    manifest "package.kdl" sha256="27723f3779c6d31f4fd6d7b39a30db141e7f17436725b186992e8cc1007c3bc2"
+    manifest "apps-svt-av1.kdl" sha256="d74a2983aa78e59b210fb21ff743757ed57a2b3fe82d84e0f04c26ca1ad9486c"
+    source "SVT-AV1-v4.3.0.tar.gz" size=11191942 sha256="95ce8fc2381ba707e65ac8b9b2e165915bfbe9cd4d2f7b0f58d64ce31bd98f6d" {
+        url "https://gitlab.com/AOMediaCodec/SVT-AV1/-/archive/v4.3.0/SVT-AV1-v4.3.0.tar.gz"
+    }
+    script """
+    tar -xf /sources/SVT-AV1-v4.3.0.tar.gz
+    cd SVT-AV1-v4.3.0
+    # Let CMAKE_BUILD_TYPE come from the command line.
+    sed -i '/CMAKE_BUILD_TYPE Release/d' CMakeLists.txt
+    cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \\
+        -DBUILD_SHARED_LIBS=ON -DNATIVE=OFF
+    cmake --build build
+    # BUILD_TESTING compiles the library differently (C reference paths kept),
+    # so the unit and API tests run from a second build. The end-to-end tests
+    # need downloaded streams, and the *Speed* tests are benchmarks.
+    sed -i '/^add_subdirectory(e2e_test)$/d' test/CMakeLists.txt
+    cmake -S . -B build-test -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON \\
+        -DNATIVE=OFF -DBUILD_TESTING=ON -DBUILD_APPS=OFF -DCMAKE_OUTPUT_DIRECTORY="$PWD/build-test/bin"
+    cmake --build build-test --target SvtAv1UnitTests SvtAv1ApiTests
+    export GTEST_FILTER='-*Speed*' GTEST_TOTAL_SHARDS=$CPS_BUILD_JOBS
+    for test in SvtAv1UnitTests SvtAv1ApiTests; do
+        pids=()
+        for ((shard = 0; shard < GTEST_TOTAL_SHARDS; shard++)); do
+            GTEST_SHARD_INDEX=$shard "build-test/bin/$test" > "$test-$shard.log" 2>&1 &
+            pids+=($!)
+        done
+        failed=0
+        for shard in "${!pids[@]}"; do
+            wait "${pids[shard]}" || { failed=1; tail -50 "$test-$shard.log"; }
+            tail -3 "$test-$shard.log"
+        done
+        ((failed == 0))
+    done
+    DESTDIR="$DESTDIR" cmake --install build
+    for file in LICENSE.md LICENSE-BSD2.md PATENTS.md; do
+        install -Dm644 "$file" "$DESTDIR/usr/share/licenses/svt-av1/$file"
+    done
+    """
+}

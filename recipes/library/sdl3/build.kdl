@@ -1,0 +1,54 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: SDL 3, the Simple DirectMedia Layer.
+build architecture="x86_64" epoch=1796084817 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "library/alsa-lib"
+        package "library/dbus"
+        package "library/fribidi"
+        package "library/libdrm"
+        package "library/libusb"
+        package "library/libx11"
+        package "library/libxcursor"
+        package "library/libxext"
+        package "library/libxfixes"
+        package "library/libxi"
+        package "library/libxrandr"
+        package "library/libxrender"
+        package "library/libxscrnsaver"
+        package "library/libxtst"
+        package "library/libxkbcommon"
+        package "library/mesa"
+        package "library/systemd"
+        package "library/wayland"
+        package "devel/wayland"
+        package "devel/wayland-protocols"
+        package "devel/xorgproto"
+    }
+    version "3.4.22-1" upstream-version="3.4.22"
+    manifest "package.kdl" sha256="f95a6e9889a424baa683985388091d964cf54ae9d3638c7829d5e867cd2c972c"
+    manifest "apps-sdl3.kdl" sha256="6c32d3736094a88bb5186711abcc803e03fcd6b12facb7b4b97f24bee0272bfa"
+    source "SDL3-3.4.22.tar.gz" size=15668511 sha256="60311d7eb782ba4db8dcf29c01c25e04071973a464a31dd96016dcdbe3ec9427" {
+        url "https://github.com/libsdl-org/SDL/releases/download/release-3.4.22/SDL3-3.4.22.tar.gz"
+    }
+    script """
+    tar -xf /sources/SDL3-3.4.22.tar.gz
+    cd SDL3-3.4.22
+    # Haptic initialization needs udev's event socket, absent in the sandbox.
+    sed -i 's/SDL_INIT_JOYSTICK, SDL_INIT_HAPTIC, SDL_INIT_GAMEPAD/SDL_INIT_JOYSTICK, SDL_INIT_GAMEPAD/' test/testautomation_main.c
+    # The back ends whose libraries are not in the tree yet are off
+    # explicitly (NOTES.md).
+    cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \\
+        -DSDL_STATIC=OFF -DSDL_RPATH=OFF -DSDL_TESTS=ON \\
+        -DSDL_PIPEWIRE=OFF -DSDL_PULSEAUDIO=OFF -DSDL_JACK=OFF -DSDL_SNDIO=OFF \\
+        -DSDL_WAYLAND_LIBDECOR=OFF -DSDL_IBUS=OFF -DSDL_LIBURING=OFF -DSDL_LIBTHAI=OFF
+    ninja -C build
+    # The non-interactive tests, with the dummy audio and video drivers.
+    ctest --test-dir build --output-on-failure --no-tests=error -j"$CPS_BUILD_JOBS"
+    DESTDIR="$DESTDIR" ninja -C build install
+    # The gamepad tester, which Arch ships too.
+    install -Dm755 build/test/testcontroller "$DESTDIR/usr/bin/testcontroller"
+    install -Dm644 LICENSE.txt "$DESTDIR/usr/share/licenses/sdl3/LICENSE.txt"
+    """
+}

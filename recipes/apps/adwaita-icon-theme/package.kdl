@@ -1,0 +1,12 @@
+schema-version 1 kind="package-manifest"
+package "apps/adwaita-icon-theme" publisher="canopa" summary="GNOME standard icons" license="CC-BY-SA-3.0 OR LGPL-3.0-only" homepage="https://gitlab.gnome.org/GNOME/adwaita-icon-theme" {
+    require "apps/adwaita-cursors" version="={version}"
+    require "apps/adwaita-icon-theme-legacy"
+    require "apps/hicolor-icon-theme"
+    collect "usr/share/icons/Adwaita/index.theme"
+    collect "usr/share/icons/Adwaita/16x16/**"
+    collect "usr/share/icons/Adwaita/scalable/**"
+    collect "usr/share/icons/Adwaita/symbolic/**"
+    collect "usr/share/licenses/adwaita-icon-theme/**"
+    collect "usr/share/pkgconfig/**"
+}

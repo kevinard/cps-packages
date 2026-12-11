@@ -1,0 +1,24 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: a unit-test framework for C, for test suites
+// such as libcbor's.
+build architecture="x86_64" epoch=1796215390 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+    }
+    version "2.0.4-1" upstream-version="2.0.4"
+    manifest "package.kdl" sha256="739cfe5efecd90350038c867f636fcae9d51f4402acfbe2000cbeb9b670043ee"
+    source "cmocka-2.0.4.tar.xz" size=122112 sha256="3791c0dbdb3f685a6f199c1f80b75a02b3eb5f43c807163eb7e684f2342a6565" {
+        url "https://cmocka.org/files/2.0/cmocka-2.0.4.tar.xz"
+    }
+    script """
+    tar -xf /sources/cmocka-2.0.4.tar.xz
+    cd cmocka-2.0.4
+    cmake -S . -B build -G Ninja -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib \\
+        -DCMAKE_BUILD_TYPE=Release -DUNIT_TESTING=ON
+    cmake --build build
+    ctest --test-dir build --output-on-failure
+    DESTDIR="$DESTDIR" cmake --install build
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/cmocka/LICENSE"
+    """
+}

@@ -1,0 +1,15 @@
+schema-version 1 kind="package-manifest"
+package "apps/foot" publisher="canopa" summary="Fast, lightweight and minimalistic Wayland terminal emulator" license="MIT" homepage="https://codeberg.org/dnkl/foot" {
+    require "system/glibc"
+    collect "usr/bin/**"
+    collect "usr/lib/systemd/**"
+    collect "usr/share/applications/**"
+    collect "usr/share/doc/**"
+    collect "usr/share/foot/**"
+    collect "usr/share/icons/**"
+    collect "usr/share/man/**"
+    collect "usr/share/bash-completion/**"
+    collect "usr/share/fish/**"
+    collect "usr/share/zsh/**"
+    collect "usr/share/licenses/foot/**"
+}

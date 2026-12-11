@@ -1,0 +1,33 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: PCSC-Lite, the PC/SC smart card daemon and library.
+build architecture="x86_64" epoch=1795003147 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "devel/flex"
+        package "devel/python"
+        package "devel/perl"
+        package "library/polkit"
+        package "library/systemd"
+    }
+    version "2.5.4-1" upstream-version="2.5.4"
+    manifest "package.kdl" sha256="adf61a14cfcbaa196f5b898bbf4bc0c64dca151394aa6f1010b4c68a13521ae5"
+    manifest "system-pcsclite.kdl" sha256="6ad0bee32f714198b409eb14b18db53bad5c4034727c23edada70cdf27269266"
+    source "pcsc-lite-2.5.4.tar.xz" size=207632 sha256="23b1c644ab4f13269d3a9ff26734f473f622deff6ed60492171a9a25f603f078" {
+        url "https://pcsclite.apdu.fr/files/pcsc-lite-2.5.4.tar.xz"
+    }
+    script """
+    tar -xf /sources/pcsc-lite-2.5.4.tar.xz
+    cd pcsc-lite-2.5.4
+    meson setup build --prefix=/usr --sbindir=bin --buildtype=release \\
+        -Dlibsystemd=true -Dlibudev=true -Dpolkit=true -Dserial=true -Dsystemdunit=system
+    ninja -C build
+    DESTDIR="$DESTDIR" ninja -C build install
+    # The unit reads /etc/default/pcscd only if it exists.
+    install -d "$DESTDIR/usr/share/doc/pcsc-lite"
+    mv "$DESTDIR/etc/default/pcscd" "$DESTDIR/usr/share/doc/pcsc-lite/pcscd.default"
+    rmdir "$DESTDIR/etc/default" "$DESTDIR/etc"
+    install -d "$DESTDIR/usr/lib/pcsc/drivers"
+    install -Dm644 COPYING -t "$DESTDIR/usr/share/licenses/pcsclite"
+    """
+}

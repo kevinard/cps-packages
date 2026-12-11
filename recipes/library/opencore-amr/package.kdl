@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/opencore-amr" publisher="canopa" summary="OpenCORE AMR-NB decoder and encoder and AMR-WB decoder libraries" license="Apache-2.0" homepage="https://sourceforge.net/projects/opencore-amr/" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+}

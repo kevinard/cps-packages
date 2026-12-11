@@ -1,0 +1,20 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: the Adwaita Sans and Mono fonts.
+build architecture="x86_64" epoch=1785834097 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+    }
+    version "51.0-1" upstream-version="51.0"
+    manifest "package.kdl" sha256="f5729b808c1666011f9da9c50ce415a1d3ee8f6eadb216c1536ecac2f7fcdc06"
+    source "adwaita-fonts-51.0.tar.xz" size=2159464 sha256="fa104ae2c1b96580d322f563ffe8b2dfca5296b0eca4971efd2d8011405123d2" {
+        url "https://download.gnome.org/sources/adwaita-fonts/51/adwaita-fonts-51.0.tar.xz"
+    }
+    script """
+    tar -xf /sources/adwaita-fonts-51.0.tar.xz
+    cd adwaita-fonts-51.0
+    meson setup build --prefix=/usr --buildtype=release
+    DESTDIR="$DESTDIR" ninja -C build install
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/adwaita-fonts/LICENSE"
+    """
+}

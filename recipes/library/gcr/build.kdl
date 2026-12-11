@@ -1,0 +1,41 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: gcr 3 (gck-1 and gcr-3 with the GTK 3 widgets).
+build architecture="x86_64" epoch=1705259251 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "apps/glib"
+        package "apps/gnupg2"
+        package "devel/gettext"
+        package "devel/vala"
+        package "library/glib"
+        package "library/gtk3"
+        package "library/libgcrypt"
+        package "library/libsecret"
+        package "library/p11-kit"
+        package "library/systemd"
+        package "system/dbus"
+        package "system/systemd"
+        // meson.build takes ssh-add's path even with ssh_agent=false.
+        package "system/openssh"
+    }
+    version "3.41.2-1" upstream-version="3.41.2"
+    manifest "package.kdl" sha256="1da16cfcbddb36dda1a4fd203161ccd39eee40e5b4dba921c343789cb80ffe1d"
+    manifest "apps-gcr.kdl" sha256="3cc5c4c7c427175f347bf01c4ccdbb857629241adb76099ff567f2323dcd8752"
+    source "gcr-3.41.2.tar.xz" size=1034532 sha256="bad10f3c553a0e1854649ab59c5b2434da22ca1a54ae6138f1f53961567e1ab7" {
+        url "https://download.gnome.org/sources/gcr/3.41/gcr-3.41.2.tar.xz"
+    }
+    script """
+    tar -xf /sources/gcr-3.41.2.tar.xz
+    cd gcr-3.41.2
+    # The ssh agent moved to gcr 4 (library/gcr-4), as in Arch.
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload \\
+        -D gtk=true \\
+        -D ssh_agent=false \\
+        -D gtk_doc=false
+    ninja -C build -j "$CPS_BUILD_JOBS"
+    dbus-run-session -- meson test -C build --print-errorlogs
+    DESTDIR="$DESTDIR" ninja -C build install
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/gcr/COPYING"
+    """
+}

@@ -1,0 +1,22 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: libebur128, EBU R 128 loudness measurement.
+build architecture="x86_64" epoch=1613313065 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+    }
+    version "1.2.6-1" upstream-version="1.2.6"
+    manifest "package.kdl" sha256="b328cfe1edfb9bc43742021854603824aad7cc606bb5c7780e64587a4253d3d6"
+    source "libebur128-1.2.6.tar.gz" size=25890 sha256="baa7fc293a3d4651e244d8022ad03ab797ca3c2ad8442c43199afe8059faa613" {
+        url "https://github.com/jiixyj/libebur128/archive/refs/tags/v1.2.6.tar.gz"
+    }
+    script """
+    tar -xf /sources/libebur128-1.2.6.tar.gz
+    cd libebur128-1.2.6
+    cmake -S . -B build -G Ninja -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release \\
+        -DBUILD_STATIC_LIBS=OFF -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+    cmake --build build -j "$CPS_BUILD_JOBS"
+    DESTDIR="$DESTDIR" cmake --install build
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/libebur128/COPYING"
+    """
+}

@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/liblc3" publisher="canopa" summary="Low Complexity Communication Codec (LC3) library" license="Apache-2.0" homepage="https://github.com/google/liblc3" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+}

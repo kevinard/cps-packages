@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "apps/libbluray-tools" publisher="canopa" summary="Blu-ray disc tools: bd_info, bd_list_titles, bd_splice" license="LGPL-2.1-or-later" homepage="https://www.videolan.org/developers/libbluray.html" {
+    require "system/glibc"
+    require "library/libbluray" version="={version}"
+    collect "usr/bin/**"
+}

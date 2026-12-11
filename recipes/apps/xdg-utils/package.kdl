@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/xdg-utils" publisher="canopa" summary="Desktop integration scripts: xdg-open, xdg-mime, xdg-settings and more" license="MIT" homepage="https://www.freedesktop.org/wiki/Software/xdg-utils/" {
+    require "system/bash"
+    require "system/file"
+    dir "usr/share/desktop-directories" mode="0755"
+    collect "usr/**"
+}

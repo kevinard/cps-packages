@@ -1,5 +1,6 @@
 schema-version 1 kind="package-manifest"
 package "library/gdk-pixbuf" publisher="canopa" summary="gdk-pixbuf graphics and layout library (library)" license="LGPL-2.1-or-later" homepage="https://gitlab.gnome.org/GNOME/gdk-pixbuf" {
+    require "system/shared-mime-info"
     dir "usr/lib/gdk-pixbuf-2.0" mode="0755"
     dir "usr/lib/gdk-pixbuf-2.0/2.10.0" mode="0755"
     dir "usr/lib/gdk-pixbuf-2.0/2.10.0/loaders" mode="0755"

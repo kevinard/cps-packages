@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/python-lxml" publisher="canopa" summary="Python binding for the libxml2 and libxslt libraries" license="BSD-3-Clause AND MIT AND MIT-CMU AND GPL-2.0-only" homepage="https://lxml.de/" {
+    require "library/python"
+    require "devel/python"
+    collect "usr/**"
+}

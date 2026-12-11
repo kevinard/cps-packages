@@ -1,0 +1,10 @@
+schema-version 1 kind="package-manifest"
+package "library/libportal-gtk4" publisher="canopa" summary="GIO-style async APIs for most Flatpak portals (GTK 4 backend)" license="LGPL-3.0-only" homepage="https://github.com/flatpak/libportal" {
+    require "library/libportal" version="={version}"
+    collect "usr/share/gir-1.0/XdpGtk4-1.0.gir" facet="devel"
+    collect "usr/share/vala/vapi/libportal-gtk4.*" facet="devel"
+    collect "usr/include/libportal-gtk4/**"
+    collect "usr/lib/girepository-1.0/XdpGtk4-1.0.typelib"
+    collect "usr/lib/libportal-gtk4.so*"
+    collect "usr/lib/pkgconfig/libportal-gtk4.pc"
+}

@@ -1,0 +1,34 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: OpenJPEG, the JPEG 2000 codec library and its tools.
+build architecture="x86_64" epoch=1758390383 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "library/lcms2"
+        package "library/libpng"
+        package "library/tiff"
+        package "library/zlib"
+    }
+    version "2.5.4-1" upstream-version="2.5.4"
+    manifest "package.kdl" sha256="5b136353a8ec8b8e2c4c213089e1957e2e10a2902fca3eca99c212b4b74f63b7"
+    manifest "apps-openjpeg2.kdl" sha256="8c4187a02e91fa8f117212096be8889d74799fa3b32b179269ad49180bf83860"
+    source "openjpeg-2.5.4.tar.gz" size=2157028 sha256="a695fbe19c0165f295a8531b1e4e855cd94d0875d2f88ec4b61080677e27188a" {
+        url "https://github.com/uclouvain/openjpeg/archive/v2.5.4/openjpeg-2.5.4.tar.gz"
+    }
+    script """
+    tar -xf /sources/openjpeg-2.5.4.tar.gz
+    cd openjpeg-2.5.4
+    # Build against the system zlib, libpng, libtiff and lcms2, not the
+    # bundled copies.
+    find thirdparty -mindepth 1 -maxdepth 1 -type d -exec rm -rf {} +
+    cmake -B build -G Ninja -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release \\
+        -DBUILD_STATIC_LIBS=OFF -DBUILD_TESTING=ON -DBUILD_UNIT_TESTS=ON
+    cmake --build build
+    # The conformance and non-regression suites need the separate
+    # openjpeg-data repository; run the self-contained tile, random-access,
+    # decode-area and unit tests (NOTES.md).
+    ctest --test-dir build --output-on-failure -E '^((ETS|NR|Found-But-No-Test)-|testjp2$)'
+    DESTDIR="$DESTDIR" cmake --install build
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/openjpeg2/LICENSE"
+    """
+}

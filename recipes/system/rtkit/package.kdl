@@ -1,0 +1,12 @@
+schema-version 1 kind="package-manifest"
+package "system/rtkit" publisher="canopa" summary="RealtimeKit: grants realtime scheduling to user processes over D-Bus" license="GPL-3.0-or-later AND MIT" homepage="https://gitlab.freedesktop.org/pipewire/rtkit" {
+    require "system/glibc"
+    require "system/dbus"
+    require "system/polkit"
+    file "usr/lib/sysusers.d/rtkit.conf" mode="0644"
+    sysusers "rtkit.conf"
+    collect "usr/bin/**"
+    collect "usr/lib/systemd/**"
+    collect "usr/libexec/**"
+    collect "usr/share/**"
+}

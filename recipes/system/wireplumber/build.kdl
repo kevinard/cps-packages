@@ -1,0 +1,38 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: WirePlumber, the PipeWire session and policy manager.
+build architecture="x86_64" epoch=1793362286 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "apps/glib"
+        package "devel/gettext"
+        package "library/glib"
+        package "library/lua"
+        package "library/systemd"
+        package "system/dbus"
+        package "system/pipewire"
+        package "system/systemd"
+    }
+    version "0.5.19-1" upstream-version="0.5.19"
+    manifest "package.kdl" sha256="a860d6e6788ae62fef5f0fa438cf2d1574a995b58b1e84da53cfbdf7c59be073"
+    manifest "library-wireplumber.kdl" sha256="aa91672451ecfaa54625a30c3c5230388cac159fcc1ffe4c1fe47700249237e0"
+    source "wireplumber-0.5.19.tar.bz2" size=552351 sha256="e743070200e3788b8a46b5cd35438170dea4458302cfa3bb04ab4a9495ad14a4" {
+        url "https://gitlab.freedesktop.org/pipewire/wireplumber/-/archive/0.5.19/wireplumber-0.5.19.tar.bz2"
+    }
+    script """
+    tar -xf /sources/wireplumber-0.5.19.tar.bz2
+    cd wireplumber-0.5.19
+    sed -i "/'WIREPLUMBER_DEBUG':/s/'T,.*'/'W'/" tests/meson.build
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload \\
+        -Ddoc=disabled -Dintrospection=disabled -Dsystem-lua=true \\
+        -Delogind=disabled -Dsystemd=enabled \\
+        -Dsystemd-system-service=false -Dsystemd-user-service=true \\
+        -Dtests=true -Ddbus-tests=true
+    ninja -C build -j "$CPS_BUILD_JOBS"
+    export XDG_RUNTIME_DIR=/build/runtime
+    mkdir -m 700 "$XDG_RUNTIME_DIR"
+    meson test -C build --print-errorlogs --num-processes 1
+    DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/wireplumber/LICENSE"
+    """
+}

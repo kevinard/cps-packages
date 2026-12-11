@@ -1,0 +1,35 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: wpa_supplicant, the WPA/802.1X supplicant.
+build architecture="x86_64" epoch=1786108482 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/dbus"
+        package "library/libnl"
+        package "library/openssl"
+        package "library/readline"
+        package "library/ncurses"
+    }
+    version "2.12-1" upstream-version="2.12"
+    manifest "package.kdl" sha256="cfad188263a0c2e990f82a045bc0386028124f014b8e223ef327cdf67ca9a58a"
+    source "wpa_supplicant-2.12.tar.gz" size=4247413 sha256="08e23937e16d0155e55cab2b51f51fbe10d80a1aa91c4e15442645059b737ef6" {
+        url "https://w1.fi/releases/wpa_supplicant-2.12.tar.gz"
+    }
+    source "wpa_supplicant.config" size=2005 sha256="7e57d8f59f4586fd3ca3e6001bbab4ce5117db38dd6b8e23b46908c26db6803c"
+    script """
+    tar -xf /sources/wpa_supplicant-2.12.tar.gz
+    cd wpa_supplicant-2.12/wpa_supplicant
+    cp /sources/wpa_supplicant.config .config
+    make BINDIR=/usr/bin LIBDIR=/usr/lib
+    make BINDIR=/usr/bin LIBDIR=/usr/lib DESTDIR="$DESTDIR" install
+    install -Dm644 dbus/fi.w1.wpa_supplicant1.service -t "$DESTDIR/usr/share/dbus-1/system-services"
+    install -Dm644 dbus/dbus-wpa_supplicant.conf "$DESTDIR/usr/share/dbus-1/system.d/wpa_supplicant.conf"
+    install -Dm644 systemd/*.service -t "$DESTDIR/usr/lib/systemd/system"
+    install -Dm644 wpa_supplicant.conf -t "$DESTDIR/usr/share/doc/wpa_supplicant"
+    # The man pages ship prebuilt; wpa_priv, wpa_gui and eapol_test are not built.
+    install -Dm644 doc/docbook/*.5 -t "$DESTDIR/usr/share/man/man5"
+    install -Dm644 doc/docbook/*.8 -t "$DESTDIR/usr/share/man/man8"
+    rm "$DESTDIR"/usr/share/man/man8/{wpa_priv,wpa_gui,eapol_test}.8
+    install -Dm644 ../COPYING ../README -t "$DESTDIR/usr/share/licenses/wpa_supplicant"
+    """
+}

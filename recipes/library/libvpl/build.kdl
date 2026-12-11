@@ -1,0 +1,28 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: Intel's Video Processing Library dispatcher.
+build architecture="x86_64" epoch=1782427780 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+    }
+    version "2.17.0-1" upstream-version="2.17.0"
+    manifest "package.kdl" sha256="39812a9b27a64bb8fe9bc7018c4b3216c03d9e436c6352e1fd6ad02fa41fd574"
+    source "libvpl-2.17.0.tar.gz" size=12974961 sha256="4de3e2faf1e8307fb282e4a43f443191810f6a6b0a484fffa7995ba1c814c6ec" {
+        url "https://github.com/intel/libvpl/archive/v2.17.0/libvpl-2.17.0.tar.gz"
+    }
+    script """
+    tar -xf /sources/libvpl-2.17.0.tar.gz
+    cd libvpl-2.17.0
+    cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \\
+        -DCMAKE_INSTALL_SYSCONFDIR=/etc -DBUILD_EXAMPLES=OFF -DINSTALL_EXAMPLES=OFF -DBUILD_TESTS=ON \\
+        -DVPL_INSTALL_LICENSEDIR=share/licenses/libvpl -Wno-dev
+    ninja -C build
+    ctest --test-dir build --output-on-failure --no-tests=error -j"$CPS_BUILD_JOBS"
+    DESTDIR="$DESTDIR" ninja -C build install
+    # vars.sh puts the install prefix on PATH for the oneAPI layout; /usr
+    # needs nothing. The READMEs describe the source tree.
+    rm "$DESTDIR/etc/vpl/vars.sh"
+    rmdir "$DESTDIR/etc/vpl" "$DESTDIR/etc"
+    rm "$DESTDIR"/usr/include/vpl/preview/README.txt "$DESTDIR"/usr/include/vpl/preview/legacy/README.txt
+    """
+}

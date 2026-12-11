@@ -1,0 +1,32 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: RealtimeKit, the D-Bus service that grants realtime scheduling to user processes.
+build architecture="x86_64" epoch=1765406887 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "apps/vim"
+        package "library/dbus"
+        package "library/libcap"
+        package "library/polkit"
+        package "library/systemd"
+        package "system/systemd"
+    }
+    version "0.14-1" upstream-version="0.14"
+    manifest "package.kdl" sha256="fe261ec093ac2aca9337417a6571f673d06103387965ec0505213c125bb59804"
+    source "rtkit-v0.14.tar.gz" size=47554 sha256="55dd379b11f52b81655e2dc676de9d602d050cb0beb18ef01f0f65569f0a5e59" {
+        url "https://gitlab.freedesktop.org/pipewire/rtkit/-/archive/v0.14/rtkit-v0.14.tar.gz"
+    }
+    source "0001-lock-user-account.patch" size=592 sha256="0ae8e8f69925a92cba04328e11a7817739354405858ee9d108f5c0ebfeb40c4b"
+    script """
+    tar -xf /sources/rtkit-v0.14.tar.gz
+    cd rtkit-v0.14
+    patch --batch --forward --fuzz=0 -p1 -i /sources/0001-lock-user-account.patch
+    meson setup build --prefix=/usr --sbindir=bin --buildtype=release --wrap-mode=nodownload \\
+        -Dinstalled_tests=false -Dlibsystemd=enabled
+    ninja -C build -j "$CPS_BUILD_JOBS"
+    DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/rtkit/LICENSE"
+    # rtkit.c carries the MIT license of the client library.
+    sed -n '4,25p' rtkit.c > "$DESTDIR/usr/share/licenses/rtkit/LICENSE.MIT"
+    """
+}

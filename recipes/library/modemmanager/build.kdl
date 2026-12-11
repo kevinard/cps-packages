@@ -1,0 +1,42 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: ModemManager, the mobile broadband modem service, and libmm-glib.
+build architecture="x86_64" epoch=1753733743 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "devel/gettext"
+        package "devel/libxslt-tools"
+        package "devel/python"
+        package "devel/vala"
+        package "library/dbus"
+        package "library/glib"
+        package "apps/glib"
+        package "library/libgudev"
+        package "library/libmbim"
+        package "library/libqmi"
+        package "library/polkit"
+        package "library/systemd"
+        package "library/python-dbus"
+        package "library/python-gobject"
+        package "system/dbus"
+    }
+    version "1.24.2-1" upstream-version="1.24.2"
+    manifest "package.kdl" sha256="0a209c66fab7b0b12287485915b36b11bcfeaea99771041bdd72aa31df223fec"
+    manifest "system-modemmanager.kdl" sha256="6ee3112d79196f9708a7d4eb5aaa96e877493463acc655d2adefa2d0c0a0aea2"
+    source "ModemManager-1.24.2.tar.bz2" size=1518460 sha256="691aa026aee458d4e92f95be3fc19989c0484bf51b3ba00673c28909ce5b6729" {
+        url "https://gitlab.freedesktop.org/mobile-broadband/ModemManager/-/archive/1.24.2/ModemManager-1.24.2.tar.bz2"
+    }
+    script """
+    tar -xf /sources/ModemManager-1.24.2.tar.bz2
+    cd ModemManager-1.24.2
+    # library/libqmi is built without QRTR, so ModemManager is too.
+    meson setup build --prefix=/usr --buildtype=release \\
+        -Ddbus_policy_dir=/usr/share/dbus-1/system.d \\
+        -Dpolkit=permissive -Dvapi=true -Dgtk_doc=false \\
+        -Dsbindir=bin -Dqrtr=false -Dbash_completion=false
+    ninja -C build
+    dbus-run-session -- meson test -C build --print-errorlogs
+    DESTDIR="$DESTDIR" ninja -C build install
+    install -Dm644 COPYING COPYING.LIB -t "$DESTDIR/usr/share/licenses/modemmanager"
+    """
+}

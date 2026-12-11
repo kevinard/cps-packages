@@ -1,0 +1,9 @@
+#%PAM-1.0
+# greetd logins, on this tree's system-* stacks (the same phases as login).
+auth      requisite   pam_nologin.so
+auth      include     system-auth
+account   include     system-account
+session   required    pam_env.so
+session   required    pam_limits.so
+session   include     system-session
+password  include     system-password

@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/libgphoto2" publisher="canopa" summary="Digital camera access library" license="LGPL-2.1-or-later" homepage="https://gphoto.github.io/" {
+    // gphoto2-config and gphoto2-port-config print build flags.
+    collect "usr/bin/**" facet="devel"
+    collect "usr/**"
+}

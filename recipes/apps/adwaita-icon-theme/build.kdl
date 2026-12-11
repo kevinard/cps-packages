@@ -1,0 +1,33 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: the Adwaita icon theme and cursors.
+build architecture="x86_64" epoch=1789397532 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+    }
+    version "51.0-1" upstream-version="51.0"
+    manifest "apps-adwaita-cursors.kdl" sha256="e5bf0b3b1c3db3c5fa241f0d2d09dff66b97769d2a4cffda5308cb1136f462b3"
+    manifest "package.kdl" sha256="dcfb7d5096dc2485da395eb97625a7fdd647e063a676e387e96d6518823d97d3"
+    source "adwaita-icon-theme-51.0.tar.xz" size=4512536 sha256="ba561cf3c96305a47179fa5605856ad695c9238ea07f7093aebd9ba80c4e323b" {
+        url "https://download.gnome.org/sources/adwaita-icon-theme/51/adwaita-icon-theme-51.0.tar.xz"
+    }
+    script """
+    tar -xf /sources/adwaita-icon-theme-51.0.tar.xz
+    cd adwaita-icon-theme-51.0
+    # Meson insists on finding gtk-update-icon-cache but skips running it
+    # under DESTDIR; apps/gtk-update-icon-cache's trigger builds the cache on
+    # the image. A stub keeps library/gtk4 (which requires this theme) out of
+    # the toolchain, which would otherwise be a build cycle.
+    mkdir -p "$PWD/stub"
+    printf '#!/bin/sh\nexit 0\n' > "$PWD/stub/gtk-update-icon-cache"
+    chmod +x "$PWD/stub/gtk-update-icon-cache"
+    export PATH="$PWD/stub:$PATH"
+    meson setup build --prefix=/usr --buildtype=release
+    ninja -C build
+    meson test -C build --print-errorlogs
+    DESTDIR="$DESTDIR" ninja -C build install
+    for license in COPYING COPYING_CCBYSA3 COPYING_LGPL; do
+        install -Dm644 "$license" "$DESTDIR/usr/share/licenses/adwaita-cursors/$license"
+    done
+    """
+}

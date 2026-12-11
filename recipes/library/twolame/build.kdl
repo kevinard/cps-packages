@@ -1,0 +1,26 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: TwoLAME, an MPEG Audio Layer 2 (MP2) encoder.
+build architecture="x86_64" epoch=1570811245 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "devel/perl"
+        package "library/libsndfile"
+    }
+    version "0.4.0-1" upstream-version="0.4.0"
+    manifest "package.kdl" sha256="c6868dfd4c758ae71b44f775eb5b9641eadf8be5b3b0835baf31e31281498025"
+    manifest "apps-twolame.kdl" sha256="0582e48c51ebaa50c02920359e3b945170a1a5a131c2418c92e9c792f5fb7174"
+    source "twolame-0.4.0.tar.gz" size=890908 sha256="cc35424f6019a88c6f52570b63e1baf50f62963a3eac52a03a800bb070d7c87d" {
+        url "https://github.com/njh/twolame/releases/download/0.4.0/twolame-0.4.0.tar.gz"
+    }
+    script """
+    tar -xf /sources/twolame-0.4.0.tar.gz
+    cd twolame-0.4.0
+    ./configure --prefix=/usr --disable-static
+    make
+    make check
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/twolame/COPYING"
+    """
+}

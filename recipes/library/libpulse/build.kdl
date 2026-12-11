@@ -1,0 +1,38 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: PulseAudio's client library (libpulse) and client tools (pactl, pacat), without the daemon.
+build architecture="x86_64" epoch=1705082006 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "devel/gettext"
+        package "devel/m4"
+        package "library/check"
+        package "library/dbus"
+        package "library/glib"
+        package "library/libsndfile"
+        package "library/libx11"
+        package "library/libxcb"
+        package "library/systemd"
+    }
+    version "17.0-2" upstream-version="17.0"
+    manifest "package.kdl" sha256="bdac37bbb8c5b265db5a5307d06e83c0082c4ef95e790bd0a714a75c0d8c6009"
+    source "pulseaudio-17.0.tar.xz" size=1566556 sha256="053794d6671a3e397d849e478a80b82a63cb9d8ca296bd35b73317bb5ceb87b5" {
+        url "https://www.freedesktop.org/software/pulseaudio/releases/pulseaudio-17.0.tar.xz"
+    }
+    script """
+    tar -xf /sources/pulseaudio-17.0.tar.xz
+    cd pulseaudio-17.0
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload \\
+        -Ddaemon=false -Dclient=true -Ddoxygen=false -Dman=false -Dtests=true \\
+        -Ddbus=enabled -Dglib=enabled -Dx11=enabled -Dasyncns=disabled -Dgtk=disabled \\
+        -Dpulsedsp-location='/usr/\\$LIB/pulseaudio'
+    ninja -C build -j "$CPS_BUILD_JOBS"
+    meson test -C build --print-errorlogs --num-processes "$CPS_BUILD_JOBS"
+    DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+    # client.conf only restates the built-in defaults as comments; libpulse
+    # runs without it, and /etc stays free of unowned configuration.
+    rm "$DESTDIR/etc/pulse/client.conf"
+    rmdir "$DESTDIR/etc/pulse" "$DESTDIR/etc"
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/libpulse" LICENSE GPL LGPL
+    """
+}

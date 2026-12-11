@@ -1,0 +1,21 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: the signed wireless regulatory database that
+// cfg80211 loads as firmware.
+build architecture="x86_64" epoch=1788414637 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/minimal"
+    }
+    version "2026.09.03-1" upstream-version="2026.09.03"
+    manifest "package.kdl" sha256="bec138420403ad611bc078a0275bece4a3228e724f2739db967081ff5141923b"
+    source "wireless-regdb-2026.09.03.tar.xz" size=32056 sha256="b22e0901227b820cd1c280abe681a15b773a5103a5e10dc442e94ebb34cbf58d" {
+        url "https://www.kernel.org/pub/software/network/wireless-regdb/wireless-regdb-2026.09.03.tar.xz"
+    }
+    script """
+    tar -xf /sources/wireless-regdb-2026.09.03.tar.xz
+    cd wireless-regdb-2026.09.03
+    install -Dm644 -t "$DESTDIR/usr/lib/firmware" regulatory.db regulatory.db.p7s
+    install -Dm644 -t "$DESTDIR/usr/share/man/man5" regulatory.db.5
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/wireless-regdb/LICENSE"
+    """
+}

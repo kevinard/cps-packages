@@ -1,0 +1,53 @@
+# library/networkmanager
+
+- Upstream: https://networkmanager.dev/ (repository: https://gitlab.freedesktop.org/NetworkManager/NetworkManager)
+- Releases: https://gitlab.freedesktop.org/NetworkManager/NetworkManager/-/releases
+- Source: the release tarball attached to the GitLab release (generated
+  man pages included).
+- Book: https://www.linuxfromscratch.org/blfs/view/systemd/basicnet/networkmanager.html
+- Arch: https://gitlab.archlinux.org/archlinux/packaging/packages/networkmanager
+
+## Build
+
+The recipe publishes `library/networkmanager` (libnm, its GIR, typelib,
+VAPI and headers, and `nm-libnm-helper`) and `system/networkmanager` (the
+daemon, its plugins and helpers, nmcli, nmtui, nm-online, the units and
+initrd generator, udev rules, D-Bus policy, polkit actions, man pages).
+`system/networkmanager` requires `system/wpa_supplicant` (Wi-Fi) and
+`system/mobile-broadband-provider-info` (WWAN presets).
+
+Configured as Arch does (keyfile plugin, systemd suspend/resume, symlinked
+`resolv.conf` by default, iwd support compiled in, NSS crypto), except:
+
+- `-Dteamdctl=false -Dovs=false`: no libteam, no Open vSwitch.
+- `-Dppp=false`: no ppp in the tree (dial-up and PPPoE).
+- `-Debpf=false -Dclat=false`: no libbpf or BPF compiler; CLAT (464XLAT)
+  needs a BPF program.
+- `-Dlibaudit=no -Dselinux=false`.
+- `-Dnm_cloud_setup=false`: Arch's `nm-cloud-setup` is for cloud VMs.
+- `-Ddocs=false`: no gtk-doc API manual. The man pages are prebuilt in the
+  tarball; `-Dman=true` still runs xsltproc on the settings documentation,
+  hence docbook and the catalog workaround.
+- No `polkit_noauth_group`: Canopa has no `wheel` group convention, so
+  polkit's defaults apply.
+- No connectivity-check URI: Arch points it at archlinux.org.
+- Paths of the optional helpers (iptables, nft, dnsmasq, modprobe) are
+  given explicitly instead of probed, so they do not depend on the
+  toolchain. No dhcpcd or resolvconf: the internal DHCP client and
+  systemd-resolved are the defaults.
+
+## Tests
+
+`meson test` inside `dbus-run-session`. The libnm client tests run
+against the Python mock service (python-dbus, python-gobject). Tests that
+need root or a network namespace skip themselves. The recipe allows IP and
+route netlink sockets. It excludes `test-platform-general` and `test-netns`
+because those binaries also require generic netlink sockets. The integer
+formatting test uses a local name distinct from GLib's assertion macro.
+
+## Workarounds
+
+`networkmanager.tmpfiles` creates `/var/lib/NetworkManager` and
+`/etc/NetworkManager/system-connections` (mode 0700, as Arch ships it).
+NetworkManager runs without `/etc/NetworkManager/NetworkManager.conf`, so
+none is shipped.

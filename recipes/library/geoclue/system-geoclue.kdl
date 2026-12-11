@@ -1,0 +1,19 @@
+schema-version 1 kind="package-manifest"
+package "system/geoclue" publisher="canopa" summary="GeoClue geolocation service and its demo agent" license="GPL-2.0-or-later" homepage="https://gitlab.freedesktop.org/geoclue/geoclue/-/wikis/home" {
+    require "system/glibc"
+    require "system/dbus"
+    require "library/geoclue" version="={version}"
+    file "usr/lib/sysusers.d/geoclue-sysusers.conf" mode="0644"
+    sysusers "geoclue-sysusers.conf"
+    file "usr/lib/tmpfiles.d/geoclue.conf" mode="0644"
+    tmpfiles "geoclue.conf"
+    collect "etc/**" preserve=#true
+    collect "usr/libexec/**"
+    collect "usr/lib/systemd/**"
+    collect "usr/share/applications/**"
+    collect "usr/share/dbus-1/system-services/**"
+    collect "usr/share/dbus-1/system.d/**"
+    collect "usr/share/locale/**"
+    collect "usr/share/man/**"
+    collect "usr/share/polkit-1/**"
+}

@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/libimobiledevice-tools" publisher="canopa" summary="Tools to communicate with services on iOS devices (idevice*)" license="GPL-2.0-or-later" homepage="https://libimobiledevice.org/" {
+    require "system/glibc"
+    require "library/libimobiledevice" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+}

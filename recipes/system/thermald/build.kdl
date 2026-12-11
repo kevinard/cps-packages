@@ -1,0 +1,49 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: thermald, Intel's thermal daemon.
+build architecture="x86_64" epoch=1789074668 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/autotools"
+        package "library/glib"
+        package "apps/glib"
+        package "library/libevdev"
+        package "library/libxml2"
+        package "library/systemd"
+        package "library/upower"
+        // upower-glib.pc requires polkit-gobject-1.
+        package "library/polkit"
+    }
+    version "2.5.13-1" upstream-version="2.5.13"
+    manifest "package.kdl" sha256="ae570101fc11a772a5b8b2937863fba919d4e7649b59bfa23242f3d60ac0fb9a"
+    source "thermal_daemon-2.5.13.tar.gz" size=201879 sha256="5456f60aed52e9a14f88dde9b2e2875e5e3d0cc3d1e7bf742d7ea4b22ff6a995" {
+        url "https://github.com/intel/thermal_daemon/archive/refs/tags/v2.5.13.tar.gz"
+    }
+    source "autoconf-archive-2024.10.16.tar.xz" size=677768 sha256="7bcd5d001916f3a50ed7436f4f700e3d2b1bade3ed803219c592d62502a57363" {
+        url "https://ftp.gnu.org/gnu/autoconf-archive/autoconf-archive-2024.10.16.tar.xz"
+    }
+    source "gtk-doc-1.34.0.tar.xz" size=494116 sha256="b20b72b32a80bc18c7f975c9d4c16460c2276566a0b50f87d6852dff3aa7861c" {
+        url "https://download.gnome.org/sources/gtk-doc/1.34/gtk-doc-1.34.0.tar.xz"
+    }
+    script """
+    tar -xf /sources/thermal_daemon-2.5.13.tar.gz
+    # The tag archive has no configure script. autoreconf needs
+    # AX_CHECK_COMPILE_FLAG (autoconf-archive) and GTK_DOC_CHECK with
+    # gtk-doc.make (gtk-doc) even with the docs off; neither project is in
+    # the tree, so take those three files from their release tarballs.
+    mkdir m4
+    tar -xf /sources/autoconf-archive-2024.10.16.tar.xz --strip-components=2 -C m4 \\
+        autoconf-archive-2024.10.16/m4/ax_check_compile_flag.m4
+    tar -xf /sources/gtk-doc-1.34.0.tar.xz --strip-components=3 -C m4 \\
+        gtk-doc-1.34.0/buildsystems/autotools/gtk-doc.m4 \\
+        gtk-doc-1.34.0/buildsystems/autotools/gtk-doc.make
+    export ACLOCAL_PATH="$PWD/m4"
+    cd thermal_daemon-2.5.13
+    cp ../m4/gtk-doc.make .
+    NO_CONFIGURE=1 ./autogen.sh
+    ./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --sbindir=/usr/bin \\
+        --with-dbus-sys-dir=/usr/share/dbus-1/system.d
+    make
+    make DESTDIR="$DESTDIR" install
+    install -Dm644 COPYING -t "$DESTDIR/usr/share/licenses/thermald"
+    """
+}

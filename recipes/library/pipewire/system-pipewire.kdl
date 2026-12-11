@@ -1,0 +1,10 @@
+schema-version 1 kind="package-manifest"
+package "system/pipewire" publisher="canopa" summary="PipeWire daemon, pipewire-pulse, user services, configuration and pw-* tools" license="MIT" homepage="https://pipewire.org/" {
+    require "system/glibc"
+    require "system/bash"
+    require "library/pipewire" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/lib/systemd/**"
+    collect "usr/share/glib-2.0/**"
+    collect "usr/share/pipewire/**"
+}

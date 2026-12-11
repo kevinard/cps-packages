@@ -1,0 +1,80 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: fwupd, the firmware update daemon, and libfwupd.
+build architecture="x86_64" epoch=1794823141 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "devel/gettext"
+        package "devel/python"
+        package "devel/vala"
+        package "library/curl"
+        package "library/glib"
+        package "apps/glib"
+        package "library/gnutls"
+        package "library/libdrm"
+        package "library/libmbim"
+        package "library/libmnl"
+        package "library/libqmi"
+        package "library/libusb"
+        package "library/libxmlb"
+        package "library/modemmanager"
+        package "library/openssl"
+        package "library/passim"
+        package "library/polkit"
+        package "library/readline"
+        package "library/sqlite"
+        package "library/systemd"
+        package "library/umockdev"
+        // Tests: umockdev-wrapper and pkttyagent.
+        package "devel/umockdev"
+        package "system/polkit"
+        package "library/xz"
+        package "library/zlib"
+        package "library/python-dbus"
+        package "library/python-dbusmock"
+        package "library/python-gobject"
+        package "library/python-jinja2"
+        package "system/dbus"
+        // usb.ids and pci.ids; meson.build needs their directory.
+        package "system/hwdata"
+        package "system/util-linux"
+    }
+    version "2.1.10-1" upstream-version="2.1.10"
+    manifest "package.kdl" sha256="64d11a7c70f78bda31e23730cad0974a6cc96376dfc9edc8871a69ff79d2d785"
+    manifest "system-fwupd.kdl" sha256="103af7826043f0c4ed588b624bd98e26dcdca6544763653c8a163169d5792a90"
+    source "fwupd-2.1.10.tar.xz" size=5123984 sha256="cb23ab505cabaf616dacfc199f710f883329e8782ca3aa67548bdb7181d62fab" {
+        url "https://github.com/fwupd/fwupd/releases/download/2.1.10/fwupd-2.1.10.tar.xz"
+    }
+    script """
+    tar -xf /sources/fwupd-2.1.10.tar.xz
+    cd fwupd-2.1.10
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload \\
+        -Ddocs=disabled -Defi_binary=false -Dsupported_build=enabled \\
+        -Dp2p_policy=none -Dplugin_uefi_capsule_splash=false
+    ninja -C build
+    meson test -C build --print-errorlogs
+    DESTDIR="$DESTDIR" ninja -C build install
+    # Built for the test suite only.
+    rm -r "$DESTDIR/usr/libexec/installed-tests" "$DESTDIR/usr/share/installed-tests"
+    rm "$DESTDIR/usr/share/fwupd/remotes.d/fwupd-tests.conf"
+    # Loads msr at every boot for a security report; Arch drops it too.
+    rm -f "$DESTDIR/usr/lib/modules-load.d/fwupd-msr.conf"
+    # fwupd also reads remotes from /usr/share/fwupd/remotes.d, and runs on
+    # built-in defaults without fwupd.conf, which only holds a comment. The
+    # signing keys (/etc/pki) and the GRUB hook stay in /etc, the only place
+    # fwupd and grub-mkconfig look.
+    mv "$DESTDIR"/etc/fwupd/remotes.d/*.conf "$DESTDIR/usr/share/fwupd/remotes.d/"
+    install -d "$DESTDIR/usr/share/doc/fwupd"
+    mv "$DESTDIR/etc/fwupd/fwupd.conf" "$DESTDIR/usr/share/doc/fwupd/"
+    mv "$DESTDIR/etc/fwupd/bios-settings.d/README.md" "$DESTDIR/usr/share/doc/fwupd/bios-settings.md"
+    rmdir "$DESTDIR/etc/fwupd/remotes.d" "$DESTDIR/etc/fwupd/bios-settings.d" "$DESTDIR/etc/fwupd"
+    # Meson installs the bash completions only when bash-completion.pc is
+    # found, and the tree has none.
+    completions="$DESTDIR/usr/share/bash-completion/completions"
+    install -d "$completions"
+    for tool in fwupdmgr fwupdtool; do
+        sed 's|@localstatedir@|/var|' "data/bash-completion/$tool" > "$completions/$tool"
+    done
+    install -Dm644 COPYING -t "$DESTDIR/usr/share/licenses/fwupd"
+    """
+}

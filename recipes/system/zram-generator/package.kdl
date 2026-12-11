@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "system/zram-generator" publisher="canopa" summary="systemd unit generator for zram swap devices" license="MIT" homepage="https://github.com/systemd/zram-generator" {
+    require "system/glibc"
+    // systemd runs the generator, and the setup unit runs systemd-makefs.
+    require "system/systemd"
+    collect "usr/**"
+}

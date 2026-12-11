@@ -1,0 +1,31 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: v4l-utils, the Video4Linux libraries (libv4l, libdvbv5) and tools.
+build architecture="x86_64" epoch=1759658070 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "devel/gettext"
+        package "library/json-c"
+        package "library/libjpeg"
+        package "library/systemd"
+        package "system/systemd"
+    }
+    version "1.32.0-1" upstream-version="1.32.0"
+    manifest "package.kdl" sha256="31961e37e27b09b9a50c82036960da2bc44b741a06e06464a883ad8eb2ee75fe"
+    manifest "apps-v4l-utils.kdl" sha256="b1cbb01b0e601fa9b4fd433854877fb2c7b2d2e76ff1bd1860d9b8ecef63ff63"
+    source "v4l-utils-1.32.0.tar.xz" size=1384024 sha256="6828828a17775526eb93fb258a9294d1d1073d633c344dd71ecd4e7a1ffb7dfc" {
+        url "https://linuxtv.org/downloads/v4l-utils/v4l-utils-1.32.0.tar.xz"
+    }
+    script """
+    tar -xf /sources/v4l-utils-1.32.0.tar.xz
+    cd v4l-utils-1.32.0
+    # v4l2-dbg hardcodes sbin as its install directory.
+    sed -i "s/install_dir : 'sbin'/install_dir : 'bin'/" utils/v4l2-dbg/meson.build
+    meson setup build --prefix=/usr --sbindir=bin --buildtype=release --wrap-mode=nodownload \\
+        -Dbpf=disabled -Dgconv=disabled -Dqv4l2=disabled -Dqvidcap=disabled -Ddoxygen-doc=disabled \\
+        -Djpeg=enabled -Dlibdvbv5=enabled -Dv4l2-tracer=enabled
+    ninja -C build -j "$CPS_BUILD_JOBS"
+    DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/v4l-utils" COPYING COPYING.libdvbv5 COPYING.libv4l
+    """
+}

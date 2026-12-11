@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/libmysofa" publisher="canopa" summary="C library to read HRTFs stored in the AES69-2015 SOFA format" license="BSD-3-Clause" homepage="https://github.com/hoene/libmysofa" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/libmysofa/**"
+    collect "usr/share/licenses/**"
+}

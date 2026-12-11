@@ -1,0 +1,25 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: WebRTC audio processing (echo cancellation, noise suppression), 1.x API.
+build architecture="x86_64" epoch=1693927301 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "library/abseil-cpp"
+    }
+    version "1.3-2" upstream-version="1.3"
+    manifest "package.kdl" sha256="ade213de6a9b89917b22628e36de0c49c78b7eed08dd7ae07bade1c1613e7d08"
+    source "webrtc-audio-processing-1.3.tar.xz" size=655672 sha256="2365e93e778d7b61b5d6e02d21c47d97222e9c7deff9e1d0838ad6ec2e86f1b9" {
+        url "https://freedesktop.org/software/pulseaudio/webrtc-audio-processing/webrtc-audio-processing-1.3.tar.xz"
+    }
+    source "0001-fix-build-with-gcc-15.patch" size=1175 sha256="5acec54415f9fa720a589bfa7113aa3b97929b90091b26555ab0234384779f42"
+    script """
+    tar -xf /sources/webrtc-audio-processing-1.3.tar.xz
+    cd webrtc-audio-processing-1.3
+    patch --batch --forward --fuzz=0 -p1 -i /sources/0001-fix-build-with-gcc-15.patch
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload -Dcpp_std=c++17
+    ninja -C build -j "$CPS_BUILD_JOBS"
+    meson test -C build --print-errorlogs --num-processes "$CPS_BUILD_JOBS"
+    DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/webrtc-audio-processing-1/COPYING"
+    """
+}

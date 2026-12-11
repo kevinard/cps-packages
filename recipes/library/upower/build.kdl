@@ -25,8 +25,8 @@ build architecture="x86_64" epoch=1791181109 {
         package "devel/gettext"
         package "devel/python"
     }
-    version "1.91.5-2" upstream-version="1.91.5"
-    manifest "package.kdl" sha256="b54f33b920d493ccff40dbf8377c0a4ed37bd24ab39eeebdec2b6380006fdad0"
+    version "1.91.5-3" upstream-version="1.91.5"
+    manifest "package.kdl" sha256="81f8e5e8bbf12b8d1f5197da2af50c023a05b2445fa45f3c6f72493907e8d231"
     manifest "system-upower.kdl" sha256="ac5012c78cf1035a7d330677b8e8f5188037f039b18f97df55b551350c7ed126"
     source "upower-v1.91.5.tar.bz2" size=171661 sha256="c465a1c7fc05d00ac2bc7321c19b9b7e479410d8392bd7eb3e714275729629fd" {
         url "https://gitlab.freedesktop.org/upower/upower/-/archive/v1.91.5/upower-v1.91.5.tar.bz2"

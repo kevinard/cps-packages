@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "apps/libfido2-tools" publisher="canopa" summary="Tools for FIDO2 security keys: fido2-token, fido2-cred, fido2-assert" license="BSD-2-Clause" homepage="https://developers.yubico.com/libfido2/" {
+    require "system/glibc"
+    require "library/libfido2" version="={version}"
+    collect "usr/bin/**"
+}

@@ -1,0 +1,23 @@
+schema-version 1 kind="package-manifest"
+package "system/tlp-pd" publisher="canopa" summary="TLP power profiles daemon, a drop-in for power-profiles-daemon, and tlpctl" license="GPL-2.0-or-later" homepage="https://linrunner.de/tlp" {
+    require "system/tlp" version="={version}"
+    require "system/dbus"
+    require "system/polkit"
+    require "devel/python"
+    require "library/python-gobject"
+    // Explicit files take these paths out of system/tlp's usr/** collect.
+    file "usr/bin/tlp-pd" mode="0755"
+    file "usr/bin/tlpctl" mode="0755"
+    file "usr/lib/systemd/system/tlp-pd.service" mode="0644"
+    file "usr/share/bash-completion/completions/tlpctl" mode="0644"
+    file "usr/share/dbus-1/system-services/net.hadess.PowerProfiles.service" mode="0644"
+    file "usr/share/dbus-1/system-services/org.freedesktop.UPower.PowerProfiles.service" mode="0644"
+    file "usr/share/dbus-1/system.d/net.hadess.PowerProfiles.conf" mode="0644"
+    file "usr/share/dbus-1/system.d/org.freedesktop.UPower.PowerProfiles.conf" mode="0644"
+    file "usr/share/fish/vendor_completions.d/tlpctl.fish" mode="0644"
+    file "usr/share/man/man1/tlpctl.1" mode="0644"
+    file "usr/share/man/man8/tlp-pd.8" mode="0644"
+    file "usr/share/man/man8/tlp-pd.service.8" mode="0644"
+    file "usr/share/polkit-1/actions/tlp-pd.policy" mode="0644"
+    file "usr/share/zsh/site-functions/_tlpctl" mode="0644"
+}

@@ -1,0 +1,43 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: foot, a Wayland terminal emulator.
+build architecture="x86_64" epoch=1788346946 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "devel/python"
+        package "devel/scdoc"
+        package "devel/tllist"
+        package "devel/wayland"
+        package "devel/wayland-protocols"
+        package "library/wayland"
+        package "library/fcft"
+        package "library/fontconfig"
+        package "library/libxkbcommon"
+        package "library/pixman"
+        package "library/utf8proc"
+        package "system/ncurses-tools"
+    }
+    version "1.28.0-1" upstream-version="1.28.0"
+    manifest "package.kdl" sha256="6f5e671c1369710b9b300ba5f18efc9757cd77f876b4e24f35372be953db561b"
+    manifest "foot-terminfo.kdl" sha256="836b65f67e264fb3e82d3bf0ee98db56ecc3fe5b121fa14df5489ccff1f97715"
+    source "foot-1.28.0.tar.gz" size=1201047 sha256="4296be402b5684d049534598e69db92b918f92beac9dab76b585207045f0b037" {
+        url "https://codeberg.org/dnkl/foot/archive/1.28.0.tar.gz"
+    }
+    script """
+    tar -xf /sources/foot-1.28.0.tar.gz -C /build
+    cd /build/foot
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload \\
+        -Dterminfo-base-name=foot-extra -Dgrapheme-clustering=enabled \\
+        -Dsystemd-units-dir=/usr/lib/systemd/user
+    meson compile -C build
+    meson test -C build --print-errorlogs
+    meson install -C build --destdir "$DESTDIR"
+    # foot.ini is the commented default configuration, which foot does
+    # not need; keep it as an example instead of preserved /etc config.
+    mv "$DESTDIR/etc/xdg/foot/foot.ini" "$DESTDIR/usr/share/doc/foot/foot.ini"
+    rmdir "$DESTDIR/etc/xdg/foot" "$DESTDIR/etc/xdg" "$DESTDIR/etc"
+    for package in foot foot-terminfo; do
+        install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/$package/LICENSE"
+    done
+    """
+}

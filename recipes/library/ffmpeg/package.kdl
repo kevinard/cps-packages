@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/ffmpeg" publisher="canopa" summary="FFmpeg codecs, filters and container libraries" license="GPL-3.0-or-later" homepage="https://ffmpeg.org/" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+}

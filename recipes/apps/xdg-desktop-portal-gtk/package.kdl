@@ -1,0 +1,9 @@
+schema-version 1 kind="package-manifest"
+package "apps/xdg-desktop-portal-gtk" publisher="canopa" summary="GTK backend for xdg-desktop-portal" license="LGPL-2.1-or-later" homepage="https://github.com/flatpak/xdg-desktop-portal-gtk" {
+    require "system/glibc"
+    require "apps/xdg-desktop-portal"
+    require "apps/gsettings-desktop-schemas"
+    collect "usr/lib/**"
+    collect "usr/libexec/**"
+    collect "usr/share/**"
+}

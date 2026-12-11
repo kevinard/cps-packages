@@ -22,6 +22,14 @@ drafts, and `tools/build.sh --stage self` now builds most of them. The
 [BLFS import guide](docs/blfs-migration.md) says how they were made, how to
 build them, and what each needs first.
 
+Further recipes, drawn from BLFS and Arch Linux, cover a Dell XPS 13 9315
+running the Canopa desktop: LUKS2 and Btrfs root, a measured UKI, greetd,
+PipeWire, NetworkManager, CUPS, Docker and the desktop applications.
+`system/canopa-laptop` and `apps/canopa-laptop-desktop` pull in the base
+system and the session. [docs/laptop-packages.tsv](docs/laptop-packages.tsv)
+maps each package installed on that laptop under Arch to its Canopa
+packages.
+
 ## Layout
 
 | Path | What it holds |
@@ -29,7 +37,7 @@ build them, and what each needs first.
 | `recipes/CATEGORY/NAME/` | One recipe: `build.kdl`, its manifest templates, and checked-in sources such as patches and config fragments. The directory is the name of the package it produces. |
 | `stage0/` | The bootstrap seed: a script that copies this host's toolchain into a local repository. **Untrusted**; see [stage0/README.md](stage0/README.md). |
 | `tools/` | The build, pin, and check scripts. |
-| `docs/` | [Bootstrap stages](docs/bootstrap.md), [LFS recipe migration](docs/lfs-migration.md), [BLFS import](docs/blfs-migration.md), [accounts that own packaged files](docs/accounts.md), and [CPS on other distributions](docs/foreign-distros.md). |
+| `docs/` | [Bootstrap stages](docs/bootstrap.md), [LFS recipe migration](docs/lfs-migration.md), [BLFS import](docs/blfs-migration.md), [accounts that own packaged files](docs/accounts.md), [laptop package map](docs/laptop-packages.tsv), and [CPS on other distributions](docs/foreign-distros.md). |
 | `cps.pin` | The exact CPS commit this tree is written for. |
 | `staged-recipes.txt` | The recipes the [bootstrap stages](docs/bootstrap.md) build. |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Recipe conventions and policy. |

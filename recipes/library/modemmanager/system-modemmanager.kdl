@@ -1,0 +1,17 @@
+schema-version 1 kind="package-manifest"
+package "system/modemmanager" publisher="canopa" summary="ModemManager mobile broadband modem service and mmcli" license="GPL-2.0-or-later" homepage="https://modemmanager.org/" {
+    require "system/glibc"
+    require "system/dbus"
+    require "library/modemmanager" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/lib/ModemManager/**"
+    collect "usr/lib/systemd/**"
+    collect "usr/lib/udev/**"
+    collect "usr/share/ModemManager/**"
+    collect "usr/share/dbus-1/system-services/**"
+    collect "usr/share/dbus-1/system.d/**"
+    collect "usr/share/icons/**"
+    collect "usr/share/locale/**"
+    collect "usr/share/man/**"
+    collect "usr/share/polkit-1/**"
+}

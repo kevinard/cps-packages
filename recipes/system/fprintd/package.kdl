@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "system/fprintd" publisher="canopa" summary="Fingerprint reader D-Bus service, PAM module and enrollment tools" license="GPL-2.0-or-later" homepage="https://fprint.freedesktop.org/" {
+    require "system/glibc"
+    require "system/dbus"
+    require "system/polkit"
+    collect "usr/**"
+}

@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "devel/orc" publisher="canopa" summary="Optimized Inner Loop Runtime Compiler (orcc and orc-bugreport)" license="BSD-3-Clause" homepage="https://gstreamer.freedesktop.org/modules/orc.html" {
+    require "system/glibc"
+    require "library/orc" version="={version}"
+    collect "usr/bin/**"
+}

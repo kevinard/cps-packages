@@ -1,0 +1,28 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: Rubber Band, the audio time-stretching and pitch-shifting library.
+build architecture="x86_64" epoch=1729873568 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "library/boost"
+        package "library/fftw"
+        package "library/libsamplerate"
+        package "library/libsndfile"
+    }
+    version "4.0.0-1" upstream-version="4.0.0"
+    manifest "package.kdl" sha256="85f9755120673f89ec4029b534038d415c7513e897909430aac8729c4a8626c9"
+    manifest "apps-rubberband.kdl" sha256="eaea76bf0553b631567f0e3052e1b333608adced70252f4cd2e11a3188a47760"
+    source "rubberband-4.0.0.tar.bz2" size=236705 sha256="af050313ee63bc18b35b2e064e5dce05b276aaf6d1aa2b8a82ced1fe2f8028e9" {
+        url "https://breakfastquay.com/files/releases/rubberband-4.0.0.tar.bz2"
+    }
+    script """
+    tar -xf /sources/rubberband-4.0.0.tar.bz2
+    cd rubberband-4.0.0
+    meson setup build --prefix=/usr --buildtype=release -Ddefault_library=shared -Dfft=fftw -Dresampler=libsamplerate \\
+        -Djni=disabled -Dladspa=disabled -Dlv2=disabled -Dvamp=disabled -Dcmdline=enabled -Dtests=enabled
+    ninja -C build
+    meson test -C build --print-errorlogs --timeout-multiplier 10
+    DESTDIR="$DESTDIR" ninja -C build install
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/rubberband/COPYING"
+    """
+}

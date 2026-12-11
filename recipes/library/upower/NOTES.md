@@ -22,6 +22,9 @@ which no package may ship; the script checks that `upower.service` has
 `StateDirectory=upower`, so systemd creates the directory when the daemon
 starts, and removes it.
 
+`library/upower` requires `library/polkit`: `upower-glib.pc` names
+`polkit-gobject-1` in `Requires`, though the library does not link it.
+
 ## Tests
 
 `ninja test` runs after installation inside `dbus-run-session`, with

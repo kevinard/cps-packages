@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/python-pefile" publisher="canopa" summary="Python module to read and work with PE files" license="MIT" homepage="https://github.com/erocarrera/pefile" {
+    require "library/python"
+    require "devel/python"
+    collect "usr/**"
+}

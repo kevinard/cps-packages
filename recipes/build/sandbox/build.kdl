@@ -4,9 +4,10 @@ schema-version 1 kind="build-recipe"
 // `cps install --build-deps` leaves it out. No image installs it; its
 // /etc files would collide with the system's own.
 //
-// passwd, group, and hosts describe CPS's build identity: user and group
-// 1000, builder, on the host cps-build. nobody owns the read-only files of
-// the sandbox root. stage0/seed.sh publishes the same files for stage 1.
+// passwd, group, hosts, and machine-id describe CPS's build identity: user
+// and group 1000, builder, on the host cps-build, with a fixed machine ID.
+// nobody owns the read-only files of the sandbox root. stage0/seed.sh
+// publishes the same files for stage 1.
 //
 // Every build runs in this environment, build/minimal's too, so it takes
 // an earlier build/base, like the compiler loop; see docs/bootstrap.md.
@@ -15,14 +16,15 @@ build architecture="x86_64" epoch=1795996800 {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/base" bootstrap=#true
     }
-    version "1.0.0-0" upstream-version="1.0.0"
-    manifest "sandbox.kdl" sha256="a3f1f38074084a8a91d6af5820f4fdb56a2db806fe5d4edb95663420aea22ba9"
+    version "1.0.0-1" upstream-version="1.0.0"
+    manifest "sandbox.kdl" sha256="7f578d5884c34108500a8e1d5f563239b34f76cf77c146bbef5f284a9ce3c4d0"
     source "passwd" size=123 sha256="6a6733a4d9ecfb5d858512352bb22a2ece63a5b0b0e28f4e9a9b3129c6d92c72"
     source "group" size=42 sha256="952cedd13e0a2726a1c5172b6a9867f12ff9c3cbe8d6fab737fc212aa3526482"
     source "hosts" size=54 sha256="0777381eb654131fb843d61f4aa617af159cf529df3115f41f985bb58c1b07ac"
+    source "machine-id" size=33 sha256="b4a80cd8268bedbc2ca678649eed99f6a9934d3c6645c4a407c7cb09f01e33ca"
     source "build-environment" size=202 sha256="1f4dbc4c749042e56697447cb5381eb86cf01fb11dbc29ca1dcb1cc85a1bd985"
     script """
-    install -Dm644 -t "$DESTDIR/etc" "$CPS_SOURCES/passwd" "$CPS_SOURCES/group" "$CPS_SOURCES/hosts"
+    install -Dm644 -t "$DESTDIR/etc" "$CPS_SOURCES/passwd" "$CPS_SOURCES/group" "$CPS_SOURCES/hosts" "$CPS_SOURCES/machine-id"
     install -Dm644 -t "$DESTDIR/usr/lib/cps" "$CPS_SOURCES/build-environment"
     """
 }

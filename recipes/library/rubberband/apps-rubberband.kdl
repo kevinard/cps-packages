@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "apps/rubberband" publisher="canopa" summary="Audio time-stretching and pitch-shifting command-line tools" license="GPL-2.0-or-later" homepage="https://www.breakfastquay.com/rubberband/" {
+    require "system/glibc"
+    require "library/rubberband" version="={version}"
+    collect "usr/bin/**"
+}

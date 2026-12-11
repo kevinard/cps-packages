@@ -1,0 +1,20 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: GNU-EFI, the headers, libraries and linker scripts for building UEFI applications.
+build architecture="x86_64" epoch=1765022507 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+    }
+    version "4.0.4-1" upstream-version="4.0.4"
+    manifest "package.kdl" sha256="ddce66a575e61c8dd612d86247b54ff7762f4a6f08a8e798f20f2fdbc498dc67"
+    source "gnu-efi-4.0.4.tar.gz" size=245519 sha256="40b61e842a4efcbf80f3e53b2f220c044e8cfe46eb4dd6396c83b751240b1c0d" {
+        url "https://github.com/ncroxon/gnu-efi/archive/refs/tags/4.0.4.tar.gz"
+    }
+    script """
+    tar -xf /sources/gnu-efi-4.0.4.tar.gz
+    cd gnu-efi-4.0.4
+    make PREFIX=/usr
+    make PREFIX=/usr INSTALLROOT="$DESTDIR" install
+    install -Dm644 LICENSE licenses/* -t "$DESTDIR/usr/share/licenses/gnu-efi"
+    """
+}

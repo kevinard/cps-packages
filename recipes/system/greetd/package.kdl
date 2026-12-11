@@ -1,0 +1,15 @@
+schema-version 1 kind="package-manifest"
+package "system/greetd" publisher="canopa" summary="greetd, a minimal and flexible login manager daemon" license="GPL-3.0-only AND MIT AND Apache-2.0 AND Unlicense AND Unicode-DFS-2016" homepage="https://sr.ht/~kennylevinsen/greetd/" {
+    require "system/glibc"
+    require "system/linux-pam"
+    file "usr/lib/sysusers.d/greetd.conf" mode="0644"
+    sysusers "greetd.conf"
+    file "etc/greetd/config.toml" mode="0644" preserve=#true
+    file "etc/pam.d/greetd" mode="0644" preserve=#true
+    file "usr/bin/greetd" mode="0755"
+    collect "usr/lib/systemd/**"
+    collect "usr/share/licenses/**"
+    collect "usr/share/man/man1/greetd.1"
+    collect "usr/share/man/man5/**"
+    collect "usr/share/man/man7/**"
+}

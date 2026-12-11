@@ -1,0 +1,13 @@
+schema-version 1 kind="package-manifest"
+package "apps/gvfs-afc" publisher="canopa" summary="Virtual filesystem implementation for GIO (AFC backend for Apple mobile devices)" license="LGPL-2.0-or-later" homepage="https://gitlab.gnome.org/GNOME/gvfs" {
+    require "system/glibc"
+    require "apps/gvfs" version="={version}"
+    require "system/usbmuxd"
+    collect "usr/libexec/gvfs-afc-volume-monitor"
+    collect "usr/libexec/gvfsd-afc"
+    collect "usr/lib/systemd/user/gvfs-afc-volume-monitor.service"
+    collect "usr/share/dbus-1/services/org.gtk.vfs.AfcVolumeMonitor.service"
+    collect "usr/share/gvfs/mounts/afc.mount"
+    collect "usr/share/gvfs/remote-volume-monitors/afc.monitor"
+    collect "usr/share/licenses/gvfs-afc/**"
+}

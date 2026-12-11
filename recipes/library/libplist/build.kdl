@@ -1,0 +1,24 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: libplist, a library for Apple property list files.
+build architecture="x86_64" epoch=1747247654 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+    }
+    version "2.7.0-1" upstream-version="2.7.0"
+    manifest "package.kdl" sha256="956c90f51036008d0399023784d5eeaddd5c690fe87ba00497acf82222a76438"
+    manifest "apps-libplist-tools.kdl" sha256="96cec597882b87175ec2275d3c551fe451dc6573ba38948610f7e5e055d77a31"
+    source "libplist-2.7.0.tar.bz2" size=484474 sha256="7ac42301e896b1ebe3c654634780c82baa7cb70df8554e683ff89f7c2643eb8b" {
+        url "https://github.com/libimobiledevice/libplist/releases/download/2.7.0/libplist-2.7.0.tar.bz2"
+    }
+    script """
+    tar -xf /sources/libplist-2.7.0.tar.bz2 -C /build
+    cd /build/libplist-2.7.0
+    ./configure --prefix=/usr --disable-static --without-cython
+    make
+    make check
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/libplist" COPYING COPYING.LESSER
+    """
+}

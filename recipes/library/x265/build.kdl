@@ -1,0 +1,39 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: x265, the HEVC encoder library and x265 tool, with
+// 8, 10 and 12-bit depths in one library.
+build architecture="x86_64" epoch=1785495857 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "devel/nasm"
+    }
+    version "4.3-1" upstream-version="4.3"
+    manifest "package.kdl" sha256="308862376b1eaf80dca87f4481fc229170bcadec18e7661b83aff06c05c9825d"
+    manifest "apps-x265.kdl" sha256="89d781c67d66c44a968af6873ee2759f552c65b0be9bf2b60099119aed89c86b"
+    source "x265-4.3.tar.gz" size=2055120 sha256="fb157f809b74dabbef5002af99489fcaebb4d0073724beffdaaf2be15cbaf7ac" {
+        url "https://github.com/Multicorewareinc/x265/archive/4.3/x265-4.3.tar.gz"
+    }
+    script """
+    tar -xf /sources/x265-4.3.tar.gz
+    cd x265-4.3
+    # json11 uses uint8_t and must include its declaration explicitly.
+    sed -i '1i #include <cstdint>' source/dynamicHDR10/json11/json11.cpp
+    common=(-S source -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
+        -DENABLE_HDR10_PLUS=TRUE -DENABLE_LIBNUMA=OFF -DENABLE_TESTS=ON -Wno-dev)
+    # The 10 and 12-bit encoders, as static libraries the 8-bit one links in.
+    high=(-DENABLE_CLI=FALSE -DENABLE_SHARED=FALSE -DEXPORT_C_API=FALSE -DHIGH_BIT_DEPTH=TRUE -DENABLE_TESTS=OFF)
+    cmake -B build-10 "${common[@]}" "${high[@]}"
+    cmake --build build-10
+    cmake -B build-12 "${common[@]}" "${high[@]}" -DMAIN12=TRUE
+    cmake --build build-12
+    cmake -B build "${common[@]}" -DENABLE_SHARED=TRUE -DEXTRA_LIB='x265_main10.a;x265_main12.a' \\
+        -DEXTRA_LINK_FLAGS='-L .' -DLINKED_10BIT=TRUE -DLINKED_12BIT=TRUE
+    ln -sr build-10/libx265.a build/libx265_main10.a
+    ln -sr build-12/libx265.a build/libx265_main12.a
+    cmake --build build
+    build/test/TestBench
+    DESTDIR="$DESTDIR" cmake --install build
+    rm -f "$DESTDIR/usr/lib/libx265.a"
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/x265/COPYING"
+    """
+}

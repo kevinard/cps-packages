@@ -1,0 +1,21 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: scdoc, the man page generator many Wayland tools use.
+build architecture="x86_64" epoch=1783408017 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+    }
+    version "1.11.5-1" upstream-version="1.11.5"
+    manifest "package.kdl" sha256="25aa3b4be8129b3d497886081a5ceb8d0532a727165c8149caaa0ee94c4e3464"
+    source "scdoc-1.11.5.tar.gz" size=13481 sha256="98780bbdf16c1bce89ef3a8c0f537ac6e4ea77087b609e7698857614488a2a62" {
+        url "https://git.sr.ht/~sircmpwn/scdoc/archive/1.11.5.tar.gz"
+    }
+    script """
+    tar -xf /sources/scdoc-1.11.5.tar.gz -C /build
+    cd /build/scdoc-1.11.5
+    make PREFIX=/usr CFLAGS=-O2
+    make PREFIX=/usr CFLAGS=-O2 check
+    make PREFIX=/usr DESTDIR="$DESTDIR" install
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/scdoc/COPYING"
+    """
+}

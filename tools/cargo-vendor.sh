@@ -4,7 +4,8 @@
 # crates its Cargo.lock names, packed reproducibly like cps-vendor.tar.gz
 # (tools/cps.sh). The archive holds vendor/CRATE-VERSION/ and
 # cargo-home/config.toml, which points cargo at
-# /build/blfs-support/rust-tools-vendor/vendor.
+# /build/blfs-support/rust-tools-vendor/vendor, for crates.io and for each
+# git dependency in Cargo.lock.
 #
 # usage: tools/cargo-vendor.sh RECIPE_DIR DIR OUTPUT SOURCE [LOCKFILE]
 #
@@ -46,7 +47,10 @@ fi
 [[ -f $root/Cargo.lock ]] || die "$source has no Cargo.lock; give one as LOCKFILE"
 (
     cd -- "$root"
-    CARGO_HOME=$cache/cargo-home cargo vendor --quiet --locked --versioned-dirs "$work/out/vendor" >/dev/null
+    # Not --quiet: it also suppresses the source configuration on stdout.
+    # The per-crate progress on stderr is shown only when vendoring fails.
+    CARGO_HOME=$cache/cargo-home cargo vendor --locked --versioned-dirs "$work/out/vendor" \
+        > "$work/vendor-config.toml" 2> "$work/vendor.log" || { cat -- "$work/vendor.log" >&2; exit 1; }
 )
 mkdir -- "$work/out/cargo-home"
 cat > "$work/out/cargo-home/config.toml" <<'CONFIG'
@@ -59,6 +63,10 @@ directory = "/build/blfs-support/rust-tools-vendor/vendor"
 [net]
 offline = true
 CONFIG
+# Git dependencies need their own source replacement: keep the stanzas
+# cargo vendor prints for them, which name the same vendored directory.
+awk '/^\[source\."git\+/ { keep = 1 } /^\[source\.(crates-io|vendored-sources)\]/ { keep = 0 }
+    keep && !/^directory/' "$work/vendor-config.toml" >> "$work/out/cargo-home/config.toml"
 tar --sort=name --format=gnu --mtime="@$epoch" --owner=0 --group=0 --numeric-owner \
     -C "$work/out" -cf "$work/vendor.tar" vendor cargo-home
 case $output in

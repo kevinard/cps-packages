@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/intel-media-driver" publisher="canopa" summary="Intel VA-API media driver (iHD) for Broadwell and newer GPUs" license="BSD-3-Clause AND MIT" homepage="https://github.com/intel/media-driver" {
+    collect "usr/**"
+}

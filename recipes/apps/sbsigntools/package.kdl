@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/sbsigntools" publisher="canopa" summary="Sign, verify and manage signatures of EFI binaries and Secure Boot variables" license="GPL-3.0-or-later" homepage="https://git.kernel.org/pub/scm/linux/kernel/git/jejb/sbsigntools.git/about" {
+    require "system/glibc"
+    collect "usr/**"
+}

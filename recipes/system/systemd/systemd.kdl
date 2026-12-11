@@ -14,6 +14,7 @@ package "system/systemd" publisher="canopa" summary="System and service manager,
     // pkg-config files; the two packages must not match the same path.
     collect "usr/lib/libnss_*"
     collect "usr/lib/*.d/**"
+    collect "usr/lib/cryptsetup/**"
     collect "usr/lib/kernel/**"
     collect "usr/lib/rpm/**"
     collect "usr/lib/security/**"

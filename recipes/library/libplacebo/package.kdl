@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/libplacebo" publisher="canopa" summary="GPU-accelerated video and image rendering primitives" license="LGPL-2.1-or-later" homepage="https://code.videolan.org/videolan/libplacebo" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+}
