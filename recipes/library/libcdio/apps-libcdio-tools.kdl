@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/libcdio-tools" publisher="canopa" summary="GNU libcdio tools: cd-info, cd-drive, cd-read, iso-info, iso-read, cdda-player" license="GPL-3.0-or-later" homepage="https://www.gnu.org/software/libcdio/" {
+    require "system/glibc"
+    require "library/libcdio" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+}

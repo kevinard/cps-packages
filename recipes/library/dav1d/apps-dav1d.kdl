@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "apps/dav1d" publisher="canopa" summary="AV1 decoder command-line tool" license="BSD-2-Clause" homepage="https://code.videolan.org/videolan/dav1d" {
+    require "system/glibc"
+    require "library/dav1d" version="={version}"
+    collect "usr/bin/**"
+}

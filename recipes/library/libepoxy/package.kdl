@@ -1,5 +1,9 @@
 schema-version 1 kind="package-manifest"
 package "library/libepoxy" publisher="canopa" summary="Library for OpenGL function pointer management" license="MIT" homepage="https://github.com/anholt/libepoxy" {
     require "system/glibc"
+    // libepoxy dlopens libGL and libEGL, so no ELF requirement names Mesa;
+    // epoxy.pc requires egl, gl and x11, which consumers' builds resolve.
+    require "library/mesa"
+    require "library/libx11"
     collect "usr/**"
 }

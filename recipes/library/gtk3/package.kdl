@@ -1,0 +1,32 @@
+schema-version 1 kind="package-manifest"
+package "library/gtk3" publisher="canopa" summary="GObject-based multi-platform GUI toolkit, version 3 (library)" license="LGPL-2.1-or-later" homepage="https://www.gtk.org/" {
+    require "system/glibc"
+    require "apps/adwaita-fonts"
+    require "apps/gtk-update-icon-cache"
+    require "apps/adwaita-icon-theme"
+    require "apps/hicolor-icon-theme"
+    require "system/shared-mime-info"
+    require "library/librsvg"
+    // Input method modules are loaded through immodules.cache, which this
+    // trigger builds from the modules every package installs.
+    file "usr/bin/gtk-query-immodules-3.0" mode="0755"
+    file "etc/gtk-3.0/im-multipress.conf" mode="0644" preserve=#true
+    dir "usr/lib/gtk-3.0/3.0.0" mode="0755"
+    dir "usr/lib/gtk-3.0/3.0.0/immodules" mode="0755"
+    trigger "immodules" {
+        run "usr/bin/gtk-query-immodules-3.0" "--update-cache"
+        watch "usr/lib/gtk-3.0/3.0.0/immodules/*.so"
+        output "usr/lib/gtk-3.0/3.0.0/immodules.cache"
+    }
+    collect "usr/share/gir-1.0/**" facet="devel"
+    collect "usr/share/gettext/**" facet="devel"
+    collect "usr/share/aclocal/gtk-3.0.m4" facet="devel"
+    collect "usr/share/man/man1/gtk-query-immodules-3.0.1"
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/glib-2.0/schemas/org.gtk.Settings.*"
+    collect "usr/share/gtk-3.0/**"
+    collect "usr/share/themes/*/gtk-3.0/gtk-keys.css"
+    collect "usr/share/licenses/**"
+    collect "usr/share/locale/**"
+}

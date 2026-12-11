@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/libmd" publisher="canopa" summary="Message digest functions from BSD systems" license="BSD-3-Clause AND BSD-2-Clause AND ISC AND Beerware AND LicenseRef-Public-Domain" homepage="https://www.hadrons.org/software/libmd/" {
+    collect "usr/**"
+}

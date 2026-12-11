@@ -1,0 +1,24 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: the ALSA user-space library.
+build architecture="x86_64" epoch=1781269271 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+    }
+    version "1.2.16.1-1" upstream-version="1.2.16.1"
+    manifest "package.kdl" sha256="9a2952325cef2b02ee70f6970c17bc89af242780cf283b5929f42048f9d78d69"
+    manifest "apps-alsa-lib.kdl" sha256="1cf193d379f130ea1054311475f3edb750f00525e89ddf62bc83adb1aa8dc6f4"
+    source "alsa-lib-1.2.16.1.tar.bz2" size=1130309 sha256="f740db7f488255944ffd4428416ee3390a96742856916433df468c281436480e" {
+        url "https://www.alsa-project.org/files/pub/lib/alsa-lib-1.2.16.1.tar.bz2"
+    }
+    script """
+    tar -xf /sources/alsa-lib-1.2.16.1.tar.bz2
+    cd alsa-lib-1.2.16.1
+    ./configure --prefix=/usr --without-debug --disable-static
+    make
+    make check
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/alsa-lib/COPYING"
+    """
+}

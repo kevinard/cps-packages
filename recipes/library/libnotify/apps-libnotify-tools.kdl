@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/libnotify-tools" publisher="canopa" summary="Library for sending desktop notifications (notify-send)" license="LGPL-2.1-or-later" homepage="https://gitlab.gnome.org/GNOME/libnotify" {
+    require "system/glibc"
+    require "library/libnotify" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+}

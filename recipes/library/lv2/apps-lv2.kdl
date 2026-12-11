@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/lv2" publisher="canopa" summary="lv2_validate, the LV2 data validator" license="ISC" homepage="https://lv2plug.in/" {
+    require "system/bash"
+    require "apps/sord"
+    require "library/lv2" version="={version}"
+    collect "usr/bin/**"
+}

@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "apps/sbctl" publisher="canopa" summary="Secure Boot key manager" license="MIT AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND EPL-1.0 AND MPL-2.0" homepage="https://github.com/Foxboron/sbctl" {
+    require "system/glibc"
+    // Bundles and signing run objcopy; the hooks are shell scripts.
+    require "devel/binutils"
+    require "system/util-linux"
+    collect "usr/**"
+}

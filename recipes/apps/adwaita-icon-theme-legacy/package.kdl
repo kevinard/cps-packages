@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/adwaita-icon-theme-legacy" publisher="canopa" summary="Fullcolor icon theme providing fallback for legacy apps" license="CC-BY-SA-3.0 OR LGPL-3.0-only" homepage="https://gitlab.gnome.org/GNOME/adwaita-icon-theme-legacy" {
+    require "apps/hicolor-icon-theme"
+    collect "usr/**"
+}

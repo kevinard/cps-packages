@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "system/bolt" publisher="canopa" summary="Thunderbolt and USB4 device manager: boltd and boltctl" license="LGPL-2.1-or-later" homepage="https://gitlab.freedesktop.org/bolt/bolt" {
+    require "system/glibc"
+    require "system/dbus"
+    require "system/polkit"
+    collect "usr/**"
+}

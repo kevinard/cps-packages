@@ -1,0 +1,31 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: iputils network tools (arping, clockdiff, tracepath).
+build architecture="x86_64" epoch=1749132620 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "devel/gettext"
+        package "devel/libxslt-tools"
+        package "devel/docbook-xml"
+        package "devel/docbook-xsl"
+        package "library/libcap"
+        package "library/libidn2"
+    }
+    version "20250605-1" upstream-version="20250605"
+    manifest "package.kdl" sha256="04a6ffd7c979341473d824f62ec0915f736ec1e16767d8e1e9dd32f5a239e5ed"
+    source "iputils-20250605.tar.xz" size=471904 sha256="6f213700dbf96b5cc4499ca70cb15ecd69c09f405b06785bb4a1a10b572b6276" {
+        url "https://github.com/iputils/iputils/releases/download/20250605/iputils-20250605.tar.xz"
+    }
+    script """
+    tar -xf /sources/iputils-20250605.tar.xz
+    cd iputils-20250605
+    # Build toolchains do not run docbook-xml's catalog trigger.
+    export XML_CATALOG_FILES="$(echo /usr/share/xml/catalog.d/*.xml) /etc/xml/catalog"
+    # system/inetutils ships ping (NOTES.md).
+    meson setup build --prefix=/usr --buildtype=release -DBUILD_PING=false -DNO_SETCAP_OR_SUID=true
+    ninja -C build
+    meson test -C build --print-errorlogs
+    DESTDIR="$DESTDIR" ninja -C build install
+    install -Dm644 Documentation/LICENSE.BSD3 Documentation/LICENSE.GPL2 -t "$DESTDIR/usr/share/licenses/iputils"
+    """
+}

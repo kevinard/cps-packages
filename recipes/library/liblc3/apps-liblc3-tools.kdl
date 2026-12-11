@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "apps/liblc3-tools" publisher="canopa" summary="elc3 and dlc3, LC3 command-line encoder and decoder" license="Apache-2.0" homepage="https://github.com/google/liblc3" {
+    require "system/glibc"
+    require "library/liblc3" version="={version}"
+    collect "usr/bin/**"
+}

@@ -1,0 +1,13 @@
+schema-version 1 kind="package-manifest"
+package "library/libv4l" publisher="canopa" summary="Video4Linux libraries: libv4l1, libv4l2, libv4lconvert, libv4l2rds, libdvbv5" license="LGPL-2.1-or-later AND GPL-2.0-only" homepage="https://linuxtv.org/" {
+    collect "usr/include/**"
+    collect "usr/lib/libdvbv5.so*"
+    collect "usr/lib/libv4l1.so*"
+    collect "usr/lib/libv4l2.so*"
+    collect "usr/lib/libv4l2rds.so*"
+    collect "usr/lib/libv4lconvert.so*"
+    collect "usr/lib/libv4l/**"
+    collect "usr/lib/pkgconfig/**"
+    collect "usr/share/licenses/**"
+    collect "usr/share/locale/*/LC_MESSAGES/libdvbv5.mo"
+}

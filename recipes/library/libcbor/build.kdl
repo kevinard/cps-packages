@@ -1,0 +1,24 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: a CBOR library, for libfido2.
+build architecture="x86_64" epoch=1775516276 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "library/cmocka"
+    }
+    version "0.14.0-1" upstream-version="0.14.0"
+    manifest "package.kdl" sha256="518fa4240d97f678e5e444f65badf9d9c5fdb1db409f887c8b7180765bf68dfe"
+    source "libcbor-0.14.0.tar.gz" size=317101 sha256="a8c1516e741562cf95aa4479c64916c3d4d2623e24fdc35e414e2320e7300aae" {
+        url "https://github.com/PJK/libcbor/archive/v0.14.0/libcbor-0.14.0.tar.gz"
+    }
+    script """
+    tar -xf /sources/libcbor-0.14.0.tar.gz
+    cd libcbor-0.14.0
+    cmake -S . -B build -G Ninja -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib \\
+        -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DWITH_TESTS=ON
+    cmake --build build
+    ctest --test-dir build --output-on-failure
+    DESTDIR="$DESTDIR" cmake --install build
+    install -Dm644 LICENSE.md "$DESTDIR/usr/share/licenses/libcbor/LICENSE.md"
+    """
+}

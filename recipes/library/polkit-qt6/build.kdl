@@ -1,0 +1,24 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: polkit-qt-1, Qt 6 bindings for polkit.
+build architecture="x86_64" epoch=1775832111 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "library/glib"
+        package "library/polkit"
+        package "library/qt6-base"
+    }
+    version "0.201.1-1" upstream-version="0.201.1"
+    manifest "package.kdl" sha256="40ff2b4210e2c23d6a2e056df01d93ad3493c585326ca6b4660482af332d413a"
+    source "polkit-qt-1-0.201.1.tar.xz" size=58492 sha256="95d8e2cae530c546d9437459deb8a1bea38d572f0f9772cc2860dc143637f256" {
+        url "https://download.kde.org/stable/polkit-qt-1/polkit-qt-1-0.201.1.tar.xz"
+    }
+    script """
+    tar -xf /sources/polkit-qt-1-0.201.1.tar.xz
+    cd polkit-qt-1-0.201.1
+    cmake -B build -G Ninja -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release -DQT_MAJOR_VERSION=6
+    cmake --build build
+    DESTDIR="$DESTDIR" cmake --install build
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/polkit-qt6" LICENSES/*
+    """
+}

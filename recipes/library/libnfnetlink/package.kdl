@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/libnfnetlink" publisher="canopa" summary="Low-level library for netfilter kernel/userspace communication" license="GPL-2.0-or-later" homepage="https://www.netfilter.org/projects/libnfnetlink/" {
+    collect "usr/**"
+}

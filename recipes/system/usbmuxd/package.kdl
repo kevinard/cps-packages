@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "system/usbmuxd" publisher="canopa" summary="USB multiplexing daemon for Apple mobile devices" license="GPL-2.0-only OR GPL-3.0-only" homepage="https://libimobiledevice.org/" {
+    require "system/glibc"
+    sysusers "usbmuxd.conf"
+    file "usr/lib/sysusers.d/usbmuxd.conf" mode="0644"
+    collect "usr/**"
+}

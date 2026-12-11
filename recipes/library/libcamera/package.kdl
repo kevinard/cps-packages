@@ -1,0 +1,10 @@
+schema-version 1 kind="package-manifest"
+package "library/libcamera" publisher="canopa" summary="Camera support library (simple and UVC pipelines, IPU3, software ISP)" license="LGPL-2.1-or-later AND GPL-2.0-or-later AND CC0-1.0 AND BSD-2-Clause" homepage="https://libcamera.org/" {
+    collect "usr/include/**"
+    collect "usr/lib/libcamera*"
+    collect "usr/lib/libcamera/**"
+    collect "usr/lib/pkgconfig/**"
+    collect "usr/libexec/libcamera/*_ipa_proxy"
+    collect "usr/share/libcamera/**"
+    collect "usr/share/licenses/**"
+}

@@ -1,0 +1,15 @@
+schema-version 1 kind="package-manifest"
+package "apps/gtk3" publisher="canopa" summary="GObject-based multi-platform GUI toolkit, version 3 (tools)" license="LGPL-2.1-or-later" homepage="https://www.gtk.org/" {
+    require "system/glibc"
+    require "library/gtk3" version="={version}"
+    collect "usr/bin/broadwayd"
+    collect "usr/bin/gtk-builder-tool"
+    collect "usr/bin/gtk-encode-symbolic-svg"
+    collect "usr/bin/gtk-launch"
+    collect "usr/bin/gtk-query-settings"
+    collect "usr/share/man/man1/broadwayd.1"
+    collect "usr/share/man/man1/gtk-builder-tool.1"
+    collect "usr/share/man/man1/gtk-encode-symbolic-svg.1"
+    collect "usr/share/man/man1/gtk-launch.1"
+    collect "usr/share/man/man1/gtk-query-settings.1"
+}

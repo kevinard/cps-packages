@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "library/taglib" publisher="canopa" summary="Library for reading and editing the meta-data of audio formats" license="LGPL-2.1-only OR MPL-1.1" homepage="https://taglib.org/" {
+    // taglib-config prints compiler flags, like pkg-config.
+    collect "usr/bin/taglib-config" facet="devel"
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+}

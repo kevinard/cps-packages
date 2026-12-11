@@ -1,0 +1,25 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: hyprland-qt-support, the Qt Quick style for Hyprland applications.
+build architecture="x86_64" epoch=1736373635 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "library/hyprlang"
+        package "library/qt6-base"
+        package "library/qt6-declarative"
+    }
+    version "0.1.0-1" upstream-version="0.1.0"
+    manifest "package.kdl" sha256="4c27728112a12d309728ac8395f20ca142aba08c62441c76b209e709c1e6d0c1"
+    source "hyprland-qt-support-0.1.0.tar.gz" size=12955 sha256="cac1f980bd088b890097f3f999cfdf03e73ee94c53f3c92d0b3bc23baa9e7b2c" {
+        url "https://github.com/hyprwm/hyprland-qt-support/archive/v0.1.0/hyprland-qt-support-0.1.0.tar.gz"
+    }
+    script """
+    tar -xf /sources/hyprland-qt-support-0.1.0.tar.gz
+    cd hyprland-qt-support-0.1.0
+    cmake -B build -G Ninja -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release \\
+        -DINSTALL_QML_PREFIX=/lib/qt6/qml
+    cmake --build build
+    DESTDIR="$DESTDIR" cmake --install build
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/hyprland-qt-support/LICENSE"
+    """
+}

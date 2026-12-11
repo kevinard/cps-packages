@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/zix" publisher="canopa" summary="Lightweight C99 portability and data structure library" license="0BSD OR ISC" homepage="https://gitlab.com/drobilla/zix" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+}

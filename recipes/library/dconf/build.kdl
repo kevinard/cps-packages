@@ -1,0 +1,37 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: dconf, the GSettings backend of GNOME and GTK.
+build architecture="x86_64" epoch=1789400461 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "apps/glib"
+        package "devel/docbook-xml"
+        package "devel/docbook-xsl"
+        package "devel/libxslt-tools"
+        package "devel/python"
+        package "devel/vala"
+        package "library/dbus"
+        package "library/glib"
+        package "library/systemd"
+        package "system/dbus"
+    }
+    version "51.0-1" upstream-version="51.0"
+    manifest "package.kdl" sha256="cceb1104ad4232b9be8367c57c03f1d98246b19c41189ce6c14e1fcca80edb28"
+    manifest "apps-dconf.kdl" sha256="cc45910ddbff6d298df29a1dbbe1706c422b87575e268c242bbcfc6890eb5b54"
+    source "dconf-51.0.tar.xz" size=126604 sha256="e65c1b7867f836faad9f9ee04acf5c5a6cae2bbc784833fe093207e0cb590248" {
+        url "https://download.gnome.org/sources/dconf/51/dconf-51.0.tar.xz"
+    }
+    script """
+    tar -xf /sources/dconf-51.0.tar.xz
+    cd dconf-51.0
+    # Build toolchains do not run docbook-xml's catalog trigger.
+    export XML_CATALOG_FILES="$(echo /usr/share/xml/catalog.d/*.xml) /etc/xml/catalog"
+    # The tree has no bash-completion, whose .pc file names the directory.
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload \\
+        -D bash_completion=false
+    ninja -C build -j "$CPS_BUILD_JOBS"
+    meson test -C build --print-errorlogs
+    DESTDIR="$DESTDIR" ninja -C build install
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/dconf/COPYING"
+    """
+}

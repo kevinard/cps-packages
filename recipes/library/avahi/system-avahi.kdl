@@ -1,0 +1,16 @@
+schema-version 1 kind="package-manifest"
+package "system/avahi" publisher="canopa" summary="Avahi mDNS/DNS-SD daemon, avahi-autoipd, avahi-dnsconfd and the avahi-browse/publish/resolve tools" license="LGPL-2.1-or-later" homepage="https://avahi.org/" {
+    require "system/glibc"
+    require "system/dbus"
+    require "library/avahi" version="={version}"
+    file "usr/lib/sysusers.d/avahi.conf" mode="0644"
+    sysusers "avahi.conf"
+    file "usr/lib/tmpfiles.d/avahi.conf" mode="0644"
+    tmpfiles "avahi.conf"
+    collect "usr/bin/**"
+    collect "usr/lib/systemd/**"
+    collect "usr/share/avahi/**"
+    collect "usr/share/dbus-1/**"
+    collect "usr/share/doc/**"
+    collect "etc/**" preserve=#true
+}

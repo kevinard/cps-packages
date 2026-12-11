@@ -1,0 +1,15 @@
+schema-version 1 kind="package-manifest"
+package "apps/canopa-oo7" publisher="canopa" summary="oo7 keyring integration for Canopa and greetd logins" license="MIT OR Apache-2.0" homepage="https://github.com/kevinard/canopa" {
+    require "system/glibc"
+    require "apps/canopa-login" version="={version}"
+    require "apps/oo7"
+    require "devel/python"
+    // PAM hooks that greetd's policy includes, and Secret portal routing to
+    // oo7-portal that overrides apps/canopa's /usr/share default.
+    file "etc/pam.d/canopa-oo7" mode="0644" preserve=#true
+    file "etc/xdg/xdg-desktop-portal/canopa-portals.conf" mode="0644" preserve=#true
+    file "usr/lib/canopa/canopa-keyring-prompter" mode="0755"
+    file "usr/lib/canopa/oo7-wait-for-pam" mode="0755"
+    file "usr/lib/systemd/user/oo7-daemon.service.d/50-canopa-login.conf" mode="0644"
+    file "usr/share/canopa/dbus-1/services/org.gnome.keyring.SystemPrompter.service" mode="0644"
+}

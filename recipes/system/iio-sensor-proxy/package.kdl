@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "system/iio-sensor-proxy" publisher="canopa" summary="D-Bus proxy for IIO accelerometer, ambient light, compass and proximity sensors" license="GPL-3.0-only" homepage="https://gitlab.freedesktop.org/hadess/iio-sensor-proxy" {
+    require "system/glibc"
+    require "system/dbus"
+    require "system/polkit"
+    collect "usr/**"
+}

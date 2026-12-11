@@ -1,0 +1,39 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: bolt, the Thunderbolt and USB4 device manager.
+build architecture="x86_64" epoch=1774856189 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "devel/asciidoc"
+        package "devel/docbook-xml"
+        package "devel/docbook-xsl"
+        package "devel/libxml2-tools"
+        package "devel/libxslt-tools"
+        package "devel/python"
+        package "library/glib"
+        package "apps/glib"
+        package "library/polkit"
+        package "library/systemd"
+        package "library/umockdev"
+        package "library/python-dbusmock"
+        package "library/python-gobject"
+        package "system/dbus"
+    }
+    version "0.9.11-1" upstream-version="0.9.11"
+    manifest "package.kdl" sha256="0b8d6531c2297a1bc119ff69422c77d95d0283c0e21f1ff1cfb4a90034a8a6a9"
+    source "bolt-0.9.11.tar.gz" size=257275 sha256="cde4fc6d4a188e37d088cf59a5b2d174ac4b03d57bf9d084d711ba92105c33c0" {
+        url "https://gitlab.freedesktop.org/bolt/bolt/-/archive/0.9.11/bolt-0.9.11.tar.gz"
+    }
+    script """
+    tar -xf /sources/bolt-0.9.11.tar.gz
+    cd bolt-0.9.11
+    # a2x validates with xmllint and renders with the DocBook stylesheets.
+    # Toolchains do not run docbook-xml's catalog trigger.
+    export XML_CATALOG_FILES="$(echo /usr/share/xml/catalog.d/*.xml) /etc/xml/catalog"
+    meson setup build --prefix=/usr --buildtype=release -Dman=true
+    ninja -C build
+    meson test -C build --print-errorlogs
+    DESTDIR="$DESTDIR" ninja -C build install
+    install -Dm644 COPYING -t "$DESTDIR/usr/share/licenses/bolt"
+    """
+}

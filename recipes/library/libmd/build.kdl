@@ -1,0 +1,23 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: message digest functions from BSD systems.
+build architecture="x86_64" epoch=1790765086 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+    }
+    version "1.3.0-1" upstream-version="1.3.0"
+    manifest "package.kdl" sha256="e9d725e35d66fc64370339fc16767610b4a66a2972e982ef1b783e39d9b87921"
+    source "libmd-1.3.0.tar.xz" size=292952 sha256="fc0f1eb6b6766470326f2c014693809190e67dba84274a6fbae9d4912d066706" {
+        url "https://libbsd.freedesktop.org/releases/libmd-1.3.0.tar.xz"
+    }
+    script """
+    tar -xf /sources/libmd-1.3.0.tar.xz
+    cd libmd-1.3.0
+    ./configure --prefix=/usr --disable-static
+    make
+    make check
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/libmd/COPYING"
+    """
+}

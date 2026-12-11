@@ -1,0 +1,46 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: LVM2 and the device-mapper library, which
+// cryptsetup links to unlock LUKS volumes.
+// libudev comes through a bootstrap request: systemd links cryptsetup,
+// which links libdevmapper. Without libudev, configure leaves udev
+// synchronisation out.
+build architecture="x86_64" epoch=1793127317 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/libaio"
+        package "library/readline"
+        package "system/util-linux"
+        package "library/systemd" bootstrap=#true
+    }
+    version "2.03.44-1" upstream-version="2.03.44"
+    manifest "package.kdl" sha256="14b62afc8deae55db9ef9c2fb5412364257a09982d1e4af5e5ec0f70ae444cff"
+    manifest "library-device-mapper.kdl" sha256="c09f3bc2133725dc368a1958aa6cefe287e45f5b2a0f3e458b7cebd8c796ec12"
+    source "LVM2.2.03.44.tgz" size=3231228 sha256="42f829927d2d459f5733fcdb38a5bf2455a8b84072193092450a9c69d6596eca" {
+        url "https://sourceware.org/pub/lvm2/LVM2.2.03.44.tgz"
+    }
+    script """
+    tar -xf /sources/LVM2.2.03.44.tgz
+    cd LVM2.2.03.44
+    udev=()
+    if pkg-config --exists libudev; then
+        udev=(--enable-udev_sync --enable-udev_rules)
+    fi
+    ./configure CONFIG_SHELL=/bin/bash --prefix=/usr --sbindir=/usr/bin \\
+        --sysconfdir=/etc --localstatedir=/var --with-libexecdir=/usr/lib/lvm2 \\
+        --enable-cmdlib --enable-dmeventd --enable-lvmpolld --enable-pkgconfig \\
+        --enable-readline --enable-write_install "${udev[@]}" \\
+        --with-thin=none --with-cache=none --with-udev-prefix=/usr \\
+        --with-systemdsystemunitdir=/usr/lib/systemd/system \\
+        --with-default-dm-run-dir=/run --with-default-run-dir=/run/lvm \\
+        --with-default-pid-dir=/run --with-default-locking-dir=/run/lock/lvm
+    make
+    make DESTDIR="$DESTDIR" install install_systemd_units install_tmpfiles_configuration
+    # Run-time directories come from tmpfiles.d (lvm2.conf); nothing in /var or /run.
+    rm -rf "$DESTDIR/var" "$DESTDIR/run"
+    rm -f "$DESTDIR"/usr/lib/*.a
+    chmod -R u+w "$DESTDIR"
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/lvm2/COPYING"
+    install -Dm644 COPYING.LIB "$DESTDIR/usr/share/licenses/device-mapper/COPYING.LIB"
+    """
+}

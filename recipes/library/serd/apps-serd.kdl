@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/serd" publisher="canopa" summary="serdi, the Serd RDF syntax converter" license="(0BSD OR ISC) AND BSD-3-Clause AND ISC" homepage="https://drobilla.net/software/serd.html" {
+    require "system/glibc"
+    require "library/serd" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+}

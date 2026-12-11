@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "library/libshout" publisher="canopa" summary="Library for streaming audio to Icecast and Shoutcast servers" license="LGPL-2.0-or-later" homepage="https://icecast.org/" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/aclocal/**"
+    collect "usr/share/doc/**"
+    collect "usr/share/licenses/**"
+}

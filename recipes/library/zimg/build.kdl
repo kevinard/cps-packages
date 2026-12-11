@@ -1,0 +1,38 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: zimg, the scaling, colorspace conversion and dithering library.
+build architecture="x86_64" epoch=1755234187 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/autotools"
+        package "build/cmake"
+    }
+    version "3.0.6-1" upstream-version="3.0.6"
+    manifest "package.kdl" sha256="372d6d732cde5adf639636f421150e81fecf702894bffd8b19a6dfbab1758afc"
+    source "zimg-3.0.6.tar.gz" size=326725 sha256="be89390f13a5c9b2388ce0f44a5e89364a20c1c57ce46d382b1fcc3967057577" {
+        url "https://github.com/sekrit-twc/zimg/archive/release-3.0.6/zimg-3.0.6.tar.gz"
+    }
+    // The googletest commit zimg's test/extra/googletest submodule names.
+    source "googletest-703bd9caab50b139428cea1aaff9974ebee5742e.tar.gz" size=905359 sha256="d17b1b83a57b3933565a6d0616fe261107326d47de20288d0949ed038e1c342d" {
+        url "https://github.com/google/googletest/archive/703bd9caab50b139428cea1aaff9974ebee5742e.tar.gz"
+    }
+    script """
+    tar -xf /sources/zimg-3.0.6.tar.gz
+    cd zimg-release-3.0.6
+    ./autogen.sh
+    ./configure --prefix=/usr --enable-x86simd --disable-static
+    make
+    # --enable-unit-test changes the library build, so the tests run in a
+    # second copy of the tree, with the submodule unpacked into it.
+    mkdir ../test
+    tar -xf /sources/zimg-3.0.6.tar.gz -C ../test --strip-components=1
+    tar -xf /sources/googletest-703bd9caab50b139428cea1aaff9974ebee5742e.tar.gz \\
+        -C ../test/test/extra/googletest --strip-components=1
+    sed -i '1i #include <cstdint>' ../test/test/extra/googletest/googletest/src/gtest-death-test.cc
+    sed -i 's/^  int dummy;$/  int dummy = 0;/' ../test/test/extra/googletest/googletest/src/gtest-death-test.cc
+    (cd ../test && ./autogen.sh && CMAKE_POLICY_VERSION_MINIMUM=3.5 ./configure --enable-x86simd --disable-static --enable-unit-test && make check)
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    rm -rf "$DESTDIR/usr/share/doc"
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/zimg/COPYING"
+    """
+}

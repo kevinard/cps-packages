@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/cryptsetup" publisher="canopa" summary="dm-crypt and LUKS setup library" license="GPL-2.0-or-later WITH cryptsetup-OpenSSL-exception AND LGPL-2.1-or-later WITH cryptsetup-OpenSSL-exception" homepage="https://gitlab.com/cryptsetup/cryptsetup" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/locale/**"
+    collect "usr/share/licenses/**"
+}

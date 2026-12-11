@@ -1,0 +1,24 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: mobile broadband APN presets for NetworkManager and ModemManager.
+build architecture="x86_64" epoch=1794403984 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "devel/libxslt-tools"
+        package "devel/libxml2-tools"
+    }
+    version "20261111-1" upstream-version="20261111"
+    manifest "package.kdl" sha256="cc0c676ac639ce9779bf2c5902623a6ec063f28e797d4689092f098a045f2a92"
+    source "mobile-broadband-provider-info-20261111.tar.xz" size=47368 sha256="e591c1d327c296964b1ae99e6f9458952b1f8e27337a6bc4b3f3e8e55016a182" {
+        url "https://download.gnome.org/sources/mobile-broadband-provider-info/20261111/mobile-broadband-provider-info-20261111.tar.xz"
+    }
+    script """
+    tar -xf /sources/mobile-broadband-provider-info-20261111.tar.xz
+    cd mobile-broadband-provider-info-20261111
+    meson setup build --prefix=/usr --buildtype=release
+    ninja -C build
+    meson test -C build --print-errorlogs
+    DESTDIR="$DESTDIR" ninja -C build install
+    install -Dm644 COPYING -t "$DESTDIR/usr/share/licenses/mobile-broadband-provider-info"
+    """
+}

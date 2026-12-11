@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/zimg" publisher="canopa" summary="Scaling, colorspace conversion and dithering library" license="WTFPL" homepage="https://github.com/sekrit-twc/zimg" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+}

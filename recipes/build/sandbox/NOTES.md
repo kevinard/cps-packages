@@ -16,6 +16,9 @@ The local sources are the whole package:
   group 1000, `builder`, on the host `cps-build`, with loopback
   addresses for it. `nobody` owns the read-only files of the sandbox
   root. Test suites need these accounts and host names.
+- `machine-id` is a fixed `/etc/machine-id`. GLib, D-Bus and Qt abort
+  some tests without one. It is a constant so builds stay
+  reproducible, and it exists only in the sandbox.
 - `build-environment` sets `QUOTING_STYLE=literal`: Coreutils 9.12
   quotes what `env`, `printenv` and `stat` print, which upstream build
   and test scripts do not expect.

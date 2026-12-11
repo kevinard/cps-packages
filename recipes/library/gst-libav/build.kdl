@@ -1,0 +1,29 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: gst-libav, GStreamer elements wrapping FFmpeg's codecs, demuxers and muxers.
+build architecture="x86_64" epoch=1793969775 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "library/ffmpeg"
+        package "library/glib"
+        package "library/gst-plugins-base"
+        package "library/gstreamer"
+    }
+    version "1.28.9-1" upstream-version="1.28.9"
+    manifest "package.kdl" sha256="b025d9c06ca4a9d69966768a107d32e6b52fd97c0e5fba81d442e8ec9d6b968d"
+    source "gst-libav-1.28.9.tar.xz" size=228604 sha256="4b3df21fa70972a80891d2298cf32c14a62c3db4483d545c7ac018230399186b" {
+        url "https://gstreamer.freedesktop.org/src/gst-libav/gst-libav-1.28.9.tar.xz"
+    }
+    script """
+    tar -xf /sources/gst-libav-1.28.9.tar.xz
+    cd gst-libav-1.28.9
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload -Ddoc=disabled \\
+        -Dpackage-name="Canopa GStreamer 1.28.9-1" -Dpackage-origin="https://github.com/kevinard/cps-packages"
+    ninja -C build -j "$CPS_BUILD_JOBS"
+    export XDG_RUNTIME_DIR=/build/runtime
+    mkdir -m 700 "$XDG_RUNTIME_DIR"
+    meson test -C build --print-errorlogs --num-processes "$CPS_BUILD_JOBS" -t 5
+    DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/gst-libav/COPYING"
+    """
+}

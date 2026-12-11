@@ -1,0 +1,10 @@
+schema-version 1 kind="package-manifest"
+package "library/avahi" publisher="canopa" summary="Avahi mDNS/DNS-SD client libraries, including the libdns_sd compatibility layer" license="LGPL-2.1-or-later" homepage="https://avahi.org/" {
+    collect "usr/include/**"
+    collect "usr/lib/lib*.so*"
+    collect "usr/lib/girepository-1.0/**"
+    collect "usr/lib/pkgconfig/**"
+    collect "usr/share/gir-1.0/**" facet="devel"
+    collect "usr/share/licenses/**"
+    collect "usr/share/locale/**"
+}

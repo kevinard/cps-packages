@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/greetd-agreety" publisher="canopa" summary="agreety, greetd's getty-like text greeter" license="GPL-3.0-only AND MIT AND Apache-2.0 AND Unlicense AND Unicode-DFS-2016" homepage="https://sr.ht/~kennylevinsen/greetd/" {
+    require "system/glibc"
+    require "system/greetd" version="={version}"
+    file "usr/bin/agreety" mode="0755"
+    collect "usr/share/man/man1/agreety.1"
+}

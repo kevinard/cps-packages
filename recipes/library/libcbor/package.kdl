@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/libcbor" publisher="canopa" summary="C library for parsing and generating CBOR" license="MIT" homepage="https://github.com/PJK/libcbor" {
+    collect "usr/**"
+}

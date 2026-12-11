@@ -40,7 +40,7 @@ command -v pacman >/dev/null || die 'stage0 copies the toolchain of an Arch Linu
 cps=$(cps_binary)
 stage0=$cache/stage0
 # build/sandbox's files are seed inputs too: the seed publishes them as is.
-sandbox_files=(passwd group hosts build-environment)
+sandbox_files=(passwd group hosts machine-id build-environment)
 seed_script_sha=$(
     for file in "$top/stage0/seed.sh" "$top/stage0/split.py" "${sandbox_files[@]/#/$top/recipes/build/sandbox/}"; do
         sha "$file"
@@ -305,7 +305,7 @@ python3 "$top/stage0/split.py" --cps "$cps" --work "$work" --repo "$stage0/repo"
     --key "$cache/keys/seed.der" --manifests "$stage0" >&2
 # The build environment that tools/bootstrap-worker.kdl adds to every
 # recipe: the same files that recipes/build/sandbox installs.
-install -D -m644 -t "$work/sandbox/etc" "$top/recipes/build/sandbox/"{passwd,group,hosts}
+install -D -m644 -t "$work/sandbox/etc" "$top/recipes/build/sandbox/"{passwd,group,hosts,machine-id}
 install -D -m644 -t "$work/sandbox/usr/lib/cps" "$top/recipes/build/sandbox/build-environment"
 publish build/sandbox "$work/sandbox"
 {

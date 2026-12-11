@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/svt-av1" publisher="canopa" summary="Scalable Video Technology AV1 encoder library" license="BSD-3-Clause-Clear AND BSD-2-Clause AND LicenseRef-AOMPL-1.0" homepage="https://gitlab.com/AOMediaCodec/SVT-AV1" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+}

@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "library/libqrtr-glib" publisher="canopa" summary="Qualcomm IPC Router protocol helper library" license="LGPL-2.1-or-later" homepage="https://gitlab.freedesktop.org/mobile-broadband/libqrtr-glib" {
+    collect "usr/share/gir-1.0/**" facet="devel"
+    collect "usr/**"
+}

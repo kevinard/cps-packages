@@ -1,0 +1,32 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: nftables, the nft tool and libnftables.
+build architecture="x86_64" epoch=1788280583 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/gmp"
+        package "library/jansson"
+        package "library/libmnl"
+        package "library/libnftnl"
+        package "library/readline"
+        package "library/ncurses"
+    }
+    version "1.1.7-1" upstream-version="1.1.7"
+    manifest "package.kdl" sha256="28c7601449073d9c16b849b5a0768cda4073d6221479989813dd1bb082a045e6"
+    source "nftables-1.1.7.tar.xz" size=1062488 sha256="a6fbf060d8d4fff001517a2b94f356bb4366bfbf0ba366366f9d27cc38caa58f" {
+        url "https://www.netfilter.org/projects/nftables/files/nftables-1.1.7.tar.xz"
+    }
+    source "nftables.service" size=360 sha256="71810e15077ef29a6194191bb5f3dc1733f26801a71d1446d854c777edab7543"
+    script """
+    tar -xf /sources/nftables-1.1.7.tar.xz
+    cd nftables-1.1.7
+    # The man pages ship prebuilt. The example rulesets go to /usr/share/nftables.
+    ./configure --prefix=/usr --sbindir=/usr/bin --sysconfdir=/usr/share --disable-static \\
+        --with-json --with-cli=readline --disable-python --disable-debug
+    make
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    install -Dm644 /sources/nftables.service "$DESTDIR/usr/lib/systemd/system/nftables.service"
+    install -Dm644 COPYING -t "$DESTDIR/usr/share/licenses/nftables"
+    """
+}

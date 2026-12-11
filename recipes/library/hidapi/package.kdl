@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/hidapi" publisher="canopa" summary="Library for talking to HID devices (hidraw and libusb backends)" license="GPL-3.0-only OR BSD-3-Clause OR LicenseRef-HIDAPI" homepage="https://github.com/libusb/hidapi" {
+    collect "usr/**"
+}

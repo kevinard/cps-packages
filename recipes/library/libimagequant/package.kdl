@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/libimagequant" publisher="canopa" summary="Library for high-quality conversion of RGBA images to 8-bit palette images" license="GPL-3.0-or-later" homepage="https://pngquant.org/lib/" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+}

@@ -1,0 +1,57 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: Avahi, the mDNS/DNS-SD (Zeroconf) daemon and libraries.
+build architecture="x86_64" epoch=1782391886 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/autotools"
+        package "devel/gettext"
+        package "apps/which"
+        package "library/dbus"
+        package "library/expat"
+        package "library/gdbm"
+        package "library/glib"
+        package "apps/glib"
+        package "library/libdaemon"
+        package "library/libcap"
+        package "library/systemd"
+    }
+    version "0.9rc5-1" upstream-version="0.9-rc5"
+    manifest "package.kdl" sha256="dce8f88275207f48f5340509a92a2c44e4952991247ce07ea13aad21adfbdaa5"
+    manifest "system-avahi.kdl" sha256="14e24e78c60d62fe74765ec81ff45733d0d144719e235ada5596bc080c8daf7a"
+    source "avahi-0.9-rc5.tar.gz" size=1102973 sha256="5b0a9d88110b0fc8aaafc5cc0a26e83e7d2a4aca3a36bc27c9b626db7ead27b0" {
+        url "https://github.com/avahi/avahi/archive/v0.9-rc5/avahi-0.9-rc5.tar.gz"
+    }
+    source "avahi.sysusers" size=38 sha256="ba5c8949ef236551d05ac8cdf528e7efebd484b347e9eba502023e765b8ffefc"
+    source "avahi.tmpfiles" size=44 sha256="566a11764476104930b8cf7d7453403deeceb09412b1d276df5decad11b9310b"
+    script """
+    tar -xf /sources/avahi-0.9-rc5.tar.gz
+    cd avahi-0.9-rc5
+    # autogen.sh runs gettextize, which it finds with which(1).
+    NOCONFIGURE=1 ./autogen.sh
+    ./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --sbindir=/usr/bin \\
+        --runstatedir=/run --disable-static \\
+        --disable-libevent --disable-mono --disable-monodoc --disable-qt3 --disable-qt4 --disable-qt5 \\
+        --disable-gtk --disable-gtk3 --disable-python --disable-manpages --enable-tests \\
+        --enable-compat-libdns_sd \\
+        --with-distro=none --with-systemdsystemunitdir=/usr/lib/systemd/system \\
+        --with-autoipd-user=avahi --with-autoipd-group=avahi \\
+        with_dbus_sys=/usr/share/dbus-1/system.d
+    make
+    make check
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    # The daemon creates /run/avahi-daemon; avahi.tmpfiles creates the
+    # avahi-autoipd state directory.
+    rm -rf "$DESTDIR/run" "$DESTDIR/var"
+    # --disable-manpages still installs the tools' man1 aliases, as dangling links.
+    rm -rf "$DESTDIR/usr/share/man"
+    # As Arch: the example ssh/sftp services are documentation, not
+    # advertised by default, and dns_sd.h is reachable as mDNSResponder installs it.
+    install -d "$DESTDIR/usr/share/doc/avahi"
+    mv "$DESTDIR"/etc/avahi/services/*.service "$DESTDIR/usr/share/doc/avahi/"
+    ln -s avahi-compat-libdns_sd/dns_sd.h "$DESTDIR/usr/include/dns_sd.h"
+    install -Dm644 /sources/avahi.sysusers "$DESTDIR/usr/lib/sysusers.d/avahi.conf"
+    install -Dm644 /sources/avahi.tmpfiles "$DESTDIR/usr/lib/tmpfiles.d/avahi.conf"
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/avahi/LICENSE"
+    """
+}

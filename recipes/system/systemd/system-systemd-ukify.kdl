@@ -1,0 +1,9 @@
+schema-version 1 kind="package-manifest"
+package "system/systemd-ukify" publisher="canopa" summary="Combine kernel, initrd and command line into a signed unified kernel image" license="LGPL-2.1-or-later" homepage="https://systemd.io/" {
+    require "system/systemd" version="={version}"
+    require "devel/python"
+    require "library/python-pefile"
+    // Explicit files take these paths from system/systemd's collect rules.
+    file "usr/bin/ukify" mode="0755"
+    file "usr/lib/kernel/install.d/60-ukify.install" mode="0755"
+}

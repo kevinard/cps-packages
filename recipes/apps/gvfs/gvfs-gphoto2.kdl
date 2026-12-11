@@ -1,0 +1,12 @@
+schema-version 1 kind="package-manifest"
+package "apps/gvfs-gphoto2" publisher="canopa" summary="Virtual filesystem implementation for GIO (gphoto2 backend for PTP cameras)" license="LGPL-2.0-or-later" homepage="https://gitlab.gnome.org/GNOME/gvfs" {
+    require "system/glibc"
+    require "apps/gvfs" version="={version}"
+    collect "usr/libexec/gvfs-gphoto2-volume-monitor"
+    collect "usr/libexec/gvfsd-gphoto2"
+    collect "usr/lib/systemd/user/gvfs-gphoto2-volume-monitor.service"
+    collect "usr/share/dbus-1/services/org.gtk.vfs.GPhoto2VolumeMonitor.service"
+    collect "usr/share/gvfs/mounts/gphoto2.mount"
+    collect "usr/share/gvfs/remote-volume-monitors/gphoto2.monitor"
+    collect "usr/share/licenses/gvfs-gphoto2/**"
+}

@@ -1,0 +1,15 @@
+#!/usr/bin/bash
+# CPS trigger handler of apps/gtk-update-icon-cache: rebuild the
+# icon-theme.cache of every icon theme under /usr/share/icons, and drop the
+# cache of a directory that is no longer a theme.
+set -eu
+shopt -s nullglob
+for theme in /usr/share/icons/*/; do
+    theme=${theme%/}
+    [[ -L $theme ]] && continue
+    # Remove the old cache first: the handler must write its outputs in full.
+    rm -f "$theme/icon-theme.cache"
+    if [[ -f $theme/index.theme ]]; then
+        gtk-update-icon-cache --quiet --force "$theme"
+    fi
+done

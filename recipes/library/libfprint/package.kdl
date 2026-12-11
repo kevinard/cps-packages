@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "library/libfprint" publisher="canopa" summary="Library for fingerprint readers, with its udev rules and hwdb" license="LGPL-2.1-or-later" homepage="https://fprint.freedesktop.org/" {
+    collect "usr/share/gir-1.0/**" facet="devel"
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+    collect "usr/share/metainfo/**"
+}

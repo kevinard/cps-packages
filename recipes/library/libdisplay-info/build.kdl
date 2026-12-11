@@ -1,53 +1,26 @@
 schema-version 1 kind="build-recipe"
-// Imported from canopa-linux system/libdisplay-info 0.4.0-1 (BLFS 13.1-systemd,
-// batch device-archive-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
-// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libdisplay-info.html#libdisplay-info
-build architecture="x86_64" epoch=1784823215 {
+// libdisplay-info 0.3, the series Arch ships and what weston 15 and niri's
+// libdisplay-info-sys 0.3 crate require (< 0.4.0). The epoch orders it after
+// the 0.4.0 this recipe published before.
+build architecture="x86_64" epoch=1755010715 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/meson"
         package "system/hwdata"
     }
-    version "0.4.0-2" upstream-version="0.4.0"
+    version "1:0.3.0-1" upstream-version="0.3.0"
     manifest "package.kdl" sha256="f12f2fe1b13fc68d6a86cd0718967d450dc0204aa842aab253ada5cce9a5c8ca"
     manifest "apps-libdisplay-info-tools.kdl" sha256="0e7bad16bbef0be9187b19ad873b73da6ce2895813ec2c0b410e77a3215f5954"
-    source "libdisplay-info-0.4.0.tar.xz" size=118736 sha256="43b180baa143e2035654759d84e2b2f5ee77d5fe817c423838c7fe59c0d68459" {
-        url "https://gitlab.freedesktop.org/emersion/libdisplay-info/-/releases/0.4.0/downloads/libdisplay-info-0.4.0.tar.xz"
+    source "libdisplay-info-0.3.0.tar.xz" size=113028 sha256="6ae77cd937f9cf7d1321d35c116062c4911e8447010a6a713ac4286f7a9d5987" {
+        url "https://gitlab.freedesktop.org/emersion/libdisplay-info/-/releases/0.3.0/downloads/libdisplay-info-0.3.0.tar.xz"
     }
     script """
-    set -o pipefail
-    # canopa-linux ran these steps as an unprivileged "builder" user and kept
-    # their logs; CPS builds run unprivileged and keep the build log.
-    run_test() { "$@"; }
-    # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libdisplay-info.html#libdisplay-info
-    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
-    cd /sources
-    build=/build/libdisplay-info
-    mkdir -p "$build"
-    tar -xf /sources/libdisplay-info-0.4.0.tar.xz -C "$build" --strip-components=1
-    cd "$build"
+    tar -xf /sources/libdisplay-info-0.3.0.tar.xz
+    cd libdisplay-info-0.3.0
     meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload
     ninja -C build
-    run_test ninja -C build test
+    meson test -C build --print-errorlogs
     DESTDIR="$DESTDIR" ninja -C build install
-    install -Dm644 "LICENSE" "$DESTDIR/usr/share/licenses/libdisplay-info/LICENSE"
-    find "$DESTDIR" -name '*.la' -delete
-    rm -f "$DESTDIR/usr/share/info/dir"
-    find "$DESTDIR" -type d -exec chmod 755 {} +
-
-    # Canopa has a merged /usr: sbin directories merge into usr/bin.
-    for directory in bin sbin usr/sbin; do
-        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
-            install -d "$DESTDIR/usr/bin"
-            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
-            rm -rf "$DESTDIR/$directory"
-        fi
-    done
-    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
-        install -d "$DESTDIR/usr/lib"
-        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
-        rm -rf "$DESTDIR/usr/lib64"
-    fi
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/libdisplay-info/LICENSE"
     """
 }

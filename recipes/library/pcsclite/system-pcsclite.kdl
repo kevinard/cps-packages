@@ -1,0 +1,16 @@
+schema-version 1 kind="package-manifest"
+package "system/pcsclite" publisher="canopa" summary="PC/SC smart card daemon (pcscd) and the pcsc-spy debugger" license="BSD-3-Clause AND GPL-3.0-or-later" homepage="https://pcsclite.apdu.fr/" {
+    require "system/glibc"
+    require "library/python"
+    require "library/pcsclite" version="={version}"
+    dir "usr/lib/pcsc/drivers" mode="0755"
+    file "usr/lib/sysusers.d/pcscd-sysusers.conf" mode="0644"
+    sysusers "pcscd-sysusers.conf"
+    collect "usr/bin/**"
+    collect "usr/lib/libpcscspy.so*"
+    collect "usr/lib/systemd/**"
+    collect "usr/share/doc/**"
+    collect "usr/share/man/**"
+    collect "usr/share/metainfo/**"
+    collect "usr/share/polkit-1/**"
+}

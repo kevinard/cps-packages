@@ -1,0 +1,11 @@
+schema-version 1 kind="package-manifest"
+package "library/geoclue" publisher="canopa" summary="libgeoclue, the GeoClue client library, and the GeoClue D-Bus interfaces" license="LGPL-2.1-or-later" homepage="https://gitlab.freedesktop.org/geoclue/geoclue/-/wikis/home" {
+    collect "usr/share/gir-1.0/**" facet="devel"
+    collect "usr/share/vala/**" facet="devel"
+    collect "usr/include/**"
+    collect "usr/lib/libgeoclue-2.so*"
+    collect "usr/lib/girepository-1.0/**"
+    collect "usr/lib/pkgconfig/**"
+    collect "usr/share/dbus-1/interfaces/**"
+    collect "usr/share/licenses/**"
+}

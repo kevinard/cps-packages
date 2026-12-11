@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/adwaita-cursors" publisher="canopa" summary="GNOME standard cursors" license="CC-BY-SA-3.0 OR LGPL-3.0-only" homepage="https://gitlab.gnome.org/GNOME/adwaita-icon-theme" {
+    collect "usr/share/icons/Adwaita/cursors/**"
+    collect "usr/share/licenses/adwaita-cursors/**"
+}

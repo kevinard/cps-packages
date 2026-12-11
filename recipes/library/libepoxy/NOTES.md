@@ -9,7 +9,9 @@
 
 The script sources `/etc/profile.d/xorg.sh` from `devel/xorg-build-config`
 and checks that `XORG_PREFIX` is `/usr`. `library/mesa` provides the GL
-and EGL headers.
+and EGL headers. The package requires `library/mesa` and `library/libx11`:
+libepoxy loads libGL and libEGL with dlopen, so no generated ELF
+requirement names them, yet `epoxy.pc` requires `egl`, `gl` and `x11`.
 
 ## Tests
 

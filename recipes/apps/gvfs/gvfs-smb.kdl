@@ -1,0 +1,13 @@
+schema-version 1 kind="package-manifest"
+package "apps/gvfs-smb" publisher="canopa" summary="GVfs backend for browsing and mounting SMB shares" license="LGPL-2.0-or-later" homepage="https://gitlab.gnome.org/GNOME/gvfs" {
+    require "apps/glib"
+    require "apps/gvfs" version="={version}"
+    require "library/libsmbclient"
+    collect "usr/libexec/gvfsd-smb"
+    collect "usr/libexec/gvfsd-smb-browse"
+    collect "usr/share/GConf/gsettings/gvfs-smb.convert"
+    collect "usr/share/glib-2.0/schemas/org.gnome.system.smb.gschema.xml"
+    collect "usr/share/gvfs/mounts/smb.mount"
+    collect "usr/share/gvfs/mounts/smb-browse.mount"
+    collect "usr/share/licenses/gvfs-smb/**"
+}

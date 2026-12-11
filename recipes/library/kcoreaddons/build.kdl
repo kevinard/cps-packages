@@ -1,0 +1,41 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: KCoreAddons, the KDE Frameworks core addons to QtCore.
+build architecture="x86_64" epoch=1794065075 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "devel/extra-cmake-modules"
+        package "devel/qt6-tools"
+        package "library/qt6-base"
+        package "library/qt6-declarative"
+        package "library/systemd"
+        package "system/util-linux"
+        // For the tests: a session bus.
+        package "system/dbus"
+        // kformattest formats times in other zones.
+        package "system/tzdata"
+    }
+    version "6.32.0-1" upstream-version="6.32.0"
+    manifest "package.kdl" sha256="209ac2a1641af2874a1517ec40f256833233710179ed550049677da3e671c479"
+    source "kcoreaddons-6.32.0.tar.xz" size=2532432 sha256="f7373a77afae97099de4359fba13987b46618ccb952f94ddc11c9d31277fe651" {
+        url "https://download.kde.org/stable/frameworks/6.32/kcoreaddons-6.32.0.tar.xz"
+    }
+    script """
+    tar -xf /sources/kcoreaddons-6.32.0.tar.xz
+    cd kcoreaddons-6.32.0
+    # ECM picks lib64 on a distribution it does not recognize.
+    cmake -B build -G Ninja -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release \\
+        -DKDE_INSTALL_LIBDIR=lib \\
+        -DBUILD_TESTING=ON \\
+        -DBUILD_PYTHON_BINDINGS=OFF
+    cmake --build build
+    export HOME=$PWD/home XDG_RUNTIME_DIR=$PWD/runtime
+    mkdir -p "$HOME" && install -dm700 "$XDG_RUNTIME_DIR"
+    # Under the C locale Qt ignores LANGUAGE, as gettext does, and
+    # kpluginmetadatatest sets LANGUAGE to test a language override.
+    LC_ALL=C.UTF-8 QT_QPA_PLATFORM=offscreen dbus-run-session -- \\
+        ctest --test-dir build --output-on-failure
+    DESTDIR="$DESTDIR" cmake --install build
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/kcoreaddons" LICENSES/*
+    """
+}

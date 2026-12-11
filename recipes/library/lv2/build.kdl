@@ -1,0 +1,24 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: LV2, the plugin standard for audio systems (headers and specifications).
+build architecture="x86_64" epoch=1662748158 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+    }
+    version "1.18.10-1" upstream-version="1.18.10"
+    manifest "package.kdl" sha256="2d254b7004c76b77c02ccf0a0bbe683b37ce8d94a890d146c161a750c74eac03"
+    manifest "apps-lv2.kdl" sha256="477bc0c15369e6526e298e7991df3dcf79f2d8c3d60c769b5673aa7643b0840e"
+    source "lv2-1.18.10.tar.xz" size=237380 sha256="78c51bcf21b54e58bb6329accbb4dae03b2ed79b520f9a01e734bd9de530953f" {
+        url "https://lv2plug.in/spec/lv2-1.18.10.tar.xz"
+    }
+    script """
+    tar -xf /sources/lv2-1.18.10.tar.xz
+    cd lv2-1.18.10
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload \\
+        -Ddocs=disabled -Dplugins=disabled
+    ninja -C build -j "$CPS_BUILD_JOBS"
+    meson test -C build --print-errorlogs --num-processes "$CPS_BUILD_JOBS"
+    DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/lv2" COPYING LICENSES/*
+    """
+}

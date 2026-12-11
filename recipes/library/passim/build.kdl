@@ -1,0 +1,52 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: Passim, the local caching server fwupd shares metadata through, and libpassim.
+build architecture="x86_64" epoch=1794318920 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "devel/python"
+        package "library/glib"
+        package "apps/glib"
+        package "apps/gsettings-desktop-schemas"
+        package "devel/gettext"
+        package "library/gnutls"
+        package "library/libsoup3"
+        package "library/systemd"
+        package "library/python-dbus"
+        package "library/python-dbusmock"
+        package "system/dbus"
+    }
+    // The integration test serves files over HTTPS on loopback.
+    sandbox {
+        allow "socket:inet" "socket:inet6"
+    }
+    version "0.1.13-1" upstream-version="0.1.13"
+    manifest "package.kdl" sha256="8178c7d74f6f8b5234662c0673d64c879ab6530c66ca85002fa18674afd022b1"
+    manifest "system-passim.kdl" sha256="fdcbf61caa9e3a4e1b4fdd06b06b71103da748f0eef6d14efa636985c8a6340f"
+    source "passim-0.1.13.tar.xz" size=81060 sha256="1e05a62f64092e62e3ff4f737d978c96cc5ae4c0954f09ce0ade4857f4cab133" {
+        url "https://github.com/hughsie/passim/releases/download/0.1.13/passim-0.1.13.tar.xz"
+    }
+    script """
+    tar -xf /sources/passim-0.1.13.tar.xz
+    cd passim-0.1.13
+    meson setup build --prefix=/usr --buildtype=release -Dinstalled_tests=false
+    ninja -C build
+    # libsoup's proxy lookup loads glib-networking's GNOME proxy module, which
+    # aborts without compiled GSettings schemas; toolchains run no triggers.
+    export GSETTINGS_SCHEMA_DIR=/build/schemas
+    mkdir -p "$GSETTINGS_SCHEMA_DIR"
+    glib-compile-schemas --targetdir="$GSETTINGS_SCHEMA_DIR" /usr/share/glib-2.0/schemas
+    meson test -C build --print-errorlogs
+    DESTDIR="$DESTDIR" ninja -C build install
+    # A sample shared file for /var/lib/passim/data; passimd creates its
+    # state directories through StateDirectory=.
+    rm "$DESTDIR"/var/lib/passim/data/*-HELLO.md
+    rmdir "$DESTDIR/var/lib/passim/data" "$DESTDIR/var/lib/passim" "$DESTDIR/var/lib" "$DESTDIR/var"
+    # passimd uses built-in defaults when /etc/passim.conf is missing; the
+    # shipped file only lists them, commented out.
+    install -d "$DESTDIR/usr/share/doc/passim"
+    mv "$DESTDIR/etc/passim.conf" "$DESTDIR/usr/share/doc/passim/"
+    rmdir "$DESTDIR/etc"
+    install -Dm644 LICENSE -t "$DESTDIR/usr/share/licenses/passim"
+    """
+}

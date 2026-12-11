@@ -1,17 +1,17 @@
 schema-version 1 kind="build-recipe"
 // CPS from the commit in cps.pin, compiled with the Rust of devel/rust and
 // linked with SQLite and libseccomp, so this recipe builds after them.
-build architecture="x86_64" epoch=1796221413 {
+build architecture="x86_64" epoch=1796575202 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/rust"
         package "library/sqlite"
         package "library/libseccomp"
     }
-    version "0.1.0-16" upstream-version="0.1.0+git.5e0521ff2c"
+    version "0.1.0-17" upstream-version="0.1.0+git.7e7d78c012"
     manifest "cps.kdl" sha256="73434f7a16e335b15d0e036a45a63970fae38836533d52c200a143e7e6d08673"
-    source "cps.tar.gz" size=1073161 sha256="3ea6bdb36bbbaca4671f79390c808cd88a0ebf196cafbabae7bce58aaa4026b9"
-    source "cps-vendor.tar.gz" size=55875486 sha256="a906eef68e90174b3247b49b3ea128dc01fc207c048d4537f091e542a73ecae5"
+    source "cps.tar.gz" size=1176519 sha256="b52c3022294ed6c88690c289f988e1765ba5dd1fa3f08f6ca9480b38f5dabfcd"
+    source "cps-vendor.tar.gz" size=55879834 sha256="93a5304259842be8716aa25accb4c555bbb0483338b2674170c11804c85502ba"
     script """
     tar -xzf "$CPS_SOURCES/cps.tar.gz"
     tar -xzf "$CPS_SOURCES/cps-vendor.tar.gz"

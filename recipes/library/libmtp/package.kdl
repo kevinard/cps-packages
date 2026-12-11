@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "library/libmtp" publisher="canopa" summary="Library implementation of the Media Transfer Protocol" license="LGPL-2.1-or-later" homepage="https://libmtp.sourceforge.net/" {
+    require "system/glibc"
+    // usr/lib/udev: the device rules, hwdb entries and the mtp-probe helper they run.
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+}

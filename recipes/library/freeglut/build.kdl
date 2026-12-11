@@ -1,0 +1,31 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: freeglut, the free OpenGL Utility Toolkit.
+build architecture="x86_64" epoch=1763319516 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "library/mesa"
+        package "library/glu"
+        package "library/libx11"
+        package "library/libxi"
+        package "library/libxrandr"
+        package "library/libxxf86vm"
+        package "devel/xorgproto"
+    }
+    version "3.8.0-1" upstream-version="3.8.0"
+    manifest "package.kdl" sha256="6a9228b2db428697511d65be5200481527bf8d9e983d3c0f6d286b241e047791"
+    source "freeglut-3.8.0.tar.gz" size=538754 sha256="674dcaff25010e09e450aec458b8870d9e98c46f99538db457ab659b321d9989" {
+        url "https://github.com/FreeGLUTProject/freeglut/releases/download/v3.8.0/freeglut-3.8.0.tar.gz"
+    }
+    script """
+    tar -xf /sources/freeglut-3.8.0.tar.gz
+    cd freeglut-3.8.0
+    cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \\
+        -DCMAKE_INSTALL_LIBDIR=lib -DFREEGLUT_BUILD_STATIC_LIBS=OFF
+    ninja -C build
+    DESTDIR="$DESTDIR" ninja -C build install
+    # Programs that ask pkg-config for freeglut rather than glut.
+    ln -s glut.pc "$DESTDIR/usr/lib/pkgconfig/freeglut.pc"
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/freeglut/COPYING"
+    """
+}

@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/libvpl" publisher="canopa" summary="Intel Video Processing Library (oneVPL) dispatcher" license="MIT" homepage="https://intel.github.io/libvpl/" {
+    collect "usr/**"
+}

@@ -1,0 +1,24 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: the Nerd Fonts symbols-only fonts.
+build architecture="x86_64" epoch=1787300983 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/minimal"
+    }
+    version "3.5.1-1" upstream-version="3.5.1"
+    manifest "package.kdl" sha256="9efc63aa255031e85084f22d52af265990389d0eeb4c4d98fb7aa3d466b73f61"
+    manifest "nerd-fonts-symbols-mono.kdl" sha256="b645d46cddbd833b799daf56d7e8dc4cfd1cae7b01d5840e4e50b4aa683a38c0"
+    source "NerdFontsSymbolsOnly-3.5.1.tar.xz" size=2362384 sha256="01172f37db8543edb102e5cb5c64101c9f4686630804d49b419aa07b23a69996" {
+        url "https://github.com/ryanoasis/nerd-fonts/releases/download/v3.5.1/NerdFontsSymbolsOnly.tar.xz"
+    }
+    script """
+    mkdir /build/nerd-fonts
+    cd /build/nerd-fonts
+    tar -xf /sources/NerdFontsSymbolsOnly-3.5.1.tar.xz
+    install -Dm644 -t "$DESTDIR/usr/share/fonts/nerd-fonts" SymbolsNerdFont-Regular.ttf SymbolsNerdFontMono-Regular.ttf
+    install -Dm644 -t "$DESTDIR/usr/share/fontconfig/conf.avail" 10-nerd-font-symbols.conf
+    for package in nerd-fonts-symbols nerd-fonts-symbols-mono; do
+        install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/$package/LICENSE"
+    done
+    """
+}

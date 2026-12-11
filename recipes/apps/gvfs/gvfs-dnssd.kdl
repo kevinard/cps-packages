@@ -1,0 +1,14 @@
+schema-version 1 kind="package-manifest"
+package "apps/gvfs-dnssd" publisher="canopa" summary="Virtual filesystem implementation for GIO (DNS-SD and WebDAV backends)" license="LGPL-2.0-or-later" homepage="https://gitlab.gnome.org/GNOME/gvfs" {
+    require "system/glibc"
+    require "apps/gvfs" version="={version}"
+    require "system/avahi"
+    collect "usr/libexec/gvfsd-dav"
+    collect "usr/libexec/gvfsd-dnssd"
+    collect "usr/share/GConf/gsettings/gvfs-dns-sd.convert"
+    collect "usr/share/glib-2.0/schemas/org.gnome.system.dns_sd.gschema.xml"
+    collect "usr/share/gvfs/mounts/dav+sd.mount"
+    collect "usr/share/gvfs/mounts/dav.mount"
+    collect "usr/share/gvfs/mounts/dns-sd.mount"
+    collect "usr/share/licenses/gvfs-dnssd/**"
+}

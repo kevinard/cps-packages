@@ -1,0 +1,79 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: NetworkManager, nmcli and nmtui, and the libnm client library.
+build architecture="x86_64" epoch=1787328179 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "devel/gettext"
+        package "devel/perl"
+        package "devel/python"
+        package "devel/vala"
+        package "devel/libxslt-tools"
+        package "devel/docbook-xml"
+        package "devel/docbook-xsl"
+        package "library/curl"
+        package "library/dbus"
+        package "library/glib"
+        package "apps/glib"
+        package "library/jansson"
+        package "library/libndp"
+        package "library/libnvme"
+        package "library/libpsl"
+        package "library/modemmanager"
+        package "library/newt"
+        package "library/nspr"
+        package "library/nss"
+        package "library/polkit"
+        package "library/readline"
+        package "library/slang"
+        package "library/systemd"
+        package "system/mobile-broadband-provider-info"
+        package "system/util-linux"
+        package "library/python-dbus"
+        package "library/python-gobject"
+        package "system/dbus"
+    }
+    // The unit tests open IP and route netlink sockets (in their own
+    // namespaces where they can).
+    sandbox {
+        allow "socket:inet" "socket:inet6" "socket:netlink-route"
+    }
+    version "1.58.1-1" upstream-version="1.58.1"
+    manifest "package.kdl" sha256="de2687adf1a9d9e0d124fcd60840d4560fcb5f86e8d727aab1ce0f515e961cc9"
+    manifest "system-networkmanager.kdl" sha256="b893f7ea6a60b69973bca26e8d060ae28eb98c754874c92e92a24eb5e815b798"
+    source "NetworkManager-1.58.1.tar.xz" size=6513988 sha256="262864cfd198123d3e5dbe91937441b97ee9059d6d712e1a5bfbb1c54668d14d" {
+        url "https://gitlab.freedesktop.org/NetworkManager/NetworkManager/-/releases/1.58.1/downloads/NetworkManager-1.58.1.tar.xz"
+    }
+    source "networkmanager.tmpfiles" size=101 sha256="b192dd21be4be9779066592b533e39fccc7fc40263ae082414813aa19c19bd1f"
+    script """
+    tar -xf /sources/NetworkManager-1.58.1.tar.xz
+    cd NetworkManager-1.58.1
+    # g_assert_cmpstr declares a local _s1, which shadows this test's argument.
+    sed -i 's/_s1/formatted/g' src/libnm-glib-aux/tests/test-shared-general.c
+    # Build toolchains do not run docbook-xml's catalog trigger.
+    export XML_CATALOG_FILES="$(echo /usr/share/xml/catalog.d/*.xml) /etc/xml/catalog"
+    # Arch's options, without the features whose dependencies the tree
+    # lacks (NOTES.md). Tool paths are fixed, since none is in the toolchain.
+    meson setup build --prefix=/usr --sbindir=bin --buildtype=release \\
+        -Dsession_tracking_consolekit=false -Dsuspend_resume=systemd \\
+        -Dselinux=false -Dlibaudit=no -Dteamdctl=false -Dovs=false -Dppp=false \\
+        -Debpf=false -Dclat=false -Dnm_cloud_setup=false \\
+        -Diwd=true -Dmodem_manager=true -Dnbft=true -Dcrypto=nss -Dreadline=libreadline \\
+        -Dconfig_plugins_default=keyfile -Difupdown=false \\
+        -Dnetconfig=no -Dresolvconf=no -Ddhcpcd=no -Dconfig_dns_rc_manager_default=symlink \\
+        -Diptables=/usr/bin/iptables -Dip6tables=/usr/bin/ip6tables -Dnft=/usr/bin/nft \\
+        -Ddnsmasq=/usr/bin/dnsmasq -Dmodprobe=/usr/bin/modprobe \\
+        -Dkernel_firmware_dir=/usr/lib/firmware \\
+        -Dvapi=true -Ddocs=false -Dman=true -Dqt=false \\
+        -Dmore_asserts=no -Dmore_logging=false
+    ninja -C build
+    # These platform tests open generic netlink sockets denied by CPS.
+    test_list=$(meson test -C build --list)
+    mapfile -t tests < <(awk '$NF !~ "(^|[:/])(test-platform-general|test-netns)$" {print $NF}' <<< "$test_list")
+    dbus-run-session -- meson test -C build --print-errorlogs "${tests[@]}"
+    DESTDIR="$DESTDIR" ninja -C build install
+    rm -rf "$DESTDIR/var"
+    install -Dm644 /sources/networkmanager.tmpfiles "$DESTDIR/usr/lib/tmpfiles.d/networkmanager.conf"
+    install -Dm644 COPYING COPYING.LGPL COPYING.GFDL -t "$DESTDIR/usr/share/licenses/networkmanager"
+    """
+}

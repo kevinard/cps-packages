@@ -1,0 +1,14 @@
+schema-version 1 kind="build-recipe"
+// A build/ metapackage: recipes request it, and no image installs it.
+build architecture="x86_64" epoch=1795996800 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "devel/go"
+    }
+    version "1.0.0-1" upstream-version="1.0.0"
+    manifest "go.kdl" sha256="6bb4f8c0fcb59718c88322c62b38bba763ae5536e3e7d7442271b01c63f8bee8"
+    script """
+    go version
+    """
+}

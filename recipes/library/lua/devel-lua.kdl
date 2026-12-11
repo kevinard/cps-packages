@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "devel/lua" publisher="canopa" summary="Lua 5.5 scripting language (interpreter and compiler)" license="MIT" homepage="https://www.lua.org/" {
+    require "system/glibc"
+    require "library/lua" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+    collect "usr/share/doc/**"
+}

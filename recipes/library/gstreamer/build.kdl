@@ -1,0 +1,40 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: GStreamer core, the multimedia graph framework.
+build architecture="x86_64" epoch=1793969688 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "apps/glib"
+        package "devel/bison"
+        package "devel/flex"
+        package "devel/gettext"
+        package "library/glib"
+        package "library/libcap"
+        package "library/libunwind"
+    }
+    version "1.28.9-1" upstream-version="1.28.9"
+    // The network clock tests serve on loopback UDP.
+    sandbox {
+        allow "socket:inet" "socket:inet6"
+    }
+    manifest "package.kdl" sha256="fbd576711fb832353d4fa4ab8c37f52063edae71561ace137d08175a92ebce34"
+    manifest "apps-gstreamer.kdl" sha256="95e524988ade8bd8eb0fb85f1797b36e263419c8ef14facc8427db3ad7939541"
+    source "gstreamer-1.28.9.tar.xz" size=1971604 sha256="6dbf744f583131a34845cc641e803843766a9ba80ce00378a9043fd6d8d5fb38" {
+        url "https://gstreamer.freedesktop.org/src/gstreamer/gstreamer-1.28.9.tar.xz"
+    }
+    script """
+    tar -xf /sources/gstreamer-1.28.9.tar.xz
+    cd gstreamer-1.28.9
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload \\
+        -Dexamples=disabled -Dbenchmarks=disabled -Ddoc=disabled -Dglib_debug=disabled \\
+        -Dintrospection=enabled -Dlibunwind=enabled -Dlibdw=disabled -Ddbghelp=disabled \\
+        -Dptp-helper=disabled \\
+        -Dpackage-name="Canopa GStreamer 1.28.9-1" -Dpackage-origin="https://github.com/kevinard/cps-packages"
+    ninja -C build -j "$CPS_BUILD_JOBS"
+    export XDG_RUNTIME_DIR=/build/runtime
+    mkdir -m 700 "$XDG_RUNTIME_DIR"
+    meson test -C build --print-errorlogs --num-processes "$CPS_BUILD_JOBS" -t 5
+    DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/gstreamer/COPYING"
+    """
+}

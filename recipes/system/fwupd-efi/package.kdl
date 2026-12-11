@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "system/fwupd-efi" publisher="canopa" summary="UEFI application used by fwupd's uefi-capsule plugin" license="LGPL-2.1-or-later" homepage="https://github.com/fwupd/fwupd-efi" {
+    collect "usr/lib/pkgconfig/**" facet="devel"
+    collect "usr/**"
+}

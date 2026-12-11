@@ -1,0 +1,10 @@
+schema-version 1 kind="package-manifest"
+package "library/udisks2" publisher="canopa" summary="UDisks client library (libudisks2) and D-Bus interface definition" license="LGPL-2.0-or-later" homepage="https://www.freedesktop.org/wiki/Software/udisks/" {
+    collect "usr/share/gir-1.0/**" facet="devel"
+    collect "usr/include/**"
+    collect "usr/lib/libudisks2.so*"
+    collect "usr/lib/girepository-1.0/**"
+    collect "usr/lib/pkgconfig/**"
+    collect "usr/share/dbus-1/interfaces/**"
+    collect "usr/share/licenses/**"
+}

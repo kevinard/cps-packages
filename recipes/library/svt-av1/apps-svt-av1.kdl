@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "apps/svt-av1" publisher="canopa" summary="SVT-AV1 encoder command-line tool (SvtAv1EncApp)" license="BSD-3-Clause-Clear AND BSD-2-Clause AND LicenseRef-AOMPL-1.0" homepage="https://gitlab.com/AOMediaCodec/SVT-AV1" {
+    require "system/glibc"
+    require "library/svt-av1" version="={version}"
+    collect "usr/bin/**"
+}

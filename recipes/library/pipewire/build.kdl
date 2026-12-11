@@ -1,0 +1,80 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: PipeWire, the audio and video server (with its PulseAudio, JACK, ALSA and V4L2 replacements).
+build architecture="x86_64" epoch=1795687608 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "apps/glib"
+        package "devel/gettext"
+        package "library/alsa-lib"
+        package "library/avahi"
+        package "library/bluez"
+        package "library/dbus"
+        package "library/fdk-aac"
+        package "library/fftw"
+        package "library/glib"
+        package "library/gst-plugins-base"
+        package "library/gstreamer"
+        package "library/libcamera"
+        package "library/libebur128"
+        package "library/libfreeaptx"
+        package "library/liblc3"
+        package "library/libldac"
+        package "library/libmysofa"
+        package "library/libpulse"
+        package "library/libsndfile"
+        package "library/libusb"
+        package "library/lilv"
+        package "library/ncurses"
+        package "library/openssl"
+        package "library/opus"
+        package "library/readline"
+        package "library/sbc"
+        package "library/systemd"
+        package "library/webrtc-audio-processing-1"
+        package "system/systemd"
+    }
+    version "1.6.12-1" upstream-version="1.6.12"
+    manifest "package.kdl" sha256="e98dfa1f4c03c30939b60e169113ca882acd1ecc5666b4f513250ee3911c69e0"
+    manifest "system-pipewire.kdl" sha256="c6820a5883c0884ae0e446872a08f024b357c93ed3adbe1b4ebc3a2073e4df51"
+    manifest "library-pipewire-alsa.kdl" sha256="8a47c8dc16b9840791c645272cd477467bdf7f8bc1b97ae96f238e99b3811c4a"
+    manifest "library-pipewire-jack.kdl" sha256="bd919f19e998f1aba1c7b3cadc677a28358d65119f9c467be4afdf0695bacd38"
+    manifest "library-pipewire-libcamera.kdl" sha256="2b7e0fdbaa63039c30de0e2a3fa22229522239b6901c011d4caa8a68e2d29dbf"
+    manifest "library-gst-plugin-pipewire.kdl" sha256="7c6f98f94ca20dbc8a9322116758605d7e984f2bef26fc5eccb8b33bd6d57f80"
+    source "pipewire-1.6.12.tar.bz2" size=2074152 sha256="21f8e48f8cd0eaf9ade514c5088c267317d2e99c947277841a8480e721147e23" {
+        url "https://gitlab.freedesktop.org/pipewire/pipewire/-/archive/1.6.12/pipewire-1.6.12.tar.bz2"
+    }
+    script """
+    tar -xf /sources/pipewire-1.6.12.tar.bz2
+    cd pipewire-1.6.12
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload \\
+        -Ddocs=disabled -Dman=disabled -Dexamples=disabled -Dtests=enabled -Dinstalled_tests=disabled \\
+        -Dsession-managers=[] -Dsystemd-user-service=enabled -Dsystemd-system-service=disabled \\
+        -Dlibsystemd=enabled -Dlogind=enabled -Dselinux=disabled -Dsnap=disabled \\
+        -Dudevrulesdir=/usr/lib/udev/rules.d -Drlimits-install=false \\
+        -Dpipewire-alsa=enabled -Dpipewire-jack=enabled -Djack-devel=true -Dlibjack-path=/usr/lib \\
+        -Dpipewire-v4l2=enabled -Dgstreamer=enabled -Dgstreamer-device-provider=enabled \\
+        -Dalsa=enabled -Dlibcamera=enabled -Dv4l2=enabled -Dudev=enabled -Ddbus=enabled \\
+        -Dbluez5=enabled -Dbluez5-codec-aptx=enabled -Dbluez5-codec-ldac=enabled \\
+        -Dbluez5-codec-ldac-dec=disabled -Dbluez5-codec-aac=enabled -Dbluez5-codec-opus=enabled \\
+        -Dbluez5-codec-lc3=enabled -Dbluez5-codec-lc3plus=disabled -Dbluez5-codec-g722=enabled \\
+        -Dbluez5-plc-spandsp=disabled -Dbluez5-backend-native-mm=disabled \\
+        -Decho-cancel-webrtc=enabled -Dlv2=enabled -Dlibmysofa=enabled -Debur128=enabled -Dfftw=enabled \\
+        -Dsndfile=enabled -Dlibpulse=enabled -Davahi=enabled -Draop=enabled -Dopus=enabled \\
+        -Dlibusb=enabled -Dreadline=enabled -Dgsettings=enabled -Dgsettings-pulse-schema=enabled \\
+        -Dffmpeg=disabled -Djack=disabled -Dvulkan=disabled -Dsdl2=disabled -Droc=disabled \\
+        -Dx11=disabled -Dx11-xfixes=disabled -Dlibcanberra=disabled -Dlibffado=disabled \\
+        -Donnxruntime=disabled
+    ninja -C build -j "$CPS_BUILD_JOBS"
+    export XDG_RUNTIME_DIR=/build/runtime
+    mkdir -m 700 "$XDG_RUNTIME_DIR"
+    meson test -C build --print-errorlogs --num-processes "$CPS_BUILD_JOBS"
+    DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+    # alsa-lib reads /usr/etc/alsa/conf.d; these links make PipeWire's PCM
+    # available and the default ALSA device when library/pipewire-alsa is installed.
+    install -d "$DESTDIR/usr/etc/alsa/conf.d"
+    ln -s /usr/share/alsa/alsa.conf.d/50-pipewire.conf "$DESTDIR/usr/etc/alsa/conf.d/50-pipewire.conf"
+    ln -s /usr/share/alsa/alsa.conf.d/99-pipewire-default.conf "$DESTDIR/usr/etc/alsa/conf.d/99-pipewire-default.conf"
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/pipewire" COPYING LICENSE
+    """
+}

@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "apps/libcamera-tools" publisher="canopa" summary="libcamera tools: cam, lc-compliance, libcamerify V4L2 compatibility wrapper" license="GPL-2.0-or-later AND LGPL-2.1-or-later" homepage="https://libcamera.org/" {
+    require "system/glibc"
+    require "system/bash"
+    require "library/libcamera" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/libexec/libcamera/v4l2-compat.so"
+}

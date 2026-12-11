@@ -1,0 +1,9 @@
+schema-version 1 kind="package-manifest"
+package "apps/mpg123" publisher="canopa" summary="mpg123 console MPEG audio player and out123" license="LGPL-2.1-only" homepage="https://mpg123.de/" {
+    require "system/glibc"
+    require "library/mpg123" version="={version}"
+    // conplay is a Perl script.
+    require "devel/perl"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+}

@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/libedit" publisher="canopa" summary="Command-line editing and history library from NetBSD" license="BSD-3-Clause" homepage="https://thrysoee.dk/editline/" {
+    collect "usr/**"
+}

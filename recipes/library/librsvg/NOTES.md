@@ -15,7 +15,7 @@ Version 2.63.4 comes from the BLFS development book; canopa-linux built
 Cargo runs offline: a private `CARGO_HOME` replaces crates.io with the
 unpacked vendor directory, and after the install the script checks that
 `Cargo.lock` is still the release's. Introspection, the gdk-pixbuf
-loader, the Vala API and the gi-docgen documentation are enabled; as the
+loader (`pixbuf-loader=enabled`), the Vala API and the gi-docgen documentation are enabled; as the
 book does, `doc/meson.build` is edited to install the API documentation
 in `usr/share/doc/librsvg-2.63.4`. Cargo and the Rust tests are limited
 to two jobs each (`CARGO_BUILD_JOBS`, `RUST_TEST_THREADS`); the reason is
@@ -27,12 +27,14 @@ The library links the vendored crates statically, so the script installs
 
 The recipe publishes `library/librsvg` (the library, gdk-pixbuf loader,
 headers, GIR and Vala API, documentation) and `apps/librsvg-tools`
-(`rsvg-convert` and its man page).
+(`rsvg-convert`, its man page and the SVG thumbnailer descriptor).
+The loader uses the cache trigger from `apps/gdk-pixbuf`, which also
+provides the thumbnailer executable.
 
 ## Tests
 
-`meson test --num-processes 1` runs all four targets: the Rust tests of
-`rsvg`, `librsvg` and `rsvg_convert`, and the C API tests. canopa-linux
+`meson test --num-processes 1` runs the Rust tests of `rsvg`, `librsvg`,
+`rsvg_convert` and `pixbufloader-svg`, and the C API tests. canopa-linux
 accepted one known failure, the reference test
 `svg1_1_text_text_03_b_svg`, through a Python result checker; that
 checker is gone and the suite must pass in full.

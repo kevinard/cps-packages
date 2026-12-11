@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/pipewire-jack" publisher="canopa" summary="PipeWire's JACK client libraries, replacing libjack" license="MIT AND GPL-2.0-only AND LGPL-2.1-or-later" homepage="https://pipewire.org/" {
+    require "system/pipewire" version="={version}"
+    collect "usr/include/jack/**"
+    collect "usr/lib/libjack*"
+    collect "usr/lib/pkgconfig/jack*.pc"
+}

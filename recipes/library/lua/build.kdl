@@ -1,0 +1,68 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: the Lua 5.5 interpreter and library.
+build architecture="x86_64" epoch=1784902059 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/readline"
+        package "library/ncurses"
+    }
+    version "5.5.1-1" upstream-version="5.5.1"
+    manifest "package.kdl" sha256="6d26d0ab9cc6c0ef0bcf94def8dd63981b35a108afca01913140ed5a0f2dfc00"
+    manifest "devel-lua.kdl" sha256="0e50fe83358a1cf68372f4deb0338f3a12b010bcade2ff8a8827dc67ef97d19d"
+    source "lua-5.5.1.tar.gz" size=398643 sha256="1c4b4068d67061f2a2231ad2b5422e77acea1487ea9890f6320af614f4373dce" {
+        url "https://www.lua.org/ftp/lua-5.5.1.tar.gz"
+    }
+    source "lua-5.5.1-tests.tar.gz" size=150553 sha256="da07b543872dc0bb2ff12aabd0c248578d78df3eb6b67efdc537a46d455c7f31" {
+        url "https://www.lua.org/tests/lua-5.5.1-tests.tar.gz"
+    }
+    source "0001-shared-library.patch" size=3293 sha256="1f5e21f35653f78f8ddc00d75de39a46048cd09e6e96eb07fb82de4b65eecba5"
+    script """
+    tar -xf /sources/lua-5.5.1.tar.gz -C /build
+    tar -xf /sources/lua-5.5.1-tests.tar.gz -C /build
+    cd /build/lua-5.5.1
+    patch --batch --forward --fuzz=0 -p1 -i /sources/0001-shared-library.patch
+    # Look for modules under /usr, where packages install them.
+    sed -i 's|^#define LUA_ROOT\\t"/usr/local/"|#define LUA_ROOT\\t"/usr/"|' src/luaconf.h
+    grep -q '^#define LUA_ROOT.*"/usr/"' src/luaconf.h
+    make linux-readline V=5.5 R=5.5.1
+    make test
+    # The basic test suite (BLFS); _U skips the tests that need a user.
+    (cd /build/lua-5.5.1-tests && /build/lua-5.5.1/src/lua -e "_U=true" all.lua)
+    make INSTALL_TOP="$DESTDIR/usr" INSTALL_DATA="cp -d" \\
+        INSTALL_MAN="$DESTDIR/usr/share/man/man1" \\
+        TO_LIB="liblua.so liblua.so.5.5 liblua.so.5.5.1" install
+    cat > lua.pc <<'PC'
+    V=5.5
+    R=5.5.1
+    prefix=/usr
+    INSTALL_BIN=${prefix}/bin
+    INSTALL_INC=${prefix}/include
+    INSTALL_LIB=${prefix}/lib
+    INSTALL_MAN=${prefix}/share/man/man1
+    INSTALL_LMOD=${prefix}/share/lua/${V}
+    INSTALL_CMOD=${prefix}/lib/lua/${V}
+    exec_prefix=${prefix}
+    libdir=${exec_prefix}/lib
+    includedir=${prefix}/include
+
+    Name: Lua
+    Description: An Extensible Extension Language
+    Version: ${R}
+    Requires:
+    Libs: -L${libdir} -llua -lm -ldl
+    Cflags: -I${includedir}
+    PC
+    install -Dm644 lua.pc "$DESTDIR/usr/lib/pkgconfig/lua.pc"
+    # The names other distributions and build systems look for.
+    for name in lua5.5 lua-5.5 lua55; do
+        ln -s lua.pc "$DESTDIR/usr/lib/pkgconfig/$name.pc"
+    done
+    ln -s lua "$DESTDIR/usr/bin/lua5.5"
+    ln -s luac "$DESTDIR/usr/bin/luac5.5"
+    install -Dm644 -t "$DESTDIR/usr/share/doc/lua" doc/*.html doc/*.css doc/*.png
+    # The license is the notice at the end of lua.h.
+    sed -n '/^\\* Copyright (C) 1994/,$p' src/lua.h > LICENSE
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/lua/LICENSE"
+    """
+}

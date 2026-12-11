@@ -1,0 +1,23 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: Sound Open Firmware, the audio DSP firmware and
+// topologies of Intel laptops.
+build architecture="x86_64" epoch=1791388783 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/minimal"
+    }
+    version "2026.09.2-1" upstream-version="2026.09.2"
+    manifest "package.kdl" sha256="d94eed0c60f7c8f88d6a6a4159baaf6734fa4229b09d2ae64ec1db1e2cc32a22"
+    source "sof-bin-2026.09.2.tar.gz" size=17550180 sha256="5f7bc30b2b5c1e6b0da55a33fc44e2b7f56ae9b06952edcde614f51ef6b943e1" {
+        url "https://github.com/thesofproject/sof-bin/releases/download/v2026.09.2/sof-bin-2026.09.2.tar.gz"
+    }
+    script """
+    tar -xf /sources/sof-bin-2026.09.2.tar.gz
+    cd sof-bin-2026.09.2
+    sha256sum -c sha256sum.txt > /dev/null
+    install -d "$DESTDIR/usr/lib/firmware/intel"
+    cp -R sof* "$DESTDIR/usr/lib/firmware/intel/"
+    find "$DESTDIR/usr/lib/firmware" -type d -exec chmod 755 {} + -o -type f -exec chmod 644 {} +
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/sof-firmware" LICENCE* Notice*
+    """
+}

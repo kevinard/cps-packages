@@ -1,0 +1,43 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: BlueZ, the Linux Bluetooth protocol stack.
+build architecture="x86_64" epoch=1793913562 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/alsa-lib"
+        package "library/dbus"
+        package "library/glib"
+        package "apps/glib"
+        package "library/readline"
+        package "library/ncurses"
+        package "library/systemd"
+        package "library/python-docutils"
+        package "devel/python"
+    }
+    version "5.88-1" upstream-version="5.88"
+    manifest "package.kdl" sha256="759bf340a5d0b7866fb33f7d3fa0749cf5abe72b0b73061213cd1ec22185cade"
+    manifest "system-bluez.kdl" sha256="54960f5cf8742ccc3d7f0d594459f57f30a8960dad1a96aada2c8f331e4bf02b"
+    source "bluez-5.88.tar.xz" size=2486116 sha256="6952c39eb5f8b0ee712cc50ab3bcff03be17c410dd97ca640f4849d9a1653ba3" {
+        url "https://www.kernel.org/pub/linux/bluetooth/bluez-5.88.tar.xz"
+    }
+    script """
+    tar -xf /sources/bluez-5.88.tar.xz
+    cd bluez-5.88
+    ./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var \\
+        --with-dbusconfdir=/usr/share \\
+        --enable-library --enable-deprecated --enable-experimental \\
+        --enable-midi --enable-sixaxis --enable-hid2hci --enable-datafiles \\
+        --disable-obex --disable-mesh --disable-btpclient --disable-cups
+    make
+    make check
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    # bluetooth.service creates /var/lib/bluetooth (StateDirectory=) and
+    # /etc/bluetooth (ConfigurationDirectory=); bluetoothd runs on built-in
+    # defaults without the .conf files, which stay as documentation.
+    install -d "$DESTDIR/usr/share/doc/bluez"
+    mv "$DESTDIR/etc/bluetooth" "$DESTDIR/usr/share/doc/bluez/examples"
+    rmdir "$DESTDIR/etc"
+    install -Dm644 COPYING COPYING.LIB -t "$DESTDIR/usr/share/licenses/bluez"
+    """
+}

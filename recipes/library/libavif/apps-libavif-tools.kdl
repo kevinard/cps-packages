@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "apps/libavif-tools" publisher="canopa" summary="AVIF command-line tools: avifenc, avifdec, avifgainmaputil" license="BSD-2-Clause AND MIT" homepage="https://github.com/AOMediaCodec/libavif" {
+    require "system/glibc"
+    require "library/libavif" version="={version}"
+    collect "usr/bin/**"
+}

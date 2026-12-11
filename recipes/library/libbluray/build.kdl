@@ -1,0 +1,32 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: libbluray, the Blu-ray disc playback library.
+build architecture="x86_64" epoch=1788206168 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "library/fontconfig"
+        package "library/freetype"
+        package "library/libxml2"
+    }
+    version "1.5.1-1" upstream-version="1.5.1"
+    manifest "package.kdl" sha256="d596d5ccf934bf1e2eb52f2ea2c983f9d0358fe78aa127895b803d83407a0fba"
+    manifest "apps-libbluray-tools.kdl" sha256="bee07799b94f574f71c27b1af9d9bb9eff5f50deeb0d3b81d857d66a87e0c94c"
+    source "libbluray-1.5.1.tar.bz2" size=463434 sha256="0f415b559d7f074ba78db259f61c3c61458057263a0181aaafdee1856b0fb17f" {
+        url "https://code.videolan.org/videolan/libbluray/-/archive/1.5.1/libbluray-1.5.1.tar.bz2"
+    }
+    // The contrib/libudfread submodule commit of the 1.5.1 tag.
+    source "libudfread-139a2194525f2745b98a98e4d8fa627d07440176.tar.bz2" size=28924 sha256="68e85fcc9db2d8a78af9dce09f03ad460077ad6956be0f7cfa71c816cedb96fb" {
+        url "https://code.videolan.org/videolan/libudfread/-/archive/139a2194525f2745b98a98e4d8fa627d07440176/libudfread-139a2194525f2745b98a98e4d8fa627d07440176.tar.bz2"
+    }
+    script """
+    tar -xf /sources/libbluray-1.5.1.tar.bz2
+    cd libbluray-1.5.1
+    tar -xf /sources/libudfread-139a2194525f2745b98a98e4d8fa627d07440176.tar.bz2 -C contrib/libudfread --strip-components=1
+    meson setup build --prefix=/usr --buildtype=release -Dbdj_jar=disabled -Denable_tools=true \\
+        -Dfontconfig=enabled -Dfreetype=enabled -Dlibxml2=enabled
+    ninja -C build
+    DESTDIR="$DESTDIR" ninja -C build install
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/libbluray/COPYING"
+    install -Dm644 contrib/libudfread/COPYING "$DESTDIR/usr/share/licenses/libbluray/libudfread-COPYING"
+    """
+}

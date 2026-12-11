@@ -1,0 +1,101 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: the Go toolchain, bootstrapped from source. Go 1.4,
+// the last release written in C, builds with GCC; each later release in
+// the chain builds the next, as https://go.dev/doc/install/source says.
+build architecture="x86_64" epoch=1793651780 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+    }
+    version "1.27.4-2" upstream-version="1.27.4"
+    // Go's testdata holds prebuilt ELF objects that stripping would change
+    // or reject; Arch ships Go unstripped too.
+    strip #false
+    // The net, net/http and os/exec tests serve on loopback.
+    sandbox {
+        allow "socket:inet" "socket:inet6"
+    }
+    manifest "package.kdl" sha256="1303f00bbf0df5afee3527fb8ec291a13c63bba0271b219b1375b1d123066e11"
+    source "go1.27.4.src.tar.gz" size=35153471 sha256="73cfb8571aec0c01177687db87163d46aa20e9779672772891aa17654d9a6099" {
+        url "https://go.dev/dl/go1.27.4.src.tar.gz"
+    }
+    source "go1.4-bootstrap-20171003.tar.gz" size=11009739 sha256="f4ff5b5eb3a3cae1c993723f3eab519c5bae18866b5e5f96fe1102f0cb5c3e52" {
+        url "https://dl.google.com/go/go1.4-bootstrap-20171003.tar.gz"
+    }
+    source "go1.17.13.src.tar.gz" size=22206518 sha256="a1a48b23afb206f95e7bbaa9b898d965f90826f6f1d1fc0c1d784ada0cd300fd" {
+        url "https://go.dev/dl/go1.17.13.src.tar.gz"
+    }
+    source "go1.20.14.src.tar.gz" size=26202564 sha256="1aef321a0e3e38b7e91d2d7eb64040666cabdcc77d383de3c9522d0d69b67f4e" {
+        url "https://go.dev/dl/go1.20.14.src.tar.gz"
+    }
+    source "go1.22.12.src.tar.gz" size=27566409 sha256="012a7e1f37f362c0918c1dfa3334458ac2da1628c4b9cf4d9ca02db986e17d71" {
+        url "https://go.dev/dl/go1.22.12.src.tar.gz"
+    }
+    source "go1.24.13.src.tar.gz" size=30802752 sha256="639a6204c2486b137df1eb6e78ee3ed038f9877d0e4b5a465e796a2153f858d7" {
+        url "https://go.dev/dl/go1.24.13.src.tar.gz"
+    }
+    script """
+    set -euo pipefail
+    export GOTOOLCHAIN=local GOPROXY=off GOCACHE=/build/gocache GOPATH=/build/gopath GOFLAGS=
+    # Go 1.4's C predates C23, where bool is a keyword.
+    mkdir /build/go1.4
+    tar -xf /sources/go1.4-bootstrap-20171003.tar.gz -C /build/go1.4 --strip-components=1
+    (cd /build/go1.4/src && CC="gcc -std=gnu89" CGO_ENABLED=0 ./make.bash)
+    # Each release needs the one before it in the chain to build:
+    # 1.17.13 needs 1.4, 1.20 needs 1.17.13, 1.22 needs 1.20, 1.24 needs
+    # 1.22, 1.27 needs 1.24.
+    boot=/build/go1.4
+    for v in 1.17.13 1.20.14 1.22.12 1.24.13; do
+        mkdir "/build/go$v"
+        tar -xf "/sources/go$v.src.tar.gz" -C "/build/go$v" --strip-components=1
+        (cd "/build/go$v/src" && CGO_ENABLED=0 GOROOT_BOOTSTRAP="$boot" ./make.bash)
+        rm -rf "$boot" "$GOCACHE"
+        boot=/build/go$v
+    done
+
+    tar -xf /sources/go1.27.4.src.tar.gz
+    cd go/src
+    # GOAMD64=v1 is upstream's default; spelled out as Arch does.
+    GOROOT_BOOTSTRAP="$boot" GOAMD64=v1 ./make.bash -v
+    rm -rf "$boot"
+    export PATH="$PWD/../bin:$PATH"
+    # Skip the tests that cannot pass in the sandbox (NOTES.md). The test
+    # files are restored afterwards, so /usr/lib/go/src ships them unchanged.
+    skips=(
+        "net/cgo_unix_test.go TestCgoLookupPort TestCgoLookupPortWithCancel"
+        "net/interface_test.go TestInterfaces TestInterfaceAddrs TestInterfaceUnicastAddrs TestInterfaceMulticastAddrs"
+        "os/root_unix_test.go TestRootChown TestRootLchown"
+        "syscall/exec_linux_test.go TestCloneNEWUSERAndRemap TestEmptyCredGroupsDisableSetgroups TestGroupCleanupUserNamespace TestUnshareUidGidMapping TestPidFDWithUserNS TestAmbientCapsUserns"
+    )
+    mkdir /build/orig
+    for entry in "${skips[@]}"; do
+        set -- $entry
+        file=$1
+        shift
+        mkdir -p "/build/orig/${file%/*}"
+        cp -p "$file" "/build/orig/$file"
+        for t; do
+            sed -i "s/^func $t(t \\*testing.T) {$/&\\n\\tt.Skip(\\"fails in the CPS build sandbox\\")/" "$file"
+        done
+    done
+    GO_TEST_TIMEOUT_SCALE=4 ./run.bash --no-rebuild
+    cp -a /build/orig/. .
+    cd ..
+
+    install -d "$DESTDIR/usr/lib/go" "$DESTDIR/usr/bin"
+    cp -a bin pkg src lib misc api VERSION go.env "$DESTDIR/usr/lib/go/"
+    # These ELF test samples add foreign-architecture requirements or claim
+    # a library SONAME when CPS inspects the installed files.
+    rm "$DESTDIR/usr/lib/go/src/debug/elf/testdata/gcc-386-freebsd-exec" \\
+        "$DESTDIR/usr/lib/go/src/debug/elf/testdata/gcc-riscv64-linux-exec" \\
+        "$DESTDIR/usr/lib/go/src/debug/elf/testdata/libtiffxx.so_"
+    # The build cache of the bootstrap and of the tests; the toolchain
+    # rebuilds the standard library on demand.
+    rm -rf "$DESTDIR/usr/lib/go/pkg/obj" "$DESTDIR/usr/lib/go/pkg/bootstrap"
+    ln -s ../lib/go/bin/go "$DESTDIR/usr/bin/go"
+    ln -s ../lib/go/bin/gofmt "$DESTDIR/usr/bin/gofmt"
+    install -d "$DESTDIR/usr/share/doc/go"
+    cp -a doc/. "$DESTDIR/usr/share/doc/go/"
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/go" LICENSE PATENTS
+    """
+}

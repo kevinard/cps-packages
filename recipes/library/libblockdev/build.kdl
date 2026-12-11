@@ -1,0 +1,46 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: libblockdev, the block device library behind UDisks.
+build architecture="x86_64" epoch=1794397314 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "devel/python"
+        package "library/cryptsetup"
+        package "library/e2fsprogs"
+        package "library/glib"
+        package "apps/glib"
+        package "library/json-glib"
+        package "library/keyutils"
+        package "library/kmod"
+        package "library/libatasmart"
+        package "library/libbytesize"
+        package "library/libnvme"
+        package "library/libyaml"
+        package "library/device-mapper"
+        package "library/parted"
+        package "library/systemd"
+        package "system/util-linux"
+    }
+    version "3.6.0-1" upstream-version="3.6.0"
+    manifest "package.kdl" sha256="bc763b7bccca6db45ac0540c937ef33aa8b71eee12e4a44e34ba201ec4b7f9b1"
+    manifest "apps-libblockdev-tools.kdl" sha256="0753b873d93e891e01f67a92c20bbf16f100ce93579f2c7b259a70a330b96eb8"
+    source "libblockdev-3.6.0.tar.gz" size=1205352 sha256="9c21338257746cd00c25fcf5975716d016b6d43bfde20ee21f254cbf7d0d2742" {
+        url "https://github.com/storaged-project/libblockdev/releases/download/3.6.0/libblockdev-3.6.0.tar.gz"
+    }
+    script """
+    tar -xf /sources/libblockdev-3.6.0.tar.gz
+    cd libblockdev-3.6.0
+    ./configure --prefix=/usr --sysconfdir=/etc --disable-static \\
+        --with-gtk-doc=no --without-python3 \\
+        --without-escrow --without-nvdimm --without-lvm_dbus
+    make
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    # libblockdev loads its default plugin list when no configuration
+    # file exists; keep the shipped one as documentation.
+    install -d "$DESTDIR/usr/share/doc/libblockdev"
+    mv "$DESTDIR/etc/libblockdev/3/conf.d/00-default.cfg" "$DESTDIR/usr/share/doc/libblockdev/"
+    rmdir "$DESTDIR/etc/libblockdev/3/conf.d" "$DESTDIR/etc/libblockdev/3" "$DESTDIR/etc/libblockdev" "$DESTDIR/etc"
+    install -Dm644 LICENSE -t "$DESTDIR/usr/share/licenses/libblockdev"
+    """
+}

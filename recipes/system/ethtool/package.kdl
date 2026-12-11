@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "system/ethtool" publisher="canopa" summary="Query and control network driver and hardware settings" license="GPL-2.0-only" homepage="https://www.kernel.org/pub/software/network/ethtool/" {
+    require "system/glibc"
+    collect "usr/**"
+}

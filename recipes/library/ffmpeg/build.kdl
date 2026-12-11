@@ -1,0 +1,77 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: FFmpeg libraries and command-line tools.
+build architecture="x86_64" epoch=1795133763 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "devel/nasm"
+        package "devel/perl"
+        package "devel/texinfo"
+        package "devel/vulkan-headers"
+        package "library/alsa-lib"
+        package "library/aom"
+        package "library/bzip2"
+        package "library/dav1d"
+        package "library/fontconfig"
+        package "library/freetype"
+        package "library/fribidi"
+        package "library/gnutls"
+        package "library/harfbuzz"
+        package "library/lame"
+        package "library/libass"
+        package "library/libdrm"
+        package "library/libjxl"
+        package "library/libplacebo"
+        package "library/libpulse"
+        package "library/libsoxr"
+        package "library/libva"
+        package "library/libvorbis"
+        package "library/libvpl"
+        package "library/libvpx"
+        package "library/libwebp"
+        package "library/libx11"
+        package "library/libxcb"
+        package "library/libxml2"
+        package "library/libxext"
+        package "library/libxv"
+        package "library/openjpeg2"
+        package "library/opus"
+        package "library/rubberband"
+        package "library/sdl2-compat"
+        package "library/svt-av1"
+        package "library/vulkan-loader"
+        package "library/x264"
+        package "library/x265"
+        package "library/xz"
+        package "library/zimg"
+        package "library/zlib"
+    }
+    version "9.1-1" upstream-version="9.1"
+    manifest "package.kdl" sha256="bd11a16aaba3182875f853470301767573f33e808be8531aa4aa650bb047ce6e"
+    manifest "apps-ffmpeg.kdl" sha256="3995d8f2416e0b889b59ff0d9a2cc4b92b9b4122614d47f1f9f676be6fd66b61"
+    source "ffmpeg-9.1.tar.xz" size=12557532 sha256="1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433" {
+        url "https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz"
+    }
+    script """
+    tar -xf /sources/ffmpeg-9.1.tar.xz
+    cd ffmpeg-9.1
+    export LC_ALL=C.UTF-8
+    ./configure --prefix=/usr --disable-autodetect --enable-shared --disable-static \\
+        --disable-stripping --disable-debug --enable-gpl --enable-version3 \\
+        --enable-alsa --enable-bzlib --enable-iconv --enable-lzma --enable-zlib \\
+        --enable-gnutls --enable-sdl2 --enable-xlib --enable-libxcb --enable-libxcb-shm \\
+        --enable-libxcb-shape --enable-libxcb-xfixes --enable-libpulse \\
+        --enable-libdrm --enable-vaapi --enable-libvpl --enable-vulkan --enable-libplacebo \\
+        --enable-libaom --enable-libdav1d --enable-libsvtav1 --enable-libx264 --enable-libx265 \\
+        --enable-libvpx --enable-libwebp --enable-libjxl --enable-libopenjpeg \\
+        --enable-libmp3lame --enable-libopus --enable-libvorbis --enable-libsoxr --enable-librubberband \\
+        --enable-fontconfig --enable-libfreetype --enable-libfribidi --enable-libharfbuzz \\
+        --enable-libass --enable-libxml2 --enable-libzimg
+    make
+    test_libs="$PWD/libavcodec:$PWD/libavdevice:$PWD/libavfilter:$PWD/libavformat"
+    test_libs="$test_libs:$PWD/libavutil:$PWD/libswresample:$PWD/libswscale"
+    env -u SAMPLES LD_LIBRARY_PATH="$test_libs" make fate
+    make DESTDIR="$DESTDIR" install
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/ffmpeg" COPYING.GPLv3 COPYING.LGPLv2.1 COPYING.LGPLv3 LICENSE.md
+    """
+}

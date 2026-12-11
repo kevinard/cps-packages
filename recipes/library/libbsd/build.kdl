@@ -1,0 +1,28 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: utility functions from BSD systems.
+build architecture="x86_64" epoch=1710728308 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/libmd"
+    }
+    version "0.12.2-1" upstream-version="0.12.2"
+    manifest "package.kdl" sha256="6e5594255c8c9290e6936cc4cda9620d367068f2065db24d4f44649368d9f72d"
+    source "libbsd-0.12.2.tar.xz" size=446032 sha256="b88cc9163d0c652aaf39a99991d974ddba1c3a9711db8f1b5838af2a14731014" {
+        url "https://libbsd.freedesktop.org/releases/libbsd-0.12.2.tar.xz"
+    }
+    script """
+    tar -xf /sources/libbsd-0.12.2.tar.xz
+    cd libbsd-0.12.2
+    ./configure --prefix=/usr
+    make
+    make check
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    # libbsd-ctor.a is the static half of libbsd-overlay; the static libbsd.a is not shipped.
+    rm "$DESTDIR/usr/lib/libbsd.a"
+    # system/man-pages owns explicit_bzero(3).
+    rm -f "$DESTDIR/usr/share/man/man3/explicit_bzero.3"
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/libbsd/COPYING"
+    """
+}

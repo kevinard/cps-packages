@@ -1,0 +1,42 @@
+schema-version 1 kind="build-recipe"
+build architecture="x86_64" epoch=1796078386 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "devel/python"
+        package "library/brotli"
+        package "library/c-ares"
+        package "library/icu"
+        package "library/libuv"
+        package "library/nghttp2"
+        package "library/openssl"
+        package "library/simdutf"
+        package "library/zlib"
+    }
+    version "26.14.0-1" upstream-version="26.14.0"
+    sandbox {
+        allow "socket:inet" "socket:inet6"
+    }
+    manifest "package.kdl" sha256="2ad8b4832f4131c09bc44f000bfbf2f2fa9220dd34a6564414e460faaa415f50"
+    manifest "devel-npm.kdl" sha256="3a5768b7a74cb59d8737054677b4e194b46cd22801c5e0624ccca6329996d0b8"
+    source "node-v26.14.0.tar.xz" size=63487460 sha256="41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622" {
+        url "https://nodejs.org/dist/v26.14.0/node-v26.14.0.tar.xz"
+    }
+    script """
+    set -euo pipefail
+    tar -xf /sources/node-v26.14.0.tar.xz
+    cd node-v26.14.0
+    ./configure --prefix=/usr --with-intl=system-icu --openssl-use-def-ca-store \\
+        --shared-brotli --shared-cares --shared-libuv --shared-nghttp2 \\
+        --shared-openssl --shared-simdutf --shared-zlib
+    make -j "$CPS_BUILD_JOBS"
+    env -u DESTDIR out/Release/node --test \\
+        test/parallel/test-assert.js test/parallel/test-crypto-hash.js \\
+        test/parallel/test-http-server.js test/parallel/test-icu-env.js \\
+        test/parallel/test-zlib.js
+    make DESTDIR="$DESTDIR" install
+    PATH="$DESTDIR/usr/bin:$PATH" "$DESTDIR/usr/bin/npm" --version
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/nodejs/LICENSE"
+    install -Dm644 deps/npm/LICENSE "$DESTDIR/usr/share/licenses/npm/LICENSE"
+    """
+}

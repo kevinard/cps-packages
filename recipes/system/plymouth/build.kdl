@@ -1,0 +1,43 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: the graphical boot splash, with its dracut
+// module, for the passphrase prompt of encrypted roots.
+build architecture="x86_64" epoch=1778735687 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "devel/gettext"
+        package "library/cairo"
+        package "library/freetype"
+        package "library/glib"
+        package "library/libdrm"
+        package "library/libevdev"
+        package "library/libpng"
+        package "library/libxkbcommon"
+        package "library/pango"
+        package "library/systemd"
+        package "system/systemd"
+        package "system/xkeyboard-config"
+    }
+    version "26.134.222-2" upstream-version="26.134.222"
+    manifest "package.kdl" sha256="7cd85c1c8d4e89bac83cb72e2339bc3b95c0d2942330929f393e55294a826331"
+    source "plymouth-26.134.222.tar.xz" size=1375188 sha256="6ee1068216c5047923fabf0f6aa583e9d77cab383077358df3fc22f2ee398bb0" {
+        url "https://www.freedesktop.org/software/plymouth/releases/plymouth-26.134.222.tar.xz"
+    }
+    source "plymouth.conf" size=37 sha256="acc025a6ebdc43456917dd7f69fdac3ff59328c8ddbaabebd84370f53a81f661"
+    script """
+    tar -xf /sources/plymouth-26.134.222.tar.xz
+    cd plymouth-26.134.222
+    # The firmware's boot logo (BGRT) theme, as on Arch.
+    sed -i 's/^Theme=spinner$/Theme=bgrt/' src/plymouthd.defaults
+    meson setup build --prefix=/usr --sbindir=bin --sysconfdir=/etc --localstatedir=/var \\
+        --buildtype=release --wrap-mode=nodownload -Drunstatedir=/run \\
+        -Dgtk=disabled -Ddocs=false -Dlogo=/usr/share/plymouth/canopa-logo.png
+    ninja -C build -j "$CPS_BUILD_JOBS"
+    meson test -C build --print-errorlogs
+    DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+    # Run-time and state directories come from tmpfiles.d.
+    rm -rf "$DESTDIR/run" "$DESTDIR/var"
+    install -Dm644 /sources/plymouth.conf "$DESTDIR/usr/lib/tmpfiles.d/plymouth.conf"
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/plymouth/COPYING"
+    """
+}

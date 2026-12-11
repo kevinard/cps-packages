@@ -1,0 +1,30 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: libopenmpt, the OpenMPT tracker module rendering library.
+build architecture="x86_64" epoch=1793482316 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/flac"
+        package "library/libogg"
+        package "library/libsndfile"
+        package "library/libvorbis"
+        package "library/zlib"
+    }
+    version "0.8.10-1" upstream-version="0.8.10"
+    manifest "package.kdl" sha256="b8473bf55f563a2caf47072d9a3ef91a0fd3179e362617b0776fecadaa6e7726"
+    manifest "apps-libopenmpt-tools.kdl" sha256="c8a66f83d4312b66a246c88dcb5f1010abe9d74ba4ecc26da18924ff45978ccb"
+    source "libopenmpt-0.8.10+release.autotools.tar.gz" size=1770997 sha256="976d259288c40cd285771f77d09eff3d02514511d5677ecfcfb53be5013317e2" {
+        url "https://lib.openmpt.org/files/libopenmpt/src/libopenmpt-0.8.10+release.autotools.tar.gz"
+    }
+    script """
+    tar -xf /sources/libopenmpt-0.8.10+release.autotools.tar.gz
+    cd libopenmpt-0.8.10+release.autotools
+    ./configure --prefix=/usr --disable-static --disable-doxygen-doc \\
+        --without-mpg123 --without-pulseaudio --without-portaudio --without-portaudiocpp
+    make
+    make check
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/libopenmpt/LICENSE"
+    """
+}

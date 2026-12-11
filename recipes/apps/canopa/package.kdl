@@ -1,0 +1,44 @@
+schema-version 1 kind="package-manifest"
+package "apps/canopa" publisher="canopa" summary="Canopa desktop environment for Niri: Shell, Settings, Files, notifications, portal" license="GPL-3.0-or-later AND LGPL-2.1-or-later AND MIT AND Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND bzip2-1.0.6 AND CC0-1.0 AND CDLA-Permissive-2.0 AND ISC AND MPL-2.0 AND Unicode-3.0 AND Zlib" homepage="https://github.com/kevinard/canopa" {
+    require "system/glibc"
+    // The compositor built from the same Niri commit as niri-ipc and
+    // canopa-niri-protocol here: move both recipes' pins together.
+    require "apps/canopa-compositor"
+    // Run-time programs and services (Arch's depends for package canopa).
+    require "apps/dejavu-fonts"
+    require "apps/foot"
+    require "apps/glib"
+    require "apps/gvfs"
+    require "apps/libqalculate-tools"
+    // The upstream frontend (outside Canopa sessions), its systemd unit that
+    // this package's drop-in redirects, and the image validators.
+    require "apps/xdg-desktop-portal" version=">=1.22.1"
+    require "apps/xdg-desktop-portal-gtk"
+    require "apps/xdg-terminal-exec"
+    require "apps/xdg-utils"
+    require "devel/python"
+    require "library/at-spi2-core"
+    require "library/fontconfig"
+    require "library/gst-libav"
+    require "library/gst-plugins-good"
+    require "library/gtk4"
+    require "system/bash"
+    require "system/bubblewrap"
+    require "system/coreutils"
+    require "system/dbus"
+    require "system/pipewire"
+    require "system/polkit"
+    require "system/systemd"
+    require "system/tzdata"
+    require "system/udisks2"
+    require "system/upower"
+    require "system/wireplumber"
+    // Loaded at run time by winit, xkbcommon-dl and wgpu.
+    require "library/libxkbcommon"
+    require "library/mesa"
+    require "library/vulkan-loader"
+    require "library/wayland"
+    collect "usr/**"
+    // /etc/pam.d only: this tree's libpam has no vendor directory.
+    collect "etc/pam.d/canopa-lock" preserve=#true
+}

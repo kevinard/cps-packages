@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "system/pam-u2f" publisher="canopa" summary="PAM module for FIDO2/U2F security keys, and pamu2fcfg" license="BSD-2-Clause" homepage="https://developers.yubico.com/pam-u2f/" {
+    require "system/glibc"
+    collect "usr/**"
+}

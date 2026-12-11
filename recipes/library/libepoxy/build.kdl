@@ -16,8 +16,8 @@ build architecture="x86_64" epoch=1647624311 {
         package "devel/xorg-build-config"
         package "devel/xorgproto"
     }
-    version "1.5.10-2" upstream-version="1.5.10"
-    manifest "package.kdl" sha256="adee26a76cb3a3cc0ae88f93f8bf344b0a6804b4e0e8ac0c8fd4dcd290a95c2b"
+    version "1.5.10-3" upstream-version="1.5.10"
+    manifest "package.kdl" sha256="87de1a6867ee1291bf9c7ed83d3112cffe8e0940249ae43e6e534b7c2074bb41"
     source "libepoxy-1.5.10.tar.xz" size=223528 sha256="072cda4b59dd098bba8c2363a6247299db1fa89411dc221c8b81b8ee8192e623" {
         url "https://download.gnome.org/sources/libepoxy/1.5/libepoxy-1.5.10.tar.xz"
     }

@@ -1,0 +1,10 @@
+schema-version 1 kind="package-manifest"
+package "library/libsoup3" publisher="canopa" summary="HTTP client/server library for GNOME (libsoup 3)" license="LGPL-2.0-or-later" homepage="https://libsoup.gnome.org/" {
+    require "apps/glib-networking"
+    collect "usr/share/gir-1.0/**" facet="devel"
+    collect "usr/share/vala/**" facet="devel"
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+    collect "usr/share/locale/**"
+}

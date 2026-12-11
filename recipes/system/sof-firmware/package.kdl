@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "system/sof-firmware" publisher="canopa" summary="Sound Open Firmware for Intel audio DSPs" license="BSD-3-Clause AND ISC" homepage="https://www.sofproject.org/" {
+    collect "usr/**"
+}

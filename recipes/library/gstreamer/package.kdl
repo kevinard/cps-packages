@@ -1,0 +1,13 @@
+schema-version 1 kind="package-manifest"
+package "library/gstreamer" publisher="canopa" summary="GStreamer multimedia framework: core libraries and core elements" license="LGPL-2.1-or-later" homepage="https://gstreamer.freedesktop.org/" {
+    collect "usr/share/gir-1.0/**" facet="devel"
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/libexec/**"
+    collect "usr/share/aclocal/**"
+    collect "usr/share/cmake/**"
+    collect "usr/share/gdb/**"
+    collect "usr/share/gstreamer-1.0/**"
+    collect "usr/share/licenses/**"
+    collect "usr/share/locale/**"
+}

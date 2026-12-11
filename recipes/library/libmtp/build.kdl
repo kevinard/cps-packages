@@ -1,0 +1,26 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: libmtp, an implementation of the Media Transfer Protocol.
+build architecture="x86_64" epoch=1771149987 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/libusb"
+        package "library/libgcrypt"
+    }
+    version "1.1.23-1" upstream-version="1.1.23"
+    manifest "package.kdl" sha256="b6901c3e6e670babf4886d7fd82e8c6dad7880d1d9736828c92a218e975a1b6f"
+    manifest "apps-libmtp-tools.kdl" sha256="f0b26c5259e60f52f672bfd86b07b7a6f92804df9611d63eb9c92f3d39f6fe27"
+    source "libmtp-1.1.23.tar.gz" size=920281 sha256="74a2b6e8cb4a0304e95b995496ea3ac644c29371649b892b856e22f12a0bdeed" {
+        url "https://downloads.sourceforge.net/libmtp/libmtp-1.1.23.tar.gz"
+    }
+    script """
+    tar -xf /sources/libmtp-1.1.23.tar.gz -C /build
+    cd /build/libmtp-1.1.23
+    ./configure --prefix=/usr --disable-static --with-udev=/usr/lib/udev
+    make
+    make check
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/libmtp" COPYING
+    """
+}

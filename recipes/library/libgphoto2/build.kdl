@@ -1,0 +1,42 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: libgphoto2, the digital camera access library.
+build architecture="x86_64" epoch=1780139789 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "devel/gettext"
+        package "library/libusb"
+        package "library/libexif"
+        package "library/libjpeg"
+        package "library/libltdl"
+        package "library/libxml2"
+        package "library/curl"
+        package "library/tiff"
+    }
+    version "2.5.34-1" upstream-version="2.5.34"
+    manifest "package.kdl" sha256="94bbe47aff6846715edcd73fbf44d44367104fe9dca6479da24700aad5190705"
+    source "libgphoto2-2.5.34.tar.xz" size=7086120 sha256="51993f5d9bfb6b4e5925cbbe5883085791bff6f81bcacb8ffe1b783ce76d586a" {
+        url "https://github.com/gphoto/libgphoto2/releases/download/v2.5.34/libgphoto2-2.5.34.tar.xz"
+    }
+    script """
+    tar -xf /sources/libgphoto2-2.5.34.tar.xz -C /build
+    cd /build/libgphoto2-2.5.34
+    ./configure --prefix=/usr --disable-static --with-gdlib=no
+    make
+    make check
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    camlibs="$DESTDIR/usr/lib/libgphoto2/2.5.34"
+    iolibs=$(echo "$DESTDIR"/usr/lib/libgphoto2_port/*)
+    test -d "$camlibs" && test -d "$iolibs"
+    # The generated rules and hwdb tag cameras; the hwdb needs no script.
+    rm "$DESTDIR/usr/lib/udev/check-ptp-camera"
+    CAMLIBS="$camlibs" IOLIBS="$iolibs" \\
+        LD_LIBRARY_PATH="$DESTDIR/usr/lib" packaging/generic/print-camera-list hwdb \\
+        | install -Dm644 /dev/stdin "$DESTDIR/usr/lib/udev/hwdb.d/20-gphoto.hwdb"
+    CAMLIBS="$camlibs" IOLIBS="$iolibs" \\
+        LD_LIBRARY_PATH="$DESTDIR/usr/lib" packaging/generic/print-camera-list udev-rules version 201 \\
+        | install -Dm644 /dev/stdin "$DESTDIR/usr/lib/udev/rules.d/40-gphoto.rules"
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/libgphoto2" COPYING
+    """
+}

@@ -1,0 +1,29 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: firmware for devices other than Intel's, zstd-compressed as
+// the kernel's firmware loader reads them. system/linux-firmware and
+// system/linux-firmware-intel install the same release and keep
+// complementary halves.
+build architecture="x86_64" epoch=1795554702 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/minimal"
+    }
+    version "20261124-2" upstream-version="20261124"
+    manifest "package.kdl" sha256="7cf2ae72a2b6e027d7a80ff5b86b085962d962b510332baa1d37e38a49d64638"
+    source "linux-firmware-20261124.tar.xz" size=680349928 sha256="2cabe10253005f55bf4bbc0ebb25c0964d66f7c4121ffa47853ff1e70ea1aa54" {
+        url "https://cdn.kernel.org/pub/linux/kernel/firmware/linux-firmware-20261124.tar.xz"
+    }
+    script """
+    tar -xf /sources/linux-firmware-20261124.tar.xz
+    cd linux-firmware-20261124
+    ZSTD_CLEVEL=19 make FIRMWAREDIR=/usr/lib/firmware DESTDIR="$DESTDIR" install-zst
+    # Arch's linux-firmware-intel split.
+    cd "$DESTDIR/usr/lib/firmware"
+    shopt -s nullglob
+    intel=(e100 hfi1_* i915 intel isci iwlwifi* ixp4xx qat_* xe */ish)
+    rm -rf -- "${intel[@]}"
+    cd /build/linux-firmware-20261124
+    # The license texts are under LICENSES/.
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/linux-firmware" WHENCE LICENSES/*
+    """
+}

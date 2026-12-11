@@ -4,4 +4,5 @@ package "apps/librsvg-tools" publisher="canopa" summary="SVG loading and renderi
     require "library/librsvg" version="={version}"
     collect "usr/bin/**"
     collect "usr/share/man/**"
+    collect "usr/share/thumbnailers/**"
 }

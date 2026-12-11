@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/libunibreak" publisher="canopa" summary="Unicode line, word and grapheme breaking library (UAX #14, #29)" license="Zlib" homepage="https://github.com/adah1972/libunibreak" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+}

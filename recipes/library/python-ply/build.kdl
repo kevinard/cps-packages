@@ -1,0 +1,35 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: PLY, Python Lex-Yacc (libcamera's IPC code generator uses it).
+build architecture="x86_64" epoch=1518721290 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/python"
+        package "library/python-setuptools"
+    }
+    version "3.11-1" upstream-version="3.11"
+    manifest "package.kdl" sha256="c5be33952341ce9a452ee54ee88b378cd69d8a1c79bf0ecc24d16d7b85708e15"
+    source "ply-3.11.tar.gz" size=159130 sha256="00c7c1aaa88358b9c765b6d3000c6eec0ba42abca5351b095321aef446081da3" {
+        url "https://files.pythonhosted.org/packages/source/p/ply/ply-3.11.tar.gz"
+    }
+    script """
+    export PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1
+    tar -xf /sources/ply-3.11.tar.gz
+    cd ply-3.11
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" ply
+    # The tests use TestCase.assert_, which Python 3.12 removed.
+    sed -i 's/self\\.assert_(/self.assertTrue(/' test/testlex.py test/testyacc.py
+    # testyacc.py passes cache_from_source's debug_override, which newer Python dropped.
+    sed -i "s/cache_from_source(filename, ext=='.pyc')/cache_from_source(filename)/" test/testyacc.py
+    # The lex optimize tests check for the .pyc files Python writes, so they
+    # run with bytecode writing on, against the source tree to keep $DESTDIR
+    # clean. testyacc.py runs against the installed copy.
+    cd test
+    env -u PYTHONDONTWRITEBYTECODE PYTHONPATH=.. python3 testlex.py
+    PYTHONPATH="$(echo "$DESTDIR"/usr/lib/python3*/site-packages)" python3 testyacc.py
+    cd ..
+    # The BSD license is in the README.
+    sed -n '5,32p' README.md > LICENSE
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/python-ply/LICENSE"
+    """
+}

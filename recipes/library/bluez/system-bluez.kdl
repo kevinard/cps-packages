@@ -1,0 +1,14 @@
+schema-version 1 kind="package-manifest"
+package "system/bluez" publisher="canopa" summary="BlueZ Bluetooth daemon, bluetoothctl and tools" license="GPL-2.0-or-later" homepage="https://www.bluez.org/" {
+    require "system/glibc"
+    require "system/dbus"
+    require "library/bluez" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/libexec/**"
+    collect "usr/lib/systemd/**"
+    collect "usr/lib/udev/**"
+    collect "usr/share/dbus-1/**"
+    collect "usr/share/doc/**"
+    collect "usr/share/man/**"
+    collect "usr/share/zsh/**"
+}

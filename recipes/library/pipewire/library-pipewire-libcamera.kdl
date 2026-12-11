@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "library/pipewire-libcamera" publisher="canopa" summary="PipeWire SPA plugin for libcamera cameras" license="MIT" homepage="https://pipewire.org/" {
+    require "library/pipewire" version="={version}"
+    collect "usr/lib/spa-0.2/libcamera/**"
+}

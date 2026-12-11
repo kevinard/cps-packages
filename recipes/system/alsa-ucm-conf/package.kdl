@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "system/alsa-ucm-conf" publisher="canopa" summary="ALSA Use Case Manager configuration" license="BSD-3-Clause" homepage="https://github.com/alsa-project/alsa-ucm-conf" {
+    collect "usr/share/**"
+}

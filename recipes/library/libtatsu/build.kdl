@@ -1,0 +1,24 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: libtatsu, a client for Apple's Tatsu Signing Server.
+build architecture="x86_64" epoch=1749034400 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/libplist"
+        package "library/curl"
+    }
+    version "1.0.5-1" upstream-version="1.0.5"
+    manifest "package.kdl" sha256="67e1d464acba35649e04ccb5c4c51a2429e150549414e945eb3fc9ad94e8f412"
+    source "libtatsu-1.0.5.tar.bz2" size=302913 sha256="536fa228b14f156258e801a7f4d25a3a9dd91bb936bf6344e23171403c57e440" {
+        url "https://github.com/libimobiledevice/libtatsu/releases/download/1.0.5/libtatsu-1.0.5.tar.bz2"
+    }
+    script """
+    tar -xf /sources/libtatsu-1.0.5.tar.bz2 -C /build
+    cd /build/libtatsu-1.0.5
+    ./configure --prefix=/usr --disable-static 
+    make
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/libtatsu" COPYING
+    """
+}

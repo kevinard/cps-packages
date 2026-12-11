@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "devel/go" publisher="canopa" summary="The Go programming language toolchain" license="BSD-3-Clause" homepage="https://go.dev/" {
+    require "system/glibc"
+    // cgo, the race detector and -linkmode=external run cc.
+    require "devel/gcc"
+    collect "usr/**"
+}

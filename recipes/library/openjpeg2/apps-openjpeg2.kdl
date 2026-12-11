@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "apps/openjpeg2" publisher="canopa" summary="JPEG 2000 command-line tools (opj_compress, opj_decompress, opj_dump)" license="BSD-2-Clause" homepage="https://www.openjpeg.org/" {
+    require "system/glibc"
+    require "library/openjpeg2" version="={version}"
+    collect "usr/bin/**"
+}

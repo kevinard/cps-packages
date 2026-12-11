@@ -1,0 +1,10 @@
+schema-version 1 kind="package-manifest"
+package "library/libportal" publisher="canopa" summary="GIO-style async APIs for most Flatpak portals" license="LGPL-3.0-only" homepage="https://github.com/flatpak/libportal" {
+    collect "usr/share/gir-1.0/Xdp-1.0.gir" facet="devel"
+    collect "usr/share/vala/vapi/libportal.*" facet="devel"
+    collect "usr/include/libportal/**"
+    collect "usr/lib/girepository-1.0/Xdp-1.0.typelib"
+    collect "usr/lib/libportal.so*"
+    collect "usr/lib/pkgconfig/libportal.pc"
+    collect "usr/share/licenses/**"
+}

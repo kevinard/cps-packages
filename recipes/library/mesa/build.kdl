@@ -54,7 +54,7 @@ build architecture="x86_64" epoch=1794415963 {
         package "library/zstd"
         package "devel/python"
     }
-    version "26.2.7-2" upstream-version="26.2.7"
+    version "26.2.7-3" upstream-version="26.2.7"
     manifest "package.kdl" sha256="406ffaeb139ee11084b3557cfb4344cbc1cee93a05925fdceaf7303319789618"
     manifest "apps-mesa.kdl" sha256="ec2b8bcaed97c89228d61e234ce56fda89a03ee1f1f807d7c6be87a624754523"
     source "mesa-26.2.7.tar.xz" size=68767300 sha256="04294f75d22e9f61cd1e050206bc48b3d39366e788f1803a3368e3d5a872ce18" {

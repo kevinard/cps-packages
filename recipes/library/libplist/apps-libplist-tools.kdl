@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/libplist-tools" publisher="canopa" summary="Library to handle Apple property list files (plistutil)" license="LGPL-2.1-or-later" homepage="https://libimobiledevice.org/" {
+    require "system/glibc"
+    require "library/libplist" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+}

@@ -1,0 +1,34 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: cifs-utils, the user-space tools for the kernel's SMB client.
+build architecture="x86_64" epoch=1792096068 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "devel/python"
+        package "library/keyutils"
+        package "library/libcap"
+        package "library/linux-pam"
+        package "library/mitkrb"
+        package "library/python-docutils"
+        package "library/talloc"
+    }
+    version "7.9-1" upstream-version="7.9"
+    manifest "package.kdl" sha256="dd68d5f4ba30d67984b2aa72e02479c26bdf0177c33872b499c904093774c8e8"
+    source "cifs-utils-7.9.tar.bz2" size=459744 sha256="9f3750f402520b15c2c8eb52fd485df6ea77e5e66fe5e39ce8ac4386c32c0296" {
+        url "https://download.samba.org/pub/linux-cifs/cifs-utils/cifs-utils-7.9.tar.bz2"
+    }
+    script """
+    tar -xf /sources/cifs-utils-7.9.tar.bz2
+    cd cifs-utils-7.9
+    # cifs.idmap, getcifsacl and setcifsacl need Samba's libwbclient, which
+    # the tree does not have.
+    ./configure --prefix=/usr --sbindir=/usr/bin ROOTSBINDIR=/usr/bin \\
+        --enable-systemd --disable-cifsidmap --disable-cifsacl
+    make
+    make DESTDIR="$DESTDIR" install
+    # request-key(8) reads its handlers only from /etc; this one hands
+    # Kerberos ticket requests for sec=krb5 mounts to cifs.upcall.
+    install -Dm644 contrib/request-key.d/cifs.spnego.conf -t "$DESTDIR/etc/request-key.d"
+    install -Dm644 COPYING -t "$DESTDIR/usr/share/licenses/cifs-utils"
+    """
+}

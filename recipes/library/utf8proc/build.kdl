@@ -1,0 +1,43 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: utf8proc, a library for processing UTF-8 Unicode text.
+build architecture="x86_64" epoch=1790315856 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+    }
+    version "2.12.0-1" upstream-version="2.12.0"
+    manifest "package.kdl" sha256="f551ac1309373717de04ca8292fdcdfbadd0440742888dfa229942cfcf241be8"
+    source "utf8proc-2.12.0.tar.gz" size=207976 sha256="f564011d38b2888d583d510b08e69ffa15aa117155db1b9b49ef1dfe1fa25111" {
+        url "https://github.com/JuliaStrings/utf8proc/archive/v2.12.0/utf8proc-2.12.0.tar.gz"
+    }
+    // The conformance data that make check downloads.
+    source "unicode-18.0.0-NormalizationTest.txt" size=2863708 sha256="25a50d816764b04abfb4a646d3eb2b2a803284c3873d9a06757b94fe4513dde3" {
+        url "https://www.unicode.org/Public/18.0.0/ucd/NormalizationTest.txt"
+    }
+    source "unicode-18.0.0-GraphemeBreakTest.txt" size=137090 sha256="b0cf047ee94485bbdc846de2b902f5f8a815f6b674f9d04223cddadd91c9df31" {
+        url "https://www.unicode.org/Public/18.0.0/ucd/auxiliary/GraphemeBreakTest.txt"
+    }
+    source "unicode-18.0.0-DerivedCoreProperties.txt" size=1159889 sha256="09c928886a178fcafd93c29e4bd59073a058e5a100b716d425cb563ab50f68c9" {
+        url "https://www.unicode.org/Public/18.0.0/ucd/DerivedCoreProperties.txt"
+    }
+    script """
+    tar -xf /sources/utf8proc-2.12.0.tar.gz -C /build
+    cd /build/utf8proc-2.12.0
+    make prefix=/usr
+    for file in NormalizationTest GraphemeBreakTest; do
+        cp "/sources/unicode-18.0.0-$file.txt" "data/$file.txt"
+    done
+    # data/Makefile extracts these two sections with Julia.
+    for property in Uppercase Lowercase; do
+        awk -v start="# Derived Property: $property" \\
+            'index($0, start) == 1 { on = 1 } on { print } on && /^# Total code points:/ { exit }' \\
+            /sources/unicode-18.0.0-DerivedCoreProperties.txt > "data/$property.txt"
+        test -s "data/$property.txt"
+    done
+    # test_install_uninstall installs into a scratch prefix of its own.
+    env -u DESTDIR make prefix=/usr check
+    make prefix=/usr DESTDIR="$DESTDIR" install
+    rm "$DESTDIR/usr/lib/libutf8proc.a"
+    install -Dm644 LICENSE.md "$DESTDIR/usr/share/licenses/utf8proc/LICENSE.md"
+    """
+}

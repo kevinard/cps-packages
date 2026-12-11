@@ -1,0 +1,22 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: Low-level library for netfilter kernel/userspace communication.
+build architecture="x86_64" epoch=1649158037 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+    }
+    version "1.0.2-1" upstream-version="1.0.2"
+    manifest "package.kdl" sha256="8b4d6fc49e0633924895e5b2d5faafdf3ca3ad09e5a989d6f4a9e296b68def8e"
+    source "libnfnetlink-1.0.2.tar.bz2" size=298844 sha256="b064c7c3d426efb4786e60a8e6859b82ee2f2c5e49ffeea640cfe4fe33cbc376" {
+        url "https://www.netfilter.org/projects/libnfnetlink/files/libnfnetlink-1.0.2.tar.bz2"
+    }
+    script """
+    tar -xf /sources/libnfnetlink-1.0.2.tar.bz2
+    cd libnfnetlink-1.0.2
+    ./configure --prefix=/usr --disable-static
+    make
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/libnfnetlink/COPYING"
+    """
+}

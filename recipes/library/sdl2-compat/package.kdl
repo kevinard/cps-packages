@@ -1,0 +1,10 @@
+schema-version 1 kind="package-manifest"
+package "library/sdl2-compat" publisher="canopa" summary="SDL 2 compatibility layer that runs on SDL 3" license="Zlib" homepage="https://github.com/libsdl-org/sdl2-compat" {
+    // libSDL2 loads libSDL3 with dlopen, so no ELF dependency names it.
+    require "library/sdl3"
+    collect "usr/bin/sdl2-config" facet="devel"
+    collect "usr/lib/*.a" facet="devel"
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/**"
+}

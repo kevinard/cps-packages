@@ -1,0 +1,21 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: the Inter typeface.
+build architecture="x86_64" epoch=1731687360 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/minimal"
+        package "apps/libarchive-tools"
+    }
+    version "4.1-1" upstream-version="4.1"
+    manifest "package.kdl" sha256="42d60a76295da0a96c42785d6c3528812ee262bab7a3cd36d14f619102f9b72b"
+    source "Inter-4.1.zip" size=33707794 sha256="9883fdd4a49d4fb66bd8177ba6625ef9a64aa45899767dde3d36aa425756b11e" {
+        url "https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip"
+    }
+    script """
+    mkdir /build/inter
+    cd /build/inter
+    bsdtar -xf /sources/Inter-4.1.zip
+    install -Dm644 -t "$DESTDIR/usr/share/fonts/inter" Inter*.ttc Inter*.ttf
+    install -Dm644 LICENSE.txt "$DESTDIR/usr/share/licenses/inter-fonts/LICENSE.txt"
+    """
+}

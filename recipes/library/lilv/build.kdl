@@ -1,0 +1,33 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: Lilv, a C library for hosting LV2 plugins.
+build architecture="x86_64" epoch=1780957742 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "library/libsndfile"
+        package "library/lv2"
+        package "library/serd"
+        package "library/sord"
+        package "library/sratom"
+        package "library/zix"
+    }
+    version "0.28.0-1" upstream-version="0.28.0"
+    manifest "package.kdl" sha256="56e14f9607d9966c9aba7355a3c24ff6927bd9e8955299f93b32b83747e571f0"
+    manifest "apps-lilv.kdl" sha256="39368ff93b0ce0c7aa6510695f6a1c8467282664eae72d12110aa0e1a5d94f14"
+    source "lilv-0.28.0.tar.xz" size=117868 sha256="8dcb70adb5cf072335115a6b091f4113710bdc73abaadaa3f9e9c1e55957b149" {
+        url "https://download.drobilla.net/lilv-0.28.0.tar.xz"
+    }
+    script """
+    tar -xf /sources/lilv-0.28.0.tar.xz
+    cd lilv-0.28.0
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload \\
+        -Ddocs=disabled -Dbindings_py=disabled
+    ninja -C build -j "$CPS_BUILD_JOBS"
+    meson test -C build --print-errorlogs --num-processes "$CPS_BUILD_JOBS"
+    DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+    # bash-completion reads completions from /usr.
+    install -Dm644 "$DESTDIR/etc/bash_completion.d/lilv" "$DESTDIR/usr/share/bash-completion/completions/lilv"
+    rm -r "$DESTDIR/etc"
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/lilv" COPYING LICENSES/*
+    """
+}

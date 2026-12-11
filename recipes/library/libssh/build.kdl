@@ -1,0 +1,31 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: libssh, an SSH client and server library.
+build architecture="x86_64" epoch=1785239117 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "library/cmocka"
+        package "library/openssl"
+        package "library/zlib"
+    }
+    version "0.12.2-1" upstream-version="0.12.2"
+    // The server unit tests connect to a server on 127.0.0.1, and the
+    // Match localnetwork tests list the interfaces with getifaddrs().
+    sandbox {
+        allow "socket:inet" "socket:netlink-route"
+    }
+    manifest "package.kdl" sha256="ce81c7e8fef7ebeb7cfc5519f64d8ac2f7db662070708d9787edf23397cac54e"
+    source "libssh-0.12.2.tar.xz" size=759680 sha256="49560f677d96e3706a904ac2de1116e25f3680937d51e5c92198fcba4a1c1e9f" {
+        url "https://www.libssh.org/files/0.12/libssh-0.12.2.tar.xz"
+    }
+    script """
+    tar -xf /sources/libssh-0.12.2.tar.xz
+    cd libssh-0.12.2
+    cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \\
+        -DWITH_GSSAPI=OFF -DUNIT_TESTING=ON
+    cmake --build build
+    ctest --test-dir build --output-on-failure --no-tests=error
+    DESTDIR="$DESTDIR" cmake --install build
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/libssh/COPYING"
+    """
+}

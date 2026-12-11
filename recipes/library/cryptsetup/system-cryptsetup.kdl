@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "system/cryptsetup" publisher="canopa" summary="dm-crypt and LUKS setup tools: cryptsetup, veritysetup, integritysetup" license="GPL-2.0-or-later WITH cryptsetup-OpenSSL-exception" homepage="https://gitlab.com/cryptsetup/cryptsetup" {
+    require "system/glibc"
+    require "library/cryptsetup" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+}

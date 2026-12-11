@@ -1,0 +1,45 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: libxfce4ui, the Xfce widget library, and xfce4-about.
+build architecture="x86_64" epoch=1755155026 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "apps/glib"
+        package "devel/gettext"
+        package "devel/perl"
+        package "devel/vala"
+        package "library/glib"
+        package "library/gtk3"
+        package "library/libepoxy"
+        package "library/libgudev"
+        package "library/libice"
+        package "library/libsm"
+        package "library/libx11"
+        package "library/libxfce4util"
+        package "library/startup-notification"
+        package "library/xfconf"
+    }
+    version "4.20.2-1" upstream-version="4.20.2"
+    manifest "package.kdl" sha256="80d5e5c07267c3dfe32f3b4ccfba033c90937f13d4fb28bda454e38a9834ff17"
+    manifest "libxfce4ui-tools.kdl" sha256="3dff8fe0f98971cef20b165af213610a08e3dc457aeaa40c9ae8bddb729eda37"
+    source "libxfce4ui-4.20.2.tar.bz2" size=1223663 sha256="5d3d67b1244a10cee0e89b045766c05fe1035f7938f0410ac6a3d8222b5df907" {
+        url "https://archive.xfce.org/src/xfce/libxfce4ui/4.20/libxfce4ui-4.20.2.tar.bz2"
+    }
+    script """
+    tar -xf /sources/libxfce4ui-4.20.2.tar.bz2 -C /build
+    cd /build/libxfce4ui-4.20.2
+    # libgtop (system details in xfce4-about) and glade are not in the tree.
+    ./configure --prefix=/usr --sysconfdir=/etc \\
+        --disable-static --disable-debug \\
+        --enable-x11 --enable-wayland \\
+        --disable-glibtop --disable-gladeui2 \\
+        --enable-introspection=yes --enable-vala=yes
+    make
+    make check
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    for package in libxfce4ui libxfce4ui-tools; do
+        install -Dm644 COPYING "$DESTDIR/usr/share/licenses/$package/COPYING"
+    done
+    """
+}

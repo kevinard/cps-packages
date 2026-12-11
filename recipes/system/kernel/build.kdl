@@ -1,5 +1,6 @@
 schema-version 1 kind="build-recipe"
-// A general x86_64 kernel: upstream x86_64_defconfig plus canopa.config.
+// A general x86_64 kernel: a distribution configuration (distro.config,
+// every driver as a module) plus canopa.config.
 // Modules are installed under /usr/lib/modules with their depmod indexes.
 build architecture="x86_64" epoch=1795419111 {
     toolchain solver="sat-v2" {
@@ -14,18 +15,22 @@ build architecture="x86_64" epoch=1795419111 {
         package "devel/bison"
         package "devel/flex"
     }
-    version "6.12.119-2" upstream-version="6.12.119"
+    version "6.12.119-3" upstream-version="6.12.119"
     manifest "kernel.kdl" sha256="daa8d0f89e6b522cae02b850d244a4714258387461b7ffc4c432b8ae96b5bc92"
     source "linux-6.12.119.tar.xz" size=149117636 sha256="143b287965acb9e270095b95894e59e2eba306d7e1f6b260d4ba74fca70c0333" {
         url "https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.12.119.tar.xz"
     }
-    source "canopa.config" size=1067 sha256="a9b160be16dc5c52813819ea51e72c40c75b0b145e2cd6fd863f08cb2512988b"
+    source "distro.config" size=278086 sha256="d117688f056c8e01d2a0fc853b77e9640036e4c2ccbedea4e14004e4e0f16f85"
+    source "canopa.config" size=1722 sha256="1b3a5236d37ce693203ba4ebf4b0cff26f88b5b228f89ce81dd04aba354a4124"
     script """
     tar -xf "$CPS_SOURCES/linux-6.12.119.tar.xz"
     cd linux-6.12.119
     export ARCH=x86_64 LOCALVERSION=-canopa KBUILD_BUILD_USER=canopa KBUILD_BUILD_HOST=build KBUILD_BUILD_VERSION=1
     export KBUILD_BUILD_TIMESTAMP="$(date -u -d "@$SOURCE_DATE_EPOCH" '+%a %b %d %T UTC %Y')"
-    make x86_64_defconfig
+    # A distribution configuration: every driver as a module (distro.config,
+    # see NOTES.md), then Canopa's settings, which must all survive.
+    # install, not cp: sources are read-only and merge_config.sh rewrites .config.
+    install -m644 "$CPS_SOURCES/distro.config" .config
     scripts/kconfig/merge_config.sh -m .config "$CPS_SOURCES/canopa.config"
     make olddefconfig
     grep -E '^(CONFIG_|# CONFIG_)' "$CPS_SOURCES/canopa.config" | while IFS= read -r setting; do

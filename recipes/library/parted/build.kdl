@@ -1,0 +1,35 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: GNU Parted, the partition editor, and libparted.
+build architecture="x86_64" epoch=1790205462 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "devel/gettext"
+        package "devel/texinfo"
+        package "devel/python"
+        package "library/device-mapper"
+        package "library/readline"
+        package "library/ncurses"
+        package "system/dosfstools"
+        package "system/e2fsprogs"
+        package "system/util-linux"
+    }
+    version "3.8-1" upstream-version="3.8"
+    manifest "package.kdl" sha256="7952d727ce39903ebd8a50933b91aaecac95ad646af7fdeb1e028c98678a42ca"
+    manifest "system-parted.kdl" sha256="6131217e49cbb642dc011ea7f92707430491ddac4ee5730e919063a8a826fc08"
+    source "parted-3.8.tar.xz" size=2042100 sha256="a2b7811f47b0ddb1f7b1d0aa456f7c1270da70708ce231c2fe054c7199eafa63" {
+        url "https://ftpmirror.gnu.org/gnu/parted/parted-3.8.tar.xz"
+        url "https://ftp.gnu.org/gnu/parted/parted-3.8.tar.xz"
+    }
+    script """
+    tar -xf /sources/parted-3.8.tar.xz
+    cd parted-3.8
+    ./configure --prefix=/usr --sbindir=/usr/bin --disable-static --disable-rpath
+    make
+    make check
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    install -Dm644 COPYING -t "$DESTDIR/usr/share/licenses/parted"
+    """
+}

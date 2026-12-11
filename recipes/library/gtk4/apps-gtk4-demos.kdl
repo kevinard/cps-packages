@@ -1,0 +1,18 @@
+schema-version 1 kind="package-manifest"
+package "apps/gtk4-demos" publisher="canopa" summary="GObject-based multi-platform GUI toolkit, version 4 (demo applications)" license="LGPL-2.1-or-later" homepage="https://www.gtk.org/" {
+    require "system/glibc"
+    require "library/gtk4" version="={version}"
+    collect "usr/bin/gtk4-demo"
+    collect "usr/bin/gtk4-demo-application"
+    collect "usr/bin/gtk4-node-editor"
+    collect "usr/bin/gtk4-print-editor"
+    collect "usr/bin/gtk4-widget-factory"
+    collect "usr/share/applications/**"
+    collect "usr/share/glib-2.0/schemas/org.gtk.Demo4.gschema.xml"
+    collect "usr/share/icons/**"
+    collect "usr/share/man/man1/gtk4-demo.1"
+    collect "usr/share/man/man1/gtk4-demo-application.1"
+    collect "usr/share/man/man1/gtk4-node-editor.1"
+    collect "usr/share/man/man1/gtk4-widget-factory.1"
+    collect "usr/share/metainfo/**"
+}

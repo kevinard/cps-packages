@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/utf8proc" publisher="canopa" summary="Library for processing UTF-8 encoded Unicode strings" license="MIT AND Unicode-3.0" homepage="https://juliastrings.github.io/utf8proc/" {
+    collect "usr/**"
+}

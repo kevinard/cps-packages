@@ -1,0 +1,29 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: libass, the SSA/ASS subtitle renderer.
+build architecture="x86_64" epoch=1782266156 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "devel/nasm"
+        package "library/fontconfig"
+        package "library/freetype"
+        package "library/fribidi"
+        package "library/harfbuzz"
+        package "library/libunibreak"
+    }
+    version "0.17.5-1" upstream-version="0.17.5"
+    manifest "package.kdl" sha256="ccab7bb1a6a54fb00bbf95bb8c523fd7c9ecc88c6fc875bd784c619852787ee6"
+    source "libass-0.17.5.tar.xz" size=460148 sha256="2dca25c0e0c837ddf00b52011b3f82cac1e4ddd3ad018227806b0c2288864acc" {
+        url "https://github.com/libass/libass/releases/download/0.17.5/libass-0.17.5.tar.xz"
+    }
+    script """
+    tar -xf /sources/libass-0.17.5.tar.xz
+    cd libass-0.17.5
+    ./configure --prefix=/usr --disable-static --enable-fontconfig --enable-libunibreak
+    make
+    make check
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/libass/COPYING"
+    """
+}

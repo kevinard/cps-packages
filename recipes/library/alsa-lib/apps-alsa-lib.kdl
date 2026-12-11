@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "apps/alsa-lib" publisher="canopa" summary="ALSA user-space library (aserver)" license="LGPL-2.1-or-later" homepage="https://www.alsa-project.org/" {
+    require "system/glibc"
+    require "library/alsa-lib" version="={version}"
+    collect "usr/bin/**"
+}

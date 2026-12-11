@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/libcdio" publisher="canopa" summary="GNU Compact Disc Input and Control library" license="GPL-3.0-or-later" homepage="https://www.gnu.org/software/libcdio/" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/info/**"
+    collect "usr/share/licenses/**"
+}

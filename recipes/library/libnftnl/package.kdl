@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/libnftnl" publisher="canopa" summary="Netlink interface to the nf_tables kernel subsystem" license="GPL-2.0-or-later" homepage="https://www.netfilter.org/projects/libnftnl/" {
+    collect "usr/**"
+}

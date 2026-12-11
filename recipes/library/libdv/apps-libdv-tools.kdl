@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/libdv-tools" publisher="canopa" summary="encodedv, dubdv and dvconnect, DV video tools" license="LGPL-2.1-or-later" homepage="https://libdv.sourceforge.net/" {
+    require "system/glibc"
+    require "library/libdv" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+}

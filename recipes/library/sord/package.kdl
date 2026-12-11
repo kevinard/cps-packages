@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/sord" publisher="canopa" summary="Lightweight C library for storing RDF data in memory" license="ISC" homepage="https://drobilla.net/software/sord.html" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+}

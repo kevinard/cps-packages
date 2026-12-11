@@ -1,0 +1,22 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: tllist, a header-only typed linked list for C.
+build architecture="x86_64" epoch=1659856913 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+    }
+    version "1.1.0-1" upstream-version="1.1.0"
+    manifest "package.kdl" sha256="cb205f005a381c6bd9deac6857ea05d267c4f8be3feb4493ca761be813e28249"
+    source "tllist-1.1.0.tar.gz" size=7639 sha256="0e7b7094a02550dd80b7243bcffc3671550b0f1d8ba625e4dff52517827d5d23" {
+        url "https://codeberg.org/dnkl/tllist/archive/1.1.0.tar.gz"
+    }
+    script """
+    tar -xf /sources/tllist-1.1.0.tar.gz -C /build
+    cd /build/tllist
+    meson setup build --prefix=/usr --buildtype=release
+    meson compile -C build
+    meson test -C build --print-errorlogs
+    meson install -C build --destdir "$DESTDIR"
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/tllist/LICENSE"
+    """
+}

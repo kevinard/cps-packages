@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "library/pipewire-alsa" publisher="canopa" summary="ALSA plugin routing ALSA applications to PipeWire, as the default device" license="MIT" homepage="https://pipewire.org/" {
+    require "library/alsa-lib"
+    require "library/pipewire" version="={version}"
+    collect "usr/etc/alsa/**"
+    collect "usr/lib/alsa-lib/**"
+    collect "usr/share/alsa/**"
+}

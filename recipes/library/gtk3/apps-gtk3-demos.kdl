@@ -1,0 +1,10 @@
+schema-version 1 kind="package-manifest"
+package "apps/gtk3-demos" publisher="canopa" summary="GObject-based multi-platform GUI toolkit, version 3 (demo applications)" license="LGPL-2.1-or-later" homepage="https://www.gtk.org/" {
+    require "system/glibc"
+    require "library/gtk3" version="={version}"
+    collect "usr/bin/gtk3-*"
+    collect "usr/share/applications/**"
+    collect "usr/share/glib-2.0/schemas/org.gtk.Demo.gschema.xml"
+    collect "usr/share/icons/**"
+    collect "usr/share/man/man1/gtk3-*"
+}

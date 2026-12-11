@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "apps/lilv" publisher="canopa" summary="LV2 command-line tools: lv2ls, lv2info, lv2apply, lv2bench" license="(0BSD OR ISC) AND ISC" homepage="https://drobilla.net/software/lilv.html" {
+    require "system/glibc"
+    require "library/lilv" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/bash-completion/**"
+    collect "usr/share/man/**"
+}

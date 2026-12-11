@@ -1,0 +1,10 @@
+schema-version 1 kind="package-manifest"
+package "library/libblockdev" publisher="canopa" summary="Block device manipulation library and its plugins (btrfs, crypto, dm, fs, loop, lvm, mdraid, mpath, nvme, part, smart, swap)" license="LGPL-2.1-or-later" homepage="https://github.com/storaged-project/libblockdev" {
+    collect "usr/share/gir-1.0/**" facet="devel"
+    // libbd_fs runs vfat-resize to resize FAT file systems.
+    collect "usr/bin/vfat-resize"
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/doc/**"
+    collect "usr/share/licenses/**"
+}

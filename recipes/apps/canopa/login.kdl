@@ -1,0 +1,19 @@
+schema-version 1 kind="package-manifest"
+package "apps/canopa-login" publisher="canopa" summary="greetd integration for the Canopa login screen" license="MIT AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND CC0-1.0 AND ISC AND Unicode-3.0 AND Zlib" homepage="https://github.com/kevinard/canopa" {
+    require "system/glibc"
+    require "apps/canopa" version="={version}"
+    require "system/greetd"
+    require "system/polkit"
+    // The login screen's account; its home is created by tmpfiles.d.
+    file "usr/lib/sysusers.d/canopa-login.conf" mode="0644"
+    sysusers "canopa-login.conf"
+    file "usr/lib/tmpfiles.d/canopa-login.conf" mode="0644"
+    tmpfiles "canopa-login.conf"
+    // canopa-greeter reads only /etc/canopa/greeter.kdl, or built-in defaults.
+    file "etc/canopa/greeter.kdl" mode="0644" preserve=#true
+    file "usr/lib/canopa/greeter-displays" mode="0755"
+    file "usr/share/canopa/greetd/canopa.toml" mode="0644"
+    file "usr/share/canopa/greetd/canopa-cage.toml" mode="0644"
+    file "usr/share/canopa/greetd/canopa-weston.toml" mode="0644"
+    file "usr/share/polkit-1/actions/org.canopa.greeter.policy" mode="0644"
+}

@@ -1,0 +1,34 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: ddcutil, monitor control over DDC/CI and USB, and libddcutil.
+build architecture="x86_64" epoch=1790147919 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/autotools"
+        package "library/acl"
+        package "library/dbus"
+        package "library/glib"
+        package "library/jansson"
+        package "library/libdrm"
+        package "library/libusb"
+        package "library/libx11"
+        package "library/libxext"
+        package "library/libxrandr"
+        package "library/systemd"
+    }
+    version "3.0.2-1" upstream-version="3.0.2"
+    manifest "package.kdl" sha256="819ba558f7e8f97e4f9e54a21b3e8dfa8ca3f568dcf4c86f0832732bcba7a706"
+    manifest "apps-ddcutil.kdl" sha256="cafe4e571ba3f994cb342f6cda5a66183fd97e35eae1ee042775baca03cdf4c5"
+    source "ddcutil-3.0.2.tar.gz" size=1293973 sha256="d6b2a42378233aaff6188a0a5ff9fa0e959cb95742367e2cdfa2c6a023c7fe26" {
+        url "https://github.com/rockowitz/ddcutil/archive/refs/tags/v3.0.2.tar.gz"
+    }
+    script """
+    tar -xf /sources/ddcutil-3.0.2.tar.gz
+    cd ddcutil-3.0.2
+    NOCONFIGURE=1 ./autogen.sh
+    ./configure --prefix=/usr --disable-static --disable-build-timestamp
+    make
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    install -Dm644 COPYING -t "$DESTDIR/usr/share/licenses/ddcutil"
+    """
+}

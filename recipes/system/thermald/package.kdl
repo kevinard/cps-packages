@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "system/thermald" publisher="canopa" summary="Intel thermal daemon: keeps the CPU in its thermal envelope" license="GPL-2.0-or-later" homepage="https://github.com/intel/thermal_daemon" {
+    require "system/glibc"
+    require "system/dbus"
+    collect "etc/thermald/*" preserve=#true
+    collect "usr/**"
+}

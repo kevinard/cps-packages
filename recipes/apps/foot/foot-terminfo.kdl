@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/foot-terminfo" publisher="canopa" summary="Extra terminfo entries for the foot terminal (foot-extra)" license="MIT" homepage="https://codeberg.org/dnkl/foot" {
+    collect "usr/share/terminfo/**"
+    collect "usr/share/licenses/foot-terminfo/**"
+}

@@ -1,4 +1,7 @@
 schema-version 1 kind="package-manifest"
 package "apps/glib-networking" publisher="canopa" summary="Network extensions for GLib: TLS and proxy support" license="LGPL-2.1-or-later" homepage="https://gitlab.gnome.org/GNOME/glib-networking" {
+    // The GNOME proxy module reads org.gnome.system.proxy; without the
+    // schema, every GIO network client aborts (Arch requires it too).
+    require "apps/gsettings-desktop-schemas"
     collect "usr/**"
 }

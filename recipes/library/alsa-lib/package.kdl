@@ -1,0 +1,10 @@
+schema-version 1 kind="package-manifest"
+package "library/alsa-lib" publisher="canopa" summary="ALSA user-space library" license="LGPL-2.1-or-later" homepage="https://www.alsa-project.org/" {
+    require "system/alsa-ucm-conf"
+    require "system/alsa-topology-conf"
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/alsa/**"
+    collect "usr/share/aclocal/**"
+    collect "usr/share/licenses/**"
+}

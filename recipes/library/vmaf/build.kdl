@@ -1,0 +1,27 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: libvmaf, Netflix's perceptual video quality metric, and the vmaf tool.
+build architecture="x86_64" epoch=1786727901 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "devel/nasm"
+        package "apps/vim"
+    }
+    version "3.2.1-1" upstream-version="3.2.1"
+    manifest "package.kdl" sha256="dccd67ad6cce4c2bf8312a707c5437da81095a83eebb5ef7dc1ea3418a0d18e4"
+    manifest "apps-vmaf.kdl" sha256="aacc07a557e189d0ae59ffde3117f58fdc90550fbbf8882c7287c587ae0aab62"
+    source "vmaf-3.2.1.tar.gz" size=18590364 sha256="5df7386911bc15fd1ca783132528748d219768ae4fc5f8e0b61184f041648092" {
+        url "https://github.com/Netflix/vmaf/archive/v3.2.1/vmaf-3.2.1.tar.gz"
+    }
+    script """
+    tar -xf /sources/vmaf-3.2.1.tar.gz
+    cd vmaf-3.2.1
+    meson setup build libvmaf --prefix=/usr --buildtype=release -Ddefault_library=shared -Denable_avx512=false
+    ninja -C build
+    meson test -C build --print-errorlogs
+    DESTDIR="$DESTDIR" ninja -C build install
+    install -d "$DESTDIR/usr/share"
+    cp -dr --no-preserve=ownership model "$DESTDIR/usr/share/"
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/vmaf/LICENSE"
+    """
+}

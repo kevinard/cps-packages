@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/xdg-desktop-portal" publisher="canopa" summary="Desktop integration portals for sandboxed apps" license="LGPL-2.1-or-later" homepage="https://flatpak.github.io/xdg-desktop-portal/" {
+    require "system/glibc"
+    require "system/bubblewrap"
+    collect "usr/lib/**"
+    collect "usr/share/**"
+}

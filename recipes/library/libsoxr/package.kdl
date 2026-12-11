@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/libsoxr" publisher="canopa" summary="SoX Resampler library" license="LGPL-2.1-or-later" homepage="https://sourceforge.net/p/soxr/wiki/Home/" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+}

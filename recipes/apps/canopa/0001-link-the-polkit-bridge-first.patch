@@ -1,0 +1,34 @@
+Link the polkit bridge before the libraries it calls.
+
+build.rs printed the pkg-config link flags of polkit-agent-1 before cc
+printed the static canopa_polkit_bridge archive. rustc passes them in that
+order with -Wl,--as-needed, so the linker drops the GLib and polkit
+libraries before it sees the archive that needs them: canopa-polkit's lib
+test fails to link with undefined references to g_object_unref and
+polkit_agent_session_new. Probe without cargo metadata for the include
+paths, compile the bridge, then probe again to print the link flags.
+Not upstream (kevinard/canopa).
+
+--- a/crates/canopa-polkit/build.rs
++++ b/crates/canopa-polkit/build.rs
+@@ -1,7 +1,11 @@
+ fn main() {
+     println!("cargo:rerun-if-changed=native/agent.c");
++    // Probe for the include paths only: the link flags are printed after the
++    // bridge, so the static archive precedes the shared libraries it calls
++    // and --as-needed keeps them.
+     let library = pkg_config::Config::new()
+         .atleast_version("0.105")
++        .cargo_metadata(false)
+         .probe("polkit-agent-1")
+         .expect("install polkit-agent-1 development headers");
+     let mut build = cc::Build::new();
+@@ -15,4 +19,8 @@
+         build.include(path);
+     }
+     build.compile("canopa_polkit_bridge");
++    pkg_config::Config::new()
++        .atleast_version("0.105")
++        .probe("polkit-agent-1")
++        .expect("install polkit-agent-1 development headers");
+ }

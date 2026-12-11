@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "devel/gnu-efi" publisher="canopa" summary="Headers, static libraries and linker scripts for building UEFI applications" license="BSD-3-Clause AND (GPL-2.0-or-later OR BSD-3-Clause)" homepage="https://github.com/ncroxon/gnu-efi" {
+    collect "usr/**"
+}

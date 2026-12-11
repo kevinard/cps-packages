@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/wireplumber" publisher="canopa" summary="WirePlumber client library for PipeWire session management" license="MIT" homepage="https://pipewire.pages.freedesktop.org/wireplumber/" {
+    collect "usr/include/**"
+    collect "usr/lib/libwireplumber-0.5.so*"
+    collect "usr/lib/pkgconfig/**"
+    collect "usr/share/licenses/**"
+}

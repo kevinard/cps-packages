@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "system/mobile-broadband-provider-info" publisher="canopa" summary="Mobile broadband provider database (APN presets)" license="CC-PDDC" homepage="https://gitlab.gnome.org/GNOME/mobile-broadband-provider-info" {
+    collect "usr/**"
+}

@@ -1,0 +1,38 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: libportal and its GTK 3 and GTK 4 backends.
+build architecture="x86_64" epoch=1789209677 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "apps/glib"
+        package "devel/vala"
+        package "library/glib"
+        package "library/gtk3"
+        package "library/gtk4"
+        package "library/python-dbus"
+        package "library/python-dbusmock"
+        package "library/python-gobject"
+        package "library/python-pytest"
+    }
+    version "0.11.0-1" upstream-version="0.11.0"
+    manifest "package.kdl" sha256="340fe9370e529f9ccd65c46d95a4ab314d7047d2df0bf2c4d70865d39837b35e"
+    manifest "library-libportal-gtk3.kdl" sha256="e9ca5f02c86c9804801be2b4e83c88744d280b380f6e784f8edff3d4c061d1f4"
+    manifest "library-libportal-gtk4.kdl" sha256="3ee0847dbc8116d31fa87f5b6e6564e28ec5e3d30187880fc38abe322266cc5c"
+    source "libportal-0.11.0.tar.xz" size=119628 sha256="abb9e452a1c372133bd3eb8f0bb30d07b2d0a8fb02001c4155cf287555db4040" {
+        url "https://github.com/flatpak/libportal/releases/download/0.11.0/libportal-0.11.0.tar.xz"
+    }
+    script """
+    tar -xf /sources/libportal-0.11.0.tar.xz
+    cd libportal-0.11.0
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload \\
+        -D backend-gtk3=enabled \\
+        -D backend-gtk4=enabled \\
+        -D backend-qt5=disabled \\
+        -D backend-qt6=disabled \\
+        -D docs=false
+    ninja -C build -j "$CPS_BUILD_JOBS"
+    meson test -C build --print-errorlogs
+    DESTDIR="$DESTDIR" ninja -C build install
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/libportal/COPYING"
+    """
+}

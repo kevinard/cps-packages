@@ -1,0 +1,29 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: ethtool, the network driver and hardware settings tool.
+build architecture="x86_64" epoch=1792422989 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/libmnl"
+    }
+    version "7.2-1" upstream-version="7.2"
+    // test-cmdline opens an AF_INET datagram socket for its faked ioctls.
+    sandbox {
+        allow "socket:inet"
+    }
+    manifest "package.kdl" sha256="35a6300ce4e3f0f2ba05077e9ed54c35d5a05d72a60f81f9a224f1fe5d281724"
+    source "ethtool-7.2.tar.xz" size=458136 sha256="44256ddf4631ed08d816b7b8725f4b2e0f05e96b8c7ca64ee5c81449da2b6507" {
+        url "https://www.kernel.org/pub/software/network/ethtool/ethtool-7.2.tar.xz"
+    }
+    script """
+    tar -xf /sources/ethtool-7.2.tar.xz
+    cd ethtool-7.2
+    ./configure --prefix=/usr --sbindir=/usr/bin --mandir=/usr/share/man
+    make
+    # The IS_NL cases need a generic netlink socket, which the sandbox refuses.
+    sed -i '/IS_NL, "/d' test-cmdline.c
+    make check
+    make DESTDIR="$DESTDIR" install
+    install -Dm644 COPYING LICENSE -t "$DESTDIR/usr/share/licenses/ethtool"
+    """
+}

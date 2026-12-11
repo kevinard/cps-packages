@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/libcdio-paranoia-tools" publisher="canopa" summary="cd-paranoia, a CD digital audio extraction tool" license="GPL-3.0-or-later" homepage="https://www.gnu.org/software/libcdio/" {
+    require "system/glibc"
+    require "library/libcdio-paranoia" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+}

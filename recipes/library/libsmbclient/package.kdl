@@ -1,0 +1,9 @@
+schema-version 1 kind="package-manifest"
+package "library/libsmbclient" publisher="canopa" summary="Samba SMB client library" license="GPL-3.0-or-later AND LGPL-3.0-or-later" homepage="https://www.samba.org/" {
+    collect "usr/include/samba-4.0/libsmbclient.h"
+    collect "usr/lib/lib*.so*"
+    collect "usr/lib/pkgconfig/smbclient.pc"
+    collect "usr/lib/samba/ldb/**"
+    collect "usr/share/man/man7/libsmbclient.7"
+    collect "usr/share/licenses/libsmbclient/**"
+}

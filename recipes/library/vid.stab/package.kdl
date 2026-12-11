@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/vid.stab" publisher="canopa" summary="Video stabilization library" license="GPL-2.0-or-later" homepage="https://github.com/georgmartius/vid.stab" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+}

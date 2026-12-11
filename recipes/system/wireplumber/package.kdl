@@ -1,0 +1,14 @@
+schema-version 1 kind="package-manifest"
+package "system/wireplumber" publisher="canopa" summary="WirePlumber session manager for PipeWire, with wpctl and wpexec" license="MIT" homepage="https://pipewire.pages.freedesktop.org/wireplumber/" {
+    require "system/glibc"
+    require "system/pipewire"
+    require "library/wireplumber" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/lib/systemd/**"
+    collect "usr/lib/wireplumber-0.5/**"
+    collect "usr/share/bash-completion/**"
+    collect "usr/share/doc/**"
+    collect "usr/share/locale/**"
+    collect "usr/share/wireplumber/**"
+    collect "usr/share/zsh/**"
+}

@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/gst-plugin-libcamera" publisher="canopa" summary="GStreamer libcamerasrc element" license="LGPL-2.1-or-later" homepage="https://libcamera.org/" {
+    require "library/libcamera" version="={version}"
+    require "library/gstreamer"
+    collect "usr/lib/gstreamer-1.0/**"
+}

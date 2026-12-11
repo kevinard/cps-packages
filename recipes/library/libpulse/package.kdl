@@ -1,0 +1,13 @@
+schema-version 1 kind="package-manifest"
+package "library/libpulse" publisher="canopa" summary="PulseAudio client libraries and tools (libpulse, pactl, pacat)" license="LGPL-2.1-or-later" homepage="https://www.freedesktop.org/wiki/Software/PulseAudio/" {
+    // pactl and pacat link the private libpulsecommon, which provides no
+    // soname from /usr/lib/pulseaudio, so they ship with it.
+    collect "usr/bin/**"
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/bash-completion/**"
+    collect "usr/share/licenses/**"
+    collect "usr/share/locale/**"
+    collect "usr/share/vala/**" facet="devel"
+    collect "usr/share/zsh/**"
+}

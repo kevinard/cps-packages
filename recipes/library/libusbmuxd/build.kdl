@@ -1,0 +1,25 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: libusbmuxd, the client library of usbmuxd.
+build architecture="x86_64" epoch=1749044164 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/libplist"
+        package "library/libimobiledevice-glue"
+    }
+    version "2.1.1-1" upstream-version="2.1.1"
+    manifest "package.kdl" sha256="d8afa523dfb738fca96abcf8f65be1376a7f7244da183c21347a6274c0d42e1c"
+    manifest "apps-libusbmuxd-tools.kdl" sha256="aa21c906d460009fa5152c5d1b86ff03678162a859f09f3948fef6dc1ec9ac40"
+    source "libusbmuxd-2.1.1.tar.bz2" size=325055 sha256="5546f1aba1c3d1812c2b47d976312d00547d1044b84b6a461323c621f396efce" {
+        url "https://github.com/libimobiledevice/libusbmuxd/releases/download/2.1.1/libusbmuxd-2.1.1.tar.bz2"
+    }
+    script """
+    tar -xf /sources/libusbmuxd-2.1.1.tar.bz2 -C /build
+    cd /build/libusbmuxd-2.1.1
+    ./configure --prefix=/usr --disable-static 
+    make
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/libusbmuxd" COPYING
+    """
+}

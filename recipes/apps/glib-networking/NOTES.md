@@ -8,6 +8,9 @@
 ## Build
 
 Built with GnuTLS and `-Dlibproxy=disabled`, as canopa-linux recorded.
+The package requires `apps/gsettings-desktop-schemas`, as Arch does: the
+GNOME proxy module reads `org.gnome.system.proxy`, and GIO clients
+abort when that schema is missing.
 Its VM build helper is replaced by plain Meson commands.
 
 ## Tests

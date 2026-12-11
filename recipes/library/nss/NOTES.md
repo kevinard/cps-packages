@@ -19,6 +19,9 @@
   SQLite, `-Werror` off, 64-bit. NSS has no install target, so the script
   copies the libraries, `.chk` files, headers, `certutil`, `pk12util`,
   `nss-config` and `nss.pc` out of `dist/` by hand.
+- The `mozpkix` headers are left out, as Arch does: NSS doesn't install
+  the static library behind them, and Firefox and Thunderbird build their
+  own copy, whose headers these would shadow.
 - The book replaces `libnssckbi.so` with a link to p11-kit's trust module.
   `system/p11-kit` already ships that link, and CPS allows one owner per
   file, so the script checks the link in the toolchain and removes NSS's

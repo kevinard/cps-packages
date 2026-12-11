@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/pcsclite" publisher="canopa" summary="PC/SC smart card client library (libpcsclite)" license="BSD-3-Clause AND BSD-2-Clause AND 0BSD" homepage="https://pcsclite.apdu.fr/" {
+    collect "usr/include/**"
+    collect "usr/lib/libpcsclite*"
+    collect "usr/lib/pkgconfig/**"
+    collect "usr/share/licenses/**"
+}

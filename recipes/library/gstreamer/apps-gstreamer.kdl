@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/gstreamer" publisher="canopa" summary="GStreamer command-line tools: gst-launch-1.0, gst-inspect-1.0 and more" license="LGPL-2.1-or-later" homepage="https://gstreamer.freedesktop.org/" {
+    require "system/glibc"
+    require "library/gstreamer" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+}

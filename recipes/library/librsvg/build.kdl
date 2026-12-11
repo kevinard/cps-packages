@@ -27,9 +27,9 @@ build architecture="x86_64" epoch=1792793029 {
         package "devel/vala"
         package "devel/python"
     }
-    version "2.63.4-2" upstream-version="2.63.4"
-    manifest "package.kdl" sha256="e9ee429550c83ac6c73753981762a4510834dd7c4faf5288453903b5703af29a"
-    manifest "apps-librsvg-tools.kdl" sha256="a7340945872f95d9a003858b567f7aefd14a6aaae12e3cd4a2cef242a6360cf3"
+    version "2.63.4-4" upstream-version="2.63.4"
+    manifest "package.kdl" sha256="84030762a65a90ce66bd463aa0e38d08f075249e503e27bf277161cce0b87b7c"
+    manifest "apps-librsvg-tools.kdl" sha256="3cd23dc85111f4ff3ad1ce1b45a7f1d29f10d05180afaf4cdbab5e75f28103b4"
     source "librsvg-2.63.4.tar.xz" size=6823168 sha256="31f07d9350dad3f8964fd613c31309ac160fdef13dfac59df6fd082de78d6e8f" {
         url "https://download.gnome.org/sources/librsvg/2.63/librsvg-2.63.4.tar.xz"
     }
@@ -69,7 +69,7 @@ build architecture="x86_64" epoch=1792793029 {
     ln -s /usr/lib/graphviz/*.so* "$GVBINDIR/"
     dot -c
     run_builder meson setup "$build/meson" --prefix=/usr --libdir=lib --buildtype=release --wrap-mode=nofallback \\
-        -D introspection=enabled -D pixbuf=enabled -D docs=enabled -D vala=enabled
+        -D introspection=enabled -D pixbuf=enabled -D pixbuf-loader=enabled -D docs=enabled -D vala=enabled
     run_builder ninja -C "$build/meson" -j "$CPS_BUILD_JOBS"
 
     run_builder meson test -C "$build/meson" --num-processes 1 --print-errorlogs

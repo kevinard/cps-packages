@@ -1,0 +1,30 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: the initramfs generator. Its trigger writes
+// usr/lib/modules/RELEASE/initrd, which kernel-install puts on the ESP.
+build architecture="x86_64" epoch=1785691394 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/kmod"
+        package "library/systemd"
+    }
+    version "112-1" upstream-version="112"
+    manifest "package.kdl" sha256="5cbbb1095e7304438e104a674d7d1d5278c6ee1ba84d4476c7f6b80190ee3d5d"
+    source "dracut-112.tar.gz" size=601803 sha256="839d21eb4bd27bb0ee40d74c9da46df088c2e1425fcd8c3ea62b7e3a3dd28a91" {
+        url "https://github.com/dracut-ng/dracut-ng/archive/112/dracut-ng-112.tar.gz"
+    }
+    source "canopa-initramfs" size=625 sha256="4990b501e0db1416d86ce656c63c936aa2e965406acdb08afa5123598e1dfea3"
+    source "50-canopa.conf" size=382 sha256="f78c76acf3b79bdaf452802eb4c963cf82af0938e1c7e9f47c2824c817fce185"
+    script """
+    tar -xf /sources/dracut-112.tar.gz
+    cd dracut-112
+    ./configure --prefix=/usr --sysconfdir=/etc --libdir=/usr/lib \\
+        --systemdsystemunitdir=/usr/lib/systemd/system \\
+        --disable-documentation --disable-dracut-cpio
+    make
+    make DESTDIR="$DESTDIR" install
+    install -Dm755 /sources/canopa-initramfs "$DESTDIR/usr/libexec/canopa/canopa-initramfs"
+    install -Dm644 /sources/50-canopa.conf "$DESTDIR/usr/lib/dracut/dracut.conf.d/50-canopa.conf"
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/dracut/COPYING"
+    """
+}

@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/cmocka" publisher="canopa" summary="Unit testing framework for C with mock objects" license="Apache-2.0" homepage="https://cmocka.org/" {
+    collect "usr/**"
+}

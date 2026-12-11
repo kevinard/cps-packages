@@ -1,0 +1,25 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: GLib helpers for the Qualcomm IPC Router protocol.
+build architecture="x86_64" epoch=1767289221 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "library/glib"
+        package "apps/glib"
+        package "devel/python"
+    }
+    version "1.4.0-1" upstream-version="1.4.0"
+    manifest "package.kdl" sha256="b50d9c88a59b0ef8cf6e0b3c9d27d1eea671df395506b96661f993aa0fb80cfa"
+    source "libqrtr-glib-1.4.0.tar.bz2" size=26540 sha256="f22469fab6ae4256449ab13929566a8ecd555e15d06728682a8acf47f79460f5" {
+        url "https://gitlab.freedesktop.org/mobile-broadband/libqrtr-glib/-/archive/1.4.0/libqrtr-glib-1.4.0.tar.bz2"
+    }
+    script """
+    tar -xf /sources/libqrtr-glib-1.4.0.tar.bz2
+    cd libqrtr-glib-1.4.0
+    meson setup build --prefix=/usr --buildtype=release -Dgtk_doc=false
+    ninja -C build
+    meson test -C build --print-errorlogs
+    DESTDIR="$DESTDIR" ninja -C build install
+    install -Dm644 LICENSES/LGPL-2.1-or-later.txt -t "$DESTDIR/usr/share/licenses/libqrtr-glib"
+    """
+}

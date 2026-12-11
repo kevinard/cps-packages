@@ -15,8 +15,8 @@ build architecture="x86_64" epoch=1786541081 {
         package "library/tiff"
         package "devel/gettext"
     }
-    version "2.44.8-2" upstream-version="2.44.8"
-    manifest "package.kdl" sha256="42b24caa867fa39e3f9d5b860f9a53af320e782d303f61bb8ea542a815219063"
+    version "2.44.8-3" upstream-version="2.44.8"
+    manifest "package.kdl" sha256="a2dd9ce24bee24365db4e01384e03d9ce5a533e216e531cab26c3c5575f0ca02"
     manifest "apps-gdk-pixbuf.kdl" sha256="1988f7c10a8b03459c8aa88587a3e6007c068c6da91b1333551880688e3b3c6a"
     source "gdk-pixbuf-2.44.8.tar.xz" size=6037756 sha256="919f529512961a12e81cd4b4b466a48c3933469e7f9a310c6513cd4fb252ba3c" {
         url "https://download.gnome.org/sources/gdk-pixbuf/2.44/gdk-pixbuf-2.44.8.tar.xz"

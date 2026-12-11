@@ -1,0 +1,11 @@
+schema-version 1 kind="package-manifest"
+package "library/networkmanager" publisher="canopa" summary="NetworkManager client library (libnm)" license="LGPL-2.1-or-later" homepage="https://networkmanager.dev/" {
+    collect "usr/share/gir-1.0/**" facet="devel"
+    collect "usr/share/vala/**" facet="devel"
+    collect "usr/include/**"
+    collect "usr/lib/libnm.so*"
+    collect "usr/lib/girepository-1.0/**"
+    collect "usr/lib/pkgconfig/**"
+    collect "usr/libexec/nm-libnm-helper"
+    collect "usr/share/licenses/**"
+}

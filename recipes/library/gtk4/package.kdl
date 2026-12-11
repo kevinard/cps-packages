@@ -1,0 +1,18 @@
+schema-version 1 kind="package-manifest"
+package "library/gtk4" publisher="canopa" summary="GObject-based multi-platform GUI toolkit, version 4 (library)" license="LGPL-2.1-or-later" homepage="https://www.gtk.org/" {
+    require "apps/adwaita-fonts"
+    require "apps/gtk-update-icon-cache" version="={version}"
+    require "apps/adwaita-icon-theme"
+    require "apps/hicolor-icon-theme"
+    require "system/shared-mime-info"
+    require "library/librsvg"
+    collect "usr/share/gir-1.0/**" facet="devel"
+    collect "usr/share/gettext/**" facet="devel"
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/glib-2.0/schemas/org.gtk.gtk4.*"
+    collect "usr/share/gtk-4.0/**"
+    collect "usr/share/mime/packages/gtk-mime.xml"
+    collect "usr/share/licenses/**"
+    collect "usr/share/locale/**"
+}

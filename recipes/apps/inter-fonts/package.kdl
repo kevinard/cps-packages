@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "apps/inter-fonts" publisher="canopa" summary="Inter, a typeface designed for user interfaces" license="OFL-1.1" homepage="https://rsms.me/inter/" {
+    collect "usr/**"
+}

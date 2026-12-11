@@ -1,0 +1,17 @@
+schema-version 1 kind="package-manifest"
+package "apps/gtk-update-icon-cache" publisher="canopa" summary="GTK icon theme cache updater" license="LGPL-2.1-or-later" homepage="https://www.gtk.org/" {
+    require "system/glibc"
+    require "system/bash"
+    require "system/coreutils"
+    file "usr/libexec/canopa/gtk-update-icon-caches" mode="0755"
+    dir "usr/share/icons" mode="0755"
+    trigger "icon-caches" {
+        run "usr/libexec/canopa/gtk-update-icon-caches"
+        watch "usr/share/icons/**"
+        output "usr/share/icons/*/icon-theme.cache"
+    }
+    collect "usr/bin/gtk-update-icon-cache"
+    collect "usr/bin/gtk4-update-icon-cache"
+    collect "usr/share/man/man1/gtk-update-icon-cache.1"
+    collect "usr/share/man/man1/gtk4-update-icon-cache.1"
+}

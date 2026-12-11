@@ -1,0 +1,58 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: OpenPrinting CUPS, the print spooler (libcups and cupsd).
+build architecture="x86_64" epoch=1791213983 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/acl"
+        package "library/avahi"
+        package "library/dbus"
+        package "library/gnutls"
+        package "library/libpaper"
+        package "library/libusb"
+        package "library/linux-pam"
+        package "library/systemd"
+        package "library/zlib"
+    }
+    version "2.4.20-1" upstream-version="2.4.20"
+    // The test suite runs a scheduler on loopback port 8631.
+    sandbox {
+        allow "socket:inet" "socket:inet6"
+    }
+    manifest "package.kdl" sha256="e0aa115877efaee764fe041c54cde4b2a17efa8975dd3b4d0faa933adf020c8d"
+    manifest "system-cups.kdl" sha256="b59fda90ad5432f7edb70391882ead96d7811fdef505fbee0d26d62724a8b9b9"
+    source "cups-2.4.20-source.tar.gz" size=8164882 sha256="ab4d9cd7f3e58060091d2b24972223d6401675f11c49b65abf4f6ef31dea22ff" {
+        url "https://github.com/OpenPrinting/cups/releases/download/v2.4.20/cups-2.4.20-source.tar.gz"
+    }
+    source "0001-fix-temporary-queues-regression.patch" size=2034 sha256="6c072789b07c6348ae27e9f0453a5302df235e421a691ce7e99cd483f76dfbd4"
+    source "cups.pam" size=87 sha256="57dfd072fd7ef0018c6b0a798367aac1abb5979060ff3f9df22d1048bb71c0d5"
+    source "cups-sysusers.conf" size=38 sha256="31972b6ef4ed8f94c355b76766b8ea3abe5d5cb9c06375a75615ac00fe5f4c6e"
+    source "cups-tmpfiles.conf" size=181 sha256="04e1436536f2f31104525563d83044e170ed7affc90787d6dfcedf40fad0fd20"
+    script """
+    tar -xf /sources/cups-2.4.20-source.tar.gz
+    cd cups-2.4.20
+    patch --batch --forward --fuzz=0 -p1 -i /sources/0001-fix-temporary-queues-regression.patch
+    ./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --sbindir=/usr/bin --libdir=/usr/lib \\
+        --with-rundir=/run/cups --with-logdir=/var/log/cups --with-docdir=/usr/share/cups/doc \\
+        --with-cups-user=cups --with-cups-group=cups --with-system-groups="root wheel" \\
+        --with-max-log-size=0 --enable-raw-printing --enable-pam --enable-dbus --with-dbusdir=/usr/share/dbus-1 \\
+        --with-tls=gnutls --with-dnssd=avahi --enable-libpaper --enable-libusb --disable-gssapi \\
+        --with-ondemand=systemd --with-systemd=/usr/lib/systemd/system
+    make
+    # The scheduler's USB backend logs an error when /dev has no usbfs.
+    sed -i "s/Unknown default SystemGroup'/Unknown default SystemGroup|Unable to initialize USB access via libusb'/; /Unknown default SystemGroup|Unable to initialize USB access via libusb/s/GREP -v/GREP -Ev/" \\
+        test/run-stp-tests.sh
+    make check
+    # make install creates directories owned by the cups account, which
+    # the build sandbox does not have; let it use the builder's own.
+    make DESTDIR="$DESTDIR" CUPS_USER="$(id -un)" CUPS_GROUP="$(id -gn)" CUPS_PRIMARY_SYSTEM_GROUP="$(id -gn)" install
+    # Spool, cache and log directories come from tmpfiles.d, the cups
+    # account from sysusers.d; /run/cups is created by cupsd.
+    rm -rf "$DESTDIR/var" "$DESTDIR/run" "$DESTDIR/etc/rc.d" "$DESTDIR/etc/init.d"
+    install -Dm644 /sources/cups.pam "$DESTDIR/etc/pam.d/cups"
+    install -Dm644 /sources/cups-sysusers.conf "$DESTDIR/usr/lib/sysusers.d/cups.conf"
+    install -Dm644 /sources/cups-tmpfiles.conf "$DESTDIR/usr/lib/tmpfiles.d/cups.conf"
+    sed -i 's|^Exec=htmlview |Exec=xdg-open |' "$DESTDIR/usr/share/applications/cups.desktop"
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/cups" LICENSE NOTICE
+    """
+}

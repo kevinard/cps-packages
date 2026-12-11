@@ -1,0 +1,46 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: libplacebo, GPU video rendering primitives (mpv's renderer).
+build architecture="x86_64" epoch=1792950923 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "devel/fast-float"
+        package "devel/glslang"
+        package "devel/python"
+        package "devel/vulkan-headers"
+        package "library/glslang"
+        package "library/lcms2"
+        package "library/libdovi"
+        package "library/libunwind"
+        package "library/mesa"
+        package "library/python-jinja2"
+        package "library/python-markupsafe"
+        package "library/shaderc"
+        package "library/spirv-tools"
+        package "library/vulkan-loader"
+    }
+    version "7.387.0-1" upstream-version="7.387.0"
+    manifest "package.kdl" sha256="4ff48af02adab5e8b92d94012d9f0e25926b84d3ecdbefbc37910b08be30fff9"
+    source "libplacebo-v7.387.0.tar.gz" size=972824 sha256="3bf5d72786682c194387c33d563872f6bfe202a9816f9dde6535a31a9b2e0d74" {
+        url "https://code.videolan.org/videolan/libplacebo/-/archive/v7.387.0/libplacebo-v7.387.0.tar.gz"
+    }
+    // The 3rdparty/glad submodule of the v7.387.0 tag: the OpenGL loader generator.
+    source "glad-73db193f853e2ee079bf3ca8a64aa2eaf6459043.tar.gz" size=645779 sha256="33dbeae44d8315ece57e14eba4b1b4a02ac5406d1c4f49cd20048c91522a6b9a" {
+        url "https://github.com/Dav1dde/glad/archive/73db193f853e2ee079bf3ca8a64aa2eaf6459043.tar.gz"
+    }
+    source "0001-link-glslang.patch" size=521 sha256="29ebe2d87870cc5f022d732b1a2fc18c3abc9c5fac4ea40873580c3040c5ca6c"
+    script """
+    tar -xf /sources/libplacebo-v7.387.0.tar.gz
+    cd libplacebo-v7.387.0
+    tar -xf /sources/glad-73db193f853e2ee079bf3ca8a64aa2eaf6459043.tar.gz -C 3rdparty/glad --strip-components=1
+    patch --batch --forward --fuzz=0 -p1 -i /sources/0001-link-glslang.patch
+    export CXXFLAGS="${CXXFLAGS:-} -I/usr/include/glslang"
+    meson setup build --prefix=/usr --buildtype=release -Dtests=true -Ddemos=false \\
+        -Dvulkan=enabled -Dopengl=enabled -Dglslang=enabled -Dshaderc=enabled -Dlcms=enabled \\
+        -Dlibdovi=enabled -Dunwind=enabled -Dd3d11=disabled -Dxxhash=disabled
+    ninja -C build
+    meson test -C build --print-errorlogs
+    DESTDIR="$DESTDIR" ninja -C build install
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/libplacebo/LICENSE"
+    """
+}

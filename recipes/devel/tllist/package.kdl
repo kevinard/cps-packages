@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "devel/tllist" publisher="canopa" summary="Header-only typed linked list for C" license="MIT" homepage="https://codeberg.org/dnkl/tllist" {
+    collect "usr/**"
+}

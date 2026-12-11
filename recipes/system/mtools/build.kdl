@@ -1,0 +1,31 @@
+schema-version 1 kind="build-recipe"
+// GNU mtools, used by CPS to write to the EFI System Partition.
+build architecture="x86_64" epoch=1793397928 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "devel/texinfo"
+    }
+    version "4.0.50-1" upstream-version="4.0.50"
+    manifest "package.kdl" sha256="22094a68038c372d9e27c23c9ecec172433a26be45df03e5e53ac477ae050447"
+    source "mtools-4.0.50.tar.bz2" size=465818 sha256="f3a58e6cfc2634b03c240442548e3b00103692357afc28e1e7104744dd6478b5" {
+        url "https://ftp.gnu.org/gnu/mtools/mtools-4.0.50.tar.bz2"
+    }
+    script """
+    tar -xf /sources/mtools-4.0.50.tar.bz2
+    cd mtools-4.0.50
+    ./configure --prefix=/usr --sysconfdir=/etc --without-x
+    make
+    make DESTDIR="$DESTDIR" INSTALL_INFO= install
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/mtools/COPYING"
+
+    # Exercise the installed tools that create and populate an ESP.
+    truncate -s 64M esp.img
+    printf 'Canopa\\n' > boot.txt
+    "$DESTDIR/usr/bin/mformat" -i esp.img -F ::
+    "$DESTDIR/usr/bin/mmd" -i esp.img ::/EFI ::/EFI/Linux
+    "$DESTDIR/usr/bin/mcopy" -i esp.img boot.txt ::/EFI/Linux/boot.txt
+    "$DESTDIR/usr/bin/mcopy" -i esp.img ::/EFI/Linux/boot.txt readback.txt
+    cmp boot.txt readback.txt
+    """
+}

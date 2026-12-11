@@ -1,0 +1,40 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: the GTK 3 backend of xdg-desktop-portal.
+build architecture="x86_64" epoch=1742569416 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "apps/glib"
+        package "apps/gsettings-desktop-schemas"
+        package "apps/xdg-desktop-portal"
+        package "devel/gettext"
+        package "library/fontconfig"
+        package "library/glib"
+        package "library/gtk3"
+    }
+    version "1.15.3-1" upstream-version="1.15.3"
+    manifest "package.kdl" sha256="03bcf2f782e44c1f088944f64c9846e7d6add53f22c597b9e28d88fde62d258f"
+    source "xdg-desktop-portal-gtk-1.15.3.tar.xz" size=94556 sha256="47a3743d2419a8601e691db37e85bb5fac5ae4b26842177065cd5f22ada23b37" {
+        url "https://github.com/flatpak/xdg-desktop-portal-gtk/releases/download/1.15.3/xdg-desktop-portal-gtk-1.15.3.tar.xz"
+    }
+    script """
+    tar -xf /sources/xdg-desktop-portal-gtk-1.15.3.tar.xz
+    cd xdg-desktop-portal-gtk-1.15.3
+    # The Wallpaper portal needs gnome-desktop 3 (GTK 3), as in Arch it is off.
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload \\
+        -D wallpaper=disabled \\
+        -D settings=enabled \\
+        -D appchooser=enabled \\
+        -D lockdown=enabled
+    ninja -C build -j "$CPS_BUILD_JOBS"
+    meson test -C build --print-errorlogs
+    DESTDIR="$DESTDIR" ninja -C build install
+    # xdg-desktop-portal 1.18 and later pick backends from portals.conf
+    # files; make this one the fallback, as Arch does.
+    install -Dm644 /dev/stdin "$DESTDIR/usr/share/xdg-desktop-portal/gtk-portals.conf" <<'END'
+    [preferred]
+    default=gtk
+    END
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/xdg-desktop-portal-gtk/COPYING"
+    """
+}

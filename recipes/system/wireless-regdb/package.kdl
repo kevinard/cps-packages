@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "system/wireless-regdb" publisher="canopa" summary="Wireless regulatory database" license="ISC" homepage="https://wireless.docs.kernel.org/en/latest/en/developers/regulatory/wireless-regdb.html" {
+    collect "usr/**"
+}

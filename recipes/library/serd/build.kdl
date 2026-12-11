@@ -1,0 +1,23 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: Serd, a lightweight RDF syntax library (Turtle, NTriples).
+build architecture="x86_64" epoch=1780953154 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+    }
+    version "0.32.10-1" upstream-version="0.32.10"
+    manifest "package.kdl" sha256="9c344fda23343ddd6aa32a6bd63feb7fce7ca8fe6867b6b6e094f5a7d962a292"
+    manifest "apps-serd.kdl" sha256="49b3be5ae1eda5de5d03c1b7b5fe5b993cadc6ca71eba94c92e9db7a904d5cf2"
+    source "serd-0.32.10.tar.xz" size=178776 sha256="b0e93b49e52f01a049475b7886ef140407115a32d3b1e5dc5f95141c88275d1c" {
+        url "https://download.drobilla.net/serd-0.32.10.tar.xz"
+    }
+    script """
+    tar -xf /sources/serd-0.32.10.tar.xz
+    cd serd-0.32.10
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload -Ddocs=disabled
+    ninja -C build -j "$CPS_BUILD_JOBS"
+    meson test -C build --print-errorlogs --num-processes "$CPS_BUILD_JOBS"
+    DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/serd" COPYING LICENSES/*
+    """
+}

@@ -1,0 +1,30 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: sdl2-compat, the SDL 2 API implemented on SDL 3.
+build architecture="x86_64" epoch=1790981284 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "library/sdl3"
+        package "library/mesa"
+        package "library/libx11"
+    }
+    version "2.32.74-1" upstream-version="2.32.74"
+    manifest "package.kdl" sha256="4c338e69cb37768f6cf0f5218c54698a0b57efa1c9820f53b5948ec4d7eb5d82"
+    source "sdl2-compat-2.32.74.tar.gz" size=2826006 sha256="ec68abde77e2e459c8abc4f9587b8976b5d2a657b2bfda2fb3a079b0f8924588" {
+        url "https://github.com/libsdl-org/sdl2-compat/releases/download/release-2.32.74/sdl2-compat-2.32.74.tar.gz"
+    }
+    script """
+    tar -xf /sources/sdl2-compat-2.32.74.tar.gz
+    cd sdl2-compat-2.32.74
+    # The sandbox has no haptic input device. Keep the joystick and controller checks.
+    sed -i '/int subsystem = subsystems/a        if (subsystem == SDL_INIT_HAPTIC) continue;' test/testautomation_main.c
+    cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DSDL2COMPAT_TESTS=ON
+    ninja -C build
+    # The non-interactive tests, with the dummy audio and video drivers.
+    ctest --test-dir build --output-on-failure --no-tests=error -j"$CPS_BUILD_JOBS"
+    DESTDIR="$DESTDIR" ninja -C build install
+    # Programs that ask pkg-config for sdl2 rather than sdl2-compat.
+    ln -s sdl2-compat.pc "$DESTDIR/usr/lib/pkgconfig/sdl2.pc"
+    install -Dm644 LICENSE.txt "$DESTDIR/usr/share/licenses/sdl2-compat/LICENSE.txt"
+    """
+}

@@ -1,0 +1,37 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: libcdio-paranoia, CD audio extraction with libcdio.
+build architecture="x86_64" epoch=1721477948 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/libcdio"
+    }
+    version "10.2+2.0.2-1" upstream-version="10.2+2.0.2"
+    manifest "package.kdl" sha256="ea5570cd984e39c7869332df3cb908c460c0aa9f2046315bc781a45c9fdd9c6e"
+    manifest "apps-libcdio-paranoia-tools.kdl" sha256="19158a6e1f13357abd8b34577ded95e4a1fdd19eda000240a115232298d17972"
+    source "libcdio-paranoia-10.2+2.0.2.tar.bz2" size=2450370 sha256="186892539dedd661276014d71318c8c8f97ecb1250a86625256abd4defbf0d0c" {
+        url "https://ftpmirror.gnu.org/libcdio/libcdio-paranoia-10.2+2.0.2.tar.bz2"
+        url "https://ftp.gnu.org/gnu/libcdio/libcdio-paranoia-10.2+2.0.2.tar.bz2"
+    }
+    script """
+    tar -xf /sources/libcdio-paranoia-10.2+2.0.2.tar.bz2
+    cd libcdio-paranoia-10.2+2.0.2
+    # Skip the track-7 test: libcdio 2.2 and later write its image
+    # differently (upstream skips it too, commit 53718dbe).
+    sed -i '/^cd_paranoia=/i exit 77' test/check_start_track_not_one.sh.in
+    # The TOC test needs the fixture directory passed by its Makefile.
+    sed -i 's|"/src/external-vcs/github/rocky/libcdio-paranoia/test/data/"|DATA_DIR "/"|' test/cdda_interface/toc.c
+    for image in cdda cdda2; do
+        sed -i "s/BOING[.]BIN/$image.bin/" "test/data/$image.cue"
+    done
+    # Each generated cue must point to the output of its byte swap.
+    sed -i -e '/^cat .*orig_le_cue_file/s|^cat |sed s/cdda[.]bin/cdda-be.bin/ |' \\
+        -e '/^cat .*be_cue_file/s|^cat |sed s/cdda-be[.]bin/cdda-le.bin/ |' test/endian.sh.in
+    ./configure --prefix=/usr --disable-static
+    make
+    make check VERBOSE=1
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/libcdio-paranoia/COPYING"
+    """
+}

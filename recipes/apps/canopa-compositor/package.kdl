@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/canopa-compositor" publisher="canopa" summary="Niri from the kevinard/niri fork, installed privately for the Canopa desktop" license="GPL-3.0-or-later AND MIT AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND ISC AND MPL-2.0 AND Unicode-3.0 AND Zlib" homepage="https://github.com/kevinard/canopa" {
+    require "system/glibc"
+    // Smithay loads EGL at run time.
+    require "library/mesa"
+    collect "usr/**"
+}

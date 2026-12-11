@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "apps/libfreeaptx-tools" publisher="canopa" summary="freeaptxenc and freeaptxdec, aptX command-line codecs" license="LGPL-2.1-or-later" homepage="https://github.com/regularhunter/libfreeaptx" {
+    require "system/glibc"
+    require "library/libfreeaptx" version="={version}"
+    collect "usr/bin/**"
+}

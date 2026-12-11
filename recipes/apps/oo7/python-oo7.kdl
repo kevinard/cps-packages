@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/python-oo7" publisher="canopa" summary="Python bindings for oo7, a Secret Service client" license="MIT AND Apache-2.0 AND BSD-3-Clause AND Unicode-3.0" homepage="https://linux-credentials.github.io/oo7/oo7/" {
+    require "library/python"
+    require "devel/python"
+    collect "usr/lib/python3*/**"
+    collect "usr/share/licenses/python-oo7/**"
+}

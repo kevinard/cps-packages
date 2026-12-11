@@ -1,0 +1,43 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: libnotify and notify-send.
+build architecture="x86_64" epoch=1792268312 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "apps/glib"
+        package "devel/docbook-xml"
+        package "devel/docbook-xsl"
+        package "devel/libxslt-tools"
+        package "library/gdk-pixbuf"
+        package "library/glib"
+        package "library/gtk4"
+        package "library/python-dbus"
+        package "library/python-dbusmock"
+        package "library/python-gobject"
+        package "system/dbus"
+    }
+    version "0.8.9-1" upstream-version="0.8.9"
+    manifest "package.kdl" sha256="d6954ebddccfb56cc27aa2ffdfd3c000a6d2ee6c8c3375fe3ef2109b69d070db"
+    manifest "apps-libnotify-tools.kdl" sha256="94b711d18cece1eb5a5075021c31f14e02e8e2a9ba52c9eca99d2e5e44105197"
+    source "libnotify-0.8.9.tar.xz" size=116628 sha256="c906bb084027ea512f94a60fbfc0cc8d4f17e4b4d525bed370d07a6d8714c923" {
+        url "https://download.gnome.org/sources/libnotify/0.8/libnotify-0.8.9.tar.xz"
+    }
+    script """
+    tar -xf /sources/libnotify-0.8.9.tar.xz
+    cd libnotify-0.8.9
+    # The tree's docbook-xsl is the non-namespaced build; see NOTES.md.
+    sed -i 's|/release/xsl-ns/current/|/release/xsl/current/|' meson.build
+    # Build toolchains do not run docbook-xml's catalog trigger.
+    export XML_CATALOG_FILES="$(echo /usr/share/xml/catalog.d/*.xml) /etc/xml/catalog"
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload \\
+        -D gtk_doc=false \\
+        -D docbook_docs=disabled
+    ninja -C build -j "$CPS_BUILD_JOBS"
+    # Upstream's default setup runs each test against a python-dbusmock
+    # notification daemon; without xvfb-run it leaves out the graphical
+    # suite, and the interactive suite never runs unattended.
+    meson test -C build --print-errorlogs
+    DESTDIR="$DESTDIR" ninja -C build install
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/libnotify/COPYING"
+    """
+}

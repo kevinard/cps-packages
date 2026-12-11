@@ -1,0 +1,39 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: libsecret, the Secret Service client library.
+build architecture="x86_64" epoch=1789250898 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "apps/glib"
+        package "devel/docbook-xml"
+        package "devel/docbook-xsl"
+        package "devel/gettext"
+        package "devel/libxslt-tools"
+        package "devel/python"
+        package "devel/vala"
+        package "library/glib"
+        package "library/libgcrypt"
+        package "library/python-dbus"
+        package "library/python-gobject"
+        package "system/dbus"
+    }
+    version "0.21.8.2-1" upstream-version="0.21.8.2"
+    manifest "package.kdl" sha256="ad2a3d059fd67ba4ec565e1f6ce94d990d61aa71423a91b29dcbd0eb7f0135a3"
+    manifest "apps-libsecret-tools.kdl" sha256="f44dc8a4e5b9638dd721016b97428b752f2e1269ac6739763e1ef4cfe1543faa"
+    source "libsecret-0.21.8.2.tar.xz" size=213280 sha256="142948339c5b971d8f6a8c7099521f6fd319b6fe73d2694b4e6d3310ed28b6e6" {
+        url "https://download.gnome.org/sources/libsecret/0.21/libsecret-0.21.8.2.tar.xz"
+    }
+    script """
+    tar -xf /sources/libsecret-0.21.8.2.tar.xz
+    cd libsecret-0.21.8.2
+    # Build toolchains do not run docbook-xml's catalog trigger.
+    export XML_CATALOG_FILES="$(echo /usr/share/xml/catalog.d/*.xml) /etc/xml/catalog"
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload \\
+        -D gtk_doc=false
+    ninja -C build -j "$CPS_BUILD_JOBS"
+    # The default test setup runs each test under dbus-run-session.
+    meson test -C build --print-errorlogs
+    DESTDIR="$DESTDIR" ninja -C build install
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/libsecret/COPYING"
+    """
+}

@@ -1,0 +1,30 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: Tesseract's trained data for English, French and orientation detection.
+build architecture="x86_64" epoch=1606769940 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/minimal"
+    }
+    version "4.1.0-1" upstream-version="4.1.0"
+    manifest "package.kdl" sha256="8bfada462f4be05e03fa8b8e487a4923d7be890e3fab68dea5b0f07fe67845c8"
+    manifest "apps-tesseract-data-fra.kdl" sha256="5ba8d6c7d07c4719b329481849a38f309bbd6571e41dee969e4dfc6e67e4dc72"
+    manifest "apps-tesseract-data-osd.kdl" sha256="9e3f5f435b846debffc0a87c795ba0f2f6a5c4163ef57a0c44d5e30031bef290"
+    source "tessdata-4.1.0-eng.traineddata" size=23466654 sha256="daa0c97d651c19fba3b25e81317cd697e9908c8208090c94c3905381c23fc047" {
+        url "https://github.com/tesseract-ocr/tessdata/raw/4.1.0/eng.traineddata"
+    }
+    source "tessdata-4.1.0-fra.traineddata" size=14213351 sha256="eac01c1d72540d6090facb7b2f42dd0a2ee8fc57c5be1b20548ae668e2761913" {
+        url "https://github.com/tesseract-ocr/tessdata/raw/4.1.0/fra.traineddata"
+    }
+    source "tessdata-4.1.0-osd.traineddata" size=10562874 sha256="e19f2ae860792fdf372cf48d8ce70ae5da3c4052962fe22e9de1f680c374bb0e" {
+        url "https://github.com/tesseract-ocr/tessdata/raw/4.1.0/osd.traineddata"
+    }
+    source "tessdata-4.1.0-LICENSE" size=11358 sha256="cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30" {
+        url "https://github.com/tesseract-ocr/tessdata/raw/4.1.0/LICENSE"
+    }
+    script """
+    for lang in eng fra osd; do
+        install -Dm644 "/sources/tessdata-4.1.0-$lang.traineddata" "$DESTDIR/usr/share/tessdata/$lang.traineddata"
+        install -Dm644 /sources/tessdata-4.1.0-LICENSE "$DESTDIR/usr/share/licenses/tesseract-data-$lang/LICENSE"
+    done
+    """
+}

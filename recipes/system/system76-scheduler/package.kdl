@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "system/system76-scheduler" publisher="canopa" summary="Daemon that tunes CFS and process priorities for desktop responsiveness" license="MPL-2.0 AND MIT AND Apache-2.0 AND Unicode-DFS-2016 AND Zlib" homepage="https://github.com/pop-os/system76-scheduler" {
+    require "system/glibc"
+    collect "usr/**"
+}

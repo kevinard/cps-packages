@@ -1,0 +1,13 @@
+schema-version 1 kind="package-manifest"
+package "apps/oo7" publisher="canopa" summary="Secret Service provider: daemon, portal, PAM module and CLI" license="MIT AND Apache-2.0 AND BSD-3-Clause AND Unicode-3.0" homepage="https://linux-credentials.github.io/oo7/oo7/" {
+    require "system/glibc"
+    collect "usr/bin/**"
+    collect "usr/lib/oo7-*"
+    collect "usr/lib/security/**"
+    collect "usr/lib/systemd/**"
+    collect "usr/share/applications/**"
+    collect "usr/share/dbus-1/**"
+    collect "usr/share/locale/**"
+    collect "usr/share/xdg-desktop-portal/**"
+    collect "usr/share/licenses/oo7/**"
+}

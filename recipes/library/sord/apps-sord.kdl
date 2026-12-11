@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/sord" publisher="canopa" summary="sordi and sord_validate, the Sord RDF tools" license="ISC" homepage="https://drobilla.net/software/sord.html" {
+    require "system/glibc"
+    require "library/sord" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+}

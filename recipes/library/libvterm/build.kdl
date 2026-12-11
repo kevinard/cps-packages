@@ -1,0 +1,25 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: libvterm, a VT220/xterm terminal emulator library.
+build architecture="x86_64" epoch=1691088232 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "devel/libtool"
+        package "devel/perl"
+    }
+    version "0.3.3-1" upstream-version="0.3.3"
+    manifest "package.kdl" sha256="2d11bf8adc94f8e499b7fd84d39a24948fc79e9d5ba4b4ca861b72630d728977"
+    manifest "apps-libvterm-tools.kdl" sha256="9009c7df0d5622705190145e4d5d212b4887655e2a468503a3c85a9d8dd285e1"
+    source "libvterm-0.3.3.tar.gz" size=80024 sha256="09156f43dd2128bd347cbeebe50d9a571d32c64e0cf18d211197946aff7226e0" {
+        url "https://launchpad.net/libvterm/trunk/v0.3/+download/libvterm-0.3.3.tar.gz"
+    }
+    script """
+    tar -xf /sources/libvterm-0.3.3.tar.gz -C /build
+    cd /build/libvterm-0.3.3
+    make PREFIX=/usr CFLAGS=-O2
+    make PREFIX=/usr CFLAGS=-O2 test
+    make PREFIX=/usr DESTDIR="$DESTDIR" install
+    find "$DESTDIR" \\( -name '*.la' -o -name '*.a' \\) -delete
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/libvterm/LICENSE"
+    """
+}

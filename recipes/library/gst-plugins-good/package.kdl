@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "library/gst-plugins-good" publisher="canopa" summary="GStreamer good plugins: containers, RTP/RTSP, V4L2, PulseAudio, FLAC, MP3, VPX and more" license="LGPL-2.1-or-later" homepage="https://gstreamer.freedesktop.org/" {
+    require "library/gst-plugins-base"
+    collect "usr/lib/**"
+    collect "usr/share/gstreamer-1.0/**"
+    collect "usr/share/licenses/**"
+    collect "usr/share/locale/**"
+}

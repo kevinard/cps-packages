@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "system/wpa_supplicant" publisher="canopa" summary="WPA/WPA2/WPA3 and 802.1X supplicant for wireless and wired networks" license="BSD-3-Clause" homepage="https://w1.fi/wpa_supplicant/" {
+    require "system/glibc"
+    collect "usr/**"
+}

@@ -1,0 +1,27 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: mpg123, the MPEG audio decoder library and console player.
+build architecture="x86_64" epoch=1785706190 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/alsa-lib"
+        package "library/libpulse"
+    }
+    version "1.33.7-1" upstream-version="1.33.7"
+    manifest "package.kdl" sha256="75d7e2ed1f2de67e17a9af04f010c16b18a30a7d01b430827e199d60af83cacd"
+    manifest "apps-mpg123.kdl" sha256="a54a8dda23795647ba04cfbeb9a73c1691354fe67bb78630adc1e4eec8c69134"
+    source "mpg123-1.33.7.tar.bz2" size=1126376 sha256="31d0e35a4ca567ec9b5ebda6c3062bb4435d6d3eacd6ef0d95cadd7854dc03ee" {
+        url "https://mpg123.de/download/mpg123-1.33.7.tar.bz2"
+    }
+    script """
+    tar -xf /sources/mpg123-1.33.7.tar.bz2
+    cd mpg123-1.33.7
+    ./configure --prefix=/usr --disable-static --enable-int-quality --with-audio="alsa pulse oss"
+    make
+    make check
+    make DESTDIR="$DESTDIR" install
+    install -Dm755 scripts/conplay "$DESTDIR/usr/bin/conplay"
+    find "$DESTDIR" -name '*.la' -delete
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/mpg123/COPYING"
+    """
+}

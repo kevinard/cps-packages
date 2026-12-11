@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/libbsd" publisher="canopa" summary="Utility functions from BSD systems" license="BSD-3-Clause AND BSD-2-Clause AND ISC AND MIT AND Beerware AND LicenseRef-Public-Domain" homepage="https://libbsd.freedesktop.org/" {
+    collect "usr/**"
+}

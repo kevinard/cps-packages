@@ -10,9 +10,15 @@
 The toolchain requests `system/hwdata`: the build compiles its PNP ID
 list into the library, so nothing reads it at run time. The recipe
 publishes `library/libdisplay-info` (the library and headers) and
-`apps/libdisplay-info-tools` (`di-edid-decode`). The script makes every
-installed directory mode 755; the reason is not recorded.
+`apps/libdisplay-info-tools` (`di-edid-decode`).
+
+## Version
+
+The tree carries 0.3.0, as Arch does: weston 15 requires
+`libdisplay-info < 0.4.0`, and niri's `libdisplay-info-sys` 0.3 crate
+does too. The recipe published 0.4.0 before, so the version has epoch 1
+(`1:0.3.0-1`). Mesa, wlroots and aquamarine accept either series.
 
 ## Tests
 
-`ninja test` runs.
+`meson test` runs.

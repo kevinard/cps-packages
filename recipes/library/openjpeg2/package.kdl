@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/openjpeg2" publisher="canopa" summary="JPEG 2000 codec library" license="BSD-2-Clause" homepage="https://www.openjpeg.org/" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+}

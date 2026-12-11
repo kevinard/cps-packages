@@ -1,0 +1,31 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: libnuma and the numactl and numastat tools.
+build architecture="x86_64" epoch=1729790862 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/autotools"
+    }
+    version "2.0.19-1" upstream-version="2.0.19"
+    manifest "package.kdl" sha256="4db8c5c7622caa088f7f575268911f45b48a1fefc5f57866c0ccb63cfb04cc44"
+    manifest "apps-numactl.kdl" sha256="dd9563b11316c8917852b7c21f8e1baff8be0dd5097cf474edefc4b8b16fb600"
+    source "numactl-2.0.19.tar.gz" size=218333 sha256="8b84ffdebfa0d730fb2fc71bb7ec96bb2d38bf76fb67246fde416a68e04125e4" {
+        url "https://github.com/numactl/numactl/archive/refs/tags/v2.0.19.tar.gz"
+    }
+    script """
+    tar -xf /sources/numactl-2.0.19.tar.gz
+    cd numactl-2.0.19
+    autoreconf -fi
+    ./configure --prefix=/usr --disable-static
+    make
+    # bind_range reads the CPU and node lists from /sys, which is empty in
+    # the sandbox.
+    make check TESTS="test/checkaffinity test/checktopology test/distance test/move_pages \\
+        test/nodemap test/numademo test/regress test/tbitmap"
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    # move_pages(2) belongs to system/man-pages.
+    rm -rf "$DESTDIR/usr/share/man/man2"
+    install -Dm644 LICENSE.GPL2 "$DESTDIR/usr/share/licenses/numactl/LICENSE.GPL2"
+    install -Dm644 LICENSE.LGPL2.1 "$DESTDIR/usr/share/licenses/numactl/LICENSE.LGPL2.1"
+    """
+}

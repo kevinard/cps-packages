@@ -1,0 +1,32 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: the AdwaitaLegacy fullcolor fallback icon theme.
+build architecture="x86_64" epoch=1715949518 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+    }
+    version "46.2-1" upstream-version="46.2"
+    manifest "package.kdl" sha256="67aea4c5653e59053a5110dc1e4289af474203ac2600c96b1e11fc32bb9bd2e3"
+    source "adwaita-icon-theme-legacy-46.2.tar.xz" size=2056840 sha256="548480f58589a54b72d18833b755b15ffbd567e3187249d74e2e1f8f99f22fb4" {
+        url "https://download.gnome.org/sources/adwaita-icon-theme-legacy/46/adwaita-icon-theme-legacy-46.2.tar.xz"
+    }
+    script """
+    tar -xf /sources/adwaita-icon-theme-legacy-46.2.tar.xz
+    cd adwaita-icon-theme-legacy-46.2
+    # Meson insists on finding gtk-update-icon-cache but skips running it
+    # under DESTDIR; apps/gtk-update-icon-cache's trigger builds the cache on
+    # the image. A stub keeps library/gtk4 (which requires this theme) out of
+    # the toolchain, which would otherwise be a build cycle.
+    mkdir -p "$PWD/stub"
+    printf '#!/bin/sh\nexit 0\n' > "$PWD/stub/gtk-update-icon-cache"
+    chmod +x "$PWD/stub/gtk-update-icon-cache"
+    export PATH="$PWD/stub:$PATH"
+    meson setup build --prefix=/usr --buildtype=release
+    ninja -C build
+    meson test -C build --print-errorlogs
+    DESTDIR="$DESTDIR" ninja -C build install
+    # Upstream installs its licenses where apps/adwaita-icon-theme puts its
+    # own; give them this package's name.
+    mv "$DESTDIR/usr/share/licenses/adwaita-icon-theme" "$DESTDIR/usr/share/licenses/adwaita-icon-theme-legacy"
+    """
+}

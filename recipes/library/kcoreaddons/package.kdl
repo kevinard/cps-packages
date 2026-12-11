@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/kcoreaddons" publisher="canopa" summary="Qt addon library with a collection of non-GUI utilities" license="LGPL-2.0-or-later" homepage="https://invent.kde.org/frameworks/kcoreaddons" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/**"
+}
