@@ -1,0 +1,29 @@
+schema-version 1 kind="build-recipe"
+// pahole and the other dwarves tools. The kernel build runs pahole to turn
+// its DWARF debug information into BTF.
+build architecture="x86_64" epoch=1789269060 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "library/libdw"
+        package "library/libelf"
+        package "library/zlib"
+    }
+    version "1.32-1" upstream-version="1.32"
+    manifest "package.kdl" sha256="9f793ca9bcb3e7d4e04066aeda591da8334d2ea214c3da2f57ac7b6192dc4c1b"
+    source "dwarves-1.32.tar.xz" size=2484328 sha256="319cbf319e9fc92065a5407ce47eb868d73566f3d4840a56832734e4579df947" {
+        url "https://fedorapeople.org/~acme/dwarves/dwarves-1.32.tar.xz"
+    }
+    script """
+    tar -xf "$CPS_SOURCES/dwarves-1.32.tar.xz"
+    cd dwarves-1.32
+    # The release tarball carries the libbpf that pahole is tested with.
+    cmake -S . -B build -G Ninja -D CMAKE_BUILD_TYPE=Release -D CMAKE_INSTALL_PREFIX=/usr \\
+        -D LIBBPF_EMBEDDED=ON -D GIT_SUBMODULE=OFF
+    cmake --build build -j "$CPS_BUILD_JOBS"
+    # The suite runs the built tools; tests that need a vmlinux skip.
+    PATH="$PWD/build:$PATH" tests/tests -j "$CPS_BUILD_JOBS"
+    DESTDIR="$DESTDIR" cmake --install build
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/pahole/COPYING"
+    """
+}

@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "devel/bpftool" publisher="canopa" summary="Inspect and manage BPF programs and maps, and generate BPF skeletons" license="GPL-2.0-only OR BSD-2-Clause" homepage="https://www.kernel.org/" {
+    require "system/glibc"
+    collect "usr/**"
+}

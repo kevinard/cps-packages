@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/libbpf" publisher="canopa" summary="Library for loading eBPF programs and reading and manipulating eBPF objects" license="LGPL-2.1-only OR BSD-2-Clause" homepage="https://github.com/libbpf/libbpf" {
+    collect "usr/**"
+}

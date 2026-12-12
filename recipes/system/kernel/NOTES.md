@@ -27,8 +27,11 @@ symbols added since. `canopa.config` explains its settings: root on
 Btrfs booted by systemd-boot from a VFAT ESP, with NVMe, SATA, virtio,
 Btrfs and VFAT built in so a VM boots without an initramfs; cgroups,
 namespaces, seccomp and the other features systemd, Bubblewrap and CPS
-need; zstd-compressed modules and firmware; no debug information (BTF
-needs pahole). Encrypted roots boot through the initramfs that
+need; zstd-compressed modules and firmware; BTF type information for
+the kernel and modules (`devel/pahole` encodes it from DWARF5), which
+BPF CO-RE programs and sched_ext need. The DWARF is zstd-compressed,
+as uncompressed it does not fit in the build's 20 GiB `/build`; none of
+it is shipped. Encrypted roots boot through the initramfs that
 `system/dracut`'s trigger generates.
 
 - `LOCALVERSION=-canopa` names the release `6.12.119-canopa`, and the
@@ -46,6 +49,12 @@ needs pahole). Encrypted roots boot through the initramfs that
   `config` and `System.map` go next to them, and the `build` link is
   removed. The manifest's `kernel-install` action installs the kernel at
   install time.
+- `devel/vmlinux-h` ships `/usr/src/linux-RELEASE/vmlinux.h`, every
+  kernel type as C, dumped from vmlinux's BTF by bpftool's bootstrap
+  build (`make -C tools/bpf/bpftool vmlinux.h`, as Arch does).
+  `system/systemd` compiles its BPF programs against it, since the build
+  sandbox has no `/sys/kernel/btf/vmlinux`. With CO-RE the header does
+  not need to match the running kernel exactly.
 
 ## Tests
 

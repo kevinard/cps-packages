@@ -1,0 +1,40 @@
+schema-version 1 kind="build-recipe"
+// bpftool from the kernel tree: inspects and manages BPF programs and maps,
+// and generates the skeleton headers BPF loaders are built with.
+build architecture="x86_64" epoch=1795419111 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/libelf"
+        package "library/zlib"
+        package "library/libcap"
+        package "devel/llvm"
+        package "devel/vmlinux-h"
+        package "library/python-docutils"
+    }
+    version "6.12.119-1" upstream-version="6.12.119"
+    manifest "package.kdl" sha256="23e2e0e67107aa1ddaaf38ddeb36d08619679ef9416b294dc6d3b59fc65ebd7a"
+    source "linux-6.12.119.tar.xz" size=149117636 sha256="143b287965acb9e270095b95894e59e2eba306d7e1f6b260d4ba74fca70c0333" {
+        url "https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.12.119.tar.xz"
+    }
+    script """
+    tar -xf "$CPS_SOURCES/linux-6.12.119.tar.xz"
+    cd linux-6.12.119/tools/bpf/bpftool
+    # Clang (with the BPF target) and the kernel's vmlinux.h build the
+    # skeletons behind `prog profile` and process listings. JIT
+    # disassembly is off: LLVM's would pull libLLVM into every image with
+    # bpftool, and libbfd is GPL-3.0.
+    make -j "$CPS_BUILD_JOBS" \\
+        EXTRA_CFLAGS="-fstack-protector-strong" \\
+        EXTRA_LDFLAGS="-Wl,--build-id -Wl,-z,relro,-z,now" \\
+        VMLINUX_H=/usr/src/linux-6.12.119-canopa/vmlinux.h \\
+        feature-llvm=0 feature-libbfd=0 feature-libbfd-liberty=0 feature-libbfd-liberty-z=0
+    ./bpftool version | grep -q 'features:.*skeletons'
+    make doc
+    install -Dm755 bpftool "$DESTDIR/usr/bin/bpftool"
+    install -Dm644 bash-completion/bpftool "$DESTDIR/usr/share/bash-completion/completions/bpftool"
+    make doc-install prefix=/usr mandir=/usr/share/man DESTDIR="$DESTDIR"
+    cd ../../..
+    install -Dm644 LICENSES/preferred/GPL-2.0 LICENSES/preferred/BSD-2-Clause -t "$DESTDIR/usr/share/licenses/bpftool"
+    """
+}

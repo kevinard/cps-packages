@@ -23,7 +23,9 @@ docs/blfs-migration.md); canopa-linux built 22.1.8.
 
 - LLVM with Clang and compiler-rt, as the book builds them: one shared
   `libLLVM` (`LLVM_BUILD_LLVM_DYLIB`, `LLVM_LINK_LLVM_DYLIB`), RTTI, FFI,
-  the host and AMDGPU targets (AMDGPU for Mesa), PIE by default.
+  the host, AMDGPU and BPF targets, PIE by default. AMDGPU is for Mesa;
+  BPF is for `clang -target bpf`, which compiles systemd's and bpftool's
+  BPF programs.
 - `ENABLE_LINKER_BUILD_ID=ON` is not in the book: Clang then passes
   `--build-id` to the linker, so the compiler-rt runtimes it links have
   build IDs, which CPS needs to split their debug data.

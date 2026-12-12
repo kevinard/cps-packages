@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "devel/pahole" publisher="canopa" summary="pahole and the dwarves tools: inspect DWARF and BTF type information, and encode BTF" license="GPL-2.0-only" homepage="https://git.kernel.org/pub/scm/devel/pahole/pahole.git" {
+    require "system/glibc"
+    require "system/bash"
+    collect "usr/**"
+}
