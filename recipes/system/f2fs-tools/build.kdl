@@ -1,0 +1,30 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: f2fs-tools, the Flash-Friendly File System tools.
+build architecture="x86_64" epoch=1790265193 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/autotools"
+        package "library/lz4"
+        package "system/util-linux"
+    }
+    version "1.17.0-1" upstream-version="1.17.0"
+    manifest "package.kdl" sha256="6a889768ae523d7f008d9a8669f72398fbd09e51a23fdeae4c2bd05de05e9512"
+    source "f2fs-tools-1.17.0.tar.gz" size=303963 sha256="1dbc89ada373b43cc9130b47ad3f575117583ca74715e952046c88a121a2a469" {
+        url "https://git.kernel.org/pub/scm/linux/kernel/git/jaegeuk/f2fs-tools.git/snapshot/f2fs-tools-1.17.0.tar.gz"
+    }
+    script """
+    tar -xf /sources/f2fs-tools-1.17.0.tar.gz
+    cd f2fs-tools-1.17.0
+    autoreconf -fi
+    ./configure --prefix=/usr --sbindir=/usr/bin --disable-static --with-blkid --with-lz4 --without-lzo2
+    make
+    # Upstream has no test suite: format an image file, then check it.
+    truncate -s 256M /build/f2fs.img
+    ./mkfs/mkfs.f2fs -f -l check /build/f2fs.img
+    ./fsck/fsck.f2fs -f /build/f2fs.img
+    rm /build/f2fs.img
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    install -Dm644 COPYING -t "$DESTDIR/usr/share/licenses/f2fs-tools"
+    """
+}

@@ -1,0 +1,12 @@
+schema-version 1 kind="package-manifest"
+package "library/libnfsidmap" publisher="canopa" summary="NFSv4 user and group ID mapping library and plugins" license="BSD-3-Clause" homepage="https://linux-nfs.org/" {
+    require "system/glibc"
+    collect "usr/etc/idmapd.conf"
+    collect "usr/include/**"
+    collect "usr/lib/libnfsidmap.so*"
+    collect "usr/lib/libnfsidmap/**"
+    collect "usr/lib/pkgconfig/libnfsidmap.pc"
+    collect "usr/share/licenses/libnfsidmap/**"
+    collect "usr/share/man/man3/**"
+    collect "usr/share/man/man5/idmapd.conf.5"
+}

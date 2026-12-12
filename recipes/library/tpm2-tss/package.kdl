@@ -1,0 +1,17 @@
+schema-version 1 kind="package-manifest"
+package "library/tpm2-tss" publisher="canopa" summary="TCG TPM 2.0 software stack: ESAPI, FAPI, SAPI and the TCTI libraries" license="BSD-2-Clause" homepage="https://github.com/tpm2-software/tpm2-tss" {
+    require "system/glibc"
+    file "usr/lib/sysusers.d/tpm2-tss.conf" mode="0644"
+    sysusers "tpm2-tss.conf"
+    file "usr/lib/tmpfiles.d/tpm2-tss.conf" mode="0644"
+    tmpfiles "tpm2-tss.conf"
+    file "usr/lib/tmpfiles.d/tpm2-tss-fapi.conf" mode="0644"
+    // FAPI reads its configuration and profiles only from /etc/tpm2-tss.
+    collect "etc/tpm2-tss/**" preserve=#true
+    collect "usr/include/**"
+    collect "usr/lib/libtss2-*"
+    collect "usr/lib/pkgconfig/**"
+    collect "usr/lib/udev/rules.d/**"
+    collect "usr/share/licenses/**"
+    collect "usr/share/man/**"
+}

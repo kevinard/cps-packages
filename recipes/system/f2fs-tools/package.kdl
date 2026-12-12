@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "system/f2fs-tools" publisher="canopa" summary="Flash-Friendly File System (F2FS) tools and libraries" license="GPL-2.0-only AND (GPL-2.0-only OR LGPL-2.1-only)" homepage="https://git.kernel.org/pub/scm/linux/kernel/git/jaegeuk/f2fs-tools.git/about/" {
+    require "system/glibc"
+    collect "usr/**"
+}

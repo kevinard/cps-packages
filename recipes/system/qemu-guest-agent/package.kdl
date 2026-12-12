@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "system/qemu-guest-agent" publisher="canopa" summary="QEMU guest agent: lets the host query and control a QEMU or KVM guest" license="GPL-2.0-only AND GPL-2.0-or-later AND LGPL-2.1-or-later" homepage="https://www.qemu.org/" {
+    require "system/glibc"
+    collect "usr/**"
+}

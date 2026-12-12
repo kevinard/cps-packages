@@ -1,0 +1,35 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: rpcbind, the RPC program number to address mapper.
+build architecture="x86_64" epoch=1789224216 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/autotools"
+        package "library/libtirpc"
+        package "library/systemd"
+    }
+    version "1.3.1-1" upstream-version="1.3.1"
+    manifest "package.kdl" sha256="67ea50821a1cb2312409b0cb34d28da229f84b844c8816b241c978668ff12966"
+    source "rpcbind-1.3.1.tar.bz2" size=130049 sha256="8e551b445f5172f8ef218845af342fb2a2d741b57ce8c777c781a01ea92f92a5" {
+        url "https://downloads.sourceforge.net/project/rpcbind/rpcbind/1.3.1/rpcbind-1.3.1.tar.bz2"
+    }
+    source "0001-use-iana-service-name-sunrpc.patch" size=1019 sha256="1c38d3dfddf568d52e243995beb96acc0372ffd9520b488c43399b29b7bff790"
+    source "rpcbind.sysusers" size=42 sha256="95332a452b83189f52008652a87769cd5836ecbfc7bf26868424662a6bd83070"
+    source "rpcbind.tmpfiles" size=34 sha256="5732d6d11b57cff0de5567b66a7e17e0e7dae2ca844bda2a2752f1e71c132a45"
+    script """
+    tar -xf /sources/rpcbind-1.3.1.tar.bz2
+    cd rpcbind-1.3.1
+    patch --batch --forward --fuzz=0 -p1 < /sources/0001-use-iana-service-name-sunrpc.patch
+    # The release still says 1.2.9 in configure.ac, so rpcbind -v reports it.
+    sed -i 's/^AC_INIT(rpcbind, 1.2.9)$/AC_INIT(rpcbind, 1.3.1)/' configure.ac
+    grep -q '^AC_INIT(rpcbind, 1.3.1)$' configure.ac
+    autoreconf -fi
+    ./configure --prefix=/usr --sbindir=/usr/bin \\
+        --with-systemdsystemunitdir=/usr/lib/systemd/system \\
+        --with-rpcuser=rpc --enable-warmstarts --with-statedir=/var/lib/rpcbind --enable-rmtcalls
+    make
+    make DESTDIR="$DESTDIR" install
+    install -Dm644 /sources/rpcbind.sysusers "$DESTDIR/usr/lib/sysusers.d/rpcbind.conf"
+    install -Dm644 /sources/rpcbind.tmpfiles "$DESTDIR/usr/lib/tmpfiles.d/rpcbind.conf"
+    install -Dm644 COPYING -t "$DESTDIR/usr/share/licenses/rpcbind"
+    """
+}

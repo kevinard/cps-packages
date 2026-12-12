@@ -1,0 +1,14 @@
+schema-version 1 kind="package-manifest"
+package "system/dbus-broker" publisher="canopa" summary="dbus-broker, a D-Bus message bus implementation, as the system and user bus" license="Apache-2.0" homepage="https://github.com/bus1/dbus-broker/wiki" {
+    require "system/glibc"
+    // system/dbus: dbus.socket, the bus configuration and policy, the tools.
+    require "system/dbus"
+    symlink "usr/lib/systemd/system/dbus.service" target="dbus-broker.service"
+    mediate "usr/lib/systemd/system/dbus.service" group="dbus-system-bus" priority=20
+    symlink "usr/lib/systemd/user/dbus.service" target="dbus-broker.service"
+    mediate "usr/lib/systemd/user/dbus.service" group="dbus-user-bus" priority=20
+    collect "usr/bin/**"
+    collect "usr/lib/systemd/**"
+    collect "usr/share/licenses/**"
+    collect "usr/share/man/**"
+}

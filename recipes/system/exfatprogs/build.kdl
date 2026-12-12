@@ -1,0 +1,28 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: exfatprogs, the exFAT filesystem tools.
+build architecture="x86_64" epoch=1795053763 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "system/util-linux"
+    }
+    version "1.4.5-1" upstream-version="1.4.5"
+    manifest "package.kdl" sha256="40cf47ec949224897aa73425079e193708bba9a817b8332b6c9efe128a040f15"
+    source "exfatprogs-1.4.5.tar.xz" size=444788 sha256="68464a07d90e9fda5475df68800b88eac2bc76076d157fd13cd8d936e0c369b0" {
+        url "https://github.com/exfatprogs/exfatprogs/releases/download/1.4.5/exfatprogs-1.4.5.tar.xz"
+    }
+    script """
+    tar -xf /sources/exfatprogs-1.4.5.tar.xz
+    cd exfatprogs-1.4.5
+    ./configure --prefix=/usr --sbindir=/usr/bin --libexecdir=/usr/lib/exfatprogs
+    make
+    make check
+    # Repair each corrupted image of the test corpus with the built fsck.
+    # The upcase_table cases corrupt a fresh image with xxd, which the
+    # tree does not ship outside Vim: skip them.
+    rm -r tests/upcase_table
+    (cd tests && FSCK1=../fsck/fsck.exfat FSCK2=../fsck/fsck.exfat ./test_fsck.sh)
+    make DESTDIR="$DESTDIR" install
+    install -Dm644 COPYING -t "$DESTDIR/usr/share/licenses/exfatprogs"
+    """
+}

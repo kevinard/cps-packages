@@ -1,0 +1,17 @@
+schema-version 1 kind="package-manifest"
+package "library/libdw" publisher="canopa" summary="elfutils libdw and libasm: DWARF reading, unwinding and backtraces" license="LGPL-3.0-or-later OR GPL-2.0-or-later" homepage="https://sourceware.org/elfutils/" {
+    require "system/glibc"
+    require "library/libelf" version="={version}"
+    collect "usr/include/dwarf.h"
+    collect "usr/include/elfutils/known-dwarf.h"
+    collect "usr/include/elfutils/libasm.h"
+    collect "usr/include/elfutils/libdw.h"
+    collect "usr/include/elfutils/libdwelf.h"
+    collect "usr/include/elfutils/libdwfl.h"
+    collect "usr/include/elfutils/libdwfl_stacktrace.h"
+    collect "usr/include/elfutils/version.h"
+    collect "usr/lib/libasm*"
+    collect "usr/lib/libdw*"
+    collect "usr/lib/pkgconfig/libdw.pc"
+    collect "usr/share/licenses/libdw/**"
+}

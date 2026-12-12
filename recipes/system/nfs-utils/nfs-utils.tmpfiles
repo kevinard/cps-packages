@@ -1,0 +1,9 @@
+d /var/lib/nfs 0755 root root -
+f /var/lib/nfs/etab 0644 root root -
+f /var/lib/nfs/rmtab 0644 root root -
+d /var/lib/nfs/rpc_pipefs 0555 root root -
+d /var/lib/nfs/v4recovery 0755 root root -
+d /var/lib/nfs/statd 0700 rpcuser rpcuser -
+d /var/lib/nfs/statd/sm 0700 rpcuser rpcuser -
+d /var/lib/nfs/statd/sm.bak 0700 rpcuser rpcuser -
+f /var/lib/nfs/statd/state 0600 rpcuser rpcuser -

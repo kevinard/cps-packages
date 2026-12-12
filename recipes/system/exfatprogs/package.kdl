@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "system/exfatprogs" publisher="canopa" summary="exFAT filesystem tools: mkfs, fsck, tune, label, dump" license="GPL-2.0-or-later" homepage="https://github.com/exfatprogs/exfatprogs" {
+    require "system/glibc"
+    collect "usr/**"
+}

@@ -1,0 +1,60 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: open-vm-tools, the VMware guest tools: vmtoolsd,
+// the vmhgfs-fuse shared-folder client, vmblock-fuse and the desktop
+// plugins (vmware-user: resolution, clipboard and drag and drop).
+build architecture="x86_64" epoch=1793908755 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "devel/rpcsvc-proto"
+        package "library/glib"
+        // glib-genmarshal
+        package "apps/glib"
+        package "library/libtirpc"
+        package "library/libxcrypt"
+        package "library/fuse3"
+        package "library/linux-pam"
+        package "library/libdrm"
+        package "library/systemd"
+        package "library/gtk3"
+        package "library/gtkmm3"
+        package "library/libx11"
+        package "library/libxext"
+        package "library/libxi"
+        package "library/libxinerama"
+        package "library/libxrandr"
+        package "library/libxrender"
+        package "library/libxtst"
+        package "library/libsm"
+        package "library/libice"
+    }
+    version "13.1.10-1" upstream-version="13.1.10"
+    manifest "package.kdl" sha256="06d85ab636fbc3a8c9e3120a6f7be2560bb351c0d66698d562b426920b679566"
+    source "open-vm-tools-13.1.10-25901045.tar.gz" size=4407071 sha256="cfde6c8105fd533ed464480d3f7a53016989ae74aa5ee45ed36d626bd5b26e35" {
+        url "https://github.com/vmware/open-vm-tools/releases/download/stable-13.1.10/open-vm-tools-13.1.10-25901045.tar.gz"
+    }
+    source "0001-gcc16-const-strchr.patch" size=5534 sha256="51fe453adbe1c6b1223845f5470d0e116805ec8caae2023d5526dfb5a7c6778b"
+    // Arch's units and a PAM policy on this tree's stacks.
+    source "vmtoolsd.service" size=199 sha256="0626cc86232f75a7286c24c52d6b44260bba55e2e96c17fa22ed36decb61a4d9"
+    source "vmware-vmblock-fuse.service" size=336 sha256="99e3cc1da20a751049144cc02dec77174a55109b5b5960e1facd78709da7724f"
+    source "vmtoolsd.pam" size=270 sha256="b495e0c329821bcfc3b80d2a5f4e02776603634469d3ec1531572cab24a1bd92"
+    script """
+    tar -xf "$CPS_SOURCES/open-vm-tools-13.1.10-25901045.tar.gz"
+    cd open-vm-tools-13.1.10-25901045
+    patch --batch --forward --fuzz=0 -p1 < "$CPS_SOURCES/0001-gcc16-const-strchr.patch"
+    # vgauth needs xmlsec1 and deploypkg needs libmspack, neither packaged
+    # here (see NOTES.md).
+    ./configure --prefix=/usr --sbindir=/usr/bin --sysconfdir=/etc \\
+        --with-udev-rules-dir=/usr/lib/udev/rules.d --without-kernel-modules \\
+        --disable-vgauth --disable-deploypkg --disable-containerinfo \\
+        --with-gtk3 --with-gtkmm3 --with-fuse=fuse3 --disable-static
+    make
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    install -Dm755 scripts/common/vmware-xdg-detect-de -t "$DESTDIR/usr/bin"
+    install -Dm644 "$CPS_SOURCES/vmtoolsd.pam" "$DESTDIR/etc/pam.d/vmtoolsd"
+    install -Dm644 "$CPS_SOURCES/vmtoolsd.service" "$CPS_SOURCES/vmware-vmblock-fuse.service" \\
+        -t "$DESTDIR/usr/lib/systemd/system"
+    install -Dm644 COPYING LICENSE -t "$DESTDIR/usr/share/licenses/open-vm-tools"
+    """
+}

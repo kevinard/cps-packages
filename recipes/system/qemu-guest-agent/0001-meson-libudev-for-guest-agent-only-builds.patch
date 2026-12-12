@@ -1,0 +1,17 @@
+Canopa: look up libudev when only the guest agent is built. meson.build
+searches for it only for system emulators and tools, so a guest-agent-only
+build left qemu-ga without libudev, which it uses for disk serial numbers
+and device names in guest-get-disks and guest-get-fsinfo.
+Written for this tree; not upstream.
+
+--- a/meson.build	2026-12-12 12:33:48.894523118 +0100
++++ b/meson.build	2026-12-12 12:33:48.977675234 +0100
+@@ -1441,7 +1441,7 @@
+                     required: get_option('curl'))
+ endif
+ libudev = not_found
+-if host_os == 'linux' and (have_system or have_tools)
++if host_os == 'linux' and (have_system or have_tools or have_ga)
+   libudev = dependency('libudev',
+                        method: 'pkg-config',
+                        required: get_option('libudev'))

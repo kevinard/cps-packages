@@ -1,0 +1,15 @@
+schema-version 1 kind="package-manifest"
+package "system/audit-plugins" publisher="canopa" summary="Plugins for the audit event dispatcher: remote logging, syslog, af_unix, filter, ids and statsd" license="GPL-2.0-or-later" homepage="https://github.com/linux-audit/audit-userspace" {
+    require "system/glibc"
+    require "system/audit" version="={version}"
+    // auditd reads plugin configurations only from /etc/audit/plugins.d; all
+    // ship inactive.
+    dir "etc/audit/plugins.d" mode="0750"
+    collect "etc/audit/plugins.d/*" mode="0640" preserve=#true
+    collect "etc/audit/audisp-*.conf" mode="0640" preserve=#true
+    collect "etc/audit/ids.conf" mode="0640" preserve=#true
+    collect "usr/bin/audisp-*"
+    collect "usr/share/licenses/audit-plugins/**"
+    collect "usr/share/man/man5/audisp-*"
+    collect "usr/share/man/man8/audisp-*"
+}

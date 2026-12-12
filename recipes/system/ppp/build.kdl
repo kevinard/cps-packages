@@ -1,0 +1,42 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: ppp, the Point-to-Point Protocol daemon for DSL and mobile modems.
+build architecture="x86_64" epoch=1793425566 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/libpcap"
+        package "library/libxcrypt"
+        package "library/openssl"
+        package "library/systemd"
+    }
+    version "2.5.5-1" upstream-version="2.5.5"
+    manifest "package.kdl" sha256="de340e5decc375b5ada9dc4b91f1ddda40862d37c24d99ae34c8d0e1aa01f128"
+    source "ppp-2.5.5.tar.gz" size=1013493 sha256="0ebbcfef906d16cfbb9cbdd19c0d92aa3df2fd8fdd29731f614c58d16a279aa5" {
+        url "https://download.samba.org/pub/ppp/ppp-2.5.5.tar.gz"
+    }
+    source "ppp@.service" size=176 sha256="e4e57d66df99cf64221c621b5c6ed90ca6eff6047144b1e960e7d442b247b852"
+    source "ppp.tmpfiles" size=32 sha256="b1c456338902c78d0675ffe079c2c615f94cbb438246b2d43a1bffe91107128e"
+    script """
+    tar -xf /sources/ppp-2.5.5.tar.gz
+    cd ppp-2.5.5
+    ./configure --prefix=/usr --sbindir=/usr/bin --sysconfdir=/etc --localstatedir=/var --runstatedir=/run \\
+        --enable-systemd --enable-cbcp --enable-multilink
+    make
+    make check
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    # make install drops the sample configuration in /etc/ppp; keep it as
+    # documentation.
+    install -dm755 "$DESTDIR/usr/share/doc/ppp/examples"
+    mv "$DESTDIR"/etc/ppp/*.example "$DESTDIR/usr/share/doc/ppp/examples/"
+    chmod 644 "$DESTDIR"/usr/share/doc/ppp/examples/*
+    rmdir "$DESTDIR/etc/ppp" "$DESTDIR/etc"
+    install -m644 scripts/ipv6-up.sample scripts/ipv6-down.sample -t "$DESTDIR/usr/share/doc/ppp/examples"
+    install -Dm755 scripts/pon scripts/poff scripts/plog scripts/lcp_rtt_dump scripts/lcp_rtt_exporter -t "$DESTDIR/usr/bin"
+    install -Dm644 scripts/pon.1 -t "$DESTDIR/usr/share/man/man1"
+    chmod 0755 "$DESTDIR"/usr/lib/pppd/2.5.5/*.so
+    install -Dm644 /sources/ppp@.service -t "$DESTDIR/usr/lib/systemd/system"
+    install -Dm644 /sources/ppp.tmpfiles "$DESTDIR/usr/lib/tmpfiles.d/ppp.conf"
+    install -Dm644 LICENSE.BSD LICENSE.GPL-2 -t "$DESTDIR/usr/share/licenses/ppp"
+    """
+}

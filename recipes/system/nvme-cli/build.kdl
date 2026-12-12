@@ -1,0 +1,48 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: nvme-cli, the NVMe management tool, with libnvme3.
+build architecture="x86_64" epoch=1795611625 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "devel/python"
+        package "library/json-c"
+        package "library/keyutils"
+        package "library/kmod"
+        package "library/libarchive"
+        package "library/openssl"
+        package "library/systemd"
+    }
+    version "3.3-1" upstream-version="3.3"
+    manifest "package.kdl" sha256="df6748d8a0d058e8a51db8681bb2069e1b5e4a8779f035c1ac766ae8acfae533"
+    source "nvme-cli-3.3.tar.gz" size=4377485 sha256="41cb53ccc6aa2c7678fefef5a047f7920f0c31dee34e3cc96ea4389d236d6fe5" {
+        url "https://github.com/linux-nvme/nvme-cli/archive/v3.3/nvme-cli-3.3.tar.gz"
+    }
+    // net-util asks the kernel for the egress interface of loopback, and
+    // the fabrics mock tests query NIC queues with an ethtool ioctl on an
+    // AF_INET socket (the mock answers it).
+    sandbox {
+        allow "socket:netlink-route" "socket:inet"
+    }
+    script """
+    tar -xf /sources/nvme-cli-3.3.tar.gz
+    cd nvme-cli-3.3
+    # nvme top watches device events on a uevent socket, which the sandbox
+    # does not have: skip its screen tests (the JSON ones need none).
+    sed -i 's/^class TestTop(unittest.TestCase):$/@unittest.skip("needs a uevent netlink socket")\\n&/' tests/cli/nvme_top_test.py
+    grep -q '^@unittest.skip("needs a uevent netlink socket")$' tests/cli/nvme_top_test.py
+    meson setup build --prefix=/usr --sbindir=bin --libexecdir=lib --sysconfdir=/etc \\
+        --buildtype=plain --wrap-mode=nodownload \\
+        -D docs=man -D python=disabled -D kmip=disabled \\
+        -D systemddir=lib/systemd/system -D udevrulesdir=lib/udev/rules.d
+    meson compile -C build
+    meson test -C build --print-errorlogs
+    meson install -C build --destdir "$DESTDIR"
+    # The /etc/nvme samples are documentation: nvme reads no file there
+    # unless the administrator writes one.
+    install -dm755 "$DESTDIR/usr/share/doc/nvme-cli"
+    mv "$DESTDIR"/etc/nvme/*.sample "$DESTDIR/usr/share/doc/nvme-cli/"
+    rmdir "$DESTDIR/etc/nvme" "$DESTDIR/etc"
+    install -Dm644 LICENSE -t "$DESTDIR/usr/share/licenses/nvme-cli"
+    install -Dm644 LICENSES/* -t "$DESTDIR/usr/share/licenses/nvme-cli"
+    """
+}

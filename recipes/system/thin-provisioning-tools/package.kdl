@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "system/thin-provisioning-tools" publisher="canopa" summary="Metadata tools for the dm-thin, dm-cache and dm-era device-mapper targets" license="GPL-3.0-only AND MIT AND Apache-2.0 AND MPL-2.0 AND Unicode-3.0" homepage="https://github.com/jthornber/thin-provisioning-tools" {
+    require "system/glibc"
+    collect "usr/**"
+}

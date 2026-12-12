@@ -1,0 +1,56 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: the QEMU guest agent (qemu-ga) alone, from the
+// QEMU release; no emulator, tools or firmware.
+build architecture="x86_64" epoch=1796065652 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        // configure's Python venv installs QEMU's own tooling offline with
+        // pip, setuptools and wheel.
+        package "build/python"
+        package "library/python-setuptools"
+        package "library/python-wheel"
+        package "library/glib"
+        package "library/systemd"
+    }
+    version "11.1.4-1" upstream-version="11.1.4"
+    // test-qga lists the network interfaces: getifaddrs(), then interface
+    // ioctls on an IPv4 or IPv6 socket.
+    sandbox {
+        allow "socket:inet" "socket:inet6" "socket:netlink-route"
+    }
+    manifest "package.kdl" sha256="a4d748e1cb43e84082f105b8105098d7f718fde9e4294ec63988403f4cf64eeb"
+    source "qemu-11.1.4.tar.xz" size=141844288 sha256="2ec793f6eb71425797906837e05f7539df2ba580810d5bcfcbb06f2dc9b07458" {
+        url "https://download.qemu.org/qemu-11.1.4.tar.xz"
+    }
+    source "0001-meson-libudev-for-guest-agent-only-builds.patch" size=785 sha256="f8119097d3b2fc663ed9cd5782db5ac9ff39bac350be3c0752c01a898c72e4c4"
+    // Arch's rule: start the agent when its virtio port appears.
+    source "99-qemu-guest-agent.rules" size=126 sha256="f2e13f81e52d62154ac9b285d762ecd243a0538c191b549ec2a88b988c83aa36"
+    script """
+    tar -xf "$CPS_SOURCES/qemu-11.1.4.tar.xz"
+    cd qemu-11.1.4
+    patch --batch --forward --fuzz=0 -p1 < "$CPS_SOURCES/0001-meson-libudev-for-guest-agent-only-builds.patch"
+    ./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var \\
+        --libexecdir=/usr/lib/qemu --without-default-features --disable-download \\
+        --disable-system --disable-user --disable-tools --disable-docs \\
+        --disable-install-blobs --enable-guest-agent --enable-libudev
+    make
+    make check
+    readelf -d build/qga/qemu-ga | grep -Fq 'libudev.so'
+    install -Dm755 build/qga/qemu-ga -t "$DESTDIR/usr/bin"
+    # The freeze hook is vendor code in /usr; the scripts it runs stay the
+    # administrator's, in /etc/qemu/fsfreeze-hook.d.
+    sed 's|^FSFREEZE_D=.*|FSFREEZE_D=/etc/qemu/fsfreeze-hook.d|' scripts/qemu-guest-agent/fsfreeze-hook \\
+        > fsfreeze-hook
+    grep -Fxq 'FSFREEZE_D=/etc/qemu/fsfreeze-hook.d' fsfreeze-hook
+    install -Dm755 fsfreeze-hook -t "$DESTDIR/usr/lib/qemu"
+    install -Dm644 scripts/qemu-guest-agent/fsfreeze-hook.d/mysql-flush.sh.sample \\
+        -t "$DESTDIR/usr/share/doc/qemu-guest-agent/fsfreeze-hook.d"
+    sed 's|^ExecStart=-/usr/bin/qemu-ga$|ExecStart=-/usr/bin/qemu-ga --fsfreeze-hook=/usr/lib/qemu/fsfreeze-hook|' \\
+        contrib/systemd/qemu-guest-agent.service > qemu-guest-agent.service
+    grep -Fq -- '--fsfreeze-hook=/usr/lib/qemu/fsfreeze-hook' qemu-guest-agent.service
+    install -Dm644 qemu-guest-agent.service -t "$DESTDIR/usr/lib/systemd/system"
+    install -Dm644 "$CPS_SOURCES/99-qemu-guest-agent.rules" -t "$DESTDIR/usr/lib/udev/rules.d"
+    install -Dm644 COPYING COPYING.LIB LICENSE -t "$DESTDIR/usr/share/licenses/qemu-guest-agent"
+    """
+}

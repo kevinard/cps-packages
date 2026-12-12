@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "system/nvme-cli" publisher="canopa" summary="NVM Express management tool and libnvme3" license="GPL-2.0-only AND LGPL-2.1-or-later" homepage="https://github.com/linux-nvme/nvme-cli" {
+    require "system/glibc"
+    file "usr/lib/systemd/system/nvme-discoverd.service" mode="0644"
+    preset "nvme-discoverd.service"
+    collect "usr/**"
+}

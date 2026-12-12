@@ -1,0 +1,42 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: the Linux audit userspace (libaudit, libauparse, auditd).
+build architecture="x86_64" epoch=1796316608 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/autotools"
+        package "library/libcap-ng"
+    }
+    version "4.2.2-1" upstream-version="4.2.2"
+    manifest "package.kdl" sha256="876b66ed302d667cfa2f3c2ee03c4f2614bc82e96e7d80f2e63c479f70d0cef7"
+    manifest "system-audit.kdl" sha256="038a90308a40cd6f40dc566d9b5d9ad8889ea091d2be4ff64e048feeb0b2a99f"
+    manifest "system-audit-plugins.kdl" sha256="47a0df7a75da78103bebe06e90d5d9babd598c3fe2a6dbf9e8f1297ebd8b9bdc"
+    source "audit-userspace-4.2.2.tar.gz" size=789359 sha256="b9bd1f374fb9c1413a0f2e8638d7dfb1e4287963ad60edacabcd5dc084248554" {
+        url "https://github.com/linux-audit/audit-userspace/archive/v4.2.2/audit-userspace-v4.2.2.tar.gz"
+    }
+    script """
+    tar -xf /sources/audit-userspace-4.2.2.tar.gz
+    cd audit-userspace-4.2.2
+    autoreconf -fi
+    ./configure --prefix=/usr --sbindir=/usr/bin --sysconfdir=/etc \\
+        --libexecdir=/usr/lib/audit --runstatedir=/run --disable-static \\
+        --enable-systemd --enable-experimental --with-libcap-ng=yes \\
+        --with-io_uring --with-nftables --with-arm --with-aarch64 \\
+        --disable-zos-remote --disable-gssapi-krb5 --disable-legacy-actions \\
+        --without-python3 --without-golang
+    make
+    make check
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    # Plugin configurations name /sbin paths; the tree installs to /usr/bin.
+    sed -i -E 's#(/usr)?/sbin/#/usr/bin/#g' "$DESTDIR"/etc/audit/plugins.d/*.conf
+    # libaudit's built-in default is upstream's libaudit.conf; audit-stop.rules
+    # is an example that only a commented line of audit-rules.service names.
+    rm "$DESTDIR/etc/libaudit.conf"
+    mv "$DESTDIR/etc/audit/audit-stop.rules" "$DESTDIR/usr/share/audit-rules/"
+    # docs/ installs the z/OS plugin's pages even when the plugin is disabled.
+    rm "$DESTDIR/usr/share/man/man5/zos-remote.conf.5" "$DESTDIR/usr/share/man/man8/audispd-zos-remote.8"
+    install -Dm644 COPYING.LIB -t "$DESTDIR/usr/share/licenses/libaudit"
+    install -Dm644 COPYING -t "$DESTDIR/usr/share/licenses/audit"
+    install -Dm644 COPYING -t "$DESTDIR/usr/share/licenses/audit-plugins"
+    """
+}

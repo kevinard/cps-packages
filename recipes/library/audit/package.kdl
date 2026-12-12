@@ -1,0 +1,12 @@
+schema-version 1 kind="package-manifest"
+package "library/audit" publisher="canopa" summary="Linux audit libraries: libaudit, libauparse and libauplugin" license="LGPL-2.1-or-later" homepage="https://github.com/linux-audit/audit-userspace" {
+    require "system/glibc"
+    collect "usr/include/**"
+    collect "usr/lib/libaudit.so*"
+    collect "usr/lib/libauparse.so*"
+    collect "usr/lib/libauplugin.so*"
+    collect "usr/lib/pkgconfig/**"
+    collect "usr/share/aclocal/**"
+    collect "usr/share/licenses/libaudit/**"
+    collect "usr/share/man/man3/**"
+}

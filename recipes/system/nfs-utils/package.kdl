@@ -1,0 +1,34 @@
+schema-version 1 kind="package-manifest"
+package "system/nfs-utils" publisher="canopa" summary="NFS client and server tools: mount.nfs, exportfs, statd, mountd, nfsdctl" license="GPL-2.0-or-later" homepage="https://linux-nfs.org/" {
+    require "system/glibc"
+    require "system/rpcbind"
+    require "library/libnfsidmap" version="={version}"
+    file "usr/lib/sysusers.d/nfs-utils.conf" mode="0644"
+    sysusers "nfs-utils.conf"
+    file "usr/lib/tmpfiles.d/nfs-utils.conf" mode="0644"
+    tmpfiles "nfs-utils.conf"
+    file "usr/lib/systemd/system/nfs-client.target" mode="0644"
+    preset "nfs-client.target"
+    file "usr/lib/systemd/system/nfs-server.service" mode="0644"
+    preset "nfs-server.service"
+    file "usr/lib/systemd/system/nfsv4-server.service" mode="0644"
+    preset "nfsv4-server.service"
+    file "usr/lib/systemd/system/fsidd.service" mode="0644"
+    preset "fsidd.service"
+    file "etc/request-key.d/id_resolver.conf" mode="0644" preserve=#true
+    // Setuid so users can mount NFS file systems that fstab marks "user".
+    file "usr/bin/mount.nfs" mode="4755"
+    // library/libnfsidmap owns the library, its plugins, headers and
+    // idmapd.conf.
+    collect "usr/bin/**"
+    collect "usr/etc/nfs.conf"
+    collect "usr/etc/nfsmount.conf"
+    collect "usr/lib/systemd/**"
+    collect "usr/lib/udev/**"
+    collect "usr/share/doc/nfs-utils/**"
+    collect "usr/share/licenses/nfs-utils/**"
+    collect "usr/share/man/man5/exports.5"
+    collect "usr/share/man/man5/nfs*"
+    collect "usr/share/man/man7/**"
+    collect "usr/share/man/man8/**"
+}

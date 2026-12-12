@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "apps/tpm2-tools" publisher="canopa" summary="Command-line tools for TPM 2.0 devices (tpm2_* and the tss2 FAPI tool)" license="BSD-3-Clause" homepage="https://github.com/tpm2-software/tpm2-tools" {
+    require "system/glibc"
+    collect "usr/bin/**"
+    collect "usr/share/bash-completion/**"
+    collect "usr/share/licenses/**"
+    collect "usr/share/man/**"
+}

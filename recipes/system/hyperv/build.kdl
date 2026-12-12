@@ -1,0 +1,33 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: the Hyper-V guest daemons from the kernel's
+// tools/hv, built from the same release as system/kernel.
+build architecture="x86_64" epoch=1795419111 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+    }
+    version "6.12.119-1" upstream-version="6.12.119"
+    manifest "package.kdl" sha256="881a0f0957c07672a4ac577f09349ec2c5be290b4d3ec86f85cf8db27f1a7909"
+    source "linux-6.12.119.tar.xz" size=149117636 sha256="143b287965acb9e270095b95894e59e2eba306d7e1f6b260d4ba74fca70c0333" {
+        url "https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.12.119.tar.xz"
+    }
+    // Arch's units.
+    source "hv_kvp_daemon.service" size=171 sha256="b1315cb77a35454e1af9172f821a52e2a0cb18561be05a340d21cf337b01ae61"
+    source "hv_vss_daemon.service" size=183 sha256="2d5e2f8d40b6f19bf2e1dead57ca105d72098fb0b418c09ff2e0cb91089710af"
+    script """
+    # tools/hv needs only the tools build system, not the kernel tree.
+    tar -xf "$CPS_SOURCES/linux-6.12.119.tar.xz" \\
+        linux-6.12.119/tools/hv linux-6.12.119/tools/build linux-6.12.119/tools/scripts \\
+        linux-6.12.119/COPYING linux-6.12.119/LICENSES/preferred/GPL-2.0
+    cd linux-6.12.119/tools/hv
+    # The make recipes' shell sees \\" and passes the quotes on to the compiler.
+    CFLAGS="${CFLAGS:-} -DKVP_SCRIPTS_PATH=\\\\\\"/usr/lib/hypervkvpd/\\\\\\"" make
+    grep -Fq /usr/lib/hypervkvpd/ hv_kvp_daemon
+    make DESTDIR="$DESTDIR" sbindir=/usr/bin libexecdir=/usr/lib install
+    # hv_kvp_daemon creates /var/lib/hyperv itself.
+    rmdir "$DESTDIR/var/lib" "$DESTDIR/var"
+    install -Dm644 "$CPS_SOURCES/hv_kvp_daemon.service" "$CPS_SOURCES/hv_vss_daemon.service" \\
+        -t "$DESTDIR/usr/lib/systemd/system"
+    install -Dm644 ../../COPYING ../../LICENSES/preferred/GPL-2.0 -t "$DESTDIR/usr/share/licenses/hyperv"
+    """
+}

@@ -1,0 +1,45 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: iwd, the Wi-Fi daemon (iwctl, ead, iwmon, hwsim),
+// with its bundled copy of ell.
+build architecture="x86_64" epoch=1773412362 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/readline"
+        package "library/python-docutils"
+        // The unit tests make their certificates with the openssl tool.
+        package "system/openssl"
+    }
+    version "3.12-1" upstream-version="3.12"
+    manifest "package.kdl" sha256="cb085794d2f2133643b65bc986c5b2039314ac8310efdbcc2998f9034239ae3c"
+    source "iwd-3.12.tar.xz" size=1125180 sha256="d89a5e45c7180170e19be828f9e944a768c593758094fc57a358d0e7c4cb1a49" {
+        url "https://www.kernel.org/pub/linux/network/wireless/iwd-3.12.tar.xz"
+    }
+    source "0001-rrm-fix-stack-buffer-overflow-in-rrm_report_beacon_r.patch" size=2865 sha256="6fa83f7e00a0fa0ed045e4be1ed189bd070f1bc70091afe503a24d4fcef19571"
+    source "0002-ie-fix-off-by-one-in-HE-Capabilities-Channel-Width-S.patch" size=1524 sha256="496a326396c6e3dfd07b428587641cfab4c36dc4565a1971efe8f8063660826f"
+    source "0003-ft-fix-mde_equal-self-comparison-and-type-mismatch.patch" size=2297 sha256="886e2cf690bce97f69dc0bf47d9128ed74be147ca232452b5f90f28eebb3857c"
+    source "0004-ie-fix-uint8_t-underflow-in-FTE-sub-element-parser.patch" size=1478 sha256="67416bee5630bb4ef6777b788021b759ad4b37991c6675fff049d58ee7dbee9d"
+    source "0005-unit-skip-tests-without-kernel-hashes.patch" size=2567 sha256="6cbfaa2f30b58205bdaf89737950bc16a9dcaa091f3e5b3019d33612ed64bb9b"
+    script """
+    tar -xf "$CPS_SOURCES/iwd-3.12.tar.xz"
+    cd iwd-3.12
+    for p in "$CPS_SOURCES"/000[1-5]-*.patch; do
+        patch --batch --forward --fuzz=0 -p1 < "$p"
+    done
+    # The install directories are given, so configure needs no dbus-1 or
+    # systemd pkg-config files.
+    ./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var \\
+        --libexecdir=/usr/lib/iwd --enable-wired --enable-ofono --enable-hwsim \\
+        --disable-tools \\
+        --with-dbus-datadir=/usr/share \\
+        --with-dbus-busdir=/usr/share/dbus-1/system-services \\
+        --with-systemd-unitdir=/usr/lib/systemd/system \\
+        --with-systemd-networkdir=/usr/lib/systemd/network \\
+        --with-systemd-modloaddir=/usr/lib/modules-load.d
+    make
+    make check
+    make DESTDIR="$DESTDIR" install
+    install -Dm644 COPYING -t "$DESTDIR/usr/share/licenses/iwd"
+    install -Dm644 README -t "$DESTDIR/usr/share/doc/iwd"
+    """
+}

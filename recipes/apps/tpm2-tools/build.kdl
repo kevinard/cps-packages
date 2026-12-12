@@ -1,0 +1,40 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: tpm2-tools, the command-line tools for TPM 2.0 on tpm2-tss.
+build architecture="x86_64" epoch=1784128832 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "devel/python"
+        package "library/cmocka"
+        package "library/curl"
+        package "library/efivar"
+        package "library/openssl"
+        package "library/python-yaml"
+        package "library/tpm2-tss"
+    }
+    version "5.8-1" upstream-version="5.8"
+    manifest "package.kdl" sha256="e5f3d10cff0ba87dbcbd8a8e20f118abbc36dbfae93fb67d398b6b17800f694c"
+    source "tpm2-tools-5.8.tar.gz" size=1447277 sha256="1cb73185cae814b4e15c7c2d0b22642d640faf48775f4156a1fd92edf84bef73" {
+        url "https://github.com/tpm2-software/tpm2-tools/releases/download/5.8/tpm2-tools-5.8.tar.gz"
+    }
+    source "0001-include-openssl-err-h.patch" size=586 sha256="24c12f877992a4eaca3331c6617cb94dd4a03b46a746d5b712c4bf43b870177a"
+    script """
+    tar -xf /sources/tpm2-tools-5.8.tar.gz
+    cd tpm2-tools-5.8
+    patch --batch --forward --fuzz=0 -p1 -i /sources/0001-include-openssl-err-h.patch
+    # --enable-unit insists on the tools of the integration suite (a TPM
+    # simulator, tpm2-abrmd, xxd, ss, expect...), which only run against a
+    # simulator; the script runs the unit tests alone.
+    ./configure --prefix=/usr --enable-unit \\
+        ac_cv_prog_tpm2_abrmd=yes ac_cv_prog_swtpm=yes ac_cv_prog_XXD=yes \\
+        ac_cv_prog_SS=yes ac_cv_prog_SHASUM=yes ac_cv_prog_EXPECT=yes \\
+        ac_cv_prog_OPENSSL=yes
+    make
+    # Test scripts run under dbus-run-session for tpm2-abrmd, which the unit
+    # tests do not use. The check target itself fails without pandoc (a
+    # misplaced dist hook), so the script runs check-am.
+    make check-am TESTS='$(check_PROGRAMS) $(check_SCRIPTS)' SH_LOG_COMPILER=bash
+    make DESTDIR="$DESTDIR" install
+    install -Dm644 docs/LICENSE -t "$DESTDIR/usr/share/licenses/tpm2-tools"
+    """
+}

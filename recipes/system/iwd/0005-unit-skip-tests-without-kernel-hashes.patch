@@ -1,0 +1,66 @@
+Canopa: skip the unit tests that hash with the kernel's crypto API
+(AF_ALG) when it is unavailable, as the other iwd unit tests already do
+through prechecks. Without it, test-eap-sim's MAC and EAP-AKA' cases and
+test-wsc's gen_uuid case failed instead of skipping (the build sandbox has
+no AF_ALG sockets). Written for this tree; not upstream.
+
+--- a/unit/test-eap-sim.c	2019-10-30 11:50:34.000000000 +0100
++++ b/unit/test-eap-sim.c	2026-12-12 12:21:26.669835141 +0100
+@@ -354,16 +354,26 @@
+ 	assert(memcmp(emsk, vals->emsk, EAP_SIM_EMSK_LEN) == 0);
+ }
+ 
++/* The MACs and key derivations use HMACs from the kernel's crypto API. */
++static bool hmac_precheck(const void *data)
++{
++	return l_checksum_is_supported(L_CHECKSUM_SHA1, true) &&
++		l_checksum_is_supported(L_CHECKSUM_SHA256, true);
++}
++
+ int main(int argc, char *argv[])
+ {
+ 	l_test_init(&argc, &argv);
+ 
+ 	l_test_add("EAP-SIM next attribute test", test_next_attribute, NULL);
+ 	l_test_add("EAP-SIM add attribute test", test_add_attribute, NULL);
+-	l_test_add("EAP-SIM calculate MAC test", test_calc_mac, NULL);
++	l_test_add_func_precheck("EAP-SIM calculate MAC test", test_calc_mac,
++							hmac_precheck, 0);
+ 	l_test_add("EAP-SIM PRNG test", test_prng, NULL);
+-	l_test_add("EAP-AKA' Test Case 1", test_aka_prf_prime, &test_case_1);
+-	l_test_add("EAP-AKA' Test Case 2", test_aka_prf_prime, &test_case_2);
++	l_test_add_data_func_precheck("EAP-AKA' Test Case 1", &test_case_1,
++					test_aka_prf_prime, hmac_precheck, 0);
++	l_test_add_data_func_precheck("EAP-AKA' Test Case 2", &test_case_2,
++					test_aka_prf_prime, hmac_precheck, 0);
+ 
+ 	return l_test_run();
+ }
+--- a/unit/test-wsc.c	2025-06-14 12:11:28.000000000 +0200
++++ b/unit/test-wsc.c	2026-12-12 12:21:26.666859905 +0100
+@@ -2579,6 +2579,12 @@
+ 	return l_getrandom_is_supported();
+ }
+ 
++/* l_uuid_v5() hashes with SHA-1 from the kernel's crypto API. */
++static bool sha1_precheck(const void *data)
++{
++	return l_checksum_is_supported(L_CHECKSUM_SHA1, false);
++}
++
+ static bool aes_cbc_precheck(const void *data)
+ {
+ 	return (l_key_is_supported(L_KEY_FEATURE_DH) &&
+@@ -2632,8 +2638,10 @@
+ 	l_test_add_func_precheck("/wsc/pin/generate", wsc_test_pin_generate,
+ 							getrandom_precheck, 0);
+ 
+-	l_test_add("/wsc/gen_uuid/1", wsc_test_uuid_from_addr,
+-					&uuid_from_addr_data_1);
++	l_test_add_data_func_precheck("/wsc/gen_uuid/1",
++					&uuid_from_addr_data_1,
++					wsc_test_uuid_from_addr,
++					sha1_precheck, 0);
+ 
+ 	l_test_add("/wsc/parse/m1 1", wsc_test_parse_m1, &m1_data_1);
+ 	l_test_add("/wsc/parse/m1 2", wsc_test_parse_m1, &m1_data_2);

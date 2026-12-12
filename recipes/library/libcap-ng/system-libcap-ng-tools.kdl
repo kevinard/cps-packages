@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "system/libcap-ng-tools" publisher="canopa" summary="filecap, netcap and pscap: report the capabilities of files and processes" license="GPL-2.0-or-later" homepage="https://github.com/stevegrubb/libcap-ng" {
+    require "system/glibc"
+    require "library/libcap-ng" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/bash-completion/**"
+    collect "usr/share/man/man8/**"
+}

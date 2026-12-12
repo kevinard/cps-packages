@@ -1,0 +1,9 @@
+schema-version 1 kind="package-manifest"
+package "system/hyperv" publisher="canopa" summary="Hyper-V guest daemons: key-value pairs, volume snapshots and file copy" license="GPL-2.0-only" homepage="https://www.kernel.org/" {
+    require "system/glibc"
+    file "usr/lib/systemd/system/hv_kvp_daemon.service" mode="0644"
+    preset "hv_kvp_daemon.service"
+    file "usr/lib/systemd/system/hv_vss_daemon.service" mode="0644"
+    preset "hv_vss_daemon.service"
+    collect "usr/**"
+}

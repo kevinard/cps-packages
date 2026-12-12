@@ -1,0 +1,10 @@
+schema-version 1 kind="package-manifest"
+package "system/iwd" publisher="canopa" summary="iwd, the Internet Wireless Daemon, with iwctl and the ead Ethernet authenticator" license="LGPL-2.1-or-later" homepage="https://iwd.wiki.kernel.org/" {
+    require "system/glibc"
+    require "system/dbus"
+    file "usr/lib/systemd/system/iwd.service" mode="0644"
+    preset "iwd.service"
+    file "usr/lib/systemd/system/ead.service" mode="0644"
+    preset "ead.service"
+    collect "usr/**"
+}

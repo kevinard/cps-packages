@@ -1,0 +1,39 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: dbus-broker, a D-Bus message bus implementation.
+build architecture="x86_64" epoch=1750078113 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "library/audit"
+        package "library/expat"
+        package "library/libcap-ng"
+        package "library/python-docutils"
+        package "library/systemd"
+    }
+    version "37-1" upstream-version="37"
+    manifest "package.kdl" sha256="2b67f607f9f840070bff48ef5d1e9d9587d584b8921cf52c3ccc91b1b8d6f49c"
+    source "dbus-broker-37.tar.xz" size=270172 sha256="f819a8db8795fa08c767612e3823fd594694a0990f2543ecf35d6a1a6bf2ab5b" {
+        url "https://github.com/bus1/dbus-broker/releases/download/v37/dbus-broker-37.tar.xz"
+    }
+    source "0001-test-sockopt-loosen-verification-of-stale-pidfds.patch" size=1701 sha256="162aa3bdac8bce6dc555a66c1e178a797653713cd27a92d9a3868c277394fa90"
+    script """
+    tar -xf /sources/dbus-broker-37.tar.xz
+    cd dbus-broker-37
+    patch --batch --forward --fuzz=0 -p1 -i /sources/0001-test-sockopt-loosen-verification-of-stale-pidfds.patch
+    # The c-util libraries come bundled in subprojects/.
+    meson setup build --prefix=/usr --libdir=lib --buildtype=release \\
+        --wrap-mode=nodownload -Daudit=true -Ddocs=true -Dlinux-4-17=true \\
+        -Dsystem-console-users=gdm,sddm,lightdm,lxdm,greeter
+    meson compile -C build
+    # test-fs expects / to hold bin, dev, etc, lib, proc, run, sys, tmp, usr
+    # and var; the build sandbox's root does not.
+    # --list prints "SUITE - NAME"; meson test takes NAME.
+    mapfile -t tests < <(meson test -C build --list | sed 's/^.* - //' | grep -vx 'dbus-broker:File System Helpers')
+    meson test -C build --print-errorlogs "${tests[@]}"
+    meson install -C build --destdir "$DESTDIR"
+    # dbus.service names the bus implementation through a mediated link.
+    ln -s dbus-broker.service "$DESTDIR/usr/lib/systemd/system/dbus.service"
+    ln -s dbus-broker.service "$DESTDIR/usr/lib/systemd/user/dbus.service"
+    install -Dm644 LICENSE -t "$DESTDIR/usr/share/licenses/dbus-broker"
+    """
+}

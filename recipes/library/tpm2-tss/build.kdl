@@ -1,0 +1,48 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: the TPM 2.0 software stack (ESAPI, FAPI, SAPI, TCTIs).
+build architecture="x86_64" epoch=1795788149 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/cmocka"
+        package "library/curl"
+        package "library/json-c"
+        package "library/openssl"
+        package "system/openssl"
+        package "system/util-linux"
+    }
+    version "4.2.3-1" upstream-version="4.2.3"
+    // The mssim and swtpm TCTI unit tests open TCP sockets (connect is mocked).
+    sandbox {
+        allow "socket:inet" "socket:inet6"
+    }
+    manifest "package.kdl" sha256="2de4069ed05520b381dbb8498650e08b41846047bc79960386fe5cd0c514e6dc"
+    source "tpm2-tss-4.2.3.tar.gz" size=1937134 sha256="8c383fca3ccc1c37c4103ecc7b10e8bfad5663bd4968237d02e9fd8367c8dae5" {
+        url "https://github.com/tpm2-software/tpm2-tss/releases/download/4.2.3/tpm2-tss-4.2.3.tar.gz"
+    }
+    source "tpm2-tss.tmpfiles" size=91 sha256="0a8c8d0ccea87ac50d895d6fdbc66db37b883a57f0dc49a0c50835a5c46f96a8"
+    script """
+    tar -xf /sources/tpm2-tss-4.2.3.tar.gz
+    cd tpm2-tss-4.2.3
+    # configure installs the sysusers.d and tmpfiles.d files only when it
+    # finds systemd-sysusers and systemd-tmpfiles, which the build never runs.
+    ./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var \\
+        --with-runstatedir=/run --with-udevrulesdir=/usr/lib/udev/rules.d \\
+        --with-udevrulesprefix=60- --with-sysusersdir=/usr/lib/sysusers.d \\
+        --with-tmpfilesdir=/usr/lib/tmpfiles.d --disable-static \\
+        --disable-weakcrypto --disable-tcti-libtpms --disable-tcti-spi-ltt2go \\
+        --disable-tcti-spi-ftdi --disable-tcti-i2c-ftdi --enable-unit \\
+        ac_cv_prog_systemd_sysusers=yes ac_cv_prog_systemd_tmpfiles=yes
+    make
+    make check
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    # make install creates the empty FAPI keystore and event log directories.
+    rm -r "$DESTDIR/var" "$DESTDIR/run"
+    # The directories come from the declared tpm2-tss.conf. The ACL and /sys
+    # permission rules stay in upstream's file and run at boot.
+    sed -i '/^d /d' "$DESTDIR/usr/lib/tmpfiles.d/tpm2-tss-fapi.conf"
+    install -Dm644 /sources/tpm2-tss.tmpfiles "$DESTDIR/usr/lib/tmpfiles.d/tpm2-tss.conf"
+    install -Dm644 LICENSE -t "$DESTDIR/usr/share/licenses/tpm2-tss"
+    """
+}

@@ -1,0 +1,27 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: libcap-ng, the POSIX capabilities library, and its tools.
+build architecture="x86_64" epoch=1796143491 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/autotools"
+    }
+    version "1.0-1" upstream-version="1.0"
+    manifest "package.kdl" sha256="62277502993b1749240e6893ab0fe47ae7fc5a31217c0ad18528cdaf5cf3b0ba"
+    manifest "system-libcap-ng-tools.kdl" sha256="96e5edff2d6510f1482ea5def56982d6e5c8e59b5a0067838b05cb2c02bb854a"
+    source "libcap-ng-1.0.tar.gz" size=279467 sha256="c6d1d1bff16023846300bf73b6b06339a1c0753a9c0557500bc3d71e7764f865" {
+        url "https://github.com/stevegrubb/libcap-ng/archive/v1.0/libcap-ng-1.0.tar.gz"
+    }
+    script """
+    tar -xf /sources/libcap-ng-1.0.tar.gz
+    cd libcap-ng-1.0
+    # The tag archive has no configure; autogen.sh also creates the NEWS
+    # file automake wants.
+    ./autogen.sh
+    ./configure --prefix=/usr --sysconfdir=/etc --disable-static --without-python3
+    make
+    make check
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    install -Dm644 COPYING COPYING.LIB -t "$DESTDIR/usr/share/licenses/libcap-ng"
+    """
+}

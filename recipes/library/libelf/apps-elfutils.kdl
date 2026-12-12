@@ -1,0 +1,9 @@
+schema-version 1 kind="package-manifest"
+package "apps/elfutils" publisher="canopa" summary="elfutils tools: eu-readelf, eu-stack, eu-addr2line, eu-strip and more" license="GPL-3.0-or-later" homepage="https://sourceware.org/elfutils/" {
+    require "system/glibc"
+    require "library/libdw" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/licenses/elfutils/**"
+    collect "usr/share/locale/**"
+    collect "usr/share/man/man1/**"
+}

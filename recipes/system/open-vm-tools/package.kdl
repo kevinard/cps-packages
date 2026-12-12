@@ -1,0 +1,19 @@
+schema-version 1 kind="package-manifest"
+package "system/open-vm-tools" publisher="canopa" summary="open-vm-tools: VMware guest tools, shared folders and desktop integration" license="LGPL-2.1-only" homepage="https://github.com/vmware/open-vm-tools" {
+    require "system/glibc"
+    require "system/fuse3"
+    // The power-operation and network scripts and vm-support, as Arch.
+    require "system/iproute2"
+    require "system/procps-ng"
+    require "apps/which"
+    // Starts vmtoolsd -n vmusr in the desktop session; root for vmblock.
+    file "usr/bin/vmware-user-suid-wrapper" mode="4755"
+    file "usr/lib/systemd/system/vmtoolsd.service" mode="0644"
+    preset "vmtoolsd.service"
+    file "usr/lib/systemd/system/vmware-vmblock-fuse.service" mode="0644"
+    preset "vmware-vmblock-fuse.service"
+    file "etc/pam.d/vmtoolsd" mode="0644" preserve=#true
+    collect "etc/vmware-tools/**" preserve=#true
+    collect "etc/xdg/autostart/**" preserve=#true
+    collect "usr/**"
+}

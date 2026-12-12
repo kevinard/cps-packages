@@ -1,0 +1,7 @@
+#%PAM-1.0
+# Guest operations (VIX) authenticate the host's requests through this
+# service, on this tree's system-* stacks.
+auth      include     system-auth
+account   include     system-account
+password  include     system-password
+session   include     system-session
