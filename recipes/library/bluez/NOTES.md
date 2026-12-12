@@ -34,3 +34,10 @@ they are missing, and the unit creates `/etc/bluetooth` and
 ## Tests
 
 `make check` runs the unit tests in `unit/`.
+
+## Services
+
+The manifest declares `preset` for bluetooth.service (system/bluez), so CPS applies the
+distribution's preset policy when the package is installed. The policy
+is default-off (`system/systemd`'s `99-default.preset`); the role and
+hardware packages (`system/canopa-*`) enable units.

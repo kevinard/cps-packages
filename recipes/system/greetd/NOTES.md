@@ -35,3 +35,10 @@ statically, so the script installs their license files under
 `usr/share/licenses/greetd/vendor/CRATE/`. The expression adds what the
 crates require: MIT (bytes, mio, nix, tokio), Apache-2.0 (rpassword; ryu
 also offers it), Unlicense (enquote) and Unicode-DFS-2016 (unicode-ident).
+
+## Services
+
+The manifest declares `preset` for greetd.service, so CPS applies the
+distribution's preset policy when the package is installed. The policy
+is default-off (`system/systemd`'s `99-default.preset`); the role and
+hardware packages (`system/canopa-*`) enable units.

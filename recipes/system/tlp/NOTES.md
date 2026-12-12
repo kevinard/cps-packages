@@ -26,3 +26,10 @@ python-shtab, which is optional and not required.
 ## Tests
 
 None run: `unit-tests/` drives real batteries and sysfs.
+
+## Services
+
+The manifest declares `preset` for tlp.service, and tlp-pd.service in system/tlp-pd, so CPS applies the
+distribution's preset policy when the package is installed. The policy
+is default-off (`system/systemd`'s `99-default.preset`); the role and
+hardware packages (`system/canopa-*`) enable units.

@@ -3,6 +3,9 @@ package "system/bluez" publisher="canopa" summary="BlueZ Bluetooth daemon, bluet
     require "system/glibc"
     require "system/dbus"
     require "library/bluez" version="={version}"
+    // Enabled or not by the distribution's preset policy.
+    file "usr/lib/systemd/system/bluetooth.service" mode="0644"
+    preset "bluetooth.service"
     collect "usr/bin/**"
     collect "usr/libexec/**"
     collect "usr/lib/systemd/**"

@@ -20,4 +20,6 @@ package "system/tlp-pd" publisher="canopa" summary="TLP power profiles daemon, a
     file "usr/share/man/man8/tlp-pd.service.8" mode="0644"
     file "usr/share/polkit-1/actions/tlp-pd.policy" mode="0644"
     file "usr/share/zsh/site-functions/_tlpctl" mode="0644"
+    // Enabled or not by the distribution's preset policy.
+    preset "tlp-pd.service"
 }

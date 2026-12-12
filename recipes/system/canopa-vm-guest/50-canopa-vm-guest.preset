@@ -1,0 +1,8 @@
+# Hypervisor guest daemons. Each unit starts only under its hypervisor
+# (ConditionVirtualization=vmware, or the Hyper-V VMBus device), so these
+# are safe on bare metal. qemu-ga and spice-vdagentd need no entry: udev
+# starts them when QEMU's virtio ports appear.
+enable vmtoolsd.service
+enable vmware-vmblock-fuse.service
+enable hv_kvp_daemon.service
+enable hv_vss_daemon.service

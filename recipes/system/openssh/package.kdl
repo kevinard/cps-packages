@@ -12,6 +12,9 @@ package "system/openssh" publisher="canopa" summary="SSH clients, file transfer 
     sysusers "openssh.conf"
     file "usr/lib/tmpfiles.d/openssh.conf" mode="0644"
     tmpfiles "openssh.conf"
+    // Enabled or not by the distribution's preset policy.
+    file "usr/lib/systemd/system/sshd.service" mode="0644"
+    preset "sshd.service"
     collect "etc/ssh/moduli"
     collect "usr/**"
     collect "etc/ssh/ssh_config" preserve=#true

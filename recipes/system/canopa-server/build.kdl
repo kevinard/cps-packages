@@ -1,0 +1,13 @@
+schema-version 1 kind="build-recipe"
+build architecture="x86_64" epoch=1797033600 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/minimal"
+    }
+    version "1.0.0-1" upstream-version="1.0.0"
+    manifest "package.kdl" sha256="fe2965db9fa9c7a95d9f5695f80d51f2e3cdbfdf409efcb3f1ecc53042ae4a59"
+    source "50-canopa-server.preset" size=205 sha256="3737d403d0b23b3526b49e55cf711136ec1d6ad96676e2f14c808892e77b6f16"
+    script """
+    install -Dm644 "$CPS_SOURCES/50-canopa-server.preset" "$DESTDIR/usr/lib/systemd/system-preset/50-canopa-server.preset"
+    """
+}

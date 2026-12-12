@@ -6,6 +6,13 @@ package "system/cups" publisher="canopa" summary="OpenPrinting CUPS print schedu
     sysusers "cups.conf"
     file "usr/lib/tmpfiles.d/cups.conf" mode="0644"
     tmpfiles "cups.conf"
+    // Enabled or not by the distribution's preset policy.
+    file "usr/lib/systemd/system/cups.service" mode="0644"
+    preset "cups.service"
+    file "usr/lib/systemd/system/cups.socket" mode="0644"
+    preset "cups.socket"
+    file "usr/lib/systemd/system/cups.path" mode="0644"
+    preset "cups.path"
     collect "etc/cups/*.default"
     collect "etc/cups/**" preserve=#true
     collect "etc/pam.d/cups" preserve=#true

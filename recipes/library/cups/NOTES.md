@@ -52,3 +52,10 @@ manifests set root ownership. cupsd repairs `/etc/cups` ownership to its
 group when it starts. `/var/spool/cups`, `/var/cache/cups` and
 `/var/log/cups` come from `cups-tmpfiles.conf`; `/run/cups` is created by
 cupsd.
+
+## Services
+
+The manifest declares `preset` for cups.service, cups.socket and cups.path (system/cups), so CPS applies the
+distribution's preset policy when the package is installed. The policy
+is default-off (`system/systemd`'s `99-default.preset`); the role and
+hardware packages (`system/canopa-*`) enable units.

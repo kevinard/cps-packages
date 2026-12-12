@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "system/canopa-vm-guest" publisher="canopa" summary="Guest tools for QEMU/KVM, SPICE, VMware and Hyper-V virtual machines" license="CC0-1.0" homepage="https://github.com/kevinard/cps-packages" {
+    require "system/qemu-guest-agent"
+    require "system/spice-vdagent"
+    require "system/open-vm-tools"
+    require "system/hyperv"
+    file "usr/lib/systemd/system-preset/50-canopa-vm-guest.preset" mode="0644"
+}

@@ -9,6 +9,9 @@ package "system/tlp" publisher="canopa" summary="TLP laptop power management: tl
     require "system/util-linux"
     file "usr/lib/tmpfiles.d/tlp.conf" mode="0644"
     tmpfiles "tlp.conf"
+    // Enabled or not by the distribution's preset policy.
+    file "usr/lib/systemd/system/tlp.service" mode="0644"
+    preset "tlp.service"
     collect "etc/**" preserve=#true
     collect "usr/**"
 }

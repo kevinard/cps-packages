@@ -13,8 +13,8 @@ build architecture="x86_64" epoch=1789074668 {
         // upower-glib.pc requires polkit-gobject-1.
         package "library/polkit"
     }
-    version "2.5.13-1" upstream-version="2.5.13"
-    manifest "package.kdl" sha256="ae570101fc11a772a5b8b2937863fba919d4e7649b59bfa23242f3d60ac0fb9a"
+    version "2.5.13-2" upstream-version="2.5.13"
+    manifest "package.kdl" sha256="b5f7af3f76d74233f06bf3da7288fe6f014aeffd9f5abdf613fb64717550e191"
     source "thermal_daemon-2.5.13.tar.gz" size=201879 sha256="5456f60aed52e9a14f88dde9b2e2875e5e3d0cc3d1e7bf742d7ea4b22ff6a995" {
         url "https://github.com/intel/thermal_daemon/archive/refs/tags/v2.5.13.tar.gz"
     }

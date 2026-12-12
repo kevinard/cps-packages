@@ -14,9 +14,9 @@ build architecture="x86_64" epoch=1793913562 {
         package "library/python-docutils"
         package "devel/python"
     }
-    version "5.88-1" upstream-version="5.88"
+    version "5.88-2" upstream-version="5.88"
     manifest "package.kdl" sha256="759bf340a5d0b7866fb33f7d3fa0749cf5abe72b0b73061213cd1ec22185cade"
-    manifest "system-bluez.kdl" sha256="54960f5cf8742ccc3d7f0d594459f57f30a8960dad1a96aada2c8f331e4bf02b"
+    manifest "system-bluez.kdl" sha256="2348ac852621a3058e00d10db2862300cf422eb67631054b3c153524503f56a9"
     source "bluez-5.88.tar.xz" size=2486116 sha256="6952c39eb5f8b0ee712cc50ab3bcff03be17c410dd97ca640f4849d9a1653ba3" {
         url "https://www.kernel.org/pub/linux/bluetooth/bluez-5.88.tar.xz"
     }

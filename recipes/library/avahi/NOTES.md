@@ -45,3 +45,10 @@ avahi-autoipd drop privileges to. It owns no packaged file;
 
 `--enable-tests` and `make check` run the unit tests in `avahi-core`,
 `avahi-common` and `avahi-compat-libdns_sd`.
+
+## Services
+
+The manifest declares `preset` for avahi-daemon.service and avahi-daemon.socket (system/avahi), so CPS applies the
+distribution's preset policy when the package is installed. The policy
+is default-off (`system/systemd`'s `99-default.preset`); the role and
+hardware packages (`system/canopa-*`) enable units.

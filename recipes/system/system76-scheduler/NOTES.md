@@ -40,3 +40,10 @@ system76-scheduler is MPL-2.0. The script installs the license files of
 the vendored crates built into the binary under
 `usr/share/licenses/system76-scheduler/vendor/`. The expression is the AND
 of the crates' licenses, with MIT chosen where a crate offers it.
+
+## Services
+
+The manifest declares `preset` for com.system76.Scheduler.service, so CPS applies the
+distribution's preset policy when the package is installed. The policy
+is default-off (`system/systemd`'s `99-default.preset`); the role and
+hardware packages (`system/canopa-*`) enable units.

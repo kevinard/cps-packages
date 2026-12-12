@@ -7,6 +7,11 @@ package "system/avahi" publisher="canopa" summary="Avahi mDNS/DNS-SD daemon, ava
     sysusers "avahi.conf"
     file "usr/lib/tmpfiles.d/avahi.conf" mode="0644"
     tmpfiles "avahi.conf"
+    // Enabled or not by the distribution's preset policy.
+    file "usr/lib/systemd/system/avahi-daemon.service" mode="0644"
+    preset "avahi-daemon.service"
+    file "usr/lib/systemd/system/avahi-daemon.socket" mode="0644"
+    preset "avahi-daemon.socket"
     collect "usr/bin/**"
     collect "usr/lib/systemd/**"
     collect "usr/share/avahi/**"

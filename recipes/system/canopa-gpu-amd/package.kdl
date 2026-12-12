@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "system/canopa-gpu-amd" publisher="canopa" summary="AMD graphics: amdgpu and radeon firmware and Mesa" license="CC0-1.0" homepage="https://github.com/kevinard/cps-packages" {
+    require "system/linux-firmware-amdgpu"
+    require "system/linux-firmware-radeon"
+    require "library/mesa"
+}

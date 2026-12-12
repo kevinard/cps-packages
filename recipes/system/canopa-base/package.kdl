@@ -1,0 +1,23 @@
+schema-version 1 kind="package-manifest"
+package "system/canopa-base" publisher="canopa" summary="Canopa base system: boot, CPS, systemd and storage tools for any machine" license="CC0-1.0" homepage="https://github.com/kevinard/cps-packages" {
+    require "library/libbpf"
+    require "system/btrfs-progs"
+    require "system/ca-certificates"
+    require "system/cps"
+    require "system/cryptsetup"
+    require "system/dbus"
+    require "system/dbus-broker"
+    require "system/dosfstools"
+    require "system/dracut"
+    require "system/efibootmgr"
+    require "system/kernel"
+    require "system/lvm2"
+    // lvm2 runs these for thin and cache volumes; see system/lvm2/NOTES.md.
+    require "system/thin-provisioning-tools"
+    require "system/mtools"
+    require "system/shadow"
+    require "system/systemd"
+    require "system/systemd-ukify"
+    require "system/tzdata"
+    file "usr/lib/systemd/system-preset/50-canopa-base.preset" mode="0644"
+}

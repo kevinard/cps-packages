@@ -1,0 +1,11 @@
+schema-version 1 kind="package-manifest"
+package "system/canopa-hw-generic" publisher="canopa" summary="Support for any x86_64 machine: every CPU, GPU and hypervisor package, the default firmware set and SOF audio" license="CC0-1.0" homepage="https://github.com/kevinard/cps-packages" {
+    require "system/canopa-cpu-intel"
+    require "system/canopa-cpu-amd"
+    require "system/canopa-gpu-intel"
+    require "system/canopa-gpu-amd"
+    require "system/canopa-gpu-nvidia"
+    require "system/canopa-vm-guest"
+    require "system/linux-firmware"
+    require "system/sof-firmware"
+}

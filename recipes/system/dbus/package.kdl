@@ -9,6 +9,10 @@ package "system/dbus" publisher="canopa" summary="D-Bus system message bus and t
     tmpfiles "dbus.conf"
     collect "etc/**" preserve=#true
     collect "usr/bin/**"
+    symlink "usr/lib/systemd/system/dbus.service" target="dbus-daemon.service"
+    mediate "usr/lib/systemd/system/dbus.service" group="dbus-system-bus" priority=10
+    symlink "usr/lib/systemd/user/dbus.service" target="dbus-daemon.service"
+    mediate "usr/lib/systemd/user/dbus.service" group="dbus-user-bus" priority=10
     collect "usr/lib/systemd/**"
     collect "usr/share/dbus-1/**"
     collect "usr/share/doc/**"

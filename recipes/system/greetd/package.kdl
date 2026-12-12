@@ -7,7 +7,9 @@ package "system/greetd" publisher="canopa" summary="greetd, a minimal and flexib
     file "etc/greetd/config.toml" mode="0644" preserve=#true
     file "etc/pam.d/greetd" mode="0644" preserve=#true
     file "usr/bin/greetd" mode="0755"
-    collect "usr/lib/systemd/**"
+    // Enabled or not by the distribution's preset policy.
+    file "usr/lib/systemd/system/greetd.service" mode="0644"
+    preset "greetd.service"
     collect "usr/share/licenses/**"
     collect "usr/share/man/man1/greetd.1"
     collect "usr/share/man/man5/**"

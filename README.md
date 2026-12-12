@@ -30,6 +30,16 @@ system and the session. [docs/laptop-packages.tsv](docs/laptop-packages.tsv)
 maps each package installed on that laptop under Arch to its Canopa
 packages.
 
+Other x86_64 machines install metapackages in three layers:
+`system/canopa-base` (boot and base system), a role
+(`system/canopa-desktop` or `system/canopa-server`), and hardware
+(`system/canopa-cpu-{intel,amd}`, `system/canopa-gpu-{intel,amd,nvidia}`,
+`system/canopa-vm-guest`, or `system/canopa-hw-generic` for all of them).
+Firmware is split by vendor as Arch splits it. Services follow Arch's
+default-off policy: `system/systemd` ships `disable *` as its last preset,
+and the role and hardware packages ship the presets that enable their
+units ([system/canopa-base/NOTES.md](recipes/system/canopa-base/NOTES.md)).
+
 ## Layout
 
 | Path | What it holds |

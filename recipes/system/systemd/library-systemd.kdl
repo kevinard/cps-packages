@@ -9,5 +9,7 @@ package "library/systemd" publisher="canopa" summary="systemd client libraries: 
     collect "usr/share/pkgconfig/udev.pc"
     collect "usr/include/libudev.h"
     collect "usr/include/systemd/**"
+    // The sd-* and libudev API pages, as Arch's systemd-libs has them.
+    collect "usr/share/man/man3/**"
     collect "usr/share/licenses/libsystemd/**"
 }

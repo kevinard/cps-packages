@@ -28,3 +28,10 @@ unlike upstream's shipped setting.
 
 None run: `test/` holds scripts that drive a real kernel through a test
 module.
+
+## Services
+
+The manifest declares `preset` for thermald.service, so CPS applies the
+distribution's preset policy when the package is installed. The policy
+is default-off (`system/systemd`'s `99-default.preset`); the role and
+hardware packages (`system/canopa-*`) enable units.

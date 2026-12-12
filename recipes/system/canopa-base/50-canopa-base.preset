@@ -1,0 +1,5 @@
+# Canopa base policy, on top of system/systemd's default-off presets.
+# LVM's event and polling daemons, for thin pools, mirrors and pvmove.
+enable lvm2-monitor.service
+enable lvm2-lvmpolld.socket
+enable dm-event.socket

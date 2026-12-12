@@ -1,0 +1,13 @@
+schema-version 1 kind="build-recipe"
+build architecture="x86_64" epoch=1797033600 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/minimal"
+    }
+    version "1.0.0-1" upstream-version="1.0.0"
+    manifest "package.kdl" sha256="c4d8b0ae71e364726604c7dea44240ed0433ad83a608fcc1296ee45986f4bb53"
+    source "50-canopa-vm-guest.preset" size=382 sha256="acfe4a262752ceedf3de8b930b1ef9c6bd35dfca68d3735236493b0200af94ce"
+    script """
+    install -Dm644 "$CPS_SOURCES/50-canopa-vm-guest.preset" "$DESTDIR/usr/lib/systemd/system-preset/50-canopa-vm-guest.preset"
+    """
+}

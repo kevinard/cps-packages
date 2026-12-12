@@ -19,8 +19,16 @@ The recipe follows the BLFS development book's Mesa 26.2.7
 
 ## Build
 
-- The book's options: X11 and Wayland platforms, automatic Gallium and
-  Vulkan driver selection, all video codecs, no Valgrind, no libunwind.
+- The book's options: X11 and Wayland platforms, all video codecs, no
+  Valgrind, no libunwind. The drivers are named rather than `auto`, as
+  Arch names them, limited to those x86_64 hardware and hypervisors use:
+  Gallium r300, r600, radeonsi, nouveau, virgl, svga, llvmpipe, softpipe,
+  iris, crocus, i915 and zink; Vulkan amd, intel, intel_hasvk, swrast,
+  nouveau (NVK) and virtio (Venus). `auto` left out svga (VMware guests),
+  zink (Mesa runs OpenGL on NVK through zink for recent NVIDIA GPUs) and
+  virtio. d3d12 needs DirectX-Headers, which the tree does not package.
+- The `device-select` Vulkan layer orders GPUs on hybrid laptops, so
+  applications pick the display GPU unless told otherwise (Arch ships it).
 - No network: the wrap sources are copied into
   `subprojects/packagecache`, `meson subprojects download` unpacks them
   with every proxy variable pointed at a dead port (`127.0.0.1:9`) so a

@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "system/canopa-cpu-amd" publisher="canopa" summary="AMD CPU support: microcode and AMD platform firmware" license="CC0-1.0" homepage="https://github.com/kevinard/cps-packages" {
+    require "system/amd-ucode"
+    require "system/linux-firmware-amd"
+}

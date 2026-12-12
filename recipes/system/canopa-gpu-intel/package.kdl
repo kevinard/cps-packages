@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "system/canopa-gpu-intel" publisher="canopa" summary="Intel graphics: firmware, Mesa and the VA-API driver" license="CC0-1.0" homepage="https://github.com/kevinard/cps-packages" {
+    require "system/linux-firmware-intel"
+    require "library/mesa"
+    require "library/intel-media-driver"
+}

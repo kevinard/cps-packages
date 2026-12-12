@@ -5,6 +5,11 @@ package "system/lvm2" publisher="canopa" summary="Logical Volume Manager 2 utili
     require "library/device-mapper" version="={version}"
     file "usr/lib/tmpfiles.d/lvm2.conf" mode="0644"
     tmpfiles "lvm2.conf"
+    // Enabled or not by the distribution's preset policy.
+    file "usr/lib/systemd/system/lvm2-monitor.service" mode="0644"
+    preset "lvm2-monitor.service"
+    file "usr/lib/systemd/system/lvm2-lvmpolld.socket" mode="0644"
+    preset "lvm2-lvmpolld.socket"
     collect "etc/lvm/**" preserve=#true
     // library/device-mapper owns the dm* commands, rules, units and pages.
     collect "usr/bin/lv*"

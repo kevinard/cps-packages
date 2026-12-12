@@ -198,6 +198,22 @@ same check at publication.
   files in `/etc` only when the program cannot read a vendor default from
   `/usr`; they become preserved configuration.
 
+## Services
+
+Installing a package never decides whether its services run. The policy
+is systemd presets, default-off as on Arch: `system/systemd` ends with
+`disable *`, and the `system/canopa-*` role and hardware packages ship
+`50-canopa-*.preset` files that enable units.
+
+- Declare `preset "UNIT"` (with an explicit `file` action for the unit)
+  for each unit that a role could enable, so CPS applies the policy when
+  the package is installed. Template units (`foo@.service`) cannot be
+  declared.
+- Never ship a preset file from an ordinary package, and never ship
+  enablement symlinks (`*.wants/`) for units an administrator may turn off.
+- To enable a unit by default, add it to the preset of the role or
+  hardware package that wants it, with a comment saying why.
+
 ## Patches and CVEs
 
 - A patch is a checked-in source next to the recipe, applied in the script

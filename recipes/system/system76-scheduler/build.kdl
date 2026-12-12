@@ -7,8 +7,8 @@ build architecture="x86_64" epoch=1724362468 {
         package "devel/llvm"
         package "library/pipewire"
     }
-    version "2.0.2-1" upstream-version="2.0.2"
-    manifest "package.kdl" sha256="272c0f2f3bdb156160024187aee626a3523fa748e8b75fa08aac23256e143810"
+    version "2.0.2-2" upstream-version="2.0.2"
+    manifest "package.kdl" sha256="d563b3b98210fb2def57469c96d558074c0831efa42713be8b97d6c4526d6f16"
     source "system76-scheduler-2.0.2.tar.gz" size=49886 sha256="8fc1845136fd2b346617599d3e01df32584d6d1974381ce36c8e33338d1a2867" {
         url "https://github.com/pop-os/system76-scheduler/archive/2.0.2/system76-scheduler-2.0.2.tar.gz"
     }

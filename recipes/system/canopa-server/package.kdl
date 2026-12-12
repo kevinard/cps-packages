@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "system/canopa-server" publisher="canopa" summary="Canopa server role: systemd-networkd and OpenSSH" license="CC0-1.0" homepage="https://github.com/kevinard/cps-packages" {
+    require "system/canopa-base"
+    require "system/openssh"
+    file "usr/lib/systemd/system-preset/50-canopa-server.preset" mode="0644"
+}

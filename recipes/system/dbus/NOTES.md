@@ -39,3 +39,13 @@ package set (`docs/lfs-migration.md`).
 - The sandbox denies Internet-family sockets and has no localhost DNS, so
   unless the `FULL_TESTS` option is `1` the script sets
   `DBUS_TEST_SKIP_TCP` and the patch skips the TCP-first address cases.
+
+## Bus implementation
+
+The reference daemon's units are `dbus-daemon.service` (system and user),
+and `dbus.service` is a mediated link to them (groups `dbus-system-bus`
+and `dbus-user-bus`, priority 10). `system/dbus-broker` links
+`dbus.service` to `dbus-broker.service` at priority 20, so installing it
+switches the bus, as Arch's `dbus-broker-units` does; `system/canopa-base`
+installs it. This package keeps `dbus.socket`, the bus configuration and
+policy, and the tools.

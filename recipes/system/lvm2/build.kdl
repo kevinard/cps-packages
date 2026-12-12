@@ -12,10 +12,14 @@ build architecture="x86_64" epoch=1793127317 {
         package "library/readline"
         package "system/util-linux"
         package "library/systemd" bootstrap=#true
+        // configure asks thin_check for its version (needs-check support).
+        // An earlier build: thin-provisioning-tools is Rust, and Rust's
+        // toolchain reaches lvm2 through systemd and cryptsetup.
+        package "system/thin-provisioning-tools" bootstrap=#true
     }
-    version "2.03.44-1" upstream-version="2.03.44"
-    manifest "package.kdl" sha256="14b62afc8deae55db9ef9c2fb5412364257a09982d1e4af5e5ec0f70ae444cff"
-    manifest "library-device-mapper.kdl" sha256="c09f3bc2133725dc368a1958aa6cefe287e45f5b2a0f3e458b7cebd8c796ec12"
+    version "2.03.44-3" upstream-version="2.03.44"
+    manifest "package.kdl" sha256="645292947ca6d793e7c7f37fc65d0c9a04620876f6866dbd329436f027c951e0"
+    manifest "library-device-mapper.kdl" sha256="3d7d3d77f176f49d8eea8082aeea8877fda7865c1d14fd77e5cf2270253c763d"
     source "LVM2.2.03.44.tgz" size=3231228 sha256="42f829927d2d459f5733fcdb38a5bf2455a8b84072193092450a9c69d6596eca" {
         url "https://sourceware.org/pub/lvm2/LVM2.2.03.44.tgz"
     }
@@ -30,7 +34,11 @@ build architecture="x86_64" epoch=1793127317 {
         --sysconfdir=/etc --localstatedir=/var --with-libexecdir=/usr/lib/lvm2 \\
         --enable-cmdlib --enable-dmeventd --enable-lvmpolld --enable-pkgconfig \\
         --enable-readline --enable-write_install "${udev[@]}" \\
-        --with-thin=none --with-cache=none --with-udev-prefix=/usr \\
+        --with-thin=internal --with-cache=internal --with-udev-prefix=/usr \\
+        --with-thin-check=/usr/bin/thin_check --with-thin-dump=/usr/bin/thin_dump \\
+        --with-thin-repair=/usr/bin/thin_repair --with-thin-restore=/usr/bin/thin_restore \\
+        --with-cache-check=/usr/bin/cache_check --with-cache-dump=/usr/bin/cache_dump \\
+        --with-cache-repair=/usr/bin/cache_repair --with-cache-restore=/usr/bin/cache_restore \\
         --with-systemdsystemunitdir=/usr/lib/systemd/system \\
         --with-default-dm-run-dir=/run --with-default-run-dir=/run/lvm \\
         --with-default-pid-dir=/run --with-default-locking-dir=/run/lock/lvm

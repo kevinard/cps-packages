@@ -8,8 +8,8 @@ build architecture="x86_64" epoch=1717757669 {
         package "devel/scdoc"
         package "library/linux-pam"
     }
-    version "0.10.3-1" upstream-version="0.10.3"
-    manifest "package.kdl" sha256="e109254f3f68aa8fabdf7541bea785784e222da1b315fc309beea619e53ae304"
+    version "0.10.3-2" upstream-version="0.10.3"
+    manifest "package.kdl" sha256="8c2cb025bbf1d7fd1413531d99aefbd7f53814af2484f2ef1f3ce0c7a82121f1"
     manifest "apps-greetd-agreety.kdl" sha256="3412079fa45e58c3cddf36327b0afd4866f6a6018f12b8616031bad460d67631"
     source "greetd-0.10.3.tar.gz" size=49908 sha256="ee5cb70e0add4ca9c9fe57e47581ab0002d44c07743fb5492469f3b570db640b" {
         url "https://git.sr.ht/~kennylevinsen/greetd/archive/0.10.3.tar.gz"

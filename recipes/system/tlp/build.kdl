@@ -5,9 +5,9 @@ build architecture="x86_64" epoch=1794464546 {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/base"
     }
-    version "1.11.0-1" upstream-version="1.11.0"
-    manifest "package.kdl" sha256="0aaa6f1e07a37b947e87548e336f270d4982b6f8b821f456294e40953ff596b3"
-    manifest "system-tlp-pd.kdl" sha256="91d69d504274c51d3889e94ee4c0755435d975498322163453a6b39e30228abe"
+    version "1.11.0-2" upstream-version="1.11.0"
+    manifest "package.kdl" sha256="124588f509dd8d2e106f357b03661cf7681c0ca4ae5ea9c9ad69c0eb918471c5"
+    manifest "system-tlp-pd.kdl" sha256="e4587e590b1c275c1147d6947a7be4cc9f31a549c1629f56ca8641550e029b46"
     source "TLP-1.11.0.tar.gz" size=229750 sha256="e014b4dcfa1e41bf912857ee9f3d5a6539231b086d4f34304719ddfe3ad402f0" {
         url "https://github.com/linrunner/TLP/archive/refs/tags/1.11.0.tar.gz"
     }

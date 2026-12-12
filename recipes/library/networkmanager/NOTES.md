@@ -16,14 +16,14 @@ initrd generator, udev rules, D-Bus policy, polkit actions, man pages).
 `system/networkmanager` requires `system/wpa_supplicant` (Wi-Fi) and
 `system/mobile-broadband-provider-info` (WWAN presets).
 
-Configured as Arch does (keyfile plugin, systemd suspend/resume, symlinked
+Configured as Arch does (PPP for PPPoE and serial modems, with its pppd
+plugin; audit records; keyfile plugin, systemd suspend/resume, symlinked
 `resolv.conf` by default, iwd support compiled in, NSS crypto), except:
 
 - `-Dteamdctl=false -Dovs=false`: no libteam, no Open vSwitch.
-- `-Dppp=false`: no ppp in the tree (dial-up and PPPoE).
 - `-Debpf=false -Dclat=false`: no libbpf or BPF compiler; CLAT (464XLAT)
   needs a BPF program.
-- `-Dlibaudit=no -Dselinux=false`.
+- `-Dselinux=false`.
 - `-Dnm_cloud_setup=false`: Arch's `nm-cloud-setup` is for cloud VMs.
 - `-Ddocs=false`: no gtk-doc API manual. The man pages are prebuilt in the
   tarball; `-Dman=true` still runs xsltproc on the settings documentation,
@@ -51,3 +51,10 @@ formatting test uses a local name distinct from GLib's assertion macro.
 `/etc/NetworkManager/system-connections` (mode 0700, as Arch ships it).
 NetworkManager runs without `/etc/NetworkManager/NetworkManager.conf`, so
 none is shipped.
+
+## Services
+
+The manifest declares `preset` for NetworkManager.service, NetworkManager-dispatcher.service and NetworkManager-wait-online.service (system/networkmanager), so CPS applies the
+distribution's preset policy when the package is installed. The policy
+is default-off (`system/systemd`'s `99-default.preset`); the role and
+hardware packages (`system/canopa-*`) enable units.

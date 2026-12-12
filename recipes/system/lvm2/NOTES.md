@@ -8,9 +8,16 @@
 
 ## Build
 
-Configured like Arch, except `--with-thin=none --with-cache=none`: thin
-and cache volumes need thin-provisioning-tools, which the tree does not
-package. Run directories are under `/run`; `lvm2.conf` (tmpfiles.d)
+Configured like Arch, with thin and cache volumes
+(`--with-thin=internal --with-cache=internal`) and the paths of
+`system/thin-provisioning-tools`'s `thin_*` and `cache_*` tools given
+explicitly. Unlike Arch, `system/lvm2` does not require that package:
+it is written in Rust, and Rust's toolchain reaches lvm2 through
+systemd and cryptsetup, so the requirement would close a build cycle.
+`system/canopa-base` installs both. The toolchain takes an earlier build
+of the tools (`bootstrap=#true`), because configure runs `thin_check -V`
+to enable its needs-check flag; without it the build still works, with
+that flag off. Revisions before 3 were built with `none`. Run directories are under `/run`; `lvm2.conf` (tmpfiles.d)
 creates them, and `make install`'s `/var` and `/run` directories are
 removed. `/etc/lvm` (lvm.conf, lvmlocal.conf, profiles) is preserved
 configuration, as LVM reads no vendor default from `/usr`.
@@ -29,3 +36,10 @@ so `install_systemd_generators` installs nothing and is not run.
 ## Tests
 
 None run: LVM's suite needs root, loop devices and the device mapper.
+
+## Services
+
+The manifest declares `preset` for lvm2-monitor.service and lvm2-lvmpolld.socket, and dm-event.socket in library/device-mapper, so CPS applies the
+distribution's preset policy when the package is installed. The policy
+is default-off (`system/systemd`'s `99-default.preset`); the role and
+hardware packages (`system/canopa-*`) enable units.

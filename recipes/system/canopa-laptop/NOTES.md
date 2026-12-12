@@ -1,14 +1,16 @@
 # system/canopa-laptop
 
-Install `system/canopa-laptop` for the Dell XPS 9315 boot and networking
-stack. It pulls in systemd-boot, ukify, dracut, Plymouth, tools for a
-LUKS2-encrypted Btrfs root, Intel microcode and firmware, and NetworkManager.
-The firmware selection covers the Intel graphics, Wi-Fi, Bluetooth and
-SOF audio on this laptop. The profile includes user administration
-tools, CA certificates and time zone data.
+Install `system/canopa-laptop` for the Dell XPS 13 9315. It is the
+desktop role (`system/canopa-desktop`, on `system/canopa-base`) with the
+Intel CPU and GPU packages, SOF audio firmware for the SoundWire codecs,
+and the laptop's power management: TLP with its power-profiles daemon,
+thermald and system76-scheduler. `system/canopa-base/NOTES.md` describes
+the layers.
 
-Install `apps/canopa-laptop-desktop` to add the Canopa session, the
-greetd and oo7 integration, the Intel VA-API driver and PipeWire audio.
-The manifests only request packages. Disk layout, account creation,
-greetd configuration and service enablement belong to the target
-installation.
+Its preset enables those four daemons, which the XPS 9315's Arch
+installation runs. `apps/canopa-laptop-desktop` adds the session.
+Disk layout, account creation and greetd configuration belong to the
+target installation.
+
+Revision 3 replaced its own package list with the layers. It now also
+brings the desktop role's audio, Bluetooth and printing packages.

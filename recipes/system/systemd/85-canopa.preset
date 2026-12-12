@@ -1,0 +1,9 @@
+# Canopa's changes to upstream's 90-systemd.preset. The network stack is
+# the role's choice: system/canopa-server enables systemd-networkd,
+# system/canopa-desktop NetworkManager. Home directories are made by the
+# installer, not systemd-homed.
+disable systemd-networkd.service
+disable systemd-networkd-wait-online.service
+disable systemd-network-generator.service
+disable systemd-homed.service
+disable systemd-homed-activate.service

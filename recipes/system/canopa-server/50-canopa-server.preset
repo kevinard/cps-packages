@@ -1,0 +1,5 @@
+# Canopa server role: systemd's own network stack and remote login.
+enable systemd-networkd.service
+enable systemd-networkd-wait-online.service
+enable systemd-network-generator.service
+enable sshd.service

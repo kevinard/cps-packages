@@ -1,6 +1,9 @@
 schema-version 1 kind="package-manifest"
 package "library/device-mapper" publisher="canopa" summary="Device-mapper library, dmsetup and dmeventd" license="LGPL-2.1-only" homepage="https://sourceware.org/dm/" {
     require "system/glibc"
+    // Enabled or not by the distribution's preset policy.
+    file "usr/lib/systemd/system/dm-event.socket" mode="0644"
+    preset "dm-event.socket"
     collect "usr/include/libdevmapper*"
     collect "usr/lib/libdevmapper.so*"
     collect "usr/lib/libdevmapper-event.so*"

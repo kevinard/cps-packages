@@ -1,0 +1,2 @@
+# Canopa's default unit policy, as on Arch: off unless a preset enables it.
+disable *
