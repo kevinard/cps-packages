@@ -7,17 +7,16 @@
 
 ## Build
 
-`make install-zst` compresses every blob with zstd; the kernel needs
-`CONFIG_FW_LOADER_COMPRESS_ZSTD` (system/kernel's `canopa.config`).
-`make dedup` is not run: it needs rdfind.
+Arch's `linux-firmware-intel` split: the `keep` line is the glob list
+of Arch's `_pick intel` call, and the license files are the ones Arch
+installs in that package. `system/linux-firmware-other/NOTES.md`
+explains the splits and the script, which is the same in every split
+recipe but for those two lines.
 
-This recipe and `system/linux-firmware` install the same release.
-This recipe keeps Arch's `linux-firmware-intel` split (e100, hfi1,
-i915, intel/, isci, iwlwifi, ixp4xx, qat, xe, */ish) and the other keeps
-everything else, so an Intel laptop installs only the intel package. Two
-recipes rather than two templates, because collect patterns of one
-recipe's templates may not overlap and the rest is 760 top-level entries.
-Keep the `intel` list in both scripts identical.
+The `*/ish` glob also takes the ISH firmware that vendors keep in
+`dell/ish`, `HP/ish` and `LENOVO/ish`.
 
-The license texts of the intel firmware are named one by one from the
-release's `LICENSES/` directory.
+Revision 2 has the same files as revision 1. It moved to the split
+recipes' shared script, which compresses only this split's blobs, and
+names Apache-2.0 and GPL-2.0-only next to `LicenseRef-linux-firmware`,
+as Arch does.

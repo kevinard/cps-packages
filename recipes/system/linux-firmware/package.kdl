@@ -1,4 +1,15 @@
 schema-version 1 kind="package-manifest"
-package "system/linux-firmware" publisher="canopa" summary="Firmware for devices other than Intel's" license="LicenseRef-linux-firmware" homepage="https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git" {
-    collect "usr/**"
+package "system/linux-firmware" publisher="canopa" summary="Firmware for Linux, the default set" license="CC0-1.0" homepage="https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git" {
+    require "system/linux-firmware-amd"
+    require "system/linux-firmware-amdgpu"
+    require "system/linux-firmware-atheros"
+    require "system/linux-firmware-broadcom"
+    require "system/linux-firmware-cirrus"
+    require "system/linux-firmware-intel"
+    require "system/linux-firmware-mediatek"
+    require "system/linux-firmware-nvidia"
+    require "system/linux-firmware-other"
+    require "system/linux-firmware-radeon"
+    require "system/linux-firmware-realtek"
+    require "system/linux-firmware-ti"
 }

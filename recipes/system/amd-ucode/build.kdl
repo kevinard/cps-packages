@@ -1,0 +1,20 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: AMD CPU microcode, which the initramfs generator
+// puts in the early cpio.
+build architecture="x86_64" epoch=1795554702 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/minimal"
+    }
+    version "20261124-1" upstream-version="20261124"
+    manifest "package.kdl" sha256="133cd8a6d3a45c89e85252c337ba717e33c93636f747af854d2ad01e2fa90b82"
+    source "linux-firmware-20261124.tar.xz" size=680349928 sha256="2cabe10253005f55bf4bbc0ebb25c0964d66f7c4121ffa47853ff1e70ea1aa54" {
+        url "https://cdn.kernel.org/pub/linux/kernel/firmware/linux-firmware-20261124.tar.xz"
+    }
+    script """
+    tar -xf /sources/linux-firmware-20261124.tar.xz linux-firmware-20261124/amd-ucode linux-firmware-20261124/LICENSES/LICENSE.amd-ucode
+    cd linux-firmware-20261124
+    install -Dm644 -t "$DESTDIR/usr/lib/firmware/amd-ucode" amd-ucode/*.bin
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/amd-ucode" LICENSES/LICENSE.amd-ucode
+    """
+}

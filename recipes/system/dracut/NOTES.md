@@ -30,7 +30,9 @@ generic (`hostonly="no"`): CPS prepares images offline and in staged boot
 environments, where the running machine is not the target. The root
 and its LUKS volume come from the kernel command line (`root=`,
 `rd.luks.name=`). zstd compression, early microcode from
-`system/intel-ucode`, and `reproducible="yes"`. `/etc/dracut.conf` and
+`system/intel-ucode` and `system/amd-ucode` (in a generic image dracut
+concatenates every file of `amd-ucode/` into `AuthenticAMD.bin`, so those
+files stay uncompressed), and `reproducible="yes"`. `/etc/dracut.conf` and
 `/etc/dracut.conf.d` are for local settings.
 
 ## Tests

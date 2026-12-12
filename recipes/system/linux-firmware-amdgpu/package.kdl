@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "system/linux-firmware-amdgpu" publisher="canopa" summary="Firmware for AMD Radeon GPUs" license="LicenseRef-linux-firmware AND MIT" homepage="https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git" {
+    collect "usr/**"
+}

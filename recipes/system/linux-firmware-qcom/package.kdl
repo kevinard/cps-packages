@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "system/linux-firmware-qcom" publisher="canopa" summary="Firmware for Qualcomm SoCs" license="LicenseRef-linux-firmware AND BSD-3-Clause" homepage="https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git" {
+    require "system/linux-firmware-atheros"
+    collect "usr/**"
+}

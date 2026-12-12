@@ -67,4 +67,15 @@ while IFS= read -r -d '' file; do
         fail "$file: a concrete file has a template placeholder"
     fi
 done < <(find recipes -type f \( -name '*.kdl' -o -name '*.kdl.in' \) -print0 | sort -z)
+
+# The firmware splits: system/linux-firmware-other drops what the other
+# system/linux-firmware-* recipes keep, one `split+=(...)` line per
+# `keep=(...)` line, or two packages ship a file or none does.
+firmware_patterns() { sed -n "s/^ *$1=(\(.*\))$/\1/p" "${@:2}" | tr ' ' '\n' | sort; }
+kept=$(firmware_patterns keep recipes/system/linux-firmware-*/build.kdl)
+dropped=$(firmware_patterns 'split+' recipes/system/linux-firmware-other/build.kdl)
+if [[ $kept != "$dropped" ]]; then
+    fail "recipes/system/linux-firmware-other/build.kdl: its split lists differ from the keep lists of the splits:"
+    diff <(echo "$kept") <(echo "$dropped") >&2 || true
+fi
 exit "$status"

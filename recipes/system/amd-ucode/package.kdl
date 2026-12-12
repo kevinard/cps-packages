@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "system/amd-ucode" publisher="canopa" summary="Microcode update files for AMD CPUs" license="LicenseRef-amd-ucode" homepage="https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git" {
+    collect "usr/**"
+}

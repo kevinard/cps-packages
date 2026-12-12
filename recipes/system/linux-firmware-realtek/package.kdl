@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "system/linux-firmware-realtek" publisher="canopa" summary="Firmware for Realtek devices" license="LicenseRef-linux-firmware" homepage="https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git" {
+    collect "usr/**"
+}

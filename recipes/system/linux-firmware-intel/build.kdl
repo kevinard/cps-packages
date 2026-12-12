@@ -1,37 +1,46 @@
 schema-version 1 kind="build-recipe"
-// Written for this tree: firmware for Intel devices, zstd-compressed as
-// the kernel's firmware loader reads them. system/linux-firmware and
-// system/linux-firmware-intel install the same release and keep
-// complementary halves.
+// Written for this tree: Arch's linux-firmware-intel split, firmware for
+// Intel devices: graphics, Wi-Fi, Bluetooth, IPU, ISH, audio DSP
+// topologies. system/linux-firmware-other/NOTES.md explains the splits.
 build architecture="x86_64" epoch=1795554702 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/minimal"
     }
-    version "20261124-1" upstream-version="20261124"
-    manifest "package.kdl" sha256="c8e5a301ef0a6d2208d297771f81d115b5d815beaaa729e646e3359f327822ce"
+    version "20261124-2" upstream-version="20261124"
+    manifest "package.kdl" sha256="b4ed40f108349d79f5d4654c19aec6219d773830b3bf2ab182312ed600465abe"
     source "linux-firmware-20261124.tar.xz" size=680349928 sha256="2cabe10253005f55bf4bbc0ebb25c0964d66f7c4121ffa47853ff1e70ea1aa54" {
         url "https://cdn.kernel.org/pub/linux/kernel/firmware/linux-firmware-20261124.tar.xz"
     }
     script """
     tar -xf /sources/linux-firmware-20261124.tar.xz
     cd linux-firmware-20261124
-    ZSTD_CLEVEL=19 make FIRMWAREDIR=/usr/lib/firmware DESTDIR="$DESTDIR" install-zst
-    # Arch's linux-firmware-intel split.
-    cd "$DESTDIR/usr/lib/firmware"
-    shopt -s nullglob
-    intel=(e100 hfi1_* i915 intel isci iwlwifi* ixp4xx qat_* xe */ish)
-    mkdir ../firmware-intel
-    for entry in "${intel[@]}"; do
-        # intel/ish is already inside intel/.
-        [[ -e $entry || -L $entry ]] || continue
-        install -d "../firmware-intel/$(dirname "$entry")"
-        mv "$entry" "../firmware-intel/$entry"
+    # Moves this split's entries of the firmware tree $1 to $1.keep.
+    pick() (
+        cd "$1"
+        shopt -s nullglob
+        keep=(e100 hfi1_* i915 intel isci iwlwifi* ixp4xx qat_* xe */ish)
+        for entry in "${keep[@]}"; do
+            # An entry inside one already moved, such as intel/ish, is gone.
+            [[ -e $entry || -L $entry ]] || continue
+            install -d "$1.keep/$(dirname "$entry")"
+            mv "$entry" "$1.keep/$entry"
+        done
+    )
+    # A fast install shows which blobs land outside the split. Emptying
+    # their sources leaves the real install only this split's blobs to
+    # compress; their bytes and every link are as a full install makes them.
+    ZSTD_CLEVEL=1 make DESTDIR= FIRMWAREDIR=/build/layout install-zst
+    pick /build/layout
+    (cd /build/layout && find . -type f) | sed 's/[.]zst$//' | sort > /build/drop.list
+    (cd /build/layout.keep && find . -type f) | sed 's/[.]zst$//' | sort > /build/keep.list
+    comm -23 /build/drop.list /build/keep.list | while IFS= read -r blob; do
+        truncate -c -s 0 -- "$blob"
     done
-    cd ..
-    rm -rf firmware
-    mv firmware-intel firmware
-    cd /build/linux-firmware-20261124
+    ZSTD_CLEVEL=19 make FIRMWAREDIR=/usr/lib/firmware DESTDIR="$DESTDIR" install-zst
+    pick "$DESTDIR/usr/lib/firmware"
+    rm -r "$DESTDIR/usr/lib/firmware"
+    mv "$DESTDIR/usr/lib/firmware.keep" "$DESTDIR/usr/lib/firmware"
     install -Dm644 -t "$DESTDIR/usr/share/licenses/linux-firmware-intel" WHENCE \\
         LICENSES/LICENCE.{HP,IntcSST2,adsp_sst,e100,fw_sst_0f28,lenovo} LICENSES/LICENCE.{ibt,iwlwifi,qat}_firmware \\
         LICENSES/LICENSE.{hfi1,ipu3}_firmware LICENSES/LICENSE.{dell,i915,ice*,intel*,ivsc,ixp4xx,xe}

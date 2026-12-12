@@ -1,0 +1,49 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: Arch's linux-firmware-other split, the firmware
+// that no vendor split takes. NOTES.md explains the splits.
+build architecture="x86_64" epoch=1795554702 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/minimal"
+    }
+    version "20261124-1" upstream-version="20261124"
+    manifest "package.kdl" sha256="4179ce379e9cfe29d826afb7036e3ff34ada296ec99e8e4528b5affebc4c745c"
+    source "linux-firmware-20261124.tar.xz" size=680349928 sha256="2cabe10253005f55bf4bbc0ebb25c0964d66f7c4121ffa47853ff1e70ea1aa54" {
+        url "https://cdn.kernel.org/pub/linux/kernel/firmware/linux-firmware-20261124.tar.xz"
+    }
+    script """
+    tar -xf /sources/linux-firmware-20261124.tar.xz
+    cd linux-firmware-20261124
+    ZSTD_CLEVEL=19 make FIRMWAREDIR=/usr/lib/firmware DESTDIR="$DESTDIR" install-zst
+    cd "$DESTDIR/usr/lib/firmware"
+    shopt -s nullglob
+    # system/amd-ucode installs these from the release.
+    rm -r amd-ucode
+    # The keep list of each system/linux-firmware-NAME, in the order of
+    # Arch's _pick calls. tools/lint.sh checks that they match.
+    split=()
+    split+=(amd amdnpu amdtee)
+    split+=(amdgpu)
+    split+=(ar[0-9]* ath* carl9170* htc_* qca wil6210*)
+    split+=(bnx2* brcm cypress tigon)
+    split+=(cirrus cs42l43* sdca)
+    split+=(e100 hfi1_* i915 intel isci iwlwifi* ixp4xx qat_* xe */ish)
+    split+=(liquidio)
+    split+=(libertas mwl8k mwlwifi mrvl)
+    split+=(mediatek mt7* rt[237]*)
+    split+=(mellanox)
+    split+=(netronome)
+    split+=(nvidia)
+    split+=(qcom a300_*)
+    split+=(qlogic qed ql2???_* c{b,t,t2}fw-*)
+    split+=(radeon)
+    split+=(realtek rtlwifi rtw8* rtl_*)
+    split+=(ti_* ti ti-connectivity tas* INT8* TAS2* TI* TX* ????-*-0x?.*)
+    # An entry that two lists match would be in two packages.
+    twice=$(printf '%s\\n' "${split[@]}" | sort | uniq -d)
+    [[ -z $twice ]] || { echo "in two splits: $twice" >&2; exit 1; }
+    rm -rf -- "${split[@]}"
+    cd /build/linux-firmware-20261124
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/linux-firmware-other" WHENCE LICENSES/LICEN[CS]E*
+    """
+}
