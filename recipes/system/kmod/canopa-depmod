@@ -1,0 +1,20 @@
+#!/bin/sh
+# The depmod trigger of system/kmod: regenerate the module indexes of every
+# kernel under /usr/lib/modules, from its own modules and those other
+# packages add. CPS runs it in a sandbox with the image read-only at / and
+# only the indexes writable. A directory whose kernel is gone loses them.
+set -eu
+indexes='modules.dep modules.dep.bin modules.alias modules.alias.bin
+modules.softdep modules.weakdep modules.symbols modules.symbols.bin
+modules.builtin.bin modules.builtin.alias.bin modules.devname'
+for dir in /usr/lib/modules/*/; do
+    [ -d "$dir" ] || continue
+    release=$(basename -- "$dir")
+    if [ -f "$dir/modules.order" ]; then
+        depmod -a "$release"
+    else
+        for index in $indexes; do
+            rm -f -- "$dir/$index"
+        done
+    fi
+done

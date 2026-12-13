@@ -21,6 +21,8 @@ package "system/dracut" publisher="canopa" summary="Event-driven initramfs gener
         run "usr/libexec/canopa/canopa-initramfs"
         watch "usr/lib/modules/*/vmlinuz"
         watch "usr/lib/modules/*/kernel/**"
+        watch "usr/lib/modules/*/updates/**"
+        watch "usr/lib/modules/*/extra/**"
         watch "usr/lib/modules/*/modules.dep"
         watch "usr/lib/firmware/**"
         watch "usr/lib/dracut/**"

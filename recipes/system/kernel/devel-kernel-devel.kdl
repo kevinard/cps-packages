@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "devel/kernel-devel" publisher="canopa" summary="Kbuild tree for building out-of-tree modules against the Canopa kernel" license="GPL-2.0-only" homepage="https://www.kernel.org/" {
+    collect "usr/lib/modules/7.3.8-canopa/build/**" architecture="x86_64"
+    collect "usr/share/licenses/kernel-devel/**"
+}

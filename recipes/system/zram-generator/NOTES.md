@@ -20,6 +20,15 @@ package. The Makefile reads the generator and unit directories from
 `/usr/lib/systemd/system-generators`, `systemd-zram-setup@.service`, and
 the example configuration in `/usr/share/doc/zram-generator`.
 
+## Runtime
+
+The package ships no active `zram-generator.conf`, so zram swap is off by
+default. `system/kernel` inherits `CONFIG_ZSWAP_DEFAULT_ON=y` from
+`distro.config`: any system that enables zram swap through
+`/etc/systemd/zram-generator.conf` should pass `zswap.enabled=0` on the
+kernel command line so zswap does not sit in front of zram and compress
+swapped pages twice.
+
 ## Tests
 
 `make check` (`cargo test`) runs the unit tests and the generator tests
