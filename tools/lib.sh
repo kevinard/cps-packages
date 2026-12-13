@@ -31,6 +31,14 @@ cps_build() {
     TMPDIR=$scratch timeout "${CANOPA_BUILD_TIMEOUT:-12h}" "$cps" build "$@"
 }
 
+# RECIPE prints the key under which the build of a pinned recipe can be
+# reused: the recipe, the caller's $cps binary, and CPS_WORKER_CONFIG.
+# tools/try.sh records it next to its signed bundle, and tools/build.sh
+# --stage self publishes that bundle instead of building it again.
+build_key() {
+    printf '%s\n' "$(sha "$1")" "$(sha "$cps")" "$(sha "$CPS_WORKER_CONFIG")" | sha256sum | cut -d' ' -f1
+}
+
 # The pinned cps binary, built by tools/cps.sh. CPS=PATH overrides it, for
 # example to try a cps checkout before bumping cps.pin.
 cps_binary() {

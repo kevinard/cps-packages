@@ -276,6 +276,54 @@ approve() {
     sed -i "\$i\\    approve \"$name\" version=\"$version\" sha256=\"$recipe_sha\"" "$policy"
 }
 
+# Fetch the sources of build_one's recipe and build it into $next. It runs
+# inside build_one and uses its locals.
+build_bundle() {
+    note "stage $stage: building $dir_ (log: ${log#"$top"/})"
+    : > "$log"
+    # Sources: files next to the recipe, then CANOPA_DISTFILES, then files a
+    # recipe's sources.sh generates, then the recipe URLs.
+    staging=$(mktemp -d "$dir/work/.sources.XXXXXXXX")
+    local name_ source_dir
+    while IFS= read -r name_; do
+        if [[ -f $top/recipes/$dir_/$name_ ]]; then
+            cp -- "$top/recipes/$dir_/$name_" "$staging/"
+            continue
+        fi
+        IFS=: read -r -a dist <<< "${CANOPA_DISTFILES:-}"
+        for source_dir in "${dist[@]}"; do
+            if [[ -n $source_dir && -f $source_dir/$name_ ]]; then
+                cp --reflink=auto -- "$source_dir/$name_" "$staging/"
+                break
+            fi
+        done
+    done < <(source_names "$recipe")
+    if [[ -x $top/recipes/$dir_/sources.sh ]]; then
+        "$top/recipes/$dir_/sources.sh" "$staging" >> "$log" 2>&1
+    fi
+    if ! "$cps" source fetch --from "$staging" --cache "$cache/sources" "$recipe" >> "$log" 2>&1; then
+        rm -rf -- "$staging"
+        note "source fetch failed for $dir_; see $log"
+        return 1
+    fi
+    rm -rf -- "$staging"
+    rm -rf -- "$next"
+    # Publishing stages build once and sign a provenance attestation by default;
+    # --check-reproducible runs a second sandbox build synchronously before
+    # signing. The check stage compares against stage 2 and publishes nothing.
+    local signing=()
+    if [[ $stage != check ]]; then
+        signing=(--key "$keys/builder.der")
+        ! $check_reproducible || signing=(--check-reproducible "${signing[@]}")
+    fi
+    if ! cps_build "$cache/scratch/build" --toolchain-config "$(toolchain_config "${publishers[@]}")" --source-cache "$cache/sources" \
+        --output "$next" "${signing[@]}" "$recipe" >> "$log" 2>&1; then
+        note "build failed for $dir_; last lines of $log:"
+        tail -n 25 -- "$log" >&2
+        return 1
+    fi
+}
+
 build_one() {
     local recipe=$1 rel=$2 dir_=${2%/*} bundle next log staging sha recipe_sha input_sha manifest name version
     local publishers=()
@@ -331,47 +379,17 @@ build_one() {
     if ! pin_toolchain "$recipe" "${publishers[@]}"; then
         return 1
     fi
-    note "stage $stage: building $dir_ (log: ${log#"$top"/})"
-    : > "$log"
-    # Sources: files next to the recipe, then CANOPA_DISTFILES, then files a
-    # recipe's sources.sh generates, then the recipe URLs.
-    staging=$(mktemp -d "$dir/work/.sources.XXXXXXXX")
-    local name_ source_dir
-    while IFS= read -r name_; do
-        if [[ -f $top/recipes/$dir_/$name_ ]]; then
-            cp -- "$top/recipes/$dir_/$name_" "$staging/"
-            continue
-        fi
-        IFS=: read -r -a dist <<< "${CANOPA_DISTFILES:-}"
-        for source_dir in "${dist[@]}"; do
-            if [[ -n $source_dir && -f $source_dir/$name_ ]]; then
-                cp --reflink=auto -- "$source_dir/$name_" "$staging/"
-                break
-            fi
-        done
-    done < <(source_names "$recipe")
-    if [[ -x $top/recipes/$dir_/sources.sh ]]; then
-        "$top/recipes/$dir_/sources.sh" "$staging" >> "$log" 2>&1
-    fi
-    if ! "$cps" source fetch --from "$staging" --cache "$cache/sources" "$recipe" >> "$log" 2>&1; then
-        rm -rf -- "$staging"
-        note "source fetch failed for $dir_; see $log"
-        return 1
-    fi
-    rm -rf -- "$staging"
-    rm -rf -- "$next"
-    # Publishing stages build once and sign a provenance attestation by default;
-    # --check-reproducible runs a second sandbox build synchronously before
-    # signing. The check stage compares against stage 2 and publishes nothing.
-    local signing=()
-    if [[ $stage != check ]]; then
-        signing=(--key "$keys/builder.der")
-        ! $check_reproducible || signing=(--check-reproducible "${signing[@]}")
-    fi
-    if ! cps_build "$cache/scratch/build" --toolchain-config "$(toolchain_config "${publishers[@]}")" --source-cache "$cache/sources" \
-        --output "$next" "${signing[@]}" "$recipe" >> "$log" 2>&1; then
-        note "build failed for $dir_; last lines of $log:"
-        tail -n 25 -- "$log" >&2
+    # tools/try.sh may already have built and signed exactly this pinned
+    # recipe with the same cps and worker configuration; publish that build.
+    local try=$cache/try/${dir_//\//-}
+    if [[ $stage == self ]] && ! $check_reproducible && [[ -f $try/bundle.key ]] \
+        && [[ $(cat "$try/bundle.key") == "$(build_key "$recipe")" ]]; then
+        note "stage $stage: adopting the tools/try.sh build of $dir_"
+        cp -- "$try/build.log" "$log"
+        rm -rf -- "$next"
+        mv -- "$try/bundle" "$next"
+        rm -f -- "$try/bundle.key"
+    elif ! build_bundle; then
         return 1
     fi
     built+=("$dir_")

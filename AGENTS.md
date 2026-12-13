@@ -55,7 +55,7 @@ then needs another bump.
 | Command | What it does |
 | --- | --- |
 | `tools/check.sh` | Pins, build order, lint. Run it before handing work back. |
-| `tools/try.sh CATEGORY/NAME` | Builds one recipe against the published catalog without publishing. The log is `.cache/try/CATEGORY-NAME/build.log`. Safe beside a running build. |
+| `tools/try.sh CATEGORY/NAME` | Builds and signs one recipe against the published catalog without publishing. The log is `.cache/try/CATEGORY-NAME/build.log`. Safe beside a running build. `build.sh --stage self` publishes the bundle instead of rebuilding while the recipe, catalog, cps and worker configuration are unchanged. |
 | `tools/build.sh --stage self --keep-going` | Builds and publishes every new or changed recipe. Takes hours. |
 | `tools/update-pins.sh PATH` | Repins manifests and sources. |
 | `tools/bump-cps.sh COMMIT` | Moves the tree to another CPS commit (CONTRIBUTING.md, "The CPS pin"). |

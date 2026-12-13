@@ -1,16 +1,19 @@
 #!/usr/bin/env bash
-# Build one recipe against the published stage 2 catalog without signing or
-# publishing it: the quick way to test a recipe change. Safe to run while
-# tools/build.sh runs, and several at once.
+# Build one recipe against the published stage 2 catalog without publishing
+# it: the quick way to test a recipe change. Safe to run while tools/build.sh
+# runs, and several at once. The build is signed with the builder key, so
+# `tools/build.sh --stage self` publishes it instead of building the recipe
+# again, as long as the recipe, the stage 2 catalog, cps and the worker
+# configuration have not changed since.
 #
 # usage: tools/try.sh CATEGORY/NAME
 #
 # The recipe is copied to .cache/try/CATEGORY-NAME/recipe, its toolchain is
 # pinned to the current catalog of .cache/stage2/repo, and the bundle goes to
-# .cache/try/CATEGORY-NAME/bundle. The build log is
-# .cache/try/CATEGORY-NAME/build.log. Sources come from the recipe directory,
-# CANOPA_DISTFILES (colon-separated directories) and .cache/distfiles, then
-# from the recipe URLs. The toolchain packages must already be published.
+# .cache/try/CATEGORY-NAME/bundle, with its reuse key in bundle.key. The
+# build log is .cache/try/CATEGORY-NAME/build.log. Sources come from the
+# recipe directory, CANOPA_DISTFILES (colon-separated directories) and
+# .cache/distfiles, then from the recipe URLs. The toolchain packages must already be published.
 set -euo pipefail
 # shellcheck source=lib.sh
 source "$(dirname -- "$0")/lib.sh"
@@ -64,9 +67,12 @@ if ! "$cps" source fetch --from "$work/sources" --cache "$cache/sources" "$recip
     tail -n 25 -- "$log" >&2
     exit 1
 fi
-if ! cps_build "$cache/scratch/try-${name//\//-}" --toolchain-config "$config" --source-cache "$cache/sources" --output "$work/bundle" "$recipe" >> "$log" 2>&1; then
+keypair builder
+if ! cps_build "$cache/scratch/try-${name//\//-}" --toolchain-config "$config" --source-cache "$cache/sources" \
+    --key "$cache/keys/builder.der" --output "$work/bundle" "$recipe" >> "$log" 2>&1; then
     note "build failed for $name; last lines of $log:"
     tail -n 25 -- "$log" >&2
     exit 1
 fi
+build_key "$recipe" > "$work/bundle.key"
 note "built $name into $work/bundle"
