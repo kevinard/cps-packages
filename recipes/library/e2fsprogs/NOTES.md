@@ -19,6 +19,6 @@ across upgrades with `preserve=#true`).
 ## Tests
 
 `make check` runs the upstream suite and prints every `tests/*.failed`
-file when it fails. The sparse-filesystem tests need an 8 TiB logical
-per-file limit, which the build worker allows while keeping an 8 GiB
-limit on allocated scratch storage (`docs/lfs-migration.md`).
+file when it fails. The sparse-filesystem tests create a 4 TiB sparse
+image, so scratch must be on a filesystem with sparse files and no file
+size limit below that (`docs/lfs-migration.md`).

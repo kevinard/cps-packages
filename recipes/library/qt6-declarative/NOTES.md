@@ -16,8 +16,8 @@ Module builds take the install layout from `library/qt6-base` (Arch's:
 qmake/CMake support files are in the `devel` facet.
 
 `BUILD_WITH_PCH=OFF`: each module target writes its own precompiled
-header, and together they overflowed the 20 GiB `/build`
-(`tools/bootstrap-worker.kdl`).
+header, and together they overflowed the 20 GiB `/build` that builds had
+when scratch was in RAM. It stays off: the headers are large and unused.
 
 ## Tests
 

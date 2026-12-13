@@ -14,6 +14,23 @@ die() { printf '%s: %s\n' "${0##*/}" "$*" >&2; exit 1; }
 note() { printf '==> %s\n' "$*" >&2; }
 sha() { sha256sum -- "$1" | cut -d' ' -f1; }
 
+# cps build with ARGS, run by the caller's $cps with SCRATCH as TMPDIR. CPS
+# stages the toolchain, the outputs and the build's /build, /tmp and /run
+# under TMPDIR and sets no limits of its own, so this is the worker's sizing:
+# scratch lives on the cache's disk, not in RAM, and each build gets
+# CANOPA_BUILD_TIMEOUT (default 12h). SCRATCH is emptied first, in case a
+# killed build left files there.
+cps_build() {
+    local scratch=$1
+    shift
+    if [[ -e $scratch ]]; then
+        chmod -R u+rwx -- "$scratch"
+        rm -rf -- "$scratch"
+    fi
+    mkdir -p -- "$scratch"
+    TMPDIR=$scratch timeout "${CANOPA_BUILD_TIMEOUT:-12h}" "$cps" build "$@"
+}
+
 # The pinned cps binary, built by tools/cps.sh. CPS=PATH overrides it, for
 # example to try a cps checkout before bumping cps.pin.
 cps_binary() {

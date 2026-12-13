@@ -149,10 +149,8 @@ interactive suites use these explicit bootstrap checks:
   terminal. Python build modules run functional import checks against
   their staged installation without creating bytecode; pyelftools also
   runs its upstream unit tests.
-- E2fsprogs runs its upstream suite. Its sparse-filesystem tests need an
-  8 TiB logical per-file limit, while the worker retains an 8 GiB limit
-  on allocated scratch storage. This allows the 4 TiB sparse-image case
-  without omitting it.
+- E2fsprogs runs its upstream suite, including the 4 TiB sparse-image
+  case: scratch is on the cache's disk, which stores sparse files.
 - Bubblewrap runs upstream utility tests inside the worker; namespace
   isolation is checked outside it because nested user namespaces are
   denied during builds. Kmod inspects a compiled ELF module fixture, and

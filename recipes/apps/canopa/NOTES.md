@@ -82,8 +82,8 @@ includes `system-auth` for every phase.
 The `--workspace` gate of `scripts/check.sh`: `cargo test --workspace
 --all-targets --no-fail-fast` in the dev profile under `dbus-run-session`,
 with `CARGO_INCREMENTAL=0`: the dev profile turns incremental compilation
-on, and its cache next to the release tree fills the worker's 20 GiB
-`/build` ("No space left on device").
+on, and its cache next to the release tree filled the 20 GiB `/build`
+that builds had when scratch was in RAM.
 
 The suite exercises the desktop's run-time dependencies, so the toolchain
 carries what Arch's `canopa` depends on for them:

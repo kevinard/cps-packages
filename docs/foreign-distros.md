@@ -21,7 +21,7 @@ again after a bump.
 | Needed for | Dependency |
 | --- | --- |
 | Everything | Linux 5.6 or newer for `openat2(2)`, mounted `/proc`; `libsqlite3.so.0`, `libseccomp.so.2`, glibc |
-| `cps build`, `cps develop` | Linux 5.11 or newer, seccomp, unprivileged user namespaces, and a current Bubblewrap at exactly `/usr/bin/bwrap`. Builds refuse to run as root. Optional: a delegated cgroup v2 subtree for worker limits. |
+| `cps build`, `cps develop` | Linux 5.11 or newer, seccomp, unprivileged user namespaces, and a current Bubblewrap at exactly `/usr/bin/bwrap`. Builds refuse to run as root. |
 | Triggers (`cps apply` of packages that declare them) | `/usr/bin/bwrap` with unprivileged user namespaces and overlay support (`--overlay-src`). Hosts that restrict unprivileged namespaces (Ubuntu's `kernel.apparmor_restrict_unprivileged_userns`) need that lifted or a `bwrap` AppArmor profile. |
 | `sysusers`, `tmpfiles`, and `preset` actions | The host's `systemd-sysusers`, `systemd-tmpfiles`, and `systemctl` |
 | Kernel packages and boot entries | `kernel-install` and systemd-boot 262 or newer; a Btrfs root (`btrfs` filesystem), a VFAT ESP written with mtools (`mcopy`, `mmd`), and `blkid` |

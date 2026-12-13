@@ -49,7 +49,6 @@ By default the installed `rustc` compiles and runs one program, and
 
 ## Workarounds
 
-The build needs more scratch space than most recipes; the build scratch
-mounts grew to 20 GiB for it (commit f640c89). With its full tests it may
-need more time than `tools/bootstrap-worker.kdl` grants; set
-`CPS_WORKER_CONFIG` (`docs/blfs-migration.md`).
+The build needs more scratch space than most recipes, which the cache's
+disk provides. With its full tests it may need more than the 12 hours each
+build gets; set `CANOPA_BUILD_TIMEOUT` (`docs/blfs-migration.md`).

@@ -67,7 +67,8 @@
 #
 # Environment: CPS (cps binary), CANOPA_DISTFILES (colon-separated
 # directories of already downloaded sources to use before the recipe URLs),
-# STAGE0_EXTRA_ROOTS (see stage0/seed.sh), and CPS_WORKER_CONFIG (worker limits).
+# STAGE0_EXTRA_ROOTS (see stage0/seed.sh), CPS_WORKER_CONFIG (the worker's
+# build environment), and CANOPA_BUILD_TIMEOUT (see cps_build in lib.sh).
 set -euo pipefail
 umask 022
 # shellcheck source=lib.sh
@@ -367,7 +368,7 @@ build_one() {
         signing=(--key "$keys/builder.der")
         ! $check_reproducible || signing=(--check-reproducible "${signing[@]}")
     fi
-    if ! "$cps" build --toolchain-config "$(toolchain_config "${publishers[@]}")" --source-cache "$cache/sources" \
+    if ! cps_build "$cache/scratch/build" --toolchain-config "$(toolchain_config "${publishers[@]}")" --source-cache "$cache/sources" \
         --output "$next" "${signing[@]}" "$recipe" >> "$log" 2>&1; then
         note "build failed for $dir_; last lines of $log:"
         tail -n 25 -- "$log" >&2

@@ -49,8 +49,8 @@ BPF CO-RE programs and sched_ext need; Rust; and the full 32 (16 for
 `CONFIG_EXPERT` as in Fedora and Ubuntu; the options `EXPERT` reveals
 keep their hidden defaults. The DWARF is zstd-compressed and none of it is
 shipped. Even so, every driver's objects, combined objects and `.ko`
-files hold a copy, and 7.3.8 peaks at 23.7 GB of `/build`, so
-`tools/bootstrap-worker.kdl` gives builds 28 GiB. Do not shrink the DWARF
+files hold a copy, and 7.3.8 peaks at 23.7 GB of `/build`, which the
+cache's disk holds (`cps_build` in `tools/lib.sh`). Do not shrink the DWARF
 instead: with `-fno-var-tracking`, pahole leaves out functions whose
 parameter locations it cannot see, and 123 kfuncs (cpumask, arena,
 sched_ext's `scx_bpf_error_bstr`…) lost their BTF; `resolve_btfids`

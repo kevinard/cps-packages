@@ -64,7 +64,7 @@ if ! "$cps" source fetch --from "$work/sources" --cache "$cache/sources" "$recip
     tail -n 25 -- "$log" >&2
     exit 1
 fi
-if ! "$cps" build --toolchain-config "$config" --source-cache "$cache/sources" --output "$work/bundle" "$recipe" >> "$log" 2>&1; then
+if ! cps_build "$cache/scratch/try-${name//\//-}" --toolchain-config "$config" --source-cache "$cache/sources" --output "$work/bundle" "$recipe" >> "$log" 2>&1; then
     note "build failed for $name; last lines of $log:"
     tail -n 25 -- "$log" >&2
     exit 1

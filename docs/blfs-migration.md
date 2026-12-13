@@ -171,8 +171,7 @@ other drafts once, from `canopa` alone. `staged-recipes.txt` lists the
 recipes the stages start from.
 
 LLVM, Rust, Mesa, and Boost with their full test targets may need more time
-than the four hours `tools/bootstrap-worker.kdl` grants; set
-`CPS_WORKER_CONFIG`.
+than the 12 hours each build gets; set `CANOPA_BUILD_TIMEOUT`.
 
 ## What needs work before or during the first build
 

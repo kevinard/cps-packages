@@ -107,10 +107,11 @@ stay frozen with that build, so adding an unrelated package does not change
 an existing version's attestation, and a new version of a toolchain package
 does not rebuild the recipes built with the old one; the check finds the
 packages whose content depends on it. The bootstrap worker configuration
-in `tools/bootstrap-worker.kdl` allows long compiler/libc builds and their
-diagnostic logs, and names `build/sandbox` as every recipe's build
-environment; set `CPS_WORKER_CONFIG` to use a different configuration that
-keeps that environment.
+in `tools/bootstrap-worker.kdl` names `build/sandbox` as every recipe's
+build environment; set `CPS_WORKER_CONFIG` to use a different configuration
+that keeps that environment. CPS sets no build limits: each build's scratch
+space is on the cache's disk under `.cache/scratch`, and
+`CANOPA_BUILD_TIMEOUT` (default `12h`, a `timeout` duration) bounds it.
 Name recipes to build only those, as
 in `tools/build.sh --stage 2 library/sqlite`.
 

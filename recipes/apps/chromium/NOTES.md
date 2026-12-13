@@ -6,10 +6,9 @@ matching Clang, Rust, libclang, TypeScript and esbuild as build inputs.
 Node.js, Go, Python and the desktop libraries come from Canopa.
 [Chromium source releases](https://commondatastorage.googleapis.com/chromium-browser-official/) · [Arch recipe](https://gitlab.archlinux.org/archlinux/packaging/packages/chromium)
 
-**Not built yet.** On a 12-core, 30 GB builder it outgrows the worker
-limits in `tools/bootstrap-worker.kdl` (4 hours, 20 GiB of RAM-backed
-`/build`), which apply to every recipe. It waits for a larger builder or
-a decision to raise those limits.
+**Not built yet.** It outgrew the 4 hours and 20 GiB of RAM-backed
+`/build` that builds had before scratch moved to disk. Builds now get the
+cache's disk and 12 hours (`tools/lib.sh`).
 
 The patches carried by Arch accept the system Node.js version, use
 Canopa's Python for GN actions and adapt Chromium to current glibc
