@@ -21,9 +21,11 @@ module is not installed, as upstream does without `--enable-test`.
 CPS's "Generate an initramfs" pattern: for every
 `usr/lib/modules/RELEASE` with a `vmlinuz`, it runs dracut and writes
 `usr/lib/modules/RELEASE/initrd`, which `kernel-install` then installs.
-It watches the kernel, firmware, dracut, systemd and udev, the cryptsetup
-libraries, Plymouth themes, keymaps and the dracut, crypttab and vconsole
-configuration.
+It watches the kernel, the modules other packages add (`updates/`,
+`extra/`) and `modules.dep`, which `system/kmod`'s depmod trigger
+generates, so that trigger runs first. It also watches firmware, dracut,
+systemd and udev, the cryptsetup libraries, Plymouth themes, keymaps and
+the dracut, crypttab and vconsole configuration.
 
 `50-canopa.conf` (in `/usr/lib/dracut/dracut.conf.d`) makes the image
 generic (`hostonly="no"`): CPS prepares images offline and in staged boot

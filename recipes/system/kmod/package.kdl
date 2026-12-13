@@ -3,4 +3,30 @@ package "system/kmod" publisher="canopa" summary="kmod tools" license="LGPL-2.1-
     require "system/glibc"
     require "library/kmod"
     collect "usr/bin/**"
+    file "usr/libexec/canopa/canopa-depmod" mode="0755"
+    // depmod's indexes for every kernel, so packages other than
+    // system/kernel can add modules. system/dracut's initramfs trigger
+    // watches modules.dep and runs after it.
+    trigger "depmod" {
+        run "usr/libexec/canopa/canopa-depmod"
+        watch "usr/lib/modules/*/modules.order"
+        watch "usr/lib/modules/*/modules.builtin"
+        watch "usr/lib/modules/*/modules.builtin.modinfo"
+        watch "usr/lib/modules/*/kernel/**"
+        watch "usr/lib/modules/*/updates/**"
+        watch "usr/lib/modules/*/extra/**"
+        watch "usr/lib/depmod.d/**"
+        watch "etc/depmod.d/**"
+        output "usr/lib/modules/*/modules.dep"
+        output "usr/lib/modules/*/modules.dep.bin"
+        output "usr/lib/modules/*/modules.alias"
+        output "usr/lib/modules/*/modules.alias.bin"
+        output "usr/lib/modules/*/modules.softdep"
+        output "usr/lib/modules/*/modules.weakdep"
+        output "usr/lib/modules/*/modules.symbols"
+        output "usr/lib/modules/*/modules.symbols.bin"
+        output "usr/lib/modules/*/modules.builtin.bin"
+        output "usr/lib/modules/*/modules.builtin.alias.bin"
+        output "usr/lib/modules/*/modules.devname"
+    }
 }
