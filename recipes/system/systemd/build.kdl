@@ -53,13 +53,14 @@ build architecture="x86_64" epoch=1793828114 {
         package "library/libfido2" bootstrap=#true
         // The BPF framework: libbpf, Clang's BPF target, bpftool and the
         // kernel's vmlinux.h. LLVM and bpftool build after this recipe
-        // (through Git); without them, the framework is off.
+        // (through Git), and the kernel after them (through Rust); without
+        // them, the framework is off. Any kernel's vmlinux.h serves CO-RE.
         package "library/libbpf"
-        package "devel/vmlinux-h"
+        package "devel/vmlinux-h" bootstrap=#true
         package "devel/llvm" bootstrap=#true
         package "devel/bpftool" bootstrap=#true
     }
-    version "262.2.0-6" upstream-version="262.2"
+    version "262.2.0-7" upstream-version="262.2"
     manifest "library-systemd.kdl" sha256="1be60329604ff2e90ce84ba5c28717e3e5601fb41f0708796006678394bb904e"
     manifest "system-systemd-ukify.kdl" sha256="7325492394263481bdb6b38002bd81e7c74b33a2a29f4b863ffe8588c94ee8dc"
     manifest "systemd.kdl" sha256="bbc11a7e63fdb957f47b4b303e85d1542ea8bf8dcf9283d779861eee7b93d1ea"
@@ -77,7 +78,7 @@ build architecture="x86_64" epoch=1793828114 {
     fido2=disabled
     pkg-config --exists libfido2 && fido2=enabled
     bpf=disabled vmlinux_h=$(echo /usr/src/linux-*-canopa/vmlinux.h)
-    command -v bpftool >/dev/null && clang -target bpf --print-supported-cpus >/dev/null 2>&1 && bpf=enabled
+    command -v bpftool >/dev/null && test -f "$vmlinux_h" && clang -target bpf --print-supported-cpus >/dev/null 2>&1 && bpf=enabled
     export XML_CATALOG_FILES="$(echo /usr/share/xml/catalog.d/*.xml) /etc/xml/catalog"
     # Arch's fallback resolvers, ordered by privacy policy.
     # -Dsbat-distro-version must match the recipe's version node.

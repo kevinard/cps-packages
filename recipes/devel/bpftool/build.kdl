@@ -12,14 +12,16 @@ build architecture="x86_64" epoch=1795419111 {
         package "devel/vmlinux-h"
         package "library/python-docutils"
     }
-    version "6.12.119-1" upstream-version="6.12.119"
+    version "7.3.8-1" upstream-version="7.3.8"
     manifest "package.kdl" sha256="23e2e0e67107aa1ddaaf38ddeb36d08619679ef9416b294dc6d3b59fc65ebd7a"
-    source "linux-6.12.119.tar.xz" size=149117636 sha256="143b287965acb9e270095b95894e59e2eba306d7e1f6b260d4ba74fca70c0333" {
-        url "https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.12.119.tar.xz"
+    source "linux-7.3.8.tar.xz" size=162697748 sha256="92e118f37ec9971bb20f91144cc5907fac4af7899f60109681ce2462e0e22eec" {
+        url "https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.3.8.tar.xz"
     }
     script """
-    tar -xf "$CPS_SOURCES/linux-6.12.119.tar.xz"
-    cd linux-6.12.119/tools/bpf/bpftool
+    tar -xf "$CPS_SOURCES/linux-7.3.8.tar.xz"
+    cd linux-7.3.8/tools/bpf/bpftool
+    # devel/vmlinux-h names its kernel release in the path.
+    vmlinux_h=$(echo /usr/src/linux-*-canopa/vmlinux.h)
     # Clang (with the BPF target) and the kernel's vmlinux.h build the
     # skeletons behind `prog profile` and process listings. JIT
     # disassembly is off: LLVM's would pull libLLVM into every image with
@@ -27,7 +29,7 @@ build architecture="x86_64" epoch=1795419111 {
     make -j "$CPS_BUILD_JOBS" \\
         EXTRA_CFLAGS="-fstack-protector-strong" \\
         EXTRA_LDFLAGS="-Wl,--build-id -Wl,-z,relro,-z,now" \\
-        VMLINUX_H=/usr/src/linux-6.12.119-canopa/vmlinux.h \\
+        VMLINUX_H="$vmlinux_h" \\
         feature-llvm=0 feature-libbfd=0 feature-libbfd-liberty=0 feature-libbfd-liberty-z=0
     ./bpftool version | grep -q 'features:.*skeletons'
     make doc

@@ -6,14 +6,14 @@ build architecture="x86_64" epoch=1795419111 {
         package "build/base" bootstrap=#true
         package "devel/perl" bootstrap=#true
     }
-    version "6.12.119-2" upstream-version="6.12.119"
+    version "7.3.8-1" upstream-version="7.3.8"
     manifest "linux-headers.kdl" sha256="c8caf922930d3dff4915adc92de1279d34561d91b1777981c49cf6d2aa9d0d16"
-    source "linux-6.12.119.tar.xz" size=149117636 sha256="143b287965acb9e270095b95894e59e2eba306d7e1f6b260d4ba74fca70c0333" {
-        url "https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.12.119.tar.xz"
+    source "linux-7.3.8.tar.xz" size=162697748 sha256="92e118f37ec9971bb20f91144cc5907fac4af7899f60109681ce2462e0e22eec" {
+        url "https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.3.8.tar.xz"
     }
     script """
-    tar -xf "$CPS_SOURCES/linux-6.12.119.tar.xz"
-    cd linux-6.12.119
+    tar -xf "$CPS_SOURCES/linux-7.3.8.tar.xz"
+    cd linux-7.3.8
     make ARCH=x86_64 headers
     find usr/include -type f ! -name '*.h' -delete
     install -d "$DESTDIR/usr"

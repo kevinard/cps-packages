@@ -80,4 +80,4 @@ lfs_section	lfs_package	lfs_version	cps_recipe	cps_packages	cps_version
 8.80	system/procps-ng	4.0.7-1	system/procps-ng	library/procps,system/procps-ng	4.0.7-1
 8.81	system/util-linux	2.42.2-1	system/util-linux	system/util-linux	2.42.4-5
 8.82	system/e2fsprogs	1.47.4-1	library/e2fsprogs	library/e2fsprogs,system/e2fsprogs	1.47.4-1
-10.3	system/kernel	7.1.8-1	system/kernel	system/kernel	6.12.119-1
+10.3	system/kernel	7.1.8-1	system/kernel	system/kernel	7.3.8-1

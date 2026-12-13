@@ -1,12 +1,13 @@
 schema-version 1 kind="build-worker"
 // The compiler and libc builds need more time and diagnostic output than
 // a small package. Keep the default CPU count. Rust's three-stage build tree
-// outgrows the default 8 GiB /build, so scratch mounts get 20 GiB; a tmpfs
-// uses only the memory it fills.
+// outgrows the default 8 GiB /build, and the kernel's (every driver, with
+// the DWARF pahole turns into BTF) peaks near 24 GiB at 7.3, so scratch
+// mounts get 28 GiB; a tmpfs uses only the memory it fills.
 // Filesystem tests create sparse images up to 4 TiB; their logical size
 // exceeds the ordinary file limit without allocating that much storage.
 // Every build runs in build/sandbox, which CPS adds to each recipe as its
 // environment and records in the published recipe.
-worker timeout-seconds=14400 scratch-bytes=21474836480 file-bytes=8796093022208 log-bytes=268435456 {
+worker timeout-seconds=14400 scratch-bytes=30064771072 file-bytes=8796093022208 log-bytes=268435456 {
     environment "build/sandbox"
 }

@@ -1,8 +1,8 @@
 # system/hyperv
 
 - Upstream: https://www.kernel.org/ (`tools/hv` in the kernel tree)
-- Releases: follows `system/kernel`: https://cdn.kernel.org/pub/linux/kernel/v6.x/
-- Source: the same `linux-6.12.119.tar.xz` as `system/kernel`, from
+- Releases: follows `system/kernel`: https://cdn.kernel.org/pub/linux/kernel/v7.x/
+- Source: the same `linux-7.3.8.tar.xz` as `system/kernel`, from
   cdn.kernel.org. Keep the two at the same release.
 - Arch: https://gitlab.archlinux.org/archlinux/packaging/packages/linux-tools
   (the `hyperv` split package)

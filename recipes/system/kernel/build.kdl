@@ -5,11 +5,13 @@ schema-version 1 kind="build-recipe"
 build architecture="x86_64" epoch=1795419111 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
-        package "build/base"
+        package "build/rust"
+        package "devel/rust-bindgen"
         package "system/cpio"
         package "system/kmod"
         package "library/libelf"
         package "library/openssl"
+        package "system/openssl"
         package "devel/bc"
         package "devel/perl"
         package "devel/bison"
@@ -18,19 +20,28 @@ build architecture="x86_64" epoch=1795419111 {
         package "devel/python"
         package "library/zlib"
     }
-    version "6.12.119-4" upstream-version="6.12.119"
-    manifest "kernel.kdl" sha256="20d82dfa9eb8e6fb9329d349d9825d45218440db7a5d09fe461f4aa928315077"
-    manifest "devel-vmlinux-h.kdl" sha256="576bf5f9ea5ddcae0ad838106fc09e9bbc8ee60acd6a721d2e39584fd8b978cc"
-    source "linux-6.12.119.tar.xz" size=149117636 sha256="143b287965acb9e270095b95894e59e2eba306d7e1f6b260d4ba74fca70c0333" {
-        url "https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.12.119.tar.xz"
+    version "7.3.8-1" upstream-version="7.3.8"
+    manifest "kernel.kdl" sha256="3e5fc436ac565b8838b9480e764536508ff408e6c974c728aff34d2f15ba659d"
+    manifest "devel-vmlinux-h.kdl" sha256="c4276d15f083d0fa9f72ba959ca00c1714010de8c7ad26410900261afc7f02d8"
+    source "linux-7.3.8.tar.xz" size=162697748 sha256="92e118f37ec9971bb20f91144cc5907fac4af7899f60109681ce2462e0e22eec" {
+        url "https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.3.8.tar.xz"
     }
-    source "distro.config" size=278086 sha256="d117688f056c8e01d2a0fc853b77e9640036e4c2ccbedea4e14004e4e0f16f85"
-    source "canopa.config" size=2127 sha256="3758d97f2e6f3f7e18de447221ddb181680a332590bebb9afbe788c025d518fb"
+    // The Rust standard library's source, which the kernel compiles its own
+    // core and alloc from. It must match devel/rust's version.
+    source "rust-src-1.99.1.tar.xz" size=5863216 sha256="e485a88c45db546b73571df7bebfcb4454ba4fb552c492e25fc5b00eeb5bf22d" {
+        url "https://static.rust-lang.org/dist/rust-src-1.99.1.tar.xz"
+    }
+    source "distro.config" size=295981 sha256="8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd"
+    source "canopa.config" size=2689 sha256="66aa352bb0cab17db4eaf4d3ba133b59bab8b66ddd69518d58506f5a1d1e10a0"
     script """
-    tar -xf "$CPS_SOURCES/linux-6.12.119.tar.xz"
-    cd linux-6.12.119
+    rustc --version | grep -q '^rustc 1\\.99\\.1 ' || { echo "rust-src is 1.99.1 but $(rustc --version)" >&2; exit 1; }
+    tar -xf "$CPS_SOURCES/rust-src-1.99.1.tar.xz"
+    export RUST_LIB_SRC="$PWD/rust-src-1.99.1/rust-src/lib/rustlib/src/rust/library"
+    tar -xf "$CPS_SOURCES/linux-7.3.8.tar.xz"
+    cd linux-7.3.8
     export ARCH=x86_64 LOCALVERSION=-canopa KBUILD_BUILD_USER=canopa KBUILD_BUILD_HOST=build KBUILD_BUILD_VERSION=1
     export KBUILD_BUILD_TIMESTAMP="$(date -u -d "@$SOURCE_DATE_EPOCH" '+%a %b %d %T UTC %Y')"
+    make rustavailable
     # A distribution configuration: every driver as a module (distro.config,
     # see NOTES.md), then Canopa's settings, which must all survive.
     # install, not cp: sources are read-only and merge_config.sh rewrites .config.
@@ -40,11 +51,29 @@ build architecture="x86_64" epoch=1795419111 {
     grep -E '^(CONFIG_|# CONFIG_)' "$CPS_SOURCES/canopa.config" | while IFS= read -r setting; do
         grep -Fxq "$setting" .config || { echo "Kernel configuration dropped $setting" >&2; exit 1; }
     done
+    # So must every value distro.config sets that canopa.config leaves alone,
+    # or a symbol renamed upstream or missing from the toolchain is lost
+    # silently. A module may become built in, and version strings differ.
+    awk '
+        FILENAME == ARGV[1] { if (match($0, /CONFIG_[A-Za-z0-9_]+/)) mine[substr($0, RSTART, RLENGTH)] = 1; next }
+        FILENAME == ARGV[2] { if (/^CONFIG_/) { i = index($0, "="); now[substr($0, 1, i - 1)] = substr($0, i + 1) } next }
+        /^CONFIG_/ {
+            i = index($0, "="); name = substr($0, 1, i - 1); want = substr($0, i + 1)
+            got = name in now ? now[name] : "unset"
+            if (name in mine || name ~ /_VERSION(_TEXT)?$/ || got == want || (want == "m" && got == "y")) next
+            printf "Kernel configuration changed %s=%s to %s\\n", name, want, got > "/dev/stderr"
+            changed = 1
+        }
+        END { exit changed }
+    ' "$CPS_SOURCES/canopa.config" .config "$CPS_SOURCES/distro.config"
     release=$(make -s kernelrelease)
-    test "$release" = 6.12.119-canopa
+    test "$release" = 7.3.8-canopa
     make bzImage modules
     modules="$DESTDIR/usr/lib/modules/$release"
-    make INSTALL_MOD_PATH="$DESTDIR/usr" INSTALL_MOD_STRIP=1 DEPMOD=/usr/bin/depmod modules_install
+    # modules_install strips, signs (with the key the build generated in
+    # certs/, which is not installed) and compresses each module.
+    ZSTD_CLEVEL=19 make INSTALL_MOD_PATH="$DESTDIR/usr" INSTALL_MOD_STRIP=1 DEPMOD=/usr/bin/depmod modules_install
+    modinfo -F signer "$modules/kernel/fs/xfs/xfs.ko.zst" | grep -q .
     rm -f "$modules/build"
     install -Dm644 arch/x86/boot/bzImage "$modules/vmlinuz"
     install -Dm644 .config "$modules/config"
