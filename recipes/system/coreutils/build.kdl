@@ -1,13 +1,21 @@
 schema-version 1 kind="build-recipe"
-// One multi-call binary with symlinks. kill, hostname, and uptime come from
+// Separate programs, one per utility. kill, hostname, and uptime come from
 // here, so system/util-linux disables its kill.
 build architecture="x86_64" epoch=1789400270 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/base" bootstrap=#true
         package "devel/perl" bootstrap=#true
+        package "library/acl"
+        package "library/attr"
+        package "library/gmp"
+        package "library/libcap" bootstrap=#true
+        package "library/openssl" bootstrap=#true
+        // setfacl, getfacl, setfattr, and getfattr for the tests.
+        package "system/acl-tools"
+        package "system/attr-tools"
     }
-    version "9.12.0-3" upstream-version="9.12"
+    version "9.12.0-4" upstream-version="9.12"
     manifest "coreutils.kdl" sha256="aa4aeabea48dee009223299f14f45a0d0c2cda90fb1ea977b73a8fcf2617f18f"
     source "coreutils-9.12.tar.xz" size=6704996 sha256="a480198559733e9b3da999e90543ac6f888a2caa544d8d664c5a1f17e528e210" {
         url "https://ftp.gnu.org/gnu/coreutils/coreutils-9.12.tar.xz"
@@ -15,12 +23,27 @@ build architecture="x86_64" epoch=1789400270 {
     script """
     tar -xJf "$CPS_SOURCES/coreutils-9.12.tar.xz"
     cd coreutils-9.12
-    CFLAGS="-O2 -fstack-protector-strong -D_FORTIFY_SOURCE=3" LDFLAGS="-Wl,-z,relro,-z,now" \\
-        FORCE_UNSAFE_CONFIGURE=1 ./configure --prefix=/usr --libexecdir=/usr/libexec \\
-        --enable-single-binary=symlinks --enable-install-program=arch,hostname,kill,uptime \\
-        --disable-nls --disable-acl --disable-libcap --without-libsmack --without-selinux \\
-        --without-openssl --without-libgmp --without-systemd --without-wtmpdb
+    ./configure --prefix=/usr --libexecdir=/usr/libexec \\
+        --enable-install-program=arch,hostname,kill,uptime \\
+        --disable-nls --with-openssl=auto --without-libsmack --without-selinux \\
+        --without-systemd --without-wtmpdb
+    # ACL and xattr support are required, not optional.
+    grep -qx '#define USE_ACL 1' lib/config.h
+    grep -qx '#define USE_XATTR 1' lib/config.h
     make all
+    # gnulib's chown tests change a symlink to a supplementary group, which
+    # the sandbox's user namespace does not map.
+    sed -i -E 's/[[:space:]]test-(chown|fchownat|lchown)\\$\\(EXEEXT\\)//g' gnulib-tests/Makefile
+    make check
+    # cp -a keeps a POSIX ACL and a user. extended attribute, and ls marks
+    # the copy as having an ACL.
+    touch acl-check
+    setfacl -m u:1000:r acl-check
+    setfattr -n user.canopa -v kept acl-check
+    src/cp -a acl-check acl-copy
+    getfacl -c -n acl-copy | grep -qx 'user:1000:r--'
+    test "$(getfattr --only-values -n user.canopa acl-copy)" = kept
+    src/ls -l acl-copy | grep -q '^-.........+ '
     make DESTDIR="$DESTDIR" install-exec install-man
     install -Dm644 COPYING "$DESTDIR/usr/share/licenses/coreutils/COPYING"
     """

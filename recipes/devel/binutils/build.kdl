@@ -11,7 +11,7 @@ build architecture="x86_64" epoch=1785020400 {
         package "devel/flex" bootstrap=#true
         package "devel/perl" bootstrap=#true
     }
-    version "2.47-5" upstream-version="2.47"
+    version "2.47-6" upstream-version="2.47"
     option FULL_TESTS "0"
     manifest "library-binutils.kdl" sha256="44419d4e63889036ab3b3915e5c38d62e687a670d1d6a02b52561b8590ed2b38"
     manifest "package.kdl" sha256="2923195a182a6febd2652d01820f4d2f7e636bd0a1aee58795cf4fdc558cd5e5"
@@ -19,6 +19,7 @@ build architecture="x86_64" epoch=1785020400 {
         url "https://sourceware.org/pub/binutils/releases/binutils-2.47.tar.xz"
     }
     script """
+    # Replaces build/sandbox's defaults: no LTO, as on Arch.
     export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"
     export CXXFLAGS="$CFLAGS"
     export LDFLAGS="-Wl,--build-id -Wl,-z,relro,-z,now"
@@ -38,7 +39,10 @@ build architecture="x86_64" epoch=1785020400 {
                  --enable-new-dtags  \\
                  --with-system-zlib  \\
                  --with-lib-path=/usr/lib \\
-                 --enable-default-hash-style=gnu
+                 --enable-default-hash-style=gnu \\
+                 --enable-default-execstack=no \\
+                 --enable-deterministic-archives \\
+                 --enable-textrel-check=error
     
     make tooldir=/usr
     

@@ -1,0 +1,28 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: leancrypto, the post-quantum crypto library GnuTLS
+// uses for ML-KEM and ML-DSA (#22).
+build architecture="x86_64" epoch=1790574694 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "apps/jq"
+    }
+    version "1.9.1-1" upstream-version="1.9.1"
+    manifest "package.kdl" sha256="72dc00cd74b4a516bffc831009404975f47f65233914c4c176a7d6fce4b7068a"
+    manifest "apps-leancrypto.kdl" sha256="649ff1c5e51ce4952d718062ff2d0e9b57a6587ccbbc1ebd1397f2f335f44f79"
+    source "leancrypto-1.9.1.tar.xz" size=43963924 sha256="2bf6e1905fdca1f362ed53fe61a34ee1ba8421ba2cc5aee79560f0761a278e5d" {
+        url "https://leancrypto.org/leancrypto/releases/leancrypto-1.9.1/leancrypto-1.9.1.tar.xz"
+    }
+    script """
+    tar -xf "$CPS_SOURCES/leancrypto-1.9.1.tar.xz"
+    cd leancrypto-1.9.1
+    meson setup build --prefix=/usr --buildtype=plain --wrap-mode=nodownload
+    meson compile -C build
+    # The regression suite; the performance suite only benchmarks.
+    meson test -C build --suite regression --print-errorlogs
+    meson install -C build --destdir "$DESTDIR"
+    # Shared libraries only.
+    find "$DESTDIR/usr/lib" -name '*.a' -delete
+    install -Dm644 LICENSE LICENSE.bsd LICENSE.gplv2 -t "$DESTDIR/usr/share/licenses/leancrypto"
+    """
+}

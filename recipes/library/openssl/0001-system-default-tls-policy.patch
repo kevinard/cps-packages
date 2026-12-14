@@ -1,0 +1,45 @@
+Add Canopa's system-wide TLS policy to the default openssl.cnf.
+
+The [openssl_init] section gains ssl_conf, whose system_default section
+OpenSSL applies to every SSL_CTX an application creates: a TLS 1.2 and
+DTLS 1.2 floor, security level 2, and hybrid ML-KEM groups ahead of the
+classical ones. The test suite reads apps/openssl.cnf, so the tests run
+under the shipped policy.
+
+Canopa-specific (cps-packages issue #23); not upstream.
+
+--- a/apps/openssl.cnf
++++ b/apps/openssl.cnf
+@@ -62,6 +62,7 @@
+ 
+ [openssl_init]
+ providers = provider_sect
++ssl_conf = ssl_sect
+ 
+ # List of providers to load
+ [provider_sect]
+@@ -81,6 +82,24 @@
+ [default_sect]
+ # activate = 1
+ 
++# Canopa's system-wide TLS policy. OpenSSL applies system_default to every
++# SSL_CTX an application creates; settings the application makes itself
++# still take precedence. See config(5) and SSL_CONF_cmd(3).
++[ssl_sect]
++system_default = system_default_sect
++
++[system_default_sect]
++# OpenSSL ignores the text before a dot. The prefixes keep the two keys
++# apart: a repeated key replaces the earlier one.
++TLS.MinProtocol = TLSv1.2
++DTLS.MinProtocol = DTLSv1.2
++CipherString = DEFAULT:@SECLEVEL=2
++# Hybrid ML-KEM first, then classical groups, in tuples of comparable
++# strength (SSL_CTX_set1_groups_list(3)). A client sends key shares for the
++# groups marked "*"; a server asks for a group of an earlier tuple before it
++# accepts a classical key share.
++Groups = ?*X25519MLKEM768:?SecP256r1MLKEM768:?SecP384r1MLKEM1024 / ?*X25519:?secp256r1 / ?X448:?secp384r1:?secp521r1 / ?ffdhe2048:?ffdhe3072
++
+ 
+ ####################################################################
+ [ ca ]

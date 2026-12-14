@@ -73,7 +73,8 @@ next to one.
   scripts still call.
 - Do not request `build/sandbox`. It holds `/etc/passwd`, `/etc/group`, and
   `/etc/hosts` for CPS's `builder` identity and the build environment
-  defaults in `usr/lib/cps/build-environment` (`QUOTING_STYLE=literal`).
+  defaults in `usr/lib/cps/build-environment` (`QUOTING_STYLE=literal` and
+  the [compiler flags](#compiler-flags)).
   `tools/bootstrap-worker.kdl` names it as the build environment, so CPS
   adds `environment "build/sandbox"` to every recipe when it builds it, and
   `cps install --build-deps` leaves it out. A package that a user installs
@@ -86,6 +87,34 @@ next to one.
   loopback, or need another default restriction lifted, says so:
   `sandbox { allow "socket:inet" "socket:inet6" }`. CPS documents the names
   it accepts in its build manual.
+
+## Compiler flags
+
+Every build gets one hardened flag set as defaults from build/sandbox's
+`usr/lib/cps/build-environment`: Arch's `makepkg.conf` flags with LTO on.
+
+| Variable | Value |
+| --- | --- |
+| `CFLAGS` | `-march=x86-64 -mtune=generic -O2 -pipe -fno-plt -fexceptions -Wp,-D_FORTIFY_SOURCE=3 -Wformat -Werror=format-security -fstack-clash-protection -fcf-protection -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -flto=auto` |
+| `CXXFLAGS` | `CFLAGS` plus `-Wp,-D_GLIBCXX_ASSERTIONS` |
+| `LDFLAGS` | `-Wl,-O1 -Wl,--sort-common -Wl,--as-needed -Wl,-z,relro -Wl,-z,now -Wl,-z,pack-relative-relocs -flto=auto` |
+
+- Use them. Do not export `CFLAGS`, `CXXFLAGS` or `LDFLAGS` to restate
+  them, and add to them with `"$CFLAGS -foo"` rather than replacing them.
+- A recipe that cannot be built with LTO appends `-fno-lto` to all three,
+  and says why in `NOTES.md`. A recipe that must replace the set, such as
+  Glibc and GCC, sets its own and says why.
+- Meson recipes pass `--buildtype=plain`, so Meson adds no `-O3` or `-g`
+  of its own on top, as Arch's `arch-meson` and Fedora's `%meson` do.
+- Frame pointers are on, as on Arch, Fedora and Ubuntu, so `perf` and
+  eBPF can walk stacks, at a cost of about 1 to 2%.
+
+A recipe gets the flags when it is next built: build/sandbox is the
+build environment, not a toolchain request, and `tools/build.sh --stage
+self` rebuilds only recipes whose text changed. Recipes that still
+restate the old LFS flags (`-O2 -fstack-protector-strong`, `-Wl,-z,relro,-z,now`)
+or pass `--buildtype=release` move to the defaults when they are next
+changed.
 
 ## Pins
 

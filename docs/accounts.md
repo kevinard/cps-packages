@@ -32,6 +32,25 @@ name.
 | polkitd | `system/polkit` (`polkit.conf`) | `system/polkit` (`etc/polkit-1/rules.d` has group `polkitd`) | ID 27, as BLFS assigns it |
 | ldap | `system/openldap` (`openldap.conf`) | `system/openldap` (`slapd.conf`, `slapd.ldif`, `slapd.d`) | ID 83, as BLFS assigns it |
 
+## The admin group
+
+`wheel` is the administrators group (#34). `system/systemd`'s
+`sysusers.d/basic.conf` creates it with a dynamic GID. Membership grants:
+
+| What | Where it is set |
+| --- | --- |
+| `sudo` for any command, with the user's password | `system/sudo`: `%wheel ALL=(ALL) ALL` in `/etc/sudoers.d/00-sudo` |
+| polkit admin authentication (`unix-group:wheel`) | `library/polkit`: polkit's privileged group defaults to `wheel` for `-Dos_type=lfs` |
+| Managing other users | `library/accountsservice`: `-Dadmin_group=wheel` |
+| CUPS administration | `library/cups`: `SystemGroup root wheel` |
+| Changing system network connections without a password (local sessions) | `library/networkmanager`: `-Dpolkit_noauth_group=wheel` |
+| Authorizing Thunderbolt devices without a password (active local sessions) | `system/bolt`: upstream's default privileged group |
+| Reading the system journal | `system/systemd`: upstream's tmpfiles.d ACLs |
+
+No package adds anyone to `wheel`. The first user must be added to it
+when the image is set up, for example with `usermod -aG wheel NAME`, or
+the system has no administrator besides `root`.
+
 ## Adding an account
 
 1. Ship a `usr/lib/sysusers.d/NAME.conf` that creates the account

@@ -14,7 +14,7 @@ build architecture="x86_64" epoch=1786090800 {
         package "devel/m4" bootstrap=#true
         package "devel/perl" bootstrap=#true
     }
-    version "16.2.0-3" upstream-version="16.2.0"
+    version "16.2.0-4" upstream-version="16.2.0"
     option FULL_TESTS "0"
     manifest "package.kdl" sha256="247b8378b53cdb09f2c318d92ffd78e09381e1962ba46b0756c241ab24dbde71"
     manifest "system-gcc-libs.kdl" sha256="f3ab50c4eccfeda57c5a05da7610bccbc5d085400e99d875c1685de6375d7cac"
@@ -22,6 +22,8 @@ build architecture="x86_64" epoch=1786090800 {
         url "https://ftp.gnu.org/gnu/gcc/gcc-16.2.0/gcc-16.2.0.tar.xz"
     }
     script """
+    # Replaces build/sandbox's defaults: the compiler and its target
+    # libraries build without LTO.
     export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"
     export CXXFLAGS="$CFLAGS"
     export LDFLAGS="-Wl,--build-id -Wl,-z,relro,-z,now"
@@ -44,13 +46,16 @@ build architecture="x86_64" epoch=1786090800 {
                  --enable-default-pie     \\
                  --enable-default-ssp     \\
                  --enable-host-pie        \\
-                 --enable-targets=all     \\
+                 --enable-cet             \\
+                 --enable-plugin          \\
+                 --enable-linker-build-id \\
                  --disable-multilib       \\
-                 --disable-bootstrap --enable-linker-build-id      \\
                  --disable-fixincludes    \\
                  --with-system-zlib
     
-    make
+    # Three stages: the toolchain's compiler builds stage 1, which builds
+    # stages 2 and 3; the bootstrap fails unless 2 and 3 compare.
+    make BOOT_CFLAGS="$CFLAGS" BOOT_LDFLAGS="$LDFLAGS" bootstrap
     
     
     if [ "$CPS_BUILD_FULL_TESTS" = 1 ]; then make check; fi

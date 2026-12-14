@@ -1,0 +1,12 @@
+schema-version 1 kind="package-manifest"
+package "library/zlib-ng-compat" publisher="canopa" summary="zlib-ng built as a drop-in replacement for zlib" license="Zlib" homepage="https://github.com/zlib-ng/zlib-ng" {
+    // Ships libz.so.1 and zlib.h, as library/zlib does.
+    exclude "library/zlib"
+    collect "usr/lib/libz.so*"
+    collect "usr/include/zlib.h"
+    collect "usr/include/zconf.h"
+    collect "usr/include/zlib_name_mangling.h"
+    collect "usr/lib/pkgconfig/zlib.pc"
+    collect "usr/lib/cmake/ZLIB/**"
+    collect "usr/share/licenses/zlib-ng-compat/**"
+}

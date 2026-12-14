@@ -20,9 +20,18 @@ canopa-linux's `pam-system-transition` batch rebuilt it
   `login.defs` to yescrypt, move the mail spool to `/var/mail`, and drop
   `/bin` and `/sbin` from its `PATH` values.
 - `--disable-logind` is set; the reason is not recorded.
+- `login`, `su` and `nologin` come from util-linux, as on Arch, Fedora
+  and Ubuntu (#16): `--without-su` leaves `su` out, and the script deletes
+  `login`, `nologin` and their manual pages. `system/util-linux-login`
+  ships `login`, `su`, `runuser` and their PAM files, `system/util-linux`
+  ships `nologin`. `system/canopa-base` requires `system/util-linux-login`;
+  CPS hands the preserved `/etc/pam.d/login` and `/etc/pam.d/su` over to
+  the new owner with any local edits. `chfn`, `chsh`, `newgrp`
+  and `sg` stay here (util-linux builds with `--disable-chfn-chsh` and
+  `--disable-newgrp`).
 - `pamddir=` keeps upstream's PAM files out; the script writes the
-  book's `/etc/pam.d` files for `login`, `passwd`, `su`, `chpasswd`,
-  `newusers`, `chage` and the other account tools. They include
+  book's `/etc/pam.d` files for `passwd`, `chpasswd`, `newusers`, `chage`
+  and the other account tools. They include
   `system-account` and `system-session` (from Linux-PAM), `system-auth`
   (from `system/libcap-pam`) and `system-password` (from
   `system/libpwquality-tools`), so the manifest requires those packages.
@@ -30,8 +39,10 @@ canopa-linux's `pam-system-transition` batch rebuilt it
   `/etc/limits` and `/etc/login.access` become `.NOUSE`, as BLFS does.
 - `/etc/default/useradd` sets `CREATE_MAIL_SPOOL=no`, and empty
   `/etc/subuid` and `/etc/subgid` are installed.
-- The setuid bits of `passwd`, `su`, `newuidmap` and the other tools are
-  set in the manifest.
+- The setuid bits of `passwd`, `newuidmap` and the other tools are set in
+  the manifest.
+- The build uses the tree's default compiler flags (CONTRIBUTING.md,
+  "Compiler flags").
 
 ## Tests
 

@@ -14,7 +14,6 @@ package "system/shadow" publisher="canopa" summary="shadow tools" license="BSD-3
     file "usr/bin/newgrp" mode="4755"
     file "usr/bin/newuidmap" mode="4755"
     file "usr/bin/passwd" mode="4755"
-    file "usr/bin/su" mode="4755"
     collect "etc/**" preserve=#true
     collect "usr/**"
 }

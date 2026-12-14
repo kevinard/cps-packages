@@ -9,13 +9,12 @@ build architecture="x86_64" epoch=1784899005 {
         package "devel/bison" bootstrap=#true
         package "devel/perl" bootstrap=#true
     }
-    version "2.44-4" upstream-version="2.44"
+    version "2.44-5" upstream-version="2.44"
     option FULL_TESTS "0"
-    manifest "package.kdl" sha256="2cc8e81edfee20a45a56720a92c5ff1487a38d2ccda92cde152155fc9051eb3d"
+    manifest "package.kdl" sha256="f3705a0f8f3bfbf6bf63bb4e4a2d9192297a5af972bbfdce8684c05823f2e889"
     source "glibc-2.44.tar.xz" size=20620544 sha256="37f600f2bef3c5e8300147059568b2a2e40a7ad6ccc65ce942556d49429cc667" {
         url "https://ftp.gnu.org/gnu/glibc/glibc-2.44.tar.xz"
     }
-    source "0002-glibc-fhs-1.patch" size=2982 sha256="65c1a687dab4f93636fce2fc9e818f2fbd1ba84cb87db3f84f582edf7a128281"
     source "0001-upstream-fix.patch" size=54487 sha256="0b43fc382d7a892152127663dc0d4c9668247a44413a817d02db28634c641a0c"
     source "0002-upstream-fix.patch" size=979 sha256="71c6581c1da302ed1e2b6122e5c9083f4d16b399003c226913d1e085a9ba47a7"
     source "0003-upstream-fix.patch" size=1763 sha256="6a77378d745807b5b2eb340fa73552bb427cce7ed3e3983daa72a16d2fad0326"
@@ -87,13 +86,14 @@ build architecture="x86_64" epoch=1784899005 {
     source "0070-upstream-fix.patch" size=2159 sha256="2b0aa005ed03236b34add2cb24e125632348d97c500a82aed16027cbcce7a3a0"
     source "CVE-2026-84243.patch" size=7968 sha256="48ab45beebcab513909f354bdc2159f9a0b1029be39c4789c8bf6bcb60c5574d"
     script """
+    # Glibc cannot be built with LTO or an outside _FORTIFY_SOURCE, so these
+    # replace build/sandbox's defaults; configure adds the hardening.
     export CFLAGS="-O2 -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"
     export CXXFLAGS="$CFLAGS"
     export LDFLAGS="-Wl,--build-id -Wl,-z,relro,-z,now"
     mkdir -p "$DESTDIR"/usr/{bin,lib/pkgconfig,include,share/{doc,info,man}} "$DESTDIR/etc"
     tar -xf "$CPS_SOURCES/glibc-2.44.tar.xz"
     cd "glibc-2.44"
-    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0002-glibc-fhs-1.patch"
     patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0001-upstream-fix.patch"
     patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0002-upstream-fix.patch"
     patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0003-upstream-fix.patch"
@@ -166,7 +166,7 @@ build architecture="x86_64" epoch=1784899005 {
     patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/CVE-2026-84243.patch"
     mkdir build
     cd build
-    AWK=awk ../configure --prefix=/usr --libdir=/usr/lib --sbindir=/usr/bin --disable-werror --disable-nscd --enable-stack-protector=strong --enable-kernel=5.10 --with-headers=/usr/include libc_cv_slibdir=/usr/lib
+    AWK=awk ../configure --prefix=/usr --libdir=/usr/lib --sbindir=/usr/bin --disable-werror --disable-nscd --enable-stack-protector=strong --enable-bind-now --enable-fortify-source --enable-cet --enable-kernel=5.10 --with-headers=/usr/include libc_cv_slibdir=/usr/lib
     make
     if [ "$CPS_BUILD_FULL_TESTS" = 1 ]; then make check; fi
     # Installation tests expect a live root; validate the staged runtime below.
@@ -191,13 +191,9 @@ build architecture="x86_64" epoch=1784899005 {
     for locale in en_US fr_FR de_DE; do
         I18NPATH="$DESTDIR/usr/share/i18n" "$DESTDIR/usr/lib/ld-linux-x86-64.so.2" --library-path "$DESTDIR/usr/lib" "$DESTDIR/usr/bin/localedef" --no-archive -i "$locale" -f ISO-8859-1 "$DESTDIR/usr/lib/locale/$locale.iso88591"
     done
-    install -d "$DESTDIR/usr/lib/tmpfiles.d"
-    printf '%s\\n' 'd /var/lib/nss_db 0755 root root -' > "$DESTDIR/usr/lib/tmpfiles.d/glibc-state.conf"
-    if [ -f "$DESTDIR/var/lib/nss_db/Makefile" ]; then
-        install -Dm644 "$DESTDIR/var/lib/nss_db/Makefile" "$DESTDIR/usr/share/factory/var/lib/nss_db/Makefile"
-        printf '%s\\n' 'C /var/lib/nss_db/Makefile 0644 root root - /usr/share/factory/var/lib/nss_db/Makefile' > "$DESTDIR/usr/lib/tmpfiles.d/glibc-factory.conf"
-        rm -f "$DESTDIR/var/lib/nss_db/Makefile"
-    fi
+    # make install puts nss_db's Makefile in /var/db. Canopa does not use
+    # nss_db, and packages ship nothing under /var.
+    rm -rf "$DESTDIR/var"
     if [ -d "$DESTDIR/lib64" ]; then rm -rf "$DESTDIR/lib64"; fi
     "$DESTDIR/usr/lib/ld-linux-x86-64.so.2" --library-path "$DESTDIR/usr/lib" /usr/bin/true
     

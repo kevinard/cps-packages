@@ -1,0 +1,10 @@
+schema-version 1 kind="package-manifest"
+package "library/zlib-ng" publisher="canopa" summary="zlib replacement with SIMD optimizations (native libz-ng API)" license="Zlib" homepage="https://github.com/zlib-ng/zlib-ng" {
+    collect "usr/lib/libz-ng.so*"
+    collect "usr/include/zlib-ng.h"
+    collect "usr/include/zconf-ng.h"
+    collect "usr/include/zlib_name_mangling-ng.h"
+    collect "usr/lib/pkgconfig/zlib-ng.pc"
+    collect "usr/lib/cmake/zlib-ng/**"
+    collect "usr/share/licenses/zlib-ng/**"
+}

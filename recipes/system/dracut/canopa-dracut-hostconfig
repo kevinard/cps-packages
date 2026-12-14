@@ -1,0 +1,210 @@
+#!/bin/bash
+# canopa-dracut-hostconfig: narrow Canopa's generic initramfs to this machine.
+#
+# CPS builds the initramfs in a sandbox that hides /sys and the mounts, so
+# dracut's hostonly mode cannot work there. This helper runs dracut's own
+# hostonly detection here, on the live system, by building two throwaway
+# images, and writes what it picked as a plain dracut.conf drop-in that the
+# generic build in the sandbox can use.
+set -euo pipefail
+shopt -s nullglob
+
+conf=/etc/dracut.conf.d/90-host.conf
+
+usage() {
+    cat <<EOF
+Usage: canopa-dracut-hostconfig [--dry-run] [--minimal] [--kver RELEASE]
+
+Write $conf, which narrows Canopa's generic initramfs
+(hostonly="no") to what dracut's hostonly mode would pick on this machine:
+the dracut modules it uses, the drivers of its block stack (NVMe, SATA,
+virtio, LUKS, LVM, mdraid), its filesystems and its GPU.
+
+  -n, --dry-run    Print the configuration instead of writing it (still
+                   needs root: dracut reads the block devices)
+  -m, --minimal    Use dracut's strict hostonly mode: also drop the generic
+                   USB, HID, keyboard and serial drivers and the TPM2, FIDO2
+                   and PKCS#11 unlocking that /etc/crypttab does not name
+  -k, --kver REL   Probe with this installed kernel (default: the running one)
+  -h, --help       Show this help
+
+Rerun it after changing disks, filesystems, the GPU or the unlocking method,
+or delete $conf to go back to the generic image. CPS applies
+it the next time it regenerates the initramfs: after a kernel, firmware,
+systemd or dracut update.
+EOF
+}
+
+dry_run=
+mode=sloppy
+kver=$(uname -r)
+while (($#)); do
+    case $1 in
+        -n | --dry-run) dry_run=1 ;;
+        -m | --minimal) mode=strict ;;
+        -k | --kver)
+            (($# > 1)) || { usage >&2; exit 2; }
+            kver=$2
+            shift
+            ;;
+        -h | --help) usage; exit 0 ;;
+        *) usage >&2; exit 2 ;;
+    esac
+    shift
+done
+
+# dracut reads the block devices (blkid) to find LUKS and the filesystems.
+[[ $EUID == 0 ]] || { echo "canopa-dracut-hostconfig needs root, also for --dry-run." >&2; exit 1; }
+moddir=/usr/lib/modules/$kver
+[[ -f $moddir/modules.dep ]] || { echo "No modules for kernel $kver in $moddir." >&2; exit 1; }
+
+work=$(mktemp -d "${TMPDIR:-/var/tmp}/canopa-dracut-hostconfig.XXXXXX")
+trap 'rm -rf -- "$work"' EXIT
+
+# The local configuration without a previous run's output, so the probes
+# see what the user asked for but not what this helper narrowed.
+mkdir "$work/conf.d"
+touch "$work/dracut.conf"
+[[ ! -f /etc/dracut.conf ]] || cp -- /etc/dracut.conf "$work/dracut.conf"
+for file in /etc/dracut.conf.d/*.conf; do
+    [[ $file == "$conf" ]] || cp -- "$file" "$work/conf.d/"
+done
+
+# probe NAME DRACUT-ARGS...: build a throwaway uncompressed image and leave
+# its root at $work/NAME/root.
+probe() {
+    local name=$1
+    shift
+    mkdir "$work/$name"
+    dracut --quiet --force --keep --no-compress --no-early-microcode \
+        --conf "$work/dracut.conf" --confdir "$work/conf.d" --tmpdir "$work/$name" \
+        --kver "$kver" "$@" "$work/$name/initrd" 2> "$work/$name.log" \
+        || { cat -- "$work/$name.log" >&2; echo "dracut failed (probe $name)." >&2; exit 1; }
+    local root=("$work/$name"/dracut.*/initramfs)
+    ln -s -- "${root[0]}" "$work/$name/root"
+}
+
+# The dracut modules of an image, sorted.
+dracut_modules() {
+    sort -u -- "$work/$1/root/lib/dracut/modules.txt"
+}
+
+# A modules.dep with the .ko suffixes stripped, so paths compare across
+# images.
+stripped_dep() {
+    sed -E 's/\.ko(\.[a-z]+)?//g' -- "$1"
+}
+
+# What a generic build includes, and what hostonly mode picks here.
+probe generic --no-hostonly --no-kernel
+probe host --hostonly --hostonly-mode "$mode"
+
+comm -23 <(dracut_modules generic) <(dracut_modules host) > "$work/omit-dracut"
+comm -13 <(dracut_modules generic) <(dracut_modules host) > "$work/add-dracut"
+
+stripped_dep "$moddir/modules.dep" > "$work/all.dep"
+stripped_dep "$work/host/root/lib/modules/$kver/modules.dep" > "$work/host.dep"
+
+# The filesystems hostonly mode is for: those of / and /usr. Named, not
+# taken from the image, as a filesystem built into this kernel may be a
+# module in the next.
+findmnt -no FSTYPE --target / > "$work/filesystems"
+findmnt -no FSTYPE --target /usr >> "$work/filesystems"
+sort -u -o "$work/filesystems" "$work/filesystems"
+
+# The other kernel modules of the hostonly image, leaving out dependencies
+# (dracut adds them) and filesystems (fs-lib and the rest add their own).
+# A directory whose every module is in the image is written as "=DIR",
+# dracut's syntax for all of it, unless its name has a dash, which dracut
+# would turn into an underscore.
+awk -F': ?' '
+    NR == FNR { all[$1] = 1; next }
+    { host[$1] = 1; n = split($2, deps, " "); for (i = 1; i <= n; i++) needed[deps[i]] = 1 }
+    END {
+        for (m in all)
+            if (!(m in host))
+                for (dir = m; sub(/\/[^\/]*$/, "", dir) && dir != "kernel";) partial[dir] = 1
+        for (m in host) {
+            if (m in needed || m ~ /^kernel\/fs\//) continue
+            entry = m
+            sub(/.*\//, "", entry)
+            gsub(/-/, "_", entry)
+            for (dir = m; sub(/\/[^\/]*$/, "", dir) && dir != "kernel";)
+                if (!(dir in partial) && dir !~ /-/) entry = "=" substr(dir, 8)
+            print entry
+        }
+    }
+' "$work/all.dep" "$work/host.dep" | sort -u > "$work/drivers"
+
+# GPU drivers this machine does not use. Without hostonly, the drm module
+# (which Plymouth pulls in) adds every one of them and its firmware. Only
+# modules no other GPU module needs: a helper library could become a
+# dependency of this machine's driver in a later kernel.
+: > "$work/omit-drivers"
+if grep -qx drm "$work/host/root/lib/dracut/modules.txt"; then
+    awk -F': ?' '
+        NR == FNR { host[$1] = 1; next }
+        $1 ~ /^kernel\/drivers\/gpu\/drm\// {
+            gpu[$1] = 1; n = split($2, deps, " "); for (i = 1; i <= n; i++) needed[deps[i]] = 1
+        }
+        END {
+            for (m in gpu)
+                if (!(m in needed) && !(m in host)) { sub(/.*\//, "", m); gsub(/-/, "_", m); print m }
+        }
+    ' "$work/host.dep" "$work/all.dep" | sort > "$work/omit-drivers"
+fi
+
+# setting VAR FILE: append FILE's words to dracut variable VAR, a few per
+# line; dracut matches list members between spaces, so each line keeps its
+# own leading and trailing space.
+setting() {
+    [[ -s $2 ]] || return 0
+    tr '\n' ' ' < "$2" | fmt -w 64 | sed "s/.*/$1+=\" & \"/"
+}
+
+vendor=$(awk -F': ' '/^vendor_id/ { print $2; exit }' /proc/cpuinfo)
+config() {
+    cat <<EOF
+# Written by canopa-dracut-hostconfig for $(uname -n), kernel $kver,
+# from dracut's $mode hostonly mode. The image stays generic
+# (hostonly="no"); these lists narrow it to this machine. Rerun the helper
+# after changing disks, filesystems, the GPU or how LUKS volumes unlock.
+
+EOF
+    if [[ -s $work/omit-dracut || -s $work/add-dracut ]]; then
+        echo "# Dracut modules hostonly mode leaves out (or adds) here."
+        setting omit_dracutmodules "$work/omit-dracut"
+        setting add_dracutmodules "$work/add-dracut"
+        echo
+    fi
+    echo "# The filesystems of / and /usr, in place of every one the kernel has."
+    setting filesystems "$work/filesystems"
+    echo
+    echo "# Drivers, in place of the generic set; dracut adds their dependencies."
+    setting drivers "$work/drivers"
+    if [[ -s $work/omit-drivers ]]; then
+        echo
+        echo "# GPU drivers this machine does not use."
+        setting omit_drivers "$work/omit-drivers"
+    fi
+}
+
+# Early microcode is not narrowed by dracut without hostonly; the other
+# vendor's package comes from system/canopa-hw-generic.
+case $vendor in
+    GenuineIntel) other=amd-ucode ;;
+    AuthenticAMD) other=intel-ucode ;;
+    *) other= ;;
+esac
+if [[ $other && -d /usr/lib/firmware/$other ]]; then
+    echo "note: the image carries $other microcode, which this $vendor CPU does not use;" \
+        "replace system/canopa-hw-generic with the hardware packages this machine needs to drop it." >&2
+fi
+
+if [[ $dry_run ]]; then
+    config
+else
+    config > "$work/90-host.conf"
+    install -m 0644 -- "$work/90-host.conf" "$conf"
+    echo "Wrote $conf. CPS uses it the next time it regenerates the initramfs." >&2
+fi
