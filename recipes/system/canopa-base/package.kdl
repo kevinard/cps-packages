@@ -8,7 +8,12 @@ package "system/canopa-base" publisher="canopa" summary="Canopa base system: boo
     require "system/dbus"
     require "system/dbus-broker"
     require "system/dosfstools"
-    require "system/dracut"
+    // The kernel's initramfs: prebuilt by default, or generated on the
+    // machine by dracut's trigger. Each excludes the other.
+    require-any {
+        package "system/kernel-initrd"
+        package "system/dracut"
+    }
     require "system/efibootmgr"
     require "system/kernel"
     require "system/lvm2"

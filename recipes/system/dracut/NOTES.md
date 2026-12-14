@@ -9,6 +9,12 @@ Written for this tree as the initramfs generator, in place of Arch's
 mkinitcpio, for roots that the kernel cannot mount by itself: LUKS2, the
 Plymouth splash, early microcode.
 
+`system/canopa-base` prefers `system/kernel-initrd`, a generic image
+prebuilt with this package (#20). Installing `system/dracut` replaces it
+with an image generated on the machine, for out-of-tree modules, a
+Plymouth theme or host tuning; `system/kernel-initrd` excludes this
+package because both own `usr/lib/modules/RELEASE/initrd`.
+
 ## Build
 
 `--disable-documentation` (the man pages need asciidoctor) and

@@ -4,8 +4,8 @@ build architecture="x86_64" epoch=1797033600 {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/minimal"
     }
-    version "1.0.0-3" upstream-version="1.0.0"
-    manifest "package.kdl" sha256="c72affa23fa88bc3de9f18e978fb4778d5e989c91cc67d6a8bc889d07dae9d98"
+    version "1.0.0-4" upstream-version="1.0.0"
+    manifest "package.kdl" sha256="30fca36f4d6e7958f46ab12171818bac91ab8a29df2f215b1a1c55d04a69545e"
     source "50-canopa-base.preset" size=220 sha256="85e360dd57f06ac26e5a3ffab54ee0f9ec189e5fe19ef55838c58cecd7bdf9d7"
     script """
     install -Dm644 "$CPS_SOURCES/50-canopa-base.preset" "$DESTDIR/usr/lib/systemd/system-preset/50-canopa-base.preset"

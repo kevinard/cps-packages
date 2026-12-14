@@ -56,8 +56,10 @@ cache's disk holds (`cps_build` in `tools/lib.sh`). Do not shrink the DWARF
 instead: with `-fno-var-tracking`, pahole leaves out functions whose
 parameter locations it cannot see, and 123 kfuncs (cpumask, arena,
 sched_ext's `scx_bpf_error_bstr`…) lost their BTF; `resolve_btfids`
-warns about each one, and this build should print none. Encrypted roots boot through the initramfs that
-`system/dracut`'s trigger generates. `CONFIG_ZRAM=m` is enabled for optional
+warns about each one, and this build should print none. Encrypted roots boot through an initramfs:
+`system/kernel-initrd`, prebuilt for this exact build, or the one
+`system/dracut`'s trigger generates. Bumping this recipe's version means
+rebuilding `system/kernel-initrd` too; `tools/lint.sh` checks they agree. `CONFIG_ZRAM=m` is enabled for optional
 zram swap, while `distro.config` leaves `CONFIG_ZSWAP_DEFAULT_ON=y` active
 for disk-backed swap; systems that enable zram swap via `zram-generator`
 should pass `zswap.enabled=0` (or disable `CONFIG_ZSWAP_DEFAULT_ON` in
