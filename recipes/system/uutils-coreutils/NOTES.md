@@ -48,12 +48,23 @@ The release profile is upstream's: fat LTO, one codegen unit,
 ## Replacement
 
 The package ships GNU's paths (`/usr/bin/ls`, the manual pages,
-`libstdbuf.so`) and declares `exclude "system/coreutils"`. GNU stays the
-default. The design for #19 (`system/coreutils` as a `require-any`
-metapackage over `system/gnu-coreutils` and this package) closes a build
-cycle in `cps recipe order` (see `system/coreutils/NOTES.md`), so it is
-not in place. Until a replacement mechanism lands, an image cannot
-install this package while anything requires `system/coreutils`.
+`libstdbuf.so`) and declares `exclude "system/gnu-coreutils"`.
+`system/coreutils` is a metapackage that either implementation satisfies,
+GNU first (see `system/coreutils/NOTES.md`), so GNU stays the default.
+
+Installing this package replaces GNU, since `system/gnu-coreutils` is
+an automatic dependency (CPS aa9c04f replaces an automatic package that a
+request excludes). Going back works the same way once this package is
+automatic again:
+
+```sh
+sudo cps install system/uutils-coreutils
+sudo cps mark automatic system/uutils-coreutils
+sudo cps install system/gnu-coreutils
+```
+
+Tested both ways in a scratch image (GNU's files transfer to this package
+and back, and `cps verify --runtime` passes).
 
 ## Tests
 

@@ -68,10 +68,21 @@ namespace does not map, so the call fails.
 
 ## Alternatives
 
-Kevin's design for #19 publishes `system/gnu-coreutils` with the files
-and turns `system/coreutils` into a metapackage with `require-any` of
-`system/gnu-coreutils` and `system/uutils-coreutils`. That is not done:
-`cps recipe order` follows every `require-any` alternative, so the
-metapackage would make this recipe follow `system/uutils-coreutils`,
-which needs `build/rust`, which needs `build/base`, which needs this
-recipe. There is no bootstrap marker for a package dependency.
+The recipe publishes GNU's files as `system/gnu-coreutils` and
+`system/coreutils` as a metapackage (#19) with a `require-any` of
+`system/gnu-coreutils`, the default, and `system/uutils-coreutils`.
+Recipes and packages keep requiring `system/coreutils`, and toolchains
+get GNU. `system/uutils-coreutils` excludes `system/gnu-coreutils`, so
+installing either one replaces the other while that one is an automatic
+dependency (see `system/uutils-coreutils/NOTES.md`). An image that had the old
+`system/coreutils` upgrades to the metapackage and `system/gnu-coreutils`,
+with the files moving between them.
+
+`cps recipe order` orders a `require-any` against its first alternative
+only (CPS d8866ad), so the metapackage orders after `system/gnu-coreutils`
+in this recipe, and not after `system/uutils-coreutils`, whose
+`build/rust` needs `build/base` and so this recipe.
+
+The stage 0 seed keeps the host's coreutils under the name
+`system/coreutils` (`stage0/split.py`): it only has to satisfy that
+requirement until stage 1 builds this recipe.
