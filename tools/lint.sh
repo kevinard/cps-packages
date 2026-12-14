@@ -11,6 +11,7 @@
 #   - no manifest ships or collects anything under /var
 #   - every owner and group a manifest names is in docs/accounts.md
 #   - a concrete recipe or manifest has no @PLACEHOLDER@ left
+#   - system/kernel-initrd follows the system/kernel version
 set -euo pipefail
 # shellcheck source=lib.sh
 source "$(dirname -- "$0")/lib.sh"
@@ -78,4 +79,15 @@ if [[ $kept != "$dropped" ]]; then
     fail "recipes/system/linux-firmware-other/build.kdl: its split lists differ from the keep lists of the splits:"
     diff <(echo "$kept") <(echo "$dropped") >&2 || true
 fi
+
+# system/kernel-initrd holds the modules of one system/kernel build, so it
+# requires that build's version and names its release.
+kernel_version=$(sed -n 's/^    version "\([^"]*\)".*/\1/p' recipes/system/kernel/build.kdl)
+kernel_release=$(sed -n 's/^    test "\$release" = \(.*\)$/\1/p' recipes/system/kernel/build.kdl)
+grep -Fxq "    require \"system/kernel\" version=\"=$kernel_version\"" recipes/system/kernel-initrd/package.kdl \
+    || fail "recipes/system/kernel-initrd/package.kdl: require system/kernel version =$kernel_version, and bump the recipe"
+grep -Fxq "    release=$kernel_release" recipes/system/kernel-initrd/build.kdl \
+    || fail "recipes/system/kernel-initrd/build.kdl: the kernel release is $kernel_release"
+grep -Fq "usr/lib/modules/$kernel_release/initrd" recipes/system/kernel-initrd/package.kdl \
+    || fail "recipes/system/kernel-initrd/package.kdl: collect usr/lib/modules/$kernel_release/initrd"
 exit "$status"

@@ -9,6 +9,12 @@ Written for this tree as the initramfs generator, in place of Arch's
 mkinitcpio, for roots that the kernel cannot mount by itself: LUKS2, the
 Plymouth splash, early microcode.
 
+`system/canopa-base` prefers `system/kernel-initrd`, a generic image
+prebuilt with this package (#20). Installing `system/dracut` replaces it
+with an image generated on the machine, for out-of-tree modules, a
+Plymouth theme or host tuning; `system/kernel-initrd` excludes this
+package because both own `usr/lib/modules/RELEASE/initrd`.
+
 ## Build
 
 `--disable-documentation` (the man pages need asciidoctor) and
@@ -95,17 +101,16 @@ block devices to find LUKS and the filesystem types.
 
 ### Applying it
 
-CPS triggers do not fire on local edits under `/etc`, and CPS has no
-command to rerun a trigger, so the new drop-in takes effect the next time
-a transaction runs `system/dracut:initramfs`: an update of the kernel,
-its modules, firmware, dracut, systemd or udev, cryptsetup or Plymouth.
-To check the result first, build a copy outside CPS and list it:
+CPS triggers do not fire on local edits under `/etc`. Rerun the trigger
+to apply the drop-in; the regenerated image is staged like any other boot
+change. To check the result first, build a copy outside CPS and list it:
 
 ```sh
 sudo canopa-dracut-hostconfig --dry-run    # review
 sudo canopa-dracut-hostconfig              # write 90-host.conf
 sudo dracut --force --kver "$(uname -r)" /var/tmp/initrd-test
 lsinitrd /var/tmp/initrd-test | less
+sudo cps trigger run system/dracut:initramfs
 ```
 
 Do not write `/usr/lib/modules/RELEASE/initrd` by hand: it is the

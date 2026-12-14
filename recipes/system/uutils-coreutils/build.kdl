@@ -1,7 +1,7 @@
 schema-version 1 kind="build-recipe"
 // uutils coreutils, the Rust rewrite, as one multi-call binary with a
 // symbolic link per utility. It replaces GNU's files, so it excludes
-// system/coreutils.
+// system/gnu-coreutils; the system/coreutils metapackage takes either.
 build architecture="x86_64" epoch=1795157606 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
@@ -10,8 +10,8 @@ build architecture="x86_64" epoch=1795157606 {
         package "system/e2fsprogs"
         package "system/tzdata"
     }
-    version "0.13.0-1" upstream-version="0.13.0"
-    manifest "package.kdl" sha256="f14bec5a6aa5b2d4040f86d9bb719a4a1a8dc8aedfb972a99bf3fc5a33ddd28c"
+    version "0.13.0-2" upstream-version="0.13.0"
+    manifest "package.kdl" sha256="1832691a2b5174d1156bfe2aee685b362066224780164732564634c621c2a826"
     source "coreutils-0.13.0.tar.gz" size=3134083 sha256="5830c023555ea8e98505e8cfb09524d3097f427c5e58ef197a943e6cb73af9b0" {
         url "https://github.com/uutils/coreutils/archive/0.13.0/coreutils-0.13.0.tar.gz"
     }

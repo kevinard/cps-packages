@@ -21,6 +21,12 @@ requires minimum versions of both. `--remap-path-prefix` keeps build paths
 out of the binary, and symbols are stripped. `AWS_LC_SYS_CMAKE_BUILDER=0`
 is set; the reason is not recorded.
 
+The C that `aws-lc-sys` and `zstd-sys` compile is built with `-fno-lto`.
+build/sandbox's `CFLAGS` carry `-flto=auto`, which leaves GCC bytecode in
+their static archives, and rustc links them with `cc` without LTO, so
+every aws-lc symbol was undefined (0.1.0-19). GCC's LTO could not cross
+into the Rust code anyway.
+
 Besides the binary, the package installs CPS's `cps.sysusers` as
 `/usr/lib/sysusers.d/cps.conf` (the `cps-build` account that fetches and
 builds Git packages when CPS runs as root) and its systemd units for boot

@@ -1,0 +1,73 @@
+schema-version 1 kind="build-recipe"
+// A generic initramfs for system/kernel, prebuilt with system/dracut so an
+// image needs neither dracut nor its trigger. It must follow every
+// system/kernel version: see NOTES.md.
+build architecture="x86_64" epoch=1797277817 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "system/kernel"
+        package "system/dracut"
+        // What dracut puts in the image when it finds it, as on a
+        // system/canopa-base machine: unlocking, volumes, file systems,
+        // the libraries systemd loads with dlopen(), and early microcode.
+        package "system/cryptsetup"
+        package "system/lvm2"
+        package "system/thin-provisioning-tools"
+        package "system/btrfs-progs"
+        package "system/dosfstools"
+        package "system/dbus-broker"
+        package "library/libbpf"
+        package "library/p11-kit"
+        package "system/intel-ucode"
+        package "system/amd-ucode"
+    }
+    version "7.3.8-1" upstream-version="7.3.8"
+    manifest "package.kdl" sha256="9f7edf6dd3258a835cff087853c1d3e108d58240970a1470c8f4376163596539"
+    // dracut runs as root in a user namespace, as it does in the trigger.
+    sandbox {
+        allow "user-namespaces"
+    }
+    script """
+    release=7.3.8-canopa
+    test -f "/usr/lib/modules/$release/vmlinuz"
+    # Build toolchains run no triggers, so the kernel has no depmod
+    # indexes: index a copy of its modules, which dracut then sees in their
+    # place.
+    kmod=/build/kmod/lib/modules/$release
+    mkdir -p "$kmod"
+    cp -a "/usr/lib/modules/$release/." "$kmod/"
+    depmod -b /build/kmod "$release"
+    test -s "$kmod/modules.dep"
+    initrd="$DESTDIR/usr/lib/modules/$release/initrd"
+    mkdir -p /build/dracut "${initrd%/*}"
+    # The defaults come from dracut's 50-canopa.conf: generic, zstd, early
+    # microcode, reproducible. No network or remote root.
+    unshare --map-root-user --mount bash -euo pipefail -s -- "$kmod" "$release" "$initrd" <<'DRACUT'
+    mount --bind "$1" "/usr/lib/modules/$2"
+    DRACUT_NO_MKNOD=1 DRACUT_NO_XATTR=1 dracut --force --kver "$2" --tmpdir /build/dracut \\
+        --omit "network network-legacy network-manager systemd-networkd net-lib url-lib livenet nfs cifs iscsi nbd nvmf fcoe fcoe-uefi multipath ssh-client" \\
+        "$3"
+    DRACUT
+    # dracut writes it 0600; the trigger's image is 0644.
+    chmod 0644 "$initrd"
+    lsinitrd "$initrd" > /build/contents
+    sed -n '/^dracut modules:/,/^====/p' /build/contents
+    # Early microcode for both vendors, then the systemd initrd with
+    # LUKS2, LVM and Btrfs.
+    grep -q ' kernel/x86/microcode/GenuineIntel.bin$' /build/contents
+    grep -q ' kernel/x86/microcode/AuthenticAMD.bin$' /build/contents
+    for file in usr/lib/systemd/systemd usr/bin/systemd-cryptsetup usr/bin/lvm usr/bin/btrfs usr/bin/fsck.fat \\
+        var/lib/dracut/hooks/pre-udev/30-dm-pre-udev.sh \\
+        "usr/lib/modules/$release/kernel/drivers/md/dm-crypt.ko.zst" \\
+        "usr/lib/modules/$release/kernel/drivers/usb/storage/usb-storage.ko.zst"; do
+        grep -q " $file$" /build/contents || { echo "initrd lacks $file" >&2; exit 1; }
+    done
+    if grep -E ' usr/(s?bin/(dhclient|wicked|NetworkManager|iscsiadm|mount\\.nfs)|lib/systemd/systemd-networkd)$' /build/contents; then
+        echo 'initrd has network boot tools' >&2
+        exit 1
+    fi
+    # The image holds files of every package in the toolchain.
+    install -d "$DESTDIR/usr/share/licenses/kernel-initrd"
+    cp -a /usr/share/licenses/. "$DESTDIR/usr/share/licenses/kernel-initrd/"
+    """
+}

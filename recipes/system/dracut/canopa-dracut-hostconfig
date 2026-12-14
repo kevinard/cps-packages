@@ -29,9 +29,8 @@ virtio, LUKS, LVM, mdraid), its filesystems and its GPU.
   -h, --help       Show this help
 
 Rerun it after changing disks, filesystems, the GPU or the unlocking method,
-or delete $conf to go back to the generic image. CPS applies
-it the next time it regenerates the initramfs: after a kernel, firmware,
-systemd or dracut update.
+or delete $conf to go back to the generic image. Apply a change
+with: cps trigger run system/dracut:initramfs
 EOF
 }
 
@@ -206,5 +205,5 @@ if [[ $dry_run ]]; then
 else
     config > "$work/90-host.conf"
     install -m 0644 -- "$work/90-host.conf" "$conf"
-    echo "Wrote $conf. CPS uses it the next time it regenerates the initramfs." >&2
+    echo "Wrote $conf. Apply it with: cps trigger run system/dracut:initramfs" >&2
 fi

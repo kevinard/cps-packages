@@ -1,8 +1,10 @@
 schema-version 1 kind="package-manifest"
-package "system/coreutils" publisher="canopa" summary="GNU file, shell, and text utilities" license="GPL-3.0-or-later" homepage="https://www.gnu.org/software/coreutils/" {
-    require "system/glibc"
-    collect "usr/bin/*"
-    collect "usr/libexec/coreutils/*"
-    collect "usr/share/man/**"
-    collect "usr/share/licenses/**"
+// The coreutils commands from whichever implementation the image picks:
+// GNU's by default, or uutils' Rust rewrite. Recipes and packages require
+// this name, so either one satisfies them.
+package "system/coreutils" publisher="canopa" summary="Core file, shell, and text utilities: GNU coreutils or uutils" license="CC0-1.0" homepage="https://github.com/kevinard/cps-packages" {
+    require-any {
+        package "system/gnu-coreutils"
+        package "system/uutils-coreutils"
+    }
 }
