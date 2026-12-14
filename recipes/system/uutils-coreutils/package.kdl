@@ -1,0 +1,11 @@
+schema-version 1 kind="package-manifest"
+package "system/uutils-coreutils" publisher="canopa" summary="Rust rewrite of the GNU core utilities, as one multi-call binary" license="MIT AND Apache-2.0 AND CC0-1.0 AND ISC AND Unicode-3.0 AND Zlib" homepage="https://uutils.github.io/coreutils/" {
+    require "system/glibc"
+    // A drop-in replacement: it ships the same commands, manual pages and
+    // libstdbuf.so as GNU coreutils.
+    exclude "system/coreutils"
+    collect "usr/bin/*"
+    collect "usr/libexec/coreutils/*"
+    collect "usr/share/man/**"
+    collect "usr/share/licenses/**"
+}

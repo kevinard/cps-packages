@@ -1,0 +1,76 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: util-linux's PAM programs login, su and runuser,
+// which Canopa takes from util-linux instead of Shadow (#16). The rest of
+// util-linux is system/util-linux, from the same tarball.
+build architecture="x86_64" epoch=1789987631 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/linux-pam"
+    }
+    version "2.42.4-1" upstream-version="2.42.4"
+    manifest "package.kdl" sha256="c210261d152f87f52f27fd8feba923488cdde67292f706bff2514bde504cd73e"
+    source "util-linux-2.42.4.tar.xz" size=10729748 sha256="fbd62a100ab7bb8746ba0661255c3c48185b1e9021507c624da01fbc696330ec" {
+        url "https://cdn.kernel.org/pub/linux/utils/util-linux/v2.42/util-linux-2.42.4.tar.xz"
+    }
+    script """
+    tar -xJf "$CPS_SOURCES/util-linux-2.42.4.tar.xz"
+    cd util-linux-2.42.4
+    # Only login, su and runuser; --enable fails the build if PAM is missing.
+    ./configure --prefix=/usr --bindir=/usr/bin --sbindir=/usr/bin --libdir=/usr/lib \\
+        --runstatedir=/run --localstatedir=/var \\
+        --disable-all-programs --enable-login --enable-su --enable-runuser \\
+        --disable-static --disable-nls --disable-asciidoc --disable-poman --disable-bash-completion \\
+        --disable-makeinstall-chown --disable-makeinstall-setuid \\
+        --without-systemd --without-udev --without-python --without-econf --without-selinux --without-audit
+    make
+    make DESTDIR="$DESTDIR" install
+    # Installed with every build; system/util-linux ships it.
+    rm "$DESTDIR/usr/share/man/man5/terminal-colors.d.5"
+    for license in GPL-2.0-or-later LGPL-2.1-or-later; do
+        install -Dm644 "Documentation/licenses/COPYING.$license" "$DESTDIR/usr/share/licenses/util-linux-login/$license.txt"
+    done
+    # login.c keeps the 4.3BSD-Tahoe notice in its header.
+    sed -n '/Copyright (c) 1980/,/PURPOSE/p' login-utils/login.c > "$DESTDIR/usr/share/licenses/util-linux-login/BSD-4.3TAHOE.txt"
+
+    # The PAM policies, on this tree's system-* stacks (#31). su-l and
+    # runuser-l are the services of --login; they take su's and runuser's.
+    install -dm755 "$DESTDIR/etc/pam.d"
+    cat > "$DESTDIR/etc/pam.d/login" <<'EOF'
+    #%PAM-1.0
+    # Console logins, on this tree's system-* stacks.
+    auth      include     system-auth
+    account   required    pam_nologin.so
+    account   include     system-account
+    password  include     system-password
+    session   include     system-session
+    EOF
+    cat > "$DESTDIR/etc/pam.d/su" <<'EOF'
+    #%PAM-1.0
+    # root may su without a password; everyone else authenticates as the target user.
+    auth      sufficient  pam_rootok.so
+    auth      include     system-auth
+    account   include     system-account
+    password  include     system-password
+    session   include     system-session
+    EOF
+    cat > "$DESTDIR/etc/pam.d/su-l" <<'EOF'
+    #%PAM-1.0
+    auth      include     su
+    account   include     su
+    password  include     su
+    session   include     su
+    EOF
+    # runuser runs as root only and skips authentication and account checks.
+    cat > "$DESTDIR/etc/pam.d/runuser" <<'EOF'
+    #%PAM-1.0
+    auth      sufficient  pam_rootok.so
+    session   include     system-session
+    EOF
+    cat > "$DESTDIR/etc/pam.d/runuser-l" <<'EOF'
+    #%PAM-1.0
+    auth      include     runuser
+    session   include     runuser
+    EOF
+    """
+}

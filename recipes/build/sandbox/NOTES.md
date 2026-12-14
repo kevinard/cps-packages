@@ -22,6 +22,10 @@ The local sources are the whole package:
 - `build-environment` sets `QUOTING_STYLE=literal`: Coreutils 9.12
   quotes what `env`, `printenv` and `stat` print, which upstream build
   and test scripts do not expect.
+- It also sets the distribution's `CFLAGS`, `CXXFLAGS` and `LDFLAGS`
+  (issue #26): Arch's `makepkg.conf` flags with `-flto=auto`. CPS reads
+  each value literally, so `CXXFLAGS` repeats `CFLAGS`. CONTRIBUTING.md,
+  "Compiler flags", has the policy.
 
 `stage0/seed.sh` publishes the same files for stage 1. Every build runs
 in this environment, `build/minimal`'s included, so the recipe requests

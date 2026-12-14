@@ -16,13 +16,13 @@ build architecture="x86_64" epoch=1795996800 {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/base" bootstrap=#true
     }
-    version "1.0.0-1" upstream-version="1.0.0"
+    version "1.0.0-2" upstream-version="1.0.0"
     manifest "sandbox.kdl" sha256="7f578d5884c34108500a8e1d5f563239b34f76cf77c146bbef5f284a9ce3c4d0"
     source "passwd" size=123 sha256="6a6733a4d9ecfb5d858512352bb22a2ece63a5b0b0e28f4e9a9b3129c6d92c72"
     source "group" size=42 sha256="952cedd13e0a2726a1c5172b6a9867f12ff9c3cbe8d6fab737fc212aa3526482"
     source "hosts" size=54 sha256="0777381eb654131fb843d61f4aa617af159cf529df3115f41f985bb58c1b07ac"
     source "machine-id" size=33 sha256="b4a80cd8268bedbc2ca678649eed99f6a9934d3c6645c4a407c7cb09f01e33ca"
-    source "build-environment" size=202 sha256="1f4dbc4c749042e56697447cb5381eb86cf01fb11dbc29ca1dcb1cc85a1bd985"
+    source "build-environment" size=947 sha256="b62bbce276746dadfe6267d3bb6fd5fff521d709b03e0190d36ad2884f846717"
     script """
     install -Dm644 -t "$DESTDIR/etc" "$CPS_SOURCES/passwd" "$CPS_SOURCES/group" "$CPS_SOURCES/hosts" "$CPS_SOURCES/machine-id"
     install -Dm644 -t "$DESTDIR/usr/lib/cps" "$CPS_SOURCES/build-environment"

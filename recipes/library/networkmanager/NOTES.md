@@ -18,7 +18,10 @@ initrd generator, udev rules, D-Bus policy, polkit actions, man pages).
 
 Configured as Arch does (PPP for PPPoE and serial modems, with its pppd
 plugin; audit records; keyfile plugin, systemd suspend/resume, symlinked
-`resolv.conf` by default, iwd support compiled in, NSS crypto), except:
+`resolv.conf` by default, iwd support compiled in,
+`-Dpolkit_noauth_group=wheel`), except as listed below. The polkit rule
+lets local members of `wheel`, Canopa's admin group (`docs/accounts.md`,
+#34), change system connections without a password.
 
 - `-Dteamdctl=false -Dovs=false`: no libteam, no Open vSwitch.
 - `-Debpf=false -Dclat=false`: no libbpf or BPF compiler; CLAT (464XLAT)
@@ -28,8 +31,11 @@ plugin; audit records; keyfile plugin, systemd suspend/resume, symlinked
 - `-Ddocs=false`: no gtk-doc API manual. The man pages are prebuilt in the
   tarball; `-Dman=true` still runs xsltproc on the settings documentation,
   hence docbook and the catalog workaround.
-- No `polkit_noauth_group`: Canopa has no `wheel` group convention, so
-  polkit's defaults apply.
+- `-Dcrypto=gnutls` instead of Arch's NSS, as Fedora and Debian (#35).
+  GnuTLS is already in the desktop closure (CUPS and others), so this
+  keeps NSS and NSPR out of it. The GnuTLS backend also verifies PKCS#8
+  keys and passphrases, where the NSS one accepts any, and it does not
+  initialize NSS's global state in every `libnm` caller.
 - No connectivity-check URI: Arch points it at archlinux.org.
 - Paths of the optional helpers (iptables, nft, dnsmasq, modprobe) are
   given explicitly instead of probed, so they do not depend on the

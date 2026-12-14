@@ -19,5 +19,7 @@ package "system/canopa-base" publisher="canopa" summary="Canopa base system: boo
     require "system/systemd"
     require "system/systemd-ukify"
     require "system/tzdata"
+    // login, su and runuser (#16); see system/util-linux-login/NOTES.md.
+    require "system/util-linux-login"
     file "usr/lib/systemd/system-preset/50-canopa-base.preset" mode="0644"
 }

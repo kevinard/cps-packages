@@ -6,4 +6,5 @@ package "library/gnutls" publisher="canopa" summary="TLS protocol library and co
     collect "usr/share/info/**"
     collect "usr/share/locale/**"
     collect "usr/share/man/man3/**"
+    file "etc/gnutls/config" mode="0644" preserve=#true
 }

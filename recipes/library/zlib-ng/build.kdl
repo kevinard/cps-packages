@@ -1,0 +1,37 @@
+schema-version 1 kind="build-recipe"
+// zlib-ng twice: native libz-ng, and a zlib-compatible libz.so.1 that
+// replaces library/zlib when an image asks for it.
+build architecture="x86_64" epoch=1770154522 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "devel/googletest"
+    }
+    version "2.3.3-1" upstream-version="2.3.3"
+    manifest "zlib-ng.kdl" sha256="7084058e433f0097d13ccdfa8990e832f9cc0f7e7549517aa13c018afa9ecf0e"
+    manifest "zlib-ng-compat.kdl" sha256="fdf795ea21301d107375068f4d3222932aa163982c93ac7af1f692aa22de39a8"
+    // The static libraries only serve the tests, which link them to reach
+    // internal functions.
+    discard "usr/lib/libz-ng.a"
+    discard "usr/lib/libz.a"
+    source "zlib-ng-2.3.3.tar.gz" size=2447397 sha256="f9c65aa9c852eb8255b636fd9f07ce1c406f061ec19a2e7d508b318ca0c907d1" {
+        url "https://github.com/zlib-ng/zlib-ng/archive/2.3.3/zlib-ng-2.3.3.tar.gz"
+    }
+    script """
+    tar -xzf "$CPS_SOURCES/zlib-ng-2.3.3.tar.gz"
+    cd zlib-ng-2.3.3
+    for compat in OFF ON; do
+        cmake -S . -B "build-$compat" -G Ninja \\
+            -D CMAKE_BUILD_TYPE=None \\
+            -D CMAKE_INSTALL_PREFIX=/usr \\
+            -D CMAKE_INSTALL_LIBDIR=lib \\
+            -D ZLIB_COMPAT="$compat" \\
+            -D WITH_GTEST=ON
+        cmake --build "build-$compat"
+        ctest --test-dir "build-$compat" --output-on-failure
+        DESTDIR="$DESTDIR" cmake --install "build-$compat"
+    done
+    install -Dm644 LICENSE.md "$DESTDIR/usr/share/licenses/zlib-ng/LICENSE.md"
+    install -Dm644 LICENSE.md "$DESTDIR/usr/share/licenses/zlib-ng-compat/LICENSE.md"
+    """
+}

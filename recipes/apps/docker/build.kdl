@@ -11,12 +11,12 @@ build architecture="x86_64" epoch=1795543385 {
         package "library/systemd"
         package "system/tzdata"
     }
-    version "29.10.1-1" upstream-version="29.10.1"
+    version "29.10.1-2" upstream-version="29.10.1"
     // The unit tests serve and proxy on loopback.
     sandbox {
         allow "socket:inet" "socket:inet6"
     }
-    manifest "package.kdl" sha256="6c33254d415a90905929a47a6f23d8d84c1fa520e5f694940e4a48002f6b6fd4"
+    manifest "package.kdl" sha256="b798bd319235a6b399bcccb8cbe856f7e8a32ee156be6d68fe2825703836b25c"
     source "moby-29.10.1.tar.gz" size=23393444 sha256="1db604788073ae5bf91567777746d3f269a91d546209cc9c009a2611303d3fae" {
         url "https://github.com/moby/moby/archive/docker-v29.10.1/moby-29.10.1.tar.gz"
     }
@@ -51,6 +51,7 @@ build architecture="x86_64" epoch=1795543385 {
     skip=(
         TestSCTP4Proxy TestSCTP4ProxyNoListener TestSCTP6Proxy TestSCTP6ProxyNoListener
         TestVfsSetup TestVfsCreateEmpty TestVfsCreateBase TestVfsCreateSnap TestVfsSetQuota
+        TestBtrfsSetup TestBtrfsCreateEmpty TestBtrfsCreateBase TestBtrfsCreateSnap TestBtrfsSubvolDelete
         TestMountAndRegister TestLayerRelease TestStoreRestore TestTarStreamStability
         TestRegisterExistingLayer TestTarStreamVerification TestLayerSize TestLayerMigrationNoTarsplit
         TestMountInit TestMountSize TestMountChanges TestMountApply

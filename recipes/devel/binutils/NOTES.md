@@ -11,7 +11,24 @@ Binutils is part of the compiler loop (`docs/bootstrap.md`), so it
 requests `build/base`, `devel/dejagnu`, `devel/flex` and `devel/perl`
 with `bootstrap=#true`.
 
-Configured with LFS's options. As LFS does, the script removes the
+Configured with LFS's options, plus three that Arch or Fedora use
+(issue #37):
+
+- `--enable-default-execstack=no`: an object without a
+  `.note.GNU-stack` section gets a non-executable stack instead of an
+  executable one (Arch, Fedora).
+- `--enable-deterministic-archives`: `ar` and `ranlib` run in
+  deterministic mode (`-D`) by default, with zero timestamps, UIDs and
+  GIDs (Arch).
+- `--enable-textrel-check=error`: a text relocation in a shared object
+  or PIE is a link error instead of a warning, which catches missing
+  `-fPIC` at build time; a recipe that needs one passes
+  `-Wl,-z,notext` (Fedora).
+
+The script sets its own `CFLAGS`, `CXXFLAGS` and `LDFLAGS`, replacing
+build/sandbox's defaults, so Binutils builds without LTO, as on Arch.
+
+As LFS does, the script removes the
 static libraries and the gprofng documentation. The recipe publishes
 `library/binutils` (the shared libraries) and `devel/binutils` (the
 tools).

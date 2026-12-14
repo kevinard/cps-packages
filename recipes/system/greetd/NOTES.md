@@ -17,10 +17,17 @@ greeter).
 The `greeter` account (Arch's sysusers.d file: in the `video` group, shell
 bash) runs the default greeter. `/etc/greetd/config.toml` (upstream's,
 agreety on VT 1) and `/etc/pam.d/greetd` ship preserved: greetd reads its
-configuration only from `/etc`, and this tree's libpam has no vendor
-directory. The PAM policy is the tree's `login` policy (system-auth,
-system-account, system-session, system-password stacks) instead of Arch's
-`system-local-login`. The greeter session falls back to the `greetd` PAM
+configuration only from `/etc`, and the PAM policy sits with the tree's
+other service files in `/etc/pam.d` (libpam would also read
+`/usr/share/pam/pam.d`, its vendor directory, but no service uses it yet).
+The PAM policy is the tree's `login` policy instead of Arch's
+`system-local-login`: `auth include system-auth`, `account required
+pam_nologin.so` and `account include system-account`, `password include
+system-password`, `session include system-session`. The shared stacks
+carry `pam_faillock`, `pam_env`, `pam_limits` and `pam_keyinit` (#31), so
+the file no longer lists `pam_env` and `pam_limits` itself, and
+`pam_nologin` moved from `auth requisite` to `account required`, as
+Fedora's `login` has it. The greeter session falls back to the `greetd` PAM
 service when there is no `greetd-greeter` one. Canopa's login integration
 adds its own lines to `/etc/pam.d/greetd` (see apps/canopa).
 

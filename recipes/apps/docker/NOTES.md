@@ -54,7 +54,10 @@ skip themselves:
 - SCTP sockets: `TestSCTP{4,6}Proxy`, `TestSCTP{4,6}ProxyNoListener`.
 - `chown` to other IDs (`graphdriver/vfs`): `TestVfsSetup`,
   `TestVfsCreateEmpty`, `TestVfsCreateBase`, `TestVfsCreateSnap`,
-  `TestVfsSetQuota`.
+  `TestVfsSetQuota`. The same for `graphdriver/btrfs`, whose tests run
+  only when the build's `/tmp` is on Btrfs: `TestBtrfsSetup`,
+  `TestBtrfsCreateEmpty`, `TestBtrfsCreateBase`, `TestBtrfsCreateSnap`,
+  `TestBtrfsSubvolDelete`.
 - Mapping container ID 1000 (`internal/layer`): `TestMountAndRegister`,
   `TestLayerRelease`, `TestStoreRestore`, `TestTarStreamStability`,
   `TestRegisterExistingLayer`, `TestTarStreamVerification`,
@@ -107,8 +110,18 @@ github.com.
 
 ## Runtime
 
-dockerd's bridge networking calls `iptables`, which the tree does not
-package yet; without it, run the daemon with `--iptables=false`.
+dockerd's bridge networking programs the firewall with `iptables` and
+`ip6tables`, so the package requires `system/iptables` (#33). Those names
+are the nftables backend of iptables (`xtables-nft-multi`), so Docker's
+rules appear in `nft list ruleset` beside everything else.
+
+Docker's own nftables firewall backend (`"firewall-backend":
+"nftables"`, which runs `nft` from `system/nftables`) is left at
+upstream's default, off. Docker's documentation calls it experimental in
+29.x, with options and behavior that may change; it cannot run in Swarm
+mode, overlay networks still use iptables, it has no `DOCKER-USER`
+chain, and it does not turn on IP forwarding itself. Revisit when
+upstream drops the experimental label.
 
 ## License
 

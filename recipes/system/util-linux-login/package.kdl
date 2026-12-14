@@ -1,0 +1,13 @@
+schema-version 1 kind="package-manifest"
+package "system/util-linux-login" publisher="canopa" summary="login, su and runuser from util-linux, with their PAM policies" license="GPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-4.3TAHOE" homepage="https://github.com/util-linux/util-linux" {
+    require "system/glibc"
+    // The PAM policies include system-auth (libcap-pam, which requires
+    // Linux-PAM's system-account and system-session) and system-password.
+    require "system/libcap-pam"
+    require "system/libpwquality-tools"
+    file "usr/bin/su" mode="4755"
+    collect "usr/bin/*"
+    collect "usr/share/man/**"
+    collect "usr/share/licenses/**"
+    collect "etc/**" preserve=#true
+}

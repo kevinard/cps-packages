@@ -8,12 +8,13 @@ build architecture="x86_64" epoch=1785691394 {
         package "library/kmod"
         package "library/systemd"
     }
-    version "112-2" upstream-version="112"
+    version "112-3" upstream-version="112"
     manifest "package.kdl" sha256="09f1a40586a141c7592415f3889f3356f276e8a574013a5ef90dde706d85f188"
     source "dracut-112.tar.gz" size=601803 sha256="839d21eb4bd27bb0ee40d74c9da46df088c2e1425fcd8c3ea62b7e3a3dd28a91" {
         url "https://github.com/dracut-ng/dracut-ng/archive/112/dracut-ng-112.tar.gz"
     }
     source "canopa-initramfs" size=625 sha256="4990b501e0db1416d86ce656c63c936aa2e965406acdb08afa5123598e1dfea3"
+    source "canopa-dracut-hostconfig" size=8269 sha256="5e52c0a95fcfe80cbc021e48d66524c55367bdcbc43aab86f40ac4b5450457a6"
     source "50-canopa.conf" size=382 sha256="f78c76acf3b79bdaf452802eb4c963cf82af0938e1c7e9f47c2824c817fce185"
     script """
     tar -xf /sources/dracut-112.tar.gz
@@ -24,6 +25,7 @@ build architecture="x86_64" epoch=1785691394 {
     make
     make DESTDIR="$DESTDIR" install
     install -Dm755 /sources/canopa-initramfs "$DESTDIR/usr/libexec/canopa/canopa-initramfs"
+    install -Dm755 /sources/canopa-dracut-hostconfig "$DESTDIR/usr/bin/canopa-dracut-hostconfig"
     install -Dm644 /sources/50-canopa.conf "$DESTDIR/usr/lib/dracut/dracut.conf.d/50-canopa.conf"
     install -Dm644 COPYING "$DESTDIR/usr/share/licenses/dracut/COPYING"
     """

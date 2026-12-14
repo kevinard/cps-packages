@@ -12,8 +12,17 @@ Plymouth splash, early microcode.
 ## Build
 
 `--disable-documentation` (the man pages need asciidoctor) and
-`--disable-dracut-cpio` (the optional Rust cpio writer). The 70test
-module is not installed, as upstream does without `--enable-test`.
+`--disable-dracut-cpio`. The 70test module is not installed, as upstream
+does without `--enable-test`.
+
+dracut-cpio is the Rust cpio writer behind `enhanced_cpio="yes"` (off by
+default). It only saves time when the image is uncompressed and unstripped
+and the sources, `--tmpdir` and output share one copy-on-write
+filesystem, so the archive can reflink file data. The trigger gives none
+of that: Canopa compresses with zstd, `/tmp` in the trigger sandbox is a
+private mount, and the handler writes the output with `cat` over an
+overlay. It stays disabled, which also keeps `build/rust` and vendored
+crates out of the toolchain (#21).
 
 ## Trigger
 
@@ -40,3 +49,66 @@ files stay uncompressed), and `reproducible="yes"`. `/etc/dracut.conf` and
 ## Tests
 
 None run: dracut's suite boots VMs (`--enable-test`).
+
+## Host tuning
+
+`canopa-dracut-hostconfig` (in `/usr/bin`, #21) narrows the generic image
+to one machine without `hostonly="yes"`, which cannot work in the trigger
+sandbox: dracut's hostonly mode reads `/sys`, the mounts and the block
+devices, all hidden there. Run as root on the live system, the helper
+builds two throwaway images in `/var/tmp` with the system's dracut, one
+generic without kernel modules and one `--hostonly`, and writes
+`/etc/dracut.conf.d/90-host.conf` from the difference (`--dry-run` prints
+it instead). The image stays `hostonly="no"`; the drop-in sets:
+
+- `omit_dracutmodules`: the dracut modules the generic image has and the
+  hostonly one does not (LVM, mdraid, network, crypt without LUKS, ...).
+  Omissions rather than a `dracutmodules` list, so a module a later
+  dracut adds, or a tool installed later, still gets in.
+- `filesystems`: the types of `/` and `/usr`, by name, since a
+  filesystem built into one kernel can be a module in the next. With it
+  set, dracut drops its every-filesystem set.
+- `drivers`: the other kernel modules of the hostonly image, in place of
+  the generic driver set of the kernel-modules module, without the ones
+  dracut adds as dependencies. A directory whose every module is in the
+  image is written as `=DIR`, which keeps the list short and takes in
+  modules a later kernel adds there.
+- `omit_drivers`: when the drm module is in (Plymouth pulls it in), the
+  GPU drivers the hostonly image does not have; without hostonly, drm
+  adds every one and its firmware. Only modules no other GPU module
+  depends on, so a helper library is never dropped from under this
+  machine's driver.
+
+The default probe uses dracut's sloppy hostonly mode, which keeps the
+generic USB, HID, keyboard, serial and MMC drivers and the TPM2, FIDO2
+and PKCS#11 unlock modules. `--minimal` uses strict mode, which drops
+them: TPM2, FIDO2 and PKCS#11 unlocking then needs a matching
+`/etc/crypttab` entry, as strict mode reads only that.
+
+Early microcode is not narrowed: without hostonly dracut adds every
+vendor's. The helper points out the other vendor's microcode when it is
+installed; it comes from `system/canopa-hw-generic`, and installing the
+machine's own `system/canopa-cpu-*` package instead drops it.
+
+The helper needs root even with `--dry-run`: dracut runs `blkid` on the
+block devices to find LUKS and the filesystem types.
+
+### Applying it
+
+CPS triggers do not fire on local edits under `/etc`, and CPS has no
+command to rerun a trigger, so the new drop-in takes effect the next time
+a transaction runs `system/dracut:initramfs`: an update of the kernel,
+its modules, firmware, dracut, systemd or udev, cryptsetup or Plymouth.
+To check the result first, build a copy outside CPS and list it:
+
+```sh
+sudo canopa-dracut-hostconfig --dry-run    # review
+sudo canopa-dracut-hostconfig              # write 90-host.conf
+sudo dracut --force --kver "$(uname -r)" /var/tmp/initrd-test
+lsinitrd /var/tmp/initrd-test | less
+```
+
+Do not write `/usr/lib/modules/RELEASE/initrd` by hand: it is the
+trigger's output, and the boot entry carries the digest CPS recorded
+for it. Delete `90-host.conf` to go back to the generic image at the
+next trigger run.

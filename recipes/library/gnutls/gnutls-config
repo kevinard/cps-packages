@@ -1,0 +1,15 @@
+# Canopa's system-wide GnuTLS policy, read from /etc/gnutls/config.
+# The format and options are in the GnuTLS manual, "System-wide
+# configuration of the library".
+
+[priorities]
+# @SYSTEM: NORMAL with hybrid ML-KEM groups ahead of the classical ones.
+SYSTEM = NORMAL:-GROUP-ALL:+GROUP-X25519-MLKEM768:+GROUP-SECP256R1-MLKEM768:+GROUP-SECP384R1-MLKEM1024:+GROUP-SECP256R1:+GROUP-SECP384R1:+GROUP-SECP521R1:+GROUP-X25519:+GROUP-X448:+GROUP-FFDHE2048:+GROUP-FFDHE3072:+GROUP-FFDHE4096:+GROUP-FFDHE6144:+GROUP-FFDHE8192
+
+[overrides]
+# Applications that ask for the default priorities get @SYSTEM.
+default-priority-string = @SYSTEM
+# TLS and DTLS below 1.2 are off for every application.
+disabled-version = tls1.0
+disabled-version = tls1.1
+disabled-version = dtls1.0

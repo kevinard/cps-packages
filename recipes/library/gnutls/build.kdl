@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
 // Curated from canopa-linux system/gnutls 3.8.13-1 (BLFS 13.1-systemd,
-// batch system-libraries). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// batch system-libraries).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/gnutls.html#gnutls
 build architecture="x86_64" epoch=1795019959 {
     toolchain solver="sat-v2" {
@@ -9,6 +8,7 @@ build architecture="x86_64" epoch=1795019959 {
         package "build/base"
         package "library/gmp"
         package "library/gmpxx"
+        package "library/leancrypto"
         package "library/libidn2"
         package "apps/libidn2-tools"
         package "library/libtasn1"
@@ -22,32 +22,41 @@ build architecture="x86_64" epoch=1795019959 {
         package "devel/gettext"
         package "devel/texinfo"
     }
-    version "3.8.14-2" upstream-version="3.8.14"
+    version "3.8.14-3" upstream-version="3.8.14"
     // Its TCP Fast Open test connects on loopback.
     sandbox {
         allow "socket:inet" "socket:inet6"
     }
-    manifest "package.kdl" sha256="ae7ec08a636624995a65dfdc7c798936b6ec70523ef8be0fe8081dec85aa7287"
+    manifest "package.kdl" sha256="05ab45927728d7c38dada98a8f81564c15aaf992daf6de1f0d55e15d9df82f0c"
     manifest "apps-gnutls.kdl" sha256="529fa76c354550b580675c44b0339e1f9e96ebe8337d50b4765d9fb77d6cebd7"
     source "gnutls-3.8.14.tar.xz" size=7375044 sha256="7e2d258071f5db9620aa7ff34259331d004f7beafa3eb18560cfaf60acfbf02a" {
         url "https://www.gnupg.org/ftp/gcrypt/gnutls/v3.8/gnutls-3.8.14.tar.xz"
     }
+    source "gnutls-config" size=763 sha256="6da191a1f5cf5dd35aff6136b5ece44f4142c3c99c2b49add51d7e1e5d8f3783"
     script """
     set -o pipefail
-    # canopa-linux ran these steps as an unprivileged "builder" user and kept
-    # their logs; CPS builds run unprivileged and keep the build log.
-    run_test() { "$@"; }
-    # Stage installation in a CPS prototype and retain upstream test outcomes.
     export LC_ALL=C.UTF-8
-    cd /sources
     build=/build/gnutls
     mkdir -p "$build"
-    tar -xf gnutls-3.8.14.tar.xz -C "$build" --strip-components=1
+    tar -xf "$CPS_SOURCES/gnutls-3.8.14.tar.xz" -C "$build" --strip-components=1
     cd "$build"
-    ./configure --prefix=/usr --docdir=/usr/share/doc/gnutls-3.8.14 --with-default-trust-store-pkcs11='pkcs11:'
+    ./configure --prefix=/usr --docdir=/usr/share/doc/gnutls-3.8.14 --with-default-trust-store-pkcs11='pkcs11:' \\
+        --with-leancrypto --with-system-priority-file=/etc/gnutls/config
     make
-    run_test make check
+    make check
     make DESTDIR="$DESTDIR" install
+    install -Dm644 "$CPS_SOURCES/gnutls-config" "$DESTDIR/etc/gnutls/config"
+    # The shipped policy parses (an unknown option fails) and applies:
+    # @SYSTEM puts X25519-MLKEM768 first, and NORMAL loses TLS 1.0 and 1.1.
+    policy() {
+        GNUTLS_SYSTEM_PRIORITY_FILE="$DESTDIR/etc/gnutls/config" GNUTLS_SYSTEM_PRIORITY_FAIL_ON_INVALID=1 \\
+            LD_LIBRARY_PATH="$DESTDIR/usr/lib" "$DESTDIR/usr/bin/gnutls-cli" --list --priority "$1" > policy.list
+        cat policy.list
+    }
+    policy @SYSTEM
+    grep -q '^Groups: GROUP-X25519-MLKEM768, GROUP-SECP256R1-MLKEM768, GROUP-SECP384R1-MLKEM1024, ' policy.list
+    policy NORMAL
+    grep -qx 'Protocols: VERS-TLS1.3, VERS-TLS1.2, VERS-DTLS1.2' policy.list
     find "$DESTDIR" -name "*.la" -delete
     if [[ -f $DESTDIR/usr/share/info/dir ]]; then unlink "$DESTDIR/usr/share/info/dir"; fi
 

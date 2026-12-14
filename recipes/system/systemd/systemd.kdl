@@ -17,7 +17,6 @@ package "system/systemd" publisher="canopa" summary="System and service manager,
     collect "usr/lib/cryptsetup/**"
     collect "usr/lib/kernel/**"
     collect "usr/lib/nvpcr/**"
-    collect "usr/lib/rpm/**"
     collect "usr/lib/security/**"
     collect "usr/lib/systemd/**"
     collect "usr/lib/udev/**"

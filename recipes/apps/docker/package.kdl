@@ -4,6 +4,8 @@ package "apps/docker" publisher="canopa" summary="Pack, ship and run any applica
     // dockerd runs containers through containerd and runc.
     require "apps/containerd"
     require "apps/runc"
+    // The bridge driver's firewall rules, through the iptables-nft tools.
+    require "system/iptables"
     // docker.socket's group.
     file "usr/lib/sysusers.d/docker.conf" mode="0644"
     sysusers "docker.conf"

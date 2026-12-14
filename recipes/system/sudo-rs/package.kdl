@@ -1,0 +1,14 @@
+schema-version 1 kind="package-manifest"
+package "system/sudo-rs" publisher="canopa" summary="sudo-rs, a memory-safe sudo, visudo and sudoedit (replaces system/sudo)" license="Apache-2.0 OR MIT" homepage="https://trifectatech.org/projects/sudo-rs/" {
+    require "system/glibc"
+    // /etc/pam.d/sudo includes system-auth (libcap-pam), which requires
+    // Linux-PAM's system-account and system-session.
+    require "system/libcap-pam"
+    // Both ship /usr/bin/sudo and the same /etc configuration.
+    exclude "system/sudo"
+    file "usr/bin/sudo" mode="4755"
+    file "etc/sudoers" mode="0440" preserve=#true
+    file "etc/sudoers.d/00-sudo" mode="0440" preserve=#true
+    collect "usr/**"
+    collect "etc/**" preserve=#true
+}

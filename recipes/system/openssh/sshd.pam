@@ -1,0 +1,8 @@
+#%PAM-1.0
+# sshd logins, on this tree's system-* stacks (the same phases as login).
+# With key login sshd skips the auth phase and runs account and session.
+auth      include     system-auth
+account   required    pam_nologin.so
+account   include     system-account
+password  include     system-password
+session   include     system-session
