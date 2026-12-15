@@ -19,7 +19,7 @@ canopa-login	apps/canopa-login
 canopa-oo7	apps/canopa-oo7	
 catfish	apps/catfish	
 chezmoi	apps/chezmoi	
-chromium	apps/chromium	Recipe only; not built yet (apps/chromium/NOTES.md)
+chromium	apps/chromium	
 clang	devel/llvm	Clang is part of the LLVM build
 cliphist	apps/cliphist	
 cmake	build/cmake,devel/cmake	

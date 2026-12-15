@@ -6,9 +6,13 @@ matching Clang, Rust, libclang, TypeScript and esbuild as build inputs.
 Node.js, Go, Python and the desktop libraries come from Canopa.
 [Chromium source releases](https://commondatastorage.googleapis.com/chromium-browser-official/) · [Arch recipe](https://gitlab.archlinux.org/archlinux/packaging/packages/chromium)
 
-**Not built yet.** It outgrew the 4 hours and 20 GiB of RAM-backed
-`/build` that builds had before scratch moved to disk. Builds now get the
-cache's disk and 12 hours (`tools/lib.sh`).
+The GN bootstrap unsets `build/sandbox`'s `CFLAGS`, `CXXFLAGS` and `LDFLAGS`
+and passes `--allow-warnings` to `build/gen.py`: GN is an unshipped build
+tool whose own flags append `-Werror` and `-Wno-format` (conflicting with
+`-Werror=format-security` and GCC 16's `-Wcomment`). Because
+`use_sysroot = false`, the toolchain also includes `library/mitkrb`
+(`<gssapi.h>`), `library/curl` (Crashpad's `<curl/curl.h>`), `library/libcap`
+and the X11 extension headers Chromium probes directly.
 
 The patches carried by Arch accept the system Node.js version, use
 Canopa's Python for GN actions and adapt Chromium to current glibc
