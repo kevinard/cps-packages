@@ -36,7 +36,9 @@ and [concepts](https://github.com/kevinard/cps/blob/main/docs/concepts.md).
   upstream version in `upstream-version`, and its templates omit `version`. The
   revision after the `-` starts at 1 and increases with every published
   change that does not change the upstream version, including a rebuild
-  for a new toolchain.
+  for a new toolchain. On a release branch a change appends the track
+  instead, as in `1.4.0-2.2027.1`, and lands on main first; see
+  [docs/tracks.md](docs/tracks.md).
 - `epoch` is the upstream release time (`SOURCE_DATE_EPOCH`), not the time
   you wrote the recipe.
 

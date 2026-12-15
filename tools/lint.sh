@@ -12,6 +12,9 @@
 #   - every owner and group a manifest names is in docs/accounts.md
 #   - a concrete recipe or manifest has no @PLACEHOLDER@ left
 #   - system/kernel-initrd follows the system/kernel version
+#   - on main no revision carries a track suffix; on a release branch every
+#     recipe changed since its track/NAME tag carries .NAME.N
+#     (docs/tracks.md)
 set -euo pipefail
 # shellcheck source=lib.sh
 source "$(dirname -- "$0")/lib.sh"
@@ -90,4 +93,22 @@ grep -Fxq "    release=$kernel_release" recipes/system/kernel-initrd/build.kdl \
     || fail "recipes/system/kernel-initrd/build.kdl: the kernel release is $kernel_release"
 grep -Fq "usr/lib/modules/$kernel_release/initrd" recipes/system/kernel-initrd/package.kdl \
     || fail "recipes/system/kernel-initrd/package.kdl: collect usr/lib/modules/$kernel_release/initrd"
+# Track suffixes. A recipe's NOTES.md is not built, so it may change freely.
+if [[ -z $track ]]; then
+    while IFS= read -r line; do
+        fail "${line%%:*}: revision ${line##*-} has a track suffix; main uses plain revisions"
+    done < <(grep -rE --include=build.kdl --include=build.kdl.in '^    version "[^"]*-[0-9]+\.[0-9.]+"' recipes \
+        | sed -E 's/^([^:]*):    version "([^"]*)".*/\1:\2/')
+elif ! git rev-parse -q --verify "refs/tags/track/$track" > /dev/null; then
+    fail "no tag track/$track to compare the recipes with; fetch the tags"
+else
+    while IFS= read -r dir; do
+        recipe=recipes/$dir/build.kdl
+        [[ -f $recipe ]] || continue
+        version=$(sed -n 's/^    version "\([^"]*\)".*/\1/p' "$recipe")
+        [[ $version =~ -[0-9]+\.$track\.[0-9]+$ ]] \
+            || fail "$recipe: changed since track/$track, so its revision needs the suffix .$track.N, not $version (python3 tools/stage.py bump)"
+    done < <({ git diff --name-only "track/$track" -- recipes; git ls-files --others --exclude-standard -- recipes; } \
+        | grep -v '/NOTES\.md$' | cut -d/ -f2,3 | sort -u)
+fi
 exit "$status"

@@ -33,6 +33,11 @@ python3 tools/stage.py bump recipes/CATEGORY/NAME/build.kdl
 Without the bump the next build rebuilds it and fails with "already has a
 different build attestation". An unpublished version needs no bump.
 
+A checkout with a `TRACK` file is a release branch (docs/tracks.md): bump
+adds the track suffix there, the tools use `.cache/tracks/NAME/` instead of
+`.cache/stage2`, and a worktree shares the main checkout's cache through
+`CANOPA_CACHE`. A fix lands on main first.
+
 `tools/build.sh` copies `recipes/` when a stage starts. A recipe that a
 running build is about to publish must not be edited until it finishes:
 the build publishes the old text under the current version, and your edit
@@ -59,6 +64,7 @@ then needs another bump.
 | `tools/build.sh --stage self --keep-going` | Builds and publishes every new or changed recipe. Takes hours. |
 | `tools/update-pins.sh PATH` | Repins manifests and sources. |
 | `tools/bump-cps.sh COMMIT` | Moves the tree to another CPS commit (CONTRIBUTING.md, "The CPS pin"). |
+| `tools/mint-track.sh NAME` | Starts release track NAME from rolling canopa: its repository, the `track/NAME` tag and the `release/NAME` branch. Only when asked. |
 
 Test a recipe change with `tools/try.sh` before handing it back. Run the
 full build only when asked. Start it detached, with its output in a

@@ -14,6 +14,20 @@ die() { printf '%s: %s\n' "${0##*/}" "$*" >&2; exit 1; }
 note() { printf '==> %s\n' "$*" >&2; }
 sha() { sha256sum -- "$1" | cut -d' ' -f1; }
 
+# The release track this tree builds, named by TRACK on a release/NAME
+# branch, or empty on main, which builds the rolling canopa; see
+# docs/tracks.md. $canopa_dir is where this tree's canopa lives: repo/,
+# bundles/, logs/ and work/. try.sh builds under $try_dir, and builds stage
+# their files under $scratch_dir, so a track builds beside rolling.
+track=
+if [[ -f $top/TRACK ]]; then
+    track=$(< "$top/TRACK")
+    [[ $track =~ ^[0-9]+$ ]] || die "TRACK must hold a numeric track name, not '$track'"
+    canopa_dir=$cache/tracks/$track try_dir=$cache/tracks/$track/try scratch_dir=$cache/tracks/$track/scratch
+else
+    canopa_dir=$cache/stage2 try_dir=$cache/try scratch_dir=$cache/scratch
+fi
+
 # cps build with ARGS, run by the caller's $cps with SCRATCH as TMPDIR. CPS
 # stages the toolchain, the outputs and the build's /build, /tmp and /run
 # under TMPDIR and sets no limits of its own, so this is the worker's sizing:

@@ -7,7 +7,8 @@
 # Without packages, every package that tools/build.sh published except
 # build/* toolchain bundles is installed. The image is created at DIR
 # (default .cache/image), replacing
-# an earlier one.
+# an earlier one. On a release branch the image follows the track and
+# installs from its repository (docs/tracks.md).
 #
 # Packages own their files as uid 0, so apply and verify run in a user
 # namespace that maps this user to root and the subordinate IDs from
@@ -23,7 +24,7 @@ if [[ ${1:-} == --root ]]; then
     shift 2
 fi
 cps=$(cps_binary)
-repo=$cache/stage2/repo
+repo=$canopa_dir/repo
 [[ -f $repo/current ]] || die 'nothing is published in canopa yet; run tools/build.sh'
 packages=("$@")
 if ((${#packages[@]} == 0)); then
@@ -33,7 +34,7 @@ if ((${#packages[@]} == 0)); then
             package_name=$(sed -n '2s/^package "\([^"]*\)".*/\1/p' "$manifest")
             [[ $package_name == build/* ]] || packages+=("$package_name")
         done < <(find "$bundle/manifests" -name '*.kdl' -print0)
-    done < <(find "$cache/stage2/bundles" -maxdepth 1 -name '*.published' -print0 | sort -z)
+    done < <(find "$canopa_dir/bundles" -maxdepth 1 -name '*.published' -print0 | sort -z)
 fi
 ((${#packages[@]})) || die 'no packages to install'
 as_root=(unshare --map-root-user --map-auto)
@@ -45,8 +46,15 @@ fi
 # Every command runs in the namespace, so the image owner recorded at
 # creation is the same root that owns the packaged usr/ directories above
 # the image state in usr/lib/sysimage/cps.
-"${as_root[@]}" "$cps" image create --root "$root" --repo "$repo" \
-    --trust-root "$cache/keys/canopa.trust.json"
+if [[ -n $track ]]; then
+    config=$canopa_dir/image.kdl
+    printf 'schema-version 1 kind="image-config"\narchitecture "%s"\npublisher "canopa" track="%s" {\n    repository %s\n    trust-root %s\n}\n' \
+        "$arch" "$track" "$(kdl_string "$repo")" "$(kdl_string "$cache/keys/canopa.trust.json")" > "$config"
+    "${as_root[@]}" "$cps" image create --root "$root" --config "$config"
+else
+    "${as_root[@]}" "$cps" image create --root "$root" --repo "$repo" \
+        --trust-root "$cache/keys/canopa.trust.json"
+fi
 "${as_root[@]}" "$cps" install --root "$root" -y "${packages[@]}"
 "${as_root[@]}" "$cps" verify --root "$root" --runtime
 # --pristine also reports unmanaged paths. It expects the account databases

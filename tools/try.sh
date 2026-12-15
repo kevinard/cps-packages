@@ -11,7 +11,9 @@
 # The recipe is copied to .cache/try/CATEGORY-NAME/recipe, its toolchain is
 # pinned to the current catalog of .cache/stage2/repo, and the bundle goes to
 # .cache/try/CATEGORY-NAME/bundle, with its reuse key in bundle.key. The
-# build log is .cache/try/CATEGORY-NAME/build.log. Sources come from the
+# build log is .cache/try/CATEGORY-NAME/build.log. On a release branch the
+# recipe builds against the track's repository instead, under
+# .cache/tracks/NAME/try (docs/tracks.md). Sources come from the
 # recipe directory, CANOPA_DISTFILES (colon-separated directories) and
 # .cache/distfiles, then from the recipe URLs. The toolchain packages must already be published.
 set -euo pipefail
@@ -22,10 +24,10 @@ name=${1%/}
 [[ -f $top/recipes/$name/build.kdl ]] || die "no recipe recipes/$name/build.kdl"
 cps=$(cps_binary)
 export CPS_WORKER_CONFIG=${CPS_WORKER_CONFIG:-$top/tools/bootstrap-worker.kdl}
-repo=$cache/stage2/repo trust=$cache/keys/canopa.trust.json
-[[ -f $repo/current && -f $trust ]] || die "no stage 2 repository; run tools/build.sh first"
+repo=$canopa_dir/repo trust=$cache/keys/canopa.trust.json
+[[ -f $repo/current && -f $trust ]] || die "no repository at $repo; run tools/build.sh first"
 
-work=$cache/try/${name//\//-}
+work=$try_dir/${name//\//-}
 rm -rf -- "$work"
 mkdir -p -- "$work/sources"
 cp -a -- "$top/recipes/$name" "$work/recipe"
@@ -68,7 +70,7 @@ if ! "$cps" source fetch --from "$work/sources" --cache "$cache/sources" "$recip
     exit 1
 fi
 keypair builder
-if ! cps_build "$cache/scratch/try-${name//\//-}" --toolchain-config "$config" --source-cache "$cache/sources" \
+if ! cps_build "$scratch_dir/try-${name//\//-}" --toolchain-config "$config" --source-cache "$cache/sources" \
     --key "$cache/keys/builder.der" --output "$work/bundle" "$recipe" >> "$log" 2>&1; then
     note "build failed for $name; last lines of $log:"
     tail -n 25 -- "$log" >&2
