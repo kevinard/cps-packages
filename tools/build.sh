@@ -9,6 +9,12 @@
 #   self     after the check: new and changed recipes, toolchains from
 #            canopa only -> publisher "canopa"
 #
+# On a release branch, whose TRACK file names the track, only self runs: it
+# publishes to the track's repository, .cache/tracks/NAME/repo, which
+# tools/mint-track.sh started from a canopa catalog. Before a track builds
+# a recipe, rolling and every newer track must publish its packages at
+# higher versions; see docs/tracks.md.
+#
 # usage: tools/build.sh [--stage 1|2|check|self] [--all] [--keep-going]
 #                       [--bump-stale] [--check-reproducible] [--reseed]
 #                       [--rebootstrap] [CATEGORY/NAME...]
@@ -60,6 +66,7 @@
 #   stage2/      the same for publisher "canopa"; tools/image.sh installs it
 #   check/       bundles/ and logs/ of the check, which publishes nothing
 #   sources/     the content-addressed source cache, shared by the stages
+#   tracks/NAME/ the same for a release track
 #
 # work/recipes is the staged recipe tree that a stage builds. It differs from
 # recipes/ only in its publishers: the package templates name the stage's
@@ -68,7 +75,9 @@
 # Environment: CPS (cps binary), CANOPA_DISTFILES (colon-separated
 # directories of already downloaded sources to use before the recipe URLs),
 # STAGE0_EXTRA_ROOTS (see stage0/seed.sh), CPS_WORKER_CONFIG (the worker's
-# build environment), and CANOPA_BUILD_TIMEOUT (see cps_build in lib.sh).
+# build environment), CANOPA_BUILD_TIMEOUT (see cps_build in lib.sh), and
+# CANOPA_CACHE (.cache by default; a release worktree shares the main
+# checkout's).
 set -euo pipefail
 umask 022
 # shellcheck source=lib.sh
@@ -101,6 +110,14 @@ while (($#)); do
     shift
 done
 [[ $(id -u) != 0 ]] || die 'cps build refuses to run as root; run this as an ordinary user'
+if [[ -n $track ]]; then
+    # Without --stage, stages holds the default, which becomes self.
+    [[ ${stages[*]} == self || ${stages[*]} == '1 2 check' ]] && ! $reseed && ! $rebootstrap \
+        || die "track $track builds only with --stage self"
+    stages=(self)
+    [[ -f $canopa_dir/repo/current ]] \
+        || die "track $track has no repository at $canopa_dir/repo; mint it with tools/mint-track.sh, and share the main checkout's .cache with CANOPA_CACHE"
+fi
 
 cps=$(cps_binary)
 export CPS=$cps
@@ -115,7 +132,7 @@ if [[ -f $independent ]] && ($early || $reseed); then
     note 'starting over: discarding stage 1, stage 2 (canopa), and the check'
     rm -rf -- "$cache/stage1" "$cache/stage2" "$cache/check"
 fi
-if [[ " ${stages[*]} " == *" self "* && ! -f $independent ]]; then
+if [[ -z $track && " ${stages[*]} " == *" self "* && ! -f $independent ]]; then
     die '--stage self needs canopa to build itself first: run the stages and the check'
 fi
 # Only stage 1 reads the seed.
@@ -126,6 +143,18 @@ elif [[ " ${stages[*]} " == *" 1 "* ]]; then
 fi
 keypair builder
 mkdir -p -- "$cache/sources"
+# The repositories that must stay ahead of this track: rolling's, then those
+# of the tracks minted after it, in the order of their track/NAME tags.
+newer=()
+if [[ -n $track ]]; then
+    git -C "$top" rev-parse -q --verify "refs/tags/track/$track" > /dev/null \
+        || die "no tag track/$track; fetch the tags"
+    newer=("$cache/stage2/repo")
+    while IFS= read -r name_; do
+        newer+=("$cache/tracks/$name_/repo")
+    done < <(git -C "$top" for-each-ref --sort=creatordate --format='%(refname:lstrip=3)' refs/tags/track/ \
+        | sed -n "/^$track\$/,\$p" | tail -n +2)
+fi
 
 # The pinned source names of a recipe.
 source_names() {
@@ -143,7 +172,7 @@ location() {
     case $1 in
         seed) printf '%s\n' "$cache/stage0/repo" ;;
         bootstrap) printf '%s\n' "$cache/stage1/repo" ;;
-        canopa) printf '%s\n' "$cache/stage2/repo" ;;
+        canopa) printf '%s\n' "$canopa_dir/repo" ;;
         *) die "unknown publisher $1" ;;
     esac
 }
@@ -156,7 +185,7 @@ stage_vars() {
         1) publisher=bootstrap previous=seed dir=$cache/stage1 ;;
         2) publisher=canopa previous=bootstrap dir=$cache/stage2 ;;
         check) publisher=canopa previous=canopa dir=$cache/check ;;
-        self) publisher=canopa previous=canopa dir=$cache/stage2 ;;
+        self) publisher=canopa previous=canopa dir=$canopa_dir ;;
     esac
     repo=$(location "$publisher")
     previous_catalog=$(catalog "$(location "$previous")")
@@ -169,6 +198,7 @@ stage_vars() {
 # stage when the catalog it derives from has changed.
 stage_init() {
     if [[ $stage == self ]]; then
+        mkdir -p -- "$dir/bundles" "$dir/logs" "$dir/work"
         return 0
     fi
     if [[ -f $dir/previous && $(cat "$dir/previous") != "$previous_catalog" ]]; then
@@ -316,7 +346,7 @@ build_bundle() {
         signing=(--key "$keys/builder.der")
         ! $check_reproducible || signing=(--check-reproducible "${signing[@]}")
     fi
-    if ! cps_build "$cache/scratch/build" --toolchain-config "$(toolchain_config "${publishers[@]}")" --source-cache "$cache/sources" \
+    if ! cps_build "$scratch_dir/build" --toolchain-config "$(toolchain_config "${publishers[@]}")" --source-cache "$cache/sources" \
         --output "$next" "${signing[@]}" "$recipe" >> "$log" 2>&1; then
         note "build failed for $dir_; last lines of $log:"
         tail -n 25 -- "$log" >&2
@@ -375,13 +405,19 @@ build_one() {
         recipe_sha=$(sha "$recipe")
         input_sha=$(printf '%s\n%s\n' "$recipe_sha" "$previous_catalog" | sha256sum | cut -d' ' -f1)
     fi
+    # A track publishes nothing that rolling or a newer track has not
+    # already superseded, so moving a host to one never downgrades it.
+    if [[ -n $track ]] && ! python3 "$top/tools/stage.py" newest-first "$recipe" "${newer[@]}"; then
+        note "stage $stage: publish a higher version of $dir_ in rolling and every newer track first (docs/tracks.md)"
+        return 1
+    fi
     mapfile -t publishers < <(toolchain_publishers)
     if ! pin_toolchain "$recipe" "${publishers[@]}"; then
         return 1
     fi
     # tools/try.sh may already have built and signed exactly this pinned
     # recipe with the same cps and worker configuration; publish that build.
-    local try=$cache/try/${dir_//\//-}
+    local try=$try_dir/${dir_//\//-}
     if [[ $stage == self ]] && ! $check_reproducible && [[ -f $try/bundle.key ]] \
         && [[ $(cat "$try/bundle.key") == "$(build_key "$recipe")" ]]; then
         note "stage $stage: adopting the tools/try.sh build of $dir_"
@@ -478,7 +514,7 @@ run_stage() {
     if [[ $stage == check ]]; then
         note 'check: rebuilding every recipe from canopa alone'
     elif [[ $stage == self ]]; then
-        note 'self: building new and changed recipes from canopa alone'
+        note "self: building new and changed recipes from canopa alone${track:+ for track $track}"
     else
         note "stage $stage: publishing as $publisher, toolchains from $publisher, then $previous"
     fi

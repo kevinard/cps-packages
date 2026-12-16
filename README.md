@@ -47,7 +47,7 @@ units ([system/canopa-base/NOTES.md](recipes/system/canopa-base/NOTES.md)).
 | `recipes/CATEGORY/NAME/` | One recipe: `build.kdl`, its manifest templates, and checked-in sources such as patches and config fragments. The directory is the name of the package it produces. |
 | `stage0/` | The bootstrap seed: a script that copies this host's toolchain into a local repository. **Untrusted**; see [stage0/README.md](stage0/README.md). |
 | `tools/` | The build, pin, and check scripts. |
-| `docs/` | [Bootstrap stages](docs/bootstrap.md), [LFS recipe migration](docs/lfs-migration.md), [BLFS import](docs/blfs-migration.md), [accounts that own packaged files](docs/accounts.md), [laptop package map](docs/laptop-packages.tsv), and [CPS on other distributions](docs/foreign-distros.md). |
+| `docs/` | [Bootstrap stages](docs/bootstrap.md), [release tracks](docs/tracks.md), [LFS recipe migration](docs/lfs-migration.md), [BLFS import](docs/blfs-migration.md), [accounts that own packaged files](docs/accounts.md), [laptop package map](docs/laptop-packages.tsv), and [CPS on other distributions](docs/foreign-distros.md). |
 | `cps.pin` | The exact CPS commit this tree is written for. |
 | `staged-recipes.txt` | The recipes the [bootstrap stages](docs/bootstrap.md) build. |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Recipe conventions and policy. |
@@ -130,6 +130,7 @@ tools/check.sh
 ```
 
 Once the check has passed for the whole staged set, build with
-`tools/build.sh --stage self` instead.
+`tools/build.sh --stage self` instead. `main` is rolling; supported
+releases are [release tracks](docs/tracks.md), each on its own branch.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the rules every recipe follows.

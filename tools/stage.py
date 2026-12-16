@@ -7,6 +7,7 @@ usage: tools/stage.py plan ORDER_JSON WORK [--all] [CATEGORY/NAME...]
        tools/stage.py published BUNDLES
        tools/stage.py stale BUNDLE BUNDLES
        tools/stage.py bump RECIPE
+       tools/stage.py newest-first RECIPE REPO...
 
 plan: print the recipes of `cps recipe order --json` output that a stage
 builds, in build order: the targets and everything they need, that is the
@@ -34,7 +35,14 @@ make it stale: the package was built correctly from what it had, and the
 check finds the packages whose content does depend on it. Prints the
 reasons.
 
-bump: increase the revision of RECIPE's version by one.
+bump: increase the revision of RECIPE's version by one. On a release
+branch, whose TRACK file names the track, the first bump adds .TRACK.1 to
+the revision and later ones increase that last number, so the track's
+versions never take an ID that rolling may publish (docs/tracks.md).
+
+newest-first: before a track publishes RECIPE, every REPO that publishes
+one of its packages, rolling's and each newer track's, must publish it at a
+higher version. Prints the packages that are not superseded.
 """
 import base64
 import hashlib
@@ -43,7 +51,8 @@ import re
 import sys
 from pathlib import Path
 
-STAGED = Path(__file__).resolve().parent.parent / 'staged-recipes.txt'
+TOP = Path(__file__).resolve().parent.parent
+STAGED = TOP / 'staged-recipes.txt'
 
 
 def statement(bundle):
@@ -141,17 +150,22 @@ def compare(bundle, other):
     return problems
 
 
-def published(bundles):
-    # Read the repository, not the bundles: it is what is published, also
-    # for versions whose bundle a later build replaced.
-    stage = Path(bundles).parent
-    rows = set()
-    for manifest in (stage / 'repo' / 'manifests').iterdir():
+def repo_packages(repo):
+    # The package versions a repository has published: every manifest it
+    # holds, also those of versions a later one replaced.
+    for manifest in (repo / 'manifests').iterdir():
         with manifest.open() as f:
             f.readline()
             match = re.match(r'package "([^"]+)" .*? version="([^"]+)"', f.readline())
         if match:
-            rows.add(f'{match.group(1)}\t{match.group(2)}\n')
+            yield match.group(1), match.group(2)
+
+
+def published(bundles):
+    # Read the repository, not the bundles: it is what is published, also
+    # for versions whose bundle a later build replaced.
+    stage = Path(bundles).parent
+    rows = {f'{name}\t{version}\n' for name, version in repo_packages(stage / 'repo')}
     (stage / 'published.tsv').write_text(''.join(sorted(rows)))
     return []
 
@@ -166,16 +180,85 @@ def stale(bundle, bundles):
     return []
 
 
+def track():
+    # The release track of this tree, or None on main; see tools/lib.sh.
+    path = TOP / 'TRACK'
+    return path.read_text().strip() if path.exists() else None
+
+
 def bump(recipe):
     path = Path(recipe)
     text = path.read_text()
-    match = re.search(r'^    version "([^"]+)-(\d+)"', text, re.M)
+    match = re.search(r'^    version "([^"]+)-(\d+(?:\.\d+)*)"', text, re.M)
     if not match:
         return [f'{recipe}: no version node with a revision']
-    version = f'{match.group(1)}-{int(match.group(2)) + 1}'
+    upstream, revision = match.groups()
+    name = track()
+    own = re.fullmatch(rf'(\d+)\.{name}\.(\d+)', revision) if name else None
+    if own:
+        revision = f'{own[1]}.{name}.{int(own[2]) + 1}'
+    elif '.' in revision:
+        where = f'track {name}' if name else 'main'
+        return [f'{recipe}: revision {revision} has the suffix of another track than {where}']
+    elif name:
+        revision = f'{revision}.{name}.1'
+    else:
+        revision = str(int(revision) + 1)
+    version = f'{upstream}-{revision}'
     path.write_text(text[:match.start(1)] + version + text[match.end(2):])
     print(version)
     return []
+
+
+def version_key(version):
+    # The order CPS gives package versions (Version::semantic in
+    # src/model/version.rs): the epoch numerically, then the upstream
+    # version and the revision token by token.
+    epoch, _, release = version.rpartition(':')
+    upstream, dash, revision = release.rpartition('-')
+    if not dash or not all(part.isdigit() for part in revision.split('.')):
+        upstream, revision = release, '0'
+
+    def tokens(part):
+        # ~ < a - before a letter < the end < numbers < letters < separators.
+        out = []
+        for number, tilde, pre, letter, separator in re.findall(
+                r'(\d+)|(~)|(-(?=[A-Za-z]))|([A-Za-z])|(.)', part):
+            if number:
+                out.append((3, int(number)))
+            elif tilde:
+                out.append((0,))
+            elif pre:
+                out.append((1,))
+            elif letter:
+                out.append((4, letter))
+            else:
+                out.append((5, separator))
+        return out + [(2,)]
+
+    return int(epoch or 0), tokens(upstream), tokens(revision)
+
+
+def newest_first(recipe, repos):
+    text = recipe.read_text()
+    version = re.search(r'^    version "([^"]+)"', text, re.M).group(1)
+    names = set()
+    for manifest in re.findall(r'^    manifest "([^"]+)"', text, re.M):
+        match = re.search(r'^package "([^"]+)"', (recipe.parent / manifest).read_text(), re.M)
+        names.add(match.group(1))
+    problems = []
+    for repo in repos:
+        if not (repo / 'current').is_file():
+            problems.append(f'{repo} has no catalog; a newer track must be built on this machine')
+            continue
+        newest = {}
+        for name, other in repo_packages(repo):
+            if name in names and (name not in newest or version_key(other) > version_key(newest[name])):
+                newest[name] = other
+        for name in sorted(newest):
+            if version_key(newest[name]) <= version_key(version):
+                problems.append(f'{name} {version} is not older than {newest[name]} in {repo}')
+    return problems
 
 
 def main(argv):
@@ -194,6 +277,8 @@ def main(argv):
         problems = stale(Path(args[0]), args[1])
     elif command == 'bump' and len(args) == 1 and not flags:
         problems = bump(args[0])
+    elif command == 'newest-first' and len(args) >= 1 and not flags:
+        problems = newest_first(Path(args[0]), [Path(repo) for repo in args[1:]])
     else:
         sys.exit(__doc__)
     for problem in problems:
