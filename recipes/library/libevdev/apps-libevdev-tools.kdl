@@ -1,7 +1,0 @@
-schema-version 1 kind="package-manifest"
-package "apps/libevdev-tools" publisher="canopa" summary="Wrapper library for evdev input devices (tools)" license="MIT" homepage="https://gitlab.freedesktop.org/libevdev/libevdev" {
-    require "system/glibc"
-    require "library/libevdev" version="={version}"
-    collect "usr/bin/**"
-    collect "usr/share/man/man1/**"
-}

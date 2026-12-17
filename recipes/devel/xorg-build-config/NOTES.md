@@ -8,24 +8,22 @@
 
 ## Build
 
-There is nothing to compile. A Python script, shared with
-`system/blfs-shell-config`, reads the book's HTML and writes:
+There is nothing to compile. A Python script reads the book's HTML and writes:
 
 - `/etc/profile.d/xorg.sh`, which sets `XORG_PREFIX=/usr` and
   `XORG_CONFIG`. The script checks that the book has this block but
-  writes fixed content for the `/usr` prefix. Every Xorg recipe sources
-  this file.
-- `/etc/sudoers.d/xorg`, extracted from the book, mode 0440.
+  writes fixed content for the `/usr` prefix. X11 WSI recipes that still
+  source this file use it at build time.
 - The book's MIT license notice.
 
-The `/etc` files are collected with `preserve=#true`, so local edits
-survive upgrades.
+`/etc/sudoers.d/xorg` (and its `visudo` check / `system/sudo` toolchain dep),
+along with the unused `apps/zsh` and `system/blfs-shell-config` BLFS-import
+toolchain deps, were removed in 13.1-3 because CPS builds run unprivileged in
+a sandbox.
 
-`system/blfs-shell-config` requests this package with `bootstrap=#true`;
-the importer broke that cycle there (`docs/bootstrap.md`). The toolchain
-requests `apps/zsh`; the reason is not recorded.
+The `/etc` file is collected with `preserve=#true`, so local edits
+survive upgrades.
 
 ## Tests
 
-No upstream suite. The script checks `xorg.sh` with `bash -n` and the
-sudoers file with `visudo -c`.
+No upstream suite. The script checks `xorg.sh` with `bash -n`.

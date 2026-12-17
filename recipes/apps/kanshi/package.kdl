@@ -1,5 +1,0 @@
-schema-version 1 kind="package-manifest"
-package "apps/kanshi" publisher="canopa" summary="Dynamic output configuration for Wayland compositors" license="MIT" homepage="https://gitlab.freedesktop.org/emersion/kanshi" {
-    require "system/glibc"
-    collect "usr/**"
-}

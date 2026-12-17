@@ -21,3 +21,7 @@ HPND-sell-variant (`COPYING` says each may still be used under either).
 `libcairo-trace.so` and `libcairo-fdr.so` (in `library/cairo`) and the
 `cairo-trace` script (in `apps/cairo`) come from `util/` and are
 GPL-3.0-or-later.
+
+## Wayland-only
+
+Built with `-D xlib=disabled -D xcb=disabled` under Canopa's Wayland-only policy.

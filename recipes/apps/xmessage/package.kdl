@@ -1,6 +1,0 @@
-schema-version 1 kind="package-manifest"
-package "apps/xmessage" publisher="canopa" summary="Display a message or query in an X window" license="X11" homepage="https://gitlab.freedesktop.org/xorg/app/xmessage" {
-    require "system/glibc"
-    collect "etc/**"
-    collect "usr/**"
-}

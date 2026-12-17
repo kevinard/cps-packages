@@ -1,7 +1,0 @@
-schema-version 1 kind="package-manifest"
-package "apps/giflib" publisher="canopa" summary="GIF image encoding and decoding library (tools)" license="MIT" homepage="https://giflib.sourceforge.net/" {
-    require "system/glibc"
-    require "library/giflib" version="={version}"
-    collect "usr/bin/**"
-    collect "usr/share/man/man1/**"
-}

@@ -1,4 +1,0 @@
-schema-version 1 kind="package-manifest"
-package "library/libnvme" publisher="canopa" summary="NVMe protocol and topology library" license="LGPL-2.1-or-later" homepage="https://github.com/linux-nvme/libnvme" {
-    collect "usr/**"
-}

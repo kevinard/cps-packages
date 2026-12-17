@@ -1,8 +1,0 @@
-schema-version 1 kind="package-manifest"
-package "system/login-shells" publisher="canopa" summary="/etc/shells, the list of valid login shells" license="MIT" homepage="https://github.com/kevinard/cps-packages" {
-    require "system/bash"
-    require "apps/dash"
-    require "apps/tcsh"
-    require "apps/zsh"
-    collect "etc/**" preserve=#true
-}

@@ -1,7 +1,5 @@
 schema-version 1 kind="build-recipe"
-// Imported from canopa-linux system/libdrm 2.4.134-1 (BLFS 13.1-systemd,
-// batch graphics-library-foundation). Not built in this tree yet: the script keeps
-// the recorded commands; see docs/blfs-migration.md.
+// Imported from canopa-linux system/libdrm 2.4.134-1 (BLFS 13.1-systemd).
 // Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/libdrm.html#libdrm
 build architecture="x86_64" epoch=1780044604 {
     toolchain solver="sat-v2" {
@@ -10,9 +8,8 @@ build architecture="x86_64" epoch=1780044604 {
         package "library/cairo"
         package "apps/cairo"
         package "library/libpciaccess"
-        package "devel/xorg-build-config"
     }
-    version "2.4.134-2" upstream-version="2.4.134"
+    version "2.4.134-3" upstream-version="2.4.134"
     manifest "package.kdl" sha256="638ef21945fa5a09673e0707ddbf70d6d13b08ed665c4bd6f44983c25f8c4655"
     source "libdrm-2.4.134.tar.xz" size=437244 sha256="ac5e74d157830eb8bee44c6a6bf3ad49774ef0dd2a72bdad74a8f20308b52a95" {
         url "https://dri.freedesktop.org/libdrm/libdrm-2.4.134.tar.xz"
@@ -30,8 +27,7 @@ build architecture="x86_64" epoch=1780044604 {
     cd "$build"
     mkdir build
     cd build
-    source /etc/profile.d/xorg.sh
-    meson setup --prefix="$XORG_PREFIX" --buildtype=release -D udev=true -D valgrind=disabled ..
+    meson setup --prefix=/usr --buildtype=release -D udev=true -D valgrind=disabled ..
     ninja -j "$CPS_BUILD_JOBS"
     run_test ninja test
     DESTDIR="$DESTDIR" ninja install

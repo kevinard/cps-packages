@@ -71,9 +71,10 @@ On an x86_64 Arch Linux host, as an ordinary user, with Rust, `git`,
 `openssl`, `curl`, and Bubblewrap with unprivileged user namespaces:
 
 ```sh
-tools/build.sh --keep-going        # cps, seed, stage 1, stage 2, then the check
-tools/image.sh                     # install stage 2 into a scratch image and verify it
-tools/check.sh                     # what CI checks: pins, build order, lint
+tools/build.sh --keep-going              # cps, seed, stage 1, stage 2, then the check
+cps=$(tools/cps.sh)
+"$cps" tree image                        # install rolling into a scratch image and verify it
+"$cps" tree check                        # pins, build order, and manifest rules (tools/check.sh also checks docs/accounts.md)
 ```
 
 `tools/build.sh` does the whole flow:
@@ -123,14 +124,18 @@ real, and `tools/check.sh` fails when a pin is stale.
 ## Day-to-day
 
 ```sh
-$EDITOR recipes/library/sqlite/build.kdl    # new version, URL, source name
-tools/update-pins.sh recipes/library/sqlite # download, then repin like updpkgsums
-tools/build.sh library/sqlite              # its closure through the stages and the check
-tools/check.sh
+cps=$(tools/cps.sh)
+"$cps" tree bump recipes/library/sqlite        # bump revision before editing a published version
+$EDITOR recipes/library/sqlite/build.kdl       # new version, URL, source name
+"$cps" tree update-pins recipes/library/sqlite # download, then repin like updpkgsums
+"$cps" tree try library/sqlite                 # build and sign without publishing
+"$cps" tree build library/sqlite               # build and publish into rolling canopa
+"$cps" tree check
 ```
 
-Once the check has passed for the whole staged set, build with
-`tools/build.sh --stage self` instead. `main` is rolling; supported
-releases are [release tracks](docs/tracks.md), each on its own branch.
+For the initial host-seed bootstrap (`stage0` → `stage1` → `stage2` → check),
+use `tools/build.sh`. Once independent, day-to-day builds and track management
+use `cps tree` (configured by [repo.kdl](repo.kdl)). `main` is rolling;
+supported releases are [release tracks](docs/tracks.md), each on its own branch.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the rules every recipe follows.

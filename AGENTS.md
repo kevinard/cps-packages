@@ -6,6 +6,11 @@ layout and [CONTRIBUTING.md](CONTRIBUTING.md) for the recipe rules; this
 file covers how to work here without breaking a build or a published
 package.
 
+This repository is configured by [repo.kdl](repo.kdl). Day-to-day commands
+use `cps tree` via the pinned CPS binary returned by `tools/cps.sh`, while
+`tools/build.sh` handles the initial `stage0` → `stage1` → `stage2` → check
+bootstrap.
+
 ## Before changing a recipe
 
 - Read its `NOTES.md` first. It records why the recipe is the way it is:
@@ -22,21 +27,22 @@ package.
 
 ## Published versions are immutable
 
-A published version (listed in `.cache/stage2/published.tsv`) cannot
+A published version (listed in `.cache/rolling/published.tsv`, or
+`.cache/stage2/published.tsv` from bootstrap) cannot
 change. Before you change the `build.kdl`, a manifest or a patch of a
 published version, bump its revision once:
 
 ```sh
-python3 tools/stage.py bump recipes/CATEGORY/NAME/build.kdl
+"$(tools/cps.sh)" tree bump recipes/CATEGORY/NAME
 ```
 
 Without the bump the next build rebuilds it and fails with "already has a
 different build attestation". An unpublished version needs no bump.
 
-A checkout with a `TRACK` file is a release branch (docs/tracks.md): bump
-adds the track suffix there, the tools use `.cache/tracks/NAME/` instead of
-`.cache/stage2`, and a worktree shares the main checkout's cache through
-`CANOPA_CACHE`. A fix lands on main first.
+A checkout with a `TRACK` file is a release branch (docs/tracks.md):
+`cps tree bump` adds the track suffix there, builds use `.cache/tracks/NAME/`
+instead of `.cache/rolling`, and a worktree shares the main checkout's cache
+through `CPS_TREE_CACHE` (or `--cache`). A fix lands on main first.
 
 `tools/build.sh` copies `recipes/` when a stage starts. A recipe that a
 running build is about to publish must not be edited until it finishes:
@@ -46,7 +52,7 @@ then needs another bump.
 ## Pins and sources
 
 - Never edit digests by hand. After changing a manifest, a patch or a
-  source URL, run `tools/update-pins.sh recipes/CATEGORY/NAME`.
+  source URL, run `"$(tools/cps.sh)" tree update-pins recipes/CATEGORY/NAME`.
 - Download from upstream's own release location or a mirror upstream
   endorses; a trusted third party only when upstream has no HTTPS tarball,
   with the reason in `NOTES.md` (CONTRIBUTING.md, "Pins"). When moving a
@@ -57,30 +63,34 @@ then needs another bump.
 
 ## Commands
 
+Run with `cps=$(tools/cps.sh)`:
+
 | Command | What it does |
 | --- | --- |
-| `tools/check.sh` | Pins, build order, lint. Run it before handing work back. |
-| `tools/try.sh CATEGORY/NAME` | Builds and signs one recipe against the published catalog without publishing. The log is `.cache/try/CATEGORY-NAME/build.log`. Safe beside a running build. `build.sh --stage self` publishes the bundle instead of rebuilding while the recipe, catalog, cps and worker configuration are unchanged. |
-| `tools/build.sh --stage self --keep-going` | Builds and publishes every new or changed recipe. Takes hours. |
-| `tools/update-pins.sh PATH` | Repins manifests and sources. |
+| `"$cps" tree check [--distfiles]` | Pins, build order, and manifest rules (`tools/check.sh` also runs `tools/lint.sh` for `docs/accounts.md`). Run before handing work back. |
+| `"$cps" tree lint` | Manifest publisher, forbidden prefixes, placeholders, and track suffixes. |
+| `"$cps" tree bump RECIPE...` | Bumps recipe revision for `main` or active `TRACK`. |
+| `"$cps" tree update-pins [PATH...]` | Downloads missing sources and repins manifests and sources. |
+| `"$cps" tree try CATEGORY/NAME` | Builds and signs one recipe against the published catalog without publishing. The log is `.cache/try/CATEGORY-NAME/build.log`. Safe beside a running build. `cps tree build` / `tools/build.sh --stage self` adopts the bundle while the recipe, catalog, cps, and worker configuration are unchanged. |
+| `"$cps" tree build [--keep-going] [CATEGORY/NAME...]` | Builds and publishes new or changed recipes into `canopa` after bootstrap. |
+| `tools/build.sh [--stage self] --keep-going` | Runs the `stage0` → `stage1` → `stage2` → check bootstrap (or `--stage self` after bootstrap). Takes hours. |
+| `"$cps" tree image [--root DIR] [PACKAGE...]` | Smoke-tests published packages in a scratch image. |
+| `"$cps" tree mint-track NAME` | Starts release track NAME from rolling canopa: its repository, the `track/NAME` tag and the `release/NAME` branch. Only when asked. |
 | `tools/bump-cps.sh COMMIT` | Moves the tree to another CPS commit (CONTRIBUTING.md, "The CPS pin"). |
-| `tools/mint-track.sh NAME` | Starts release track NAME from rolling canopa: its repository, the `track/NAME` tag and the `release/NAME` branch. Only when asked. |
 
-Test a recipe change with `tools/try.sh` before handing it back. Run the
-full build only when asked. Start it detached, with its output in a
-numbered log, and never under `nohup` (the ignored SIGHUP reaches the
-sandbox and breaks Bash's trap tests):
+Test a recipe change with `cps tree try` and `cps tree check` before handing
+work back. Run the full build only when asked. Start it detached, with its
+output in a numbered log, and never under `nohup` (the ignored SIGHUP reaches
+the sandbox and breaks Bash's trap tests):
 
 ```sh
-setsid -f tools/build.sh --stage self --keep-going > .cache/run-N.log 2>&1 < /dev/null
+setsid -f "$(tools/cps.sh)" tree build --keep-going > .cache/run-N.log 2>&1 < /dev/null
 ```
 
-Hosts missing seed tools pass `STAGE0_EXTRA_ROOTS`, and pre-downloaded
-sources go in `CANOPA_DISTFILES` (both described in `tools/build.sh`).
-A build is running when `ps -eo args | grep '^bash tools/build.sh'` shows
-it (`pgrep -f` also matches your own shell). Per-recipe logs are in
-`.cache/stage2/logs/CATEGORY-NAME.log`; failures are the `==> ... failed`
-lines of the run log.
+Hosts missing seed tools pass `STAGE0_EXTRA_ROOTS` to `tools/build.sh`, and
+pre-downloaded sources go in `CPS_DISTFILES` (or `CANOPA_DISTFILES` for
+`tools/build.sh`). Per-recipe logs are in `.cache/rolling/logs/CATEGORY-NAME.log`;
+failures are the `==> ... failed` lines of the run log.
 
 ## The build sandbox
 

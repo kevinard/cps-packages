@@ -1,5 +1,0 @@
-schema-version 1 kind="package-manifest"
-package "apps/canopa-laptop-desktop" publisher="canopa" summary="Canopa desktop session for the Dell XPS 13 9315" license="CC0-1.0" homepage="https://github.com/kevinard/cps-packages" {
-    require "apps/canopa-oo7"
-    require "system/canopa-laptop"
-}

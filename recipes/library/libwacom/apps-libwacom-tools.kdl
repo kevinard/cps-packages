@@ -1,7 +1,0 @@
-schema-version 1 kind="package-manifest"
-package "apps/libwacom-tools" publisher="canopa" summary="Tablet description library and database (tools)" license="HPND-sell-variant" homepage="https://github.com/linuxwacom/libwacom" {
-    require "system/glibc"
-    require "library/libwacom" version="={version}"
-    collect "usr/bin/**"
-    collect "usr/share/man/**"
-}

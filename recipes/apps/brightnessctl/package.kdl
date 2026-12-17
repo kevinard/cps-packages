@@ -1,5 +1,0 @@
-schema-version 1 kind="package-manifest"
-package "apps/brightnessctl" publisher="canopa" summary="Read and control device brightness (backlights, LEDs)" license="MIT" homepage="https://github.com/Hummer12007/brightnessctl" {
-    require "system/glibc"
-    collect "usr/**"
-}

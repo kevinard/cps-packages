@@ -15,8 +15,9 @@ rebuilt libva. Here `library/mesa` and `apps/mesa` are bootstrap requests
 published the recipe is stale and is rebuilt with it. The `2.24.1-2`
 revision is that rebuild. X11 and Wayland support are on.
 
-The script sets `XORG_PREFIX=/usr` itself instead of sourcing
-`/etc/profile.d/xorg.sh`. It makes every installed directory mode 755;
+Built Wayland/DRM-only (`-D with_glx=no -D with_x11=no -D with_wayland=yes`)
+under Canopa's Wayland-only policy, dropping X11 client libraries and the
+Mesa GLX bootstrap cycle. It makes every installed directory mode 755;
 the reason is not recorded.
 
 ## Tests

@@ -1,6 +1,0 @@
-schema-version 1 kind="package-manifest"
-package "apps/font-misc-misc" publisher="canopa" summary="Miscellaneous fixed and cursor bitmap fonts for X" license="LicenseRef-Public-Domain" homepage="https://gitlab.freedesktop.org/xorg/font/misc-misc" {
-    require "apps/mkfontscale"
-    require "system/font-cache-config"
-    collect "usr/**"
-}

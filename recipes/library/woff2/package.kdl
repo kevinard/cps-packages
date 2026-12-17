@@ -1,4 +1,0 @@
-schema-version 1 kind="package-manifest"
-package "library/woff2" publisher="canopa" summary="Web Open Font Format 2 compression and decompression" license="MIT" homepage="https://github.com/google/woff2" {
-    collect "usr/**"
-}

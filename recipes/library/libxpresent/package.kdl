@@ -1,5 +1,0 @@
-schema-version 1 kind="package-manifest"
-package "library/libxpresent" publisher="canopa" summary="Xorg libxpresent library collection member" license="HPND-sell-variant AND MIT" homepage="https://www.x.org/" {
-    require "devel/xorgproto"
-    collect "usr/**"
-}

@@ -1,6 +1,0 @@
-schema-version 1 kind="package-manifest"
-package "apps/font-ibm-type1" publisher="canopa" summary="IBM Courier Type 1 fonts for X" license="LicenseRef-IBM-Courier" homepage="https://gitlab.freedesktop.org/xorg/font/ibm-type1" {
-    require "apps/mkfontscale"
-    require "system/font-cache-config"
-    collect "usr/**"
-}

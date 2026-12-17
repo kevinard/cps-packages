@@ -1,7 +1,6 @@
 schema-version 1 kind="build-recipe"
-// Written for this tree: open-vm-tools, the VMware guest tools: vmtoolsd,
-// the vmhgfs-fuse shared-folder client, vmblock-fuse and the desktop
-// plugins (vmware-user: resolution, clipboard and drag and drop).
+// Written for this tree: open-vm-tools, headless VMware guest tools: vmtoolsd,
+// the vmhgfs-fuse shared-folder client, and vmblock-fuse.
 build architecture="x86_64" epoch=1793908755 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
@@ -16,20 +15,9 @@ build architecture="x86_64" epoch=1793908755 {
         package "library/linux-pam"
         package "library/libdrm"
         package "library/systemd"
-        package "library/gtk3"
-        package "library/gtkmm3"
-        package "library/libx11"
-        package "library/libxext"
-        package "library/libxi"
-        package "library/libxinerama"
-        package "library/libxrandr"
-        package "library/libxrender"
-        package "library/libxtst"
-        package "library/libsm"
-        package "library/libice"
     }
-    version "13.1.10-1" upstream-version="13.1.10"
-    manifest "package.kdl" sha256="06d85ab636fbc3a8c9e3120a6f7be2560bb351c0d66698d562b426920b679566"
+    version "13.1.10-2" upstream-version="13.1.10"
+    manifest "package.kdl" sha256="f6ad4bed2db0680ccccbb01f4711e777ffe89f83c041f96537ddec611fdfae66"
     source "open-vm-tools-13.1.10-25901045.tar.gz" size=4407071 sha256="cfde6c8105fd533ed464480d3f7a53016989ae74aa5ee45ed36d626bd5b26e35" {
         url "https://github.com/vmware/open-vm-tools/releases/download/stable-13.1.10/open-vm-tools-13.1.10-25901045.tar.gz"
     }
@@ -47,7 +35,8 @@ build architecture="x86_64" epoch=1793908755 {
     ./configure --prefix=/usr --sbindir=/usr/bin --sysconfdir=/etc \\
         --with-udev-rules-dir=/usr/lib/udev/rules.d --without-kernel-modules \\
         --disable-vgauth --disable-deploypkg --disable-containerinfo \\
-        --with-gtk3 --with-gtkmm3 --with-fuse=fuse3 --disable-static
+        --without-x --without-gtk3 --without-gtkmm3 --without-gtkmm4 \\
+        --with-fuse=fuse3 --disable-static
     make
     make DESTDIR="$DESTDIR" install
     find "$DESTDIR" -name '*.la' -delete

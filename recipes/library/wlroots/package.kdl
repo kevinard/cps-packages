@@ -1,4 +1,0 @@
-schema-version 1 kind="package-manifest"
-package "library/wlroots" publisher="canopa" summary="Modular Wayland compositor library" license="MIT" homepage="https://gitlab.freedesktop.org/wlroots/wlroots" {
-    collect "usr/**"
-}

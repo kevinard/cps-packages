@@ -1,6 +1,0 @@
-schema-version 1 kind="package-manifest"
-package "library/libfs" publisher="canopa" summary="Xorg libfs library collection member" license="MIT-open-group AND HPND-sell-variant" homepage="https://www.x.org/" {
-    require "devel/xorgproto"
-    require "devel/xtrans"
-    collect "usr/**"
-}

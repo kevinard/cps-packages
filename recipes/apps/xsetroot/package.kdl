@@ -1,5 +1,0 @@
-schema-version 1 kind="package-manifest"
-package "apps/xsetroot" publisher="canopa" summary="Set the X root window parameters" license="MIT-open-group" homepage="https://gitlab.freedesktop.org/xorg/app/xsetroot" {
-    require "system/glibc"
-    collect "usr/**"
-}

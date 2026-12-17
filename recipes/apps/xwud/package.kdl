@@ -1,5 +1,0 @@
-schema-version 1 kind="package-manifest"
-package "apps/xwud" publisher="canopa" summary="Display an X window dump" license="MIT-open-group" homepage="https://gitlab.freedesktop.org/xorg/app/xwud" {
-    require "system/glibc"
-    collect "usr/**"
-}

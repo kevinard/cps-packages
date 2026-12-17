@@ -1,9 +1,0 @@
-schema-version 1 kind="package-manifest"
-package "apps/libxkbcommon-tools" publisher="canopa" summary="Xorg libxkbcommon server/input/session component (tools)" license="MIT AND MIT-open-group AND HPND AND HPND-sell-variant AND ISC" homepage="https://xkbcommon.org/" {
-    require "system/glibc"
-    require "library/libxkbcommon" version="={version}"
-    collect "usr/bin/**"
-    collect "usr/libexec/**"
-    collect "usr/share/bash-completion/**"
-    collect "usr/share/man/**"
-}

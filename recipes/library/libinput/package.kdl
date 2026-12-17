@@ -1,7 +1,0 @@
-schema-version 1 kind="package-manifest"
-package "library/libinput" publisher="canopa" summary="Input device handling library for Wayland and X (library)" license="MIT" homepage="https://gitlab.freedesktop.org/libinput/libinput" {
-    collect "usr/include/**"
-    collect "usr/lib/**"
-    collect "usr/share/libinput/**"
-    collect "usr/share/licenses/**"
-}

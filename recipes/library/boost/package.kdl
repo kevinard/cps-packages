@@ -1,5 +1,0 @@
-schema-version 1 kind="package-manifest"
-package "library/boost" publisher="canopa" summary="Portable C++ source libraries" license="BSL-1.0" homepage="https://www.boost.org/" {
-    collect "usr/lib/*.a" facet="devel"
-    collect "usr/**"
-}

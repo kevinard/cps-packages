@@ -1,4 +1,0 @@
-schema-version 1 kind="package-manifest"
-package "devel/glslc" publisher="canopa" summary="Compile shaders to SPIR-V" license="Apache-2.0" homepage="https://github.com/google/shaderc" {
-    collect "usr/**"
-}

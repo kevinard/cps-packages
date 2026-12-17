@@ -1,5 +1,0 @@
-schema-version 1 kind="package-manifest"
-package "apps/xrdb" publisher="canopa" summary="X resource database utility" license="HPND-DEC AND MIT-open-group" homepage="https://gitlab.freedesktop.org/xorg/app/xrdb" {
-    require "system/glibc"
-    collect "usr/**"
-}

@@ -1,2 +1,0 @@
-d /etc/NetworkManager/system-connections 0700 root root -
-d /var/lib/NetworkManager 0700 root root -

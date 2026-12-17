@@ -1,4 +1,0 @@
-schema-version 1 kind="package-manifest"
-package "library/abseil-cpp" publisher="canopa" summary="Common C++ library components" license="Apache-2.0" homepage="https://abseil.io/" {
-    collect "usr/**"
-}

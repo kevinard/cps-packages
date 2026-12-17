@@ -6,11 +6,11 @@
   release.
 - Arch: https://gitlab.archlinux.org/archlinux/packaging/packages/open-vm-tools
 
-The VMware guest tools: `vmtoolsd` with its service plugins (guest info,
-time sync, power operations, quiesced snapshots, guest operations),
-`vmhgfs-fuse` for shared folders, `vmware-vmblock-fuse`, the command-line
-tools, and the desktop plugins that `vmware-user` loads in a graphical
-session (resolution setting, clipboard, drag and drop).
+The headless VMware guest tools: `vmtoolsd` with its service plugins (guest
+info, time sync, power operations, quiesced snapshots, guest operations),
+`vmhgfs-fuse` for shared folders, `vmware-vmblock-fuse`, and the command-line
+tools. The X11/GTK3 desktop plugins (`vmware-user`) are disabled under Canopa's
+Wayland-only policy (`--without-x --without-gtk3 --without-gtkmm3 --without-gtkmm4`).
 
 ## Patches
 
@@ -24,9 +24,8 @@ Arch's other two patches change vgauth, which is not built here.
 
 ## Build
 
-Configured as Arch does (no kernel modules, udev rules in `/usr/lib`,
-FUSE 3, GTK 3 and gtkmm 3 for the desktop plugins), with these
-differences:
+Configured headless (no kernel modules, udev rules in `/usr/lib`, FUSE 3, no
+X11/GTK desktop plugins), with these differences from Arch:
 
 - `--disable-vgauth`: VMware Guest Authentication (`VGAuthService`, SAML
   tokens for guest operations) needs xmlsec1, which is not packaged.
@@ -37,18 +36,13 @@ differences:
 - `--disable-containerinfo`, as Arch gets by not having gRPC.
 - No API documentation (Doxygen) and no static libraries.
 
-The desktop plugins needed only packaged libraries (gtk3, gtkmm3, the X
-libraries), so they are included. Arch's `libdnet`, `uriparser` and `icu`
-dependencies are not used: open-vm-tools builds without libdnet on Linux,
-and this configuration uses neither uriparser nor ICU.
+Arch's `libdnet`, `uriparser` and `icu` dependencies are not used:
+open-vm-tools builds without libdnet on Linux, and this configuration uses
+neither uriparser nor ICU.
 
 The package requires iproute2, procps-ng and which for the
 power-operation and network scripts and `vm-support`, as Arch does
 (Arch's `lsb-release` is left out: guest info reads `/etc/os-release`).
-
-`vmware-user-suid-wrapper` is setuid root (Arch sets 7755): it opens the
-vmblock device as root, then drops privileges and starts `vmtoolsd -n
-vmusr`.
 
 ## Files
 
@@ -60,7 +54,6 @@ vmusr`.
 - `/etc/pam.d/vmtoolsd` uses this tree's `system-*` stacks instead of
   Arch's `system-services` (there is no such stack here, and libpam has no
   vendor directory).
-- `/etc/xdg/autostart/vmware-user.desktop` starts the desktop plugins.
 
 ## Tests
 

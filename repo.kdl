@@ -1,0 +1,5 @@
+schema-version 1 kind="recipe-tree"
+tree publisher="canopa" {
+    worker-environment "build/sandbox"
+    forbid-prefix "var"
+}

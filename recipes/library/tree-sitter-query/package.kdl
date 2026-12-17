@@ -1,4 +1,0 @@
-schema-version 1 kind="package-manifest"
-package "library/tree-sitter-query" publisher="canopa" summary="Tree-sitter query grammar for tree-sitter" license="Apache-2.0" homepage="https://github.com/tree-sitter-grammars/tree-sitter-query" {
-    collect "usr/**"
-}

@@ -1,5 +1,0 @@
-# The XPS 9315's power and scheduling daemons, as on its Arch installation.
-enable tlp.service
-enable tlp-pd.service
-enable thermald.service
-enable com.system76.Scheduler.service

@@ -1,4 +1,0 @@
-schema-version 1 kind="package-manifest"
-package "devel/doctest" publisher="canopa" summary="Single-header C++ testing framework" license="MIT" homepage="https://github.com/doctest/doctest" {
-    collect "usr/**"
-}

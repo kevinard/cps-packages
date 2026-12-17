@@ -1,7 +1,0 @@
-schema-version 1 kind="package-manifest"
-package "apps/libxcvt-tools" publisher="canopa" summary="Xorg libxcvt utility foundation member (tools)" license="MIT" homepage="https://www.x.org/" {
-    require "system/glibc"
-    require "library/libxcvt" version="={version}"
-    collect "usr/bin/**"
-    collect "usr/share/man/**"
-}

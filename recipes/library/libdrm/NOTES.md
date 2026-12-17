@@ -7,9 +7,9 @@
 
 ## Build
 
-The script sources `/etc/profile.d/xorg.sh` from `devel/xorg-build-config`
-for `XORG_PREFIX`, and configures with the book's `-D udev=true` and
-`-D valgrind=disabled`.
+Configured directly with `--prefix=/usr`, `-D udev=true`, and
+`-D valgrind=disabled` (dropping the BLFS `devel/xorg-build-config`
+dependency while keeping `library/libpciaccess` for PCI enumeration).
 
 libdrm has no license file; its code is MIT. The script installs the
 MIT notice from `xf86drm.h` as `usr/share/licenses/libdrm/COPYING`.

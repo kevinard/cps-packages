@@ -1,6 +1,0 @@
-schema-version 1 kind="package-manifest"
-package "apps/libgusb-tools" publisher="canopa" summary="GLib USB contexts, device metadata and introspection interfaces (tools)" license="LGPL-2.1-or-later" homepage="https://github.com/hughsie/libgusb" {
-    require "system/glibc"
-    require "library/libgusb" version="={version}"
-    collect "usr/bin/**"
-}
