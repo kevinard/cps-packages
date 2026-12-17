@@ -2,4 +2,9 @@ schema-version 1 kind="recipe-tree"
 tree publisher="canopa" {
     worker-environment "build/sandbox"
     forbid-prefix "var"
+    exclusive "devel/gcc"
+    exclusive "devel/rust"
+    exclusive "library/llvm"
+    exclusive "library/mesa"
+    exclusive "system/kernel"
 }
