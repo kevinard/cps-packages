@@ -1,0 +1,160 @@
+schema-version 1 kind="build-recipe"
+// The reproducible unsigned x86_64 kernel build: embeds the publisher's public
+// certificate bundle in .builtin_trusted_keys and leaves modules and vmlinuz
+// unsigned for detached signing outside the sandbox. system/kernel attaches
+// the detached signatures and publishes the bootable kernel.
+// devel/kernel-devel ships the Kbuild tree for out-of-tree modules and
+// scripts/sign-file; devel/vmlinux-h ships the kernel's types as C.
+build architecture="x86_64" epoch=1795419111 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/rust"
+        package "devel/rust-bindgen"
+        package "system/cpio"
+        package "system/kmod"
+        package "library/libelf"
+        package "library/openssl"
+        package "system/openssl"
+        package "devel/bc"
+        package "devel/perl"
+        package "devel/bison"
+        package "devel/flex"
+        package "devel/pahole"
+        package "devel/python"
+        package "library/zlib"
+    }
+    version "7.3.8-3" upstream-version="7.3.8"
+    manifest "kernel-unsigned.kdl" sha256="de5ec9c848c587376a80489d9225d5e1a9640edf08ec3ce9f82888a59c850451"
+    manifest "devel-vmlinux-h.kdl" sha256="c4276d15f083d0fa9f72ba959ca00c1714010de8c7ad26410900261afc7f02d8"
+    manifest "devel-kernel-devel.kdl" sha256="a791b6a253c23435553725b4c4916d5b272bcc9d436318e83dc9a872c185ced7"
+    source "linux-7.3.8.tar.xz" size=162697748 sha256="92e118f37ec9971bb20f91144cc5907fac4af7899f60109681ce2462e0e22eec" {
+        url "https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.3.8.tar.xz"
+    }
+    // The Rust standard library's source, which the kernel compiles its own
+    // core and alloc from. It must match devel/rust's version.
+    source "rust-src-1.99.1.tar.xz" size=5863216 sha256="e485a88c45db546b73571df7bebfcb4454ba4fb552c492e25fc5b00eeb5bf22d" {
+        url "https://static.rust-lang.org/dist/rust-src-1.99.1.tar.xz"
+    }
+    source "distro.config" size=295981 sha256="8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd"
+    source "canopa.config" size=3780 sha256="b33f06a53b80f3846fdc3e8a568f636edb2a8fc9f475b53f4cf8f45a6086f31f"
+    source "canopa-trusted-keys.pem" size=1952 sha256="98f4f9037ad048a490fcf1f7797688e2b340235b4fb2e0951b106faff0dd27f6"
+    script """
+    rustc --version | grep -q '^rustc 1\\.99\\.1 ' || { echo "rust-src is 1.99.1 but $(rustc --version)" >&2; exit 1; }
+    tar -xf "$CPS_SOURCES/rust-src-1.99.1.tar.xz"
+    export RUST_LIB_SRC="$PWD/rust-src-1.99.1/rust-src/lib/rustlib/src/rust/library"
+    tar -xf "$CPS_SOURCES/linux-7.3.8.tar.xz"
+    cd linux-7.3.8
+    export ARCH=x86_64 LOCALVERSION=-canopa KBUILD_BUILD_USER=canopa KBUILD_BUILD_HOST=build KBUILD_BUILD_VERSION=1
+    export KBUILD_BUILD_TIMESTAMP="$(date -u -d "@$SOURCE_DATE_EPOCH" '+%a %b %d %T UTC %Y')"
+    make rustavailable
+    install -m644 "$CPS_SOURCES/canopa-trusted-keys.pem" certs/canopa-trusted-keys.pem
+    # A distribution configuration: every driver as a module (distro.config,
+    # see NOTES.md), then Canopa's settings, which must all survive.
+    # install, not cp: sources are read-only and merge_config.sh rewrites .config.
+    install -m644 "$CPS_SOURCES/distro.config" .config
+    scripts/kconfig/merge_config.sh -m .config "$CPS_SOURCES/canopa.config"
+    make olddefconfig
+    grep -E '^(CONFIG_|# CONFIG_)' "$CPS_SOURCES/canopa.config" | while IFS= read -r setting; do
+        grep -Fxq "$setting" .config || { echo "Kernel configuration dropped $setting" >&2; exit 1; }
+    done
+    # So must every value distro.config sets that canopa.config leaves alone,
+    # or a symbol renamed upstream or missing from the toolchain is lost
+    # silently. A module may become built in, and version strings differ.
+    awk '
+        FILENAME == ARGV[1] { if (match($0, /CONFIG_[A-Za-z0-9_]+/)) mine[substr($0, RSTART, RLENGTH)] = 1; next }
+        FILENAME == ARGV[2] { if (/^CONFIG_/) { i = index($0, "="); now[substr($0, 1, i - 1)] = substr($0, i + 1) } next }
+        /^CONFIG_/ {
+            i = index($0, "="); name = substr($0, 1, i - 1); want = substr($0, i + 1)
+            got = name in now ? now[name] : "unset"
+            if (name in mine || name ~ /_VERSION(_TEXT)?$/ || got == want || (want == "m" && got == "y")) next
+            printf "Kernel configuration changed %s=%s to %s\\n", name, want, got > "/dev/stderr"
+            changed = 1
+        }
+        END { exit changed }
+    ' "$CPS_SOURCES/canopa.config" .config "$CPS_SOURCES/distro.config"
+    release=$(make -s kernelrelease)
+    test "$release" = 7.3.8-canopa
+    make bzImage modules
+    # Verify no throwaway key was generated and the trusted certificate bundle
+    # was compiled into .builtin_trusted_keys.
+    test ! -e certs/signing_key.pem
+    test -s certs/x509_certificate_list
+
+    # Install stripped, uncompressed, unsigned modules for detached signing.
+    # CONFIG_MODULE_COMPRESS_ALL= overrides modules_install without altering
+    # .config, so out-of-tree modules built against devel/kernel-devel still
+    # inherit CONFIG_MODULE_COMPRESS_ALL=y.
+    make INSTALL_MOD_PATH="$DESTDIR/usr" INSTALL_MOD_STRIP=1 DEPMOD=true CONFIG_MODULE_COMPRESS_ALL= modules_install
+    rm -f "$DESTDIR/usr/lib/modules/$release/build"
+    unsigned="$DESTDIR/usr/lib/kernel-unsigned/$release"
+    install -d "$(dirname "$unsigned")"
+    mv "$DESTDIR/usr/lib/modules/$release" "$unsigned"
+    test -f "$unsigned/kernel/fs/xfs/xfs.ko"
+    if modinfo -F signer "$unsigned/kernel/fs/xfs/xfs.ko" | grep -q .; then
+        echo "unsigned kernel module unexpectedly carries a signature" >&2
+        exit 1
+    fi
+    install -Dm644 arch/x86/boot/bzImage "$unsigned/vmlinuz"
+    install -Dm644 .config "$unsigned/config"
+    install -Dm644 System.map "$unsigned/System.map"
+    install -Dm644 certs/canopa-trusted-keys.pem "$unsigned/trusted-keys.pem"
+    install -Dm644 LICENSES/preferred/GPL-2.0 "$DESTDIR/usr/share/licenses/kernel-unsigned/GPL-2.0"
+
+    # Debug symbols (vmlinux as built and each module's DWARF), carried through
+    # to system/kernel's debug.symbols facet.
+    debug="$DESTDIR/usr/lib/debug/kernel-unsigned/$release"
+    install -Dm644 vmlinux "$debug/vmlinux"
+    sed 's/\\.o$//' modules.order | xargs -P "$CPS_BUILD_JOBS" -I{} \\
+        sh -c 'install -d "$(dirname "$1/kernel/$2")" && objcopy --only-keep-debug "$2.ko" "$1/kernel/$2.ko.debug"' sh "$debug" {}
+    test -s "$debug/kernel/fs/xfs/xfs.ko.debug"
+
+    # devel/kernel-devel: the Kbuild tree that out-of-tree modules build
+    # against (make -C /usr/lib/modules/RELEASE/build M=DIR), with the
+    # files Arch's linux-headers ships. vmlinux keeps only what module BTF
+    # needs, and rust/ holds the crates Rust modules link against.
+    build="$DESTDIR/usr/lib/modules/$release/build"
+    install -Dm644 -t "$build" .config Makefile Module.symvers System.map
+    objcopy --strip-unneeded vmlinux "$build/vmlinux"
+    cp -a -t "$build" scripts include
+    test -x "$build/scripts/sign-file"
+    install -Dm644 -t "$build/kernel" kernel/Makefile
+    install -Dm644 -t "$build/arch/x86" arch/x86/Makefile
+    cp -a -t "$build/arch/x86" arch/x86/include
+    install -Dm644 -t "$build/arch/x86/kernel" arch/x86/kernel/asm-offsets.s
+    install -Dm755 -t "$build/tools/objtool" tools/objtool/objtool
+    install -Dm755 -t "$build/tools/bpf/resolve_btfids" tools/bpf/resolve_btfids/resolve_btfids
+    install -Dm644 -t "$build/rust" rust/*.rmeta
+    install -Dm755 -t "$build/rust" rust/*.so
+    # Internal headers that common out-of-tree drivers include.
+    for dir in drivers/md net/mac80211 drivers/media/usb/dvb-usb drivers/media/dvb-frontends \\
+        drivers/media/tuners drivers/iio/common/hid-sensors; do
+        install -Dm644 -t "$build/$dir" "$dir"/*.h
+    done
+    install -Dm644 -t "$build/drivers/media/i2c" drivers/media/i2c/msp3400-driver.h
+    find "$build" -type f -name '*.o' -delete
+    find -L "$build" -type l -delete
+    install -Dm644 LICENSES/preferred/GPL-2.0 "$DESTDIR/usr/share/licenses/kernel-devel/GPL-2.0"
+    # A C and a Rust module build against it without changing it, and get BTF.
+    mkdir /build/extmod
+    cp samples/rust/rust_minimal.rs /build/extmod/
+    cat > /build/extmod/hello.c <<'C'
+    #include <linux/module.h>
+    MODULE_DESCRIPTION("out-of-tree build check");
+    MODULE_LICENSE("GPL");
+    C
+    echo 'obj-m := hello.o rust_minimal.o' > /build/extmod/Kbuild
+    touch /build/extmod.stamp
+    make -C "$build" M=/build/extmod modules
+    test -z "$(find "$build" -newer /build/extmod.stamp)"
+    for module in hello rust_minimal; do
+        objdump -h "/build/extmod/$module.ko" | grep -q ' \\.BTF '
+    done
+    # vmlinux.h: every kernel type as C, for BPF CO-RE programs built
+    # without a running kernel's /sys/kernel/btf/vmlinux. bpftool's
+    # bootstrap build dumps it from vmlinux's BTF; the feature flag only
+    # enables the target and does not need clang.
+    make -C tools/bpf/bpftool vmlinux.h feature-clang-bpf-co-re=1
+    install -Dm644 tools/bpf/bpftool/vmlinux.h "$DESTDIR/usr/src/linux-$release/vmlinux.h"
+    install -Dm644 LICENSES/preferred/GPL-2.0 "$DESTDIR/usr/share/licenses/vmlinux-h/GPL-2.0"
+    """
+}

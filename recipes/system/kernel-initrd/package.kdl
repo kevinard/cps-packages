@@ -2,7 +2,7 @@ schema-version 1 kind="package-manifest"
 // The initramfs of one system/kernel build: its modules are that build's,
 // signed with its key, so it requires that exact version.
 package "system/kernel-initrd" publisher="canopa" summary="Generic initramfs for the Canopa kernel, prebuilt with dracut" license="GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-only AND GPL-3.0-or-later AND LGPL-2.1-only AND LGPL-2.1-or-later AND LGPL-3.0-or-later AND GPL-2.0-or-later WITH cryptsetup-OpenSSL-exception AND LGPL-2.1-or-later WITH cryptsetup-OpenSSL-exception AND GPL-3.0-or-later WITH GCC-exception-3.1 AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND 0BSD AND MIT AND MPL-2.0 AND Unicode-3.0 AND Zlib AND bzip2-1.0.6 AND GFDL-1.3-no-invariants-or-later AND LicenseRef-intel-ucode AND LicenseRef-amd-ucode" homepage="https://github.com/kevinard/cps-packages" {
-    require "system/kernel" version="=7.3.8-2"
+    require "system/kernel" version="=7.3.8-3"
     // dracut's initramfs trigger writes the same file.
     exclude "system/dracut"
     collect "usr/lib/modules/7.3.8-canopa/initrd" architecture="x86_64"
