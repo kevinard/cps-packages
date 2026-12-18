@@ -6,5 +6,6 @@ tree publisher="canopa" {
     exclusive "devel/rust"
     exclusive "library/llvm"
     exclusive "library/mesa"
+    exclusive "system/kernel-unsigned"
     exclusive "system/kernel"
 }

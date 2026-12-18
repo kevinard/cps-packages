@@ -22,7 +22,7 @@ build architecture="x86_64" epoch=1797277817 {
         package "system/amd-ucode"
     }
     version "7.3.8-1" upstream-version="7.3.8"
-    manifest "package.kdl" sha256="9f7edf6dd3258a835cff087853c1d3e108d58240970a1470c8f4376163596539"
+    manifest "package.kdl" sha256="37c3f302ad3329debd6fd1bcb7ac517a3a94c7627d0eb5c4a10d8ae2b19527ce"
     // dracut runs as root in a user namespace, as it does in the trigger.
     sandbox {
         allow "user-namespaces"
