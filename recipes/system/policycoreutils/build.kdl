@@ -1,0 +1,50 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: policycoreutils, the core SELinux administration
+// tools: setfiles and restorecon, load_policy, semodule, setsebool,
+// sestatus, secon, newrole, run_init and fixfiles. Nothing enforces a
+// policy until one is installed and /etc/selinux/config selects it.
+build architecture="x86_64" epoch=1797245736 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/audit"
+        package "library/libselinux"
+        package "library/libsemanage"
+        package "library/libsepol"
+        package "library/linux-pam"
+        package "devel/gettext"
+    }
+    version "3.12.1-1" upstream-version="3.12.1"
+    manifest "package.kdl" sha256="ccfd1cf47222f7d5fb6bcb6b027c84afb3902cb3f81cb9ac696565643f41c3ee"
+    source "policycoreutils-3.12.1.tar.gz" size=764240 sha256="3016bc60295f227617ab02e631e163619e7a5b2af38e2f8538786bc711c59820" {
+        url "https://github.com/SELinuxProject/selinux/releases/download/v3.12.1/policycoreutils-3.12.1.tar.gz"
+    }
+    script """
+    tar -xzf "$CPS_SOURCES/policycoreutils-3.12.1.tar.gz"
+    cd policycoreutils-3.12.1
+    dirs="PREFIX=/usr SBINDIR=/usr/bin BINDIR=/usr/bin"
+    # newrole, run_init and load_policy compile $(DESTDIR) into their locale
+    # directory, so the build runs without it.
+    make DESTDIR= $dirs
+    # No test suite. Without selinuxfs (the sandbox's /sys is empty) and
+    # /etc/selinux/config, the tools see SELinux disabled.
+    sestatus/sestatus | tee sestatus.out
+    grep -Eqx 'SELinux status: +disabled' sestatus.out
+    make DESTDIR="$DESTDIR" $dirs install
+    # newrole installs read-only (0555), which CPS cannot strip.
+    chmod 755 "$DESTDIR/usr/bin/newrole"
+    # The BLFS policy layout: the upstream files include system-auth for
+    # every type, which here holds only auth rules.
+    for service in newrole run_init; do
+        cat > "$DESTDIR/etc/pam.d/$service" <<EOF
+    # Begin /etc/pam.d/$service
+    auth include system-auth
+    account include system-account
+    password include system-password
+    session include system-session
+    # End /etc/pam.d/$service
+    EOF
+    done
+    install -Dm644 LICENSE -t "$DESTDIR/usr/share/licenses/policycoreutils"
+    """
+}
