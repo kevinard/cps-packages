@@ -1,0 +1,11 @@
+schema-version 1 kind="package-manifest"
+package "devel/lld" publisher="canopa" summary="LLVM23 lld linker (ld.lld)" license="Apache-2.0 WITH LLVM-exception OR NCSA" homepage="https://lld.llvm.org/" {
+    require "system/glibc"
+    require "library/llvm" version="={version}"
+    file "usr/bin/lld" mode="0755"
+    symlink "usr/bin/ld.lld" target="lld"
+    symlink "usr/bin/ld64.lld" target="lld"
+    symlink "usr/bin/lld-link" target="lld"
+    symlink "usr/bin/wasm-ld" target="lld"
+    file "usr/share/licenses/lld/LICENSE.TXT" mode="0644"
+}

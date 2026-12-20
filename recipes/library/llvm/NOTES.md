@@ -34,9 +34,20 @@ docs/blfs-migration.md); canopa-linux built 22.1.8.
   `/etc/clang/clang.cfg` and `clang++.cfg` set `-fstack-protector-strong`
   for Clang. The book installs those files before running the tests; the
   build root is read-only here, so they go only into `$DESTDIR`.
-- Two packages: `library/llvm` (libraries, headers, Clang resource files,
-  static archives in the `devel` facet) and `devel/llvm` (programs,
-  `/etc/clang`, `usr/libexec`, manual pages).
+- lld is built with Clang (`LLVM_ENABLE_PROJECTS="clang;lld"`, #44), linked
+  against the shared `libLLVM` like the other tools. It is GNU-compatible:
+  it honours the tree's `-z relro -z now`, `--as-needed`,
+  `-z pack-relative-relocs` and `--sort-common` (a no-op), and Clang and
+  GCC always pass `--build-id`, so the flags in build/sandbox need no lld
+  variant. A recipe opts in with `-fuse-ld=lld` (C and C++, GCC or Clang)
+  or `-C link-arg=-fuse-ld=lld` (Rust), and requests `devel/lld`.
+- Three packages: `library/llvm` (libraries, headers, Clang resource files,
+  static archives in the `devel` facet), `devel/llvm` (programs,
+  `/etc/clang`, `usr/libexec`, manual pages) and `devel/lld` (`ld.lld` and
+  its other names), which needs only `library/llvm`, so a recipe that wants
+  the linker does not pull in Clang, Git, Perl and Python. `devel/lld`'s
+  files are explicit actions, which take precedence over `devel/llvm`'s
+  `usr/bin/**`.
 
 ## Tests
 
@@ -46,7 +57,7 @@ reviewed against the book; that check was not carried over.
 
 ## License
 
-LLVM, Clang and compiler-rt are under Apache 2.0 with the LLVM
+LLVM, Clang, lld and compiler-rt are under Apache 2.0 with the LLVM
 exception, with older code also under the legacy NCSA license
 (`LICENSE.TXT`); compiler-rt adds MIT as a third choice, so only
 `library/llvm`, which holds the runtimes, carries that term. Code
