@@ -9,5 +9,6 @@ package "system/util-linux-login" publisher="canopa" summary="login, su and runu
     collect "usr/bin/*"
     collect "usr/share/man/**"
     collect "usr/share/licenses/**"
+    collect "usr/lib/pam.d/*"
     collect "etc/**" preserve=#true
 }

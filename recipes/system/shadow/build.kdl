@@ -52,15 +52,18 @@ build architecture="x86_64" epoch=1790187560 {
     rm "$DESTDIR/usr/bin/login" "$DESTDIR/usr/sbin/nologin"
     find "$DESTDIR/usr/share/man" '(' -name login.1 -o -name nologin.8 ')' -delete
     
-    # PAM now controls these login.defs settings.
+    # PAM now controls these login.defs settings. pam_umask (system-session)
+    # reads UMASK here before /etc/default/login, so without it a role can set
+    # the login umask in /etc/default/login; useradd still defaults to 022.
     for FUNCTION in FAIL_DELAY FAILLOG_ENAB LASTLOG_ENAB MAIL_CHECK_ENAB \\
                     OBSCURE_CHECKS_ENAB PORTTIME_CHECKS_ENAB QUOTAS_ENAB \\
                     CONSOLE MOTD_FILE FTMP_FILE NOLOGINS_FILE ENV_HZ PASS_MIN_LEN \\
                     SU_WHEEL_ONLY PASS_CHANGE_TRIES PASS_ALWAYS_WARN \\
-                    CHFN_AUTH ENCRYPT_METHOD ENVIRON_FILE
+                    CHFN_AUTH ENCRYPT_METHOD ENVIRON_FILE UMASK
     do
         sed -i "s/^${FUNCTION}/# &/" "$DESTDIR/etc/login.defs"
     done
+    grep -q '^# UMASK' "$DESTDIR/etc/login.defs"
     install -d "$DESTDIR/etc/pam.d"
     cat > "$DESTDIR/etc/pam.d/passwd" <<'EOF'
     # Begin /etc/pam.d/passwd

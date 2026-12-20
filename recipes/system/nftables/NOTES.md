@@ -17,7 +17,10 @@ bindings use it.
 and the unit does nothing until the file exists
 (`ConditionPathExists`). `/usr/share/nftables/*.nft` and
 `/usr/share/doc/nftables/examples` hold starting points. The unit also
-flushes the ruleset on stop and reloads it on `systemctl reload`.
+flushes the ruleset on stop and reloads it on `systemctl reload`. The
+manifest declares `preset "nftables.service"`, so a role that enables it
+(`system/canopa-server-hardened`) takes effect when the package is
+installed, not only at first boot.
 
 ## Tests
 

@@ -37,8 +37,12 @@ exists.
 
 ## PAM policies
 
-The script writes the services `login`, `su`, `su-l`, `runuser` and
-`runuser-l` as preserved files in `/etc/pam.d`, on the tree's shared
+The script writes the services `login`, `runuser` and `runuser-l` as
+preserved files in `/etc/pam.d`, and `su` and `su-l` as vendor files in
+`/usr/lib/pam.d`, which libpam reads when `/etc/pam.d` has no file of the
+same name. A role or an administrator replaces `su` there without
+editing this package's file: `system/canopa-server-hardened` ships an
+`/etc/pam.d/su` that admits only `wheel`. All of them are on the tree's shared
 stacks (#31). `system-auth` (from `system/libcap-pam`) carries
 `pam_faillock`, and `system-session` (from `library/linux-pam`) carries
 `pam_keyinit`, `pam_limits` and `pam_env`, so no service lists them.

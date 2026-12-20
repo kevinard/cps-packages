@@ -23,9 +23,11 @@ file, the package uses a drop-in, or the setting is listed under Gaps.
 | `etc/ssh/sshd_config.d/40-canopa-hardened.conf` | `AllowGroups wheel`, `MaxAuthTries 3`, client alive 300 s x 2, no forwarding, `LogLevel VERBOSE` | R33, R63, R79 |
 | `etc/sudoers.d/60-canopa-hardened` | `use_pty`, `umask=0077`, `timestamp_timeout=5`, `passwd_tries=3` | R39 |
 | `etc/security/faillock.conf` | `deny=3`, 900 s interval and lock, `even_deny_root` | R31 |
-| `etc/security/pwquality.conf.d/60-canopa-hardened.conf` | `minlen=15`, `minclass=4`, `enforce_for_root` (see Gaps) | R31, R68 |
+| `etc/security/pwquality.conf.d/60-canopa-hardened.conf` | `minlen=15`, `minclass=4`, `enforce_for_root`; `system-password` passes pam_pwquality no policy arguments since libpwquality 1.4.5-5 | R31, R68 |
 | `usr/share/pam/security/limits.d/60-canopa-hardened.conf` | `* hard core 0` | R14 (with `fs.suid_dumpable`) |
 | `etc/audit/rules.d/50-canopa-hardened.rules` | audit ruleset, `-e 2` commented | R73 |
+| `etc/pam.d/su` | `system/util-linux-login`'s `/usr/lib/pam.d/su` plus `pam_wheel.so use_uid`; `su-l` includes it | R38 |
+| `etc/default/login` | `UMASK=027`, for pam_umask in `system-session` | R36 |
 
 The sysctl and modprobe files are vendor configuration in `/usr/lib`;
 `60-` sorts after systemd's `50-default.conf`, `50-coredump.conf` and
@@ -33,11 +35,14 @@ The sysctl and modprobe files are vendor configuration in `/usr/lib`;
 (`kernel.sysrq`, `rp_filter`, `fs.protected_*`, `fs.suid_dumpable`). The
 `limits.d` file uses Linux-PAM's vendor directory (`library/linux-pam/NOTES.md`).
 The rest must be in `/etc`: `nftables.service`, sshd, sudo-rs, pam_faillock,
-libpwquality and augenrules read nothing from `/usr`. Those files are
-preserved configuration.
+libpwquality, augenrules and pam_umask read nothing from `/usr`, and
+`/etc/pam.d/su` overrides the vendor stack. Those files are preserved
+configuration.
 
 Requires `system/canopa-server`, `system/nftables`, `system/audit`,
-`system/chrony` and `system/sudo-rs`. sudo-rs excludes `system/sudo`, so an
+`system/chrony` and `system/sudo-rs`, and the `system/util-linux-login`,
+`library/linux-pam` and `system/shadow` revisions that make the su and
+umask files take effect. sudo-rs excludes `system/sudo`, so an
 image with this role uses sudo-rs.
 
 ## Choices
@@ -133,26 +138,15 @@ fit. This package changes no image tooling.
 
 ## Gaps
 
-Settings this package cannot make without editing another package's file:
+Settings this package does not make:
 
-- `su` limited to `wheel` (`pam_wheel.so use_uid`): `/etc/pam.d/su` is
-  `system/util-linux-login`'s, and PAM has no per-service drop-ins.
-- Password strength: `system/libpwquality-tools`'s
-  `/etc/pam.d/system-password` passes `minlen=8 minclass=1 ...` to
-  pam_pwquality, and module arguments override `pwquality.conf.d`. Only
-  `enforce_for_root` takes effect until that stack passes no policy
-  arguments. Password history (`pam_pwhistory`, R31) also belongs there.
-- umask 027 for login shells (R36): nothing ships `/etc/profile`, so a
-  `profile.d` file would never be read, `login.defs`'s `UMASK` (022, from
-  `system/shadow`) is read by no session tool, and `system-session`
-  (`library/linux-pam`) has no `pam_umask`. Needs `pam_umask` in
-  `system-session` and `UMASK 027` in `login.defs`.
-- `system/nftables` does not declare `preset "nftables.service"`, so CPS
-  does not apply this role's preset when installing it on a running
-  system; first-boot `preset-all` still does.
+- Password history (`pam_pwhistory`, R31) belongs in
+  `system/libpwquality-tools`'s `system-password`.
 - Kernel command line (R8: `slab_nomerge`, `page_alloc.shuffle=1`,
-  `mce=0`...) and kernel configuration (`CONFIG_X86_X32_ABI`, whose calls
-  the 32-bit audit rule does not see, and `CONFIG_IA32_EMULATION`): #52.
+  `mce=0`...) and `CONFIG_IA32_EMULATION`: #52 left them to the image.
+- umask 027 on a host upgraded from a `system/shadow` older than 4.20.3-6:
+  its preserved `/etc/login.defs` still sets `UMASK 022`, which pam_umask
+  reads before `/etc/default/login`. Delete that line by hand.
 
 Not covered: R32 idle session timeout (logind's `StopIdleSessionSec`),
 R30/R34 account reviews, R50-R57 file permission audits, and the
@@ -163,7 +157,9 @@ High-level items (SELinux, #51).
 The script checks the files with the programs that read them, from the
 toolchain: `sshd -G` on a configuration that includes this drop-in and
 `50-canopa.conf` must show the hardened values, `visudo -c` must parse the
-sudoers drop-in, and `ausyscall x86_64 NAME --exact` must know every
-syscall the audit rules name (auditctl stops loading at an unknown one).
+sudoers drop-in, `ausyscall x86_64 NAME --exact` must know every
+syscall the audit rules name (auditctl stops loading at an unknown one),
+and `/etc/pam.d/su` must equal `system/util-linux-login`'s apart from
+`pam_wheel`.
 `nft -c` cannot run in the sandbox (no netfilter netlink); the ruleset was
 checked and loaded twice with `unshare -rn nft -f` when it was written.

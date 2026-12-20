@@ -14,7 +14,7 @@ build architecture="x86_64" epoch=1668766967 {
         package "library/zlib"
         package "devel/gettext"
     }
-    version "1.4.5-4" upstream-version="1.4.5"
+    version "1.4.5-5" upstream-version="1.4.5"
     manifest "package.kdl" sha256="4d4ff65793b94f2183185f69c83d14f1b3ac6e724a6c954acc53c38f9218bff4"
     manifest "system-libpwquality-tools.kdl" sha256="88c0e57cdbe7119e8ca61b72731c71b29e31a87e4edb3ebb93774c44dc69a779"
     source "libpwquality-1.4.5.tar.bz2" size=433961 sha256="6fcf18b75d305d99d04d2e42982ed5b787a081af2842220ed63287a2d6a10988" {
@@ -41,11 +41,10 @@ build architecture="x86_64" epoch=1668766967 {
     install -dm755 "$DESTDIR/etc/pam.d"
     cat > "$DESTDIR/etc/pam.d/system-password" <<'EOF'
     # Begin /etc/pam.d/system-password
-    password required pam_pwquality.so authtok_type=UNIX retry=1 difok=1 \\
-     minlen=8 dcredit=0 ucredit=0 lcredit=0 ocredit=0 minclass=1 \\
-     maxrepeat=0 maxsequence=0 maxclassrepeat=0 gecoscheck=0 \\
-     dictcheck=1 usercheck=1 enforcing=1 badwords="" \\
-     dictpath=/usr/lib/cracklib/pw_dict
+    # Quality settings come from /etc/security/pwquality.conf and
+    # pwquality.conf.d, whose defaults match the book's arguments; module
+    # arguments would override what an administrator or role sets there.
+    password required pam_pwquality.so authtok_type=UNIX retry=1 dictpath=/usr/lib/cracklib/pw_dict
     password required pam_unix.so yescrypt shadow try_first_pass
     # End /etc/pam.d/system-password
     EOF

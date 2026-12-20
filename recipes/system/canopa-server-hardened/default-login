@@ -1,0 +1,3 @@
+# system/canopa-server-hardened: login umask (R36), read by pam_umask in
+# library/linux-pam's system-session. system/shadow's login.defs sets none.
+UMASK=027

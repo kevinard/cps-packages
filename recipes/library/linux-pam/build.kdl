@@ -52,12 +52,14 @@ build architecture="x86_64" epoch=1790268556 {
     # End /etc/pam.d/system-account
     EOF
     # The session policy every service shares (#31): a fresh session keyring,
-    # limits.conf, pam_env.conf and /etc/environment, then the systemd additions.
+    # limits.conf, pam_env.conf and /etc/environment, the UMASK of
+    # /etc/default/login if a role sets one, then the systemd additions.
     cat > "$DESTDIR/etc/pam.d/system-session" <<'EOF'
     # Begin /etc/pam.d/system-session
     session optional pam_keyinit.so force revoke
     session required pam_limits.so
     session required pam_env.so
+    session optional pam_umask.so
     session required pam_unix.so
     # Begin Systemd addition
     session required pam_loginuid.so

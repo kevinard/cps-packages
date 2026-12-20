@@ -6,6 +6,12 @@ package "system/canopa-server-hardened" publisher="canopa" summary="Canopa harde
     require "system/nftables"
     // Replaces system/sudo, which an image with this role cannot have.
     require "system/sudo-rs"
+    // /etc/pam.d/su overrides util-linux-login's su, which moved to
+    // /usr/lib/pam.d in 2.42.4-2; system-session gained pam_umask in
+    // linux-pam 1.7.3-5, and shadow's login.defs dropped UMASK in 4.20.3-6.
+    require "system/util-linux-login" version=">=2.42.4-2"
+    require "library/linux-pam" version=">=1.7.3-5"
+    require "system/shadow" version=">=4.20.3-6"
     file "usr/lib/systemd/system-preset/50-canopa-server-hardened.preset" mode="0644"
     file "usr/lib/sysctl.d/60-canopa-hardened.conf" mode="0644"
     file "usr/lib/modprobe.d/60-canopa-hardened.conf" mode="0644"
@@ -16,4 +22,7 @@ package "system/canopa-server-hardened" publisher="canopa" summary="Canopa harde
     file "etc/security/faillock.conf" mode="0644" preserve=#true
     file "etc/security/pwquality.conf.d/60-canopa-hardened.conf" mode="0644" preserve=#true
     file "etc/audit/rules.d/50-canopa-hardened.rules" mode="0640" preserve=#true
+    // Overrides system/util-linux-login's /usr/lib/pam.d/su.
+    file "etc/pam.d/su" mode="0644" preserve=#true
+    file "etc/default/login" mode="0644" preserve=#true
 }
