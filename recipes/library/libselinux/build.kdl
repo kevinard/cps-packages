@@ -1,0 +1,41 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: libselinux, the SELinux library that
+// SELinux-aware programs link, and its utilities. Without
+// /etc/selinux/config or a loaded policy it reports SELinux disabled.
+// GNU coreutils links it, so library/libselinux is part of build/base's
+// runtime closure (docs/bootstrap.md#build-cycles); the utilities are a
+// separate package so that libsepol stays out of that closure.
+build architecture="x86_64" epoch=1797245736 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/pcre2"
+        package "library/libsepol"
+        // test_policy_open.py.
+        package "devel/python"
+    }
+    version "3.12.1-1" upstream-version="3.12.1"
+    manifest "package.kdl" sha256="bf5b5bc256c89394d4883154ee2d2a765e042bf48789cb1c1f92a6d8aa208f8c"
+    manifest "system-libselinux-utils.kdl" sha256="1fcd34cf2e2964bff4b6bc95da92aeed6b2a01f2ec7886c6e579545bd361d41a"
+    source "libselinux-3.12.1.tar.gz" size=252176 sha256="a486a071e7bac9034a0c406d7b50940b2f7f51ebea95a875fbed8a18ac1c1adc" {
+        url "https://github.com/SELinuxProject/selinux/releases/download/v3.12.1/libselinux-3.12.1.tar.gz"
+    }
+    script """
+    tar -xzf "$CPS_SOURCES/libselinux-3.12.1.tar.gz"
+    cd libselinux-3.12.1
+    # The tests replace libselinux functions with -Wl,--wrap, which LTO
+    # bypasses, so they link the fat objects' regular code without it.
+    export CFLAGS="$CFLAGS -ffat-lto-objects"
+    make PREFIX=/usr SHLIBDIR=/usr/lib SBINDIR=/usr/bin
+    # One test links libsepol.a from ../../libsepol/src, as in upstream's
+    # repository, and some run the utilities, which link the uninstalled
+    # libselinux.so.1.
+    install -d ../libsepol/src
+    ln -s /usr/lib/libsepol.a ../libsepol/src/libsepol.a
+    CFLAGS="$CFLAGS -fno-lto" LDFLAGS="$LDFLAGS -fno-lto" LD_LIBRARY_PATH="$PWD/src" make test
+    make DESTDIR="$DESTDIR" PREFIX=/usr SHLIBDIR=/usr/lib SBINDIR=/usr/bin install
+    rm "$DESTDIR/usr/lib/libselinux.a"
+    install -Dm644 LICENSE -t "$DESTDIR/usr/share/licenses/libselinux"
+    install -Dm644 LICENSE -t "$DESTDIR/usr/share/licenses/libselinux-utils"
+    """
+}

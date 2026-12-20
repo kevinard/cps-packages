@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "system/libselinux-utils" publisher="canopa" summary="SELinux query tools: getenforce, setenforce, matchpathcon, sefcontext_compile and others" license="LicenseRef-libselinux-public-domain" homepage="https://github.com/SELinuxProject/selinux" {
+    require "system/glibc"
+    require "library/libselinux" version="={version}"
+    collect "usr/bin/*"
+    collect "usr/share/man/man8/**"
+    collect "usr/share/licenses/libselinux-utils/**"
+}
