@@ -1,0 +1,35 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: secilc, the SELinux Common Intermediate Language
+// (CIL) policy compiler, with secil2conf, secil2tree and secilcheck.
+build architecture="x86_64" epoch=1797245736 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/libsepol"
+        // The man pages: xsltproc and the DocBook stylesheets and DTD.
+        package "devel/libxslt-tools"
+        package "devel/docbook-xml"
+        package "devel/docbook-xsl"
+        // The tests decompile a policy with checkpolicy.
+        package "devel/checkpolicy"
+    }
+    version "3.12.1-1" upstream-version="3.12.1"
+    manifest "package.kdl" sha256="e67ece236fa2252d15af03512b0a40ca044fcd680ef088b0d3c74b2dd08a0fc8"
+    source "secilc-3.12.1.tar.gz" size=186835 sha256="a9d2ecb0e1c651a6af18c3c35659a8c030a7227e10a8cfe8d78ac996311823d1" {
+        url "https://github.com/SELinuxProject/selinux/releases/download/v3.12.1/secilc-3.12.1.tar.gz"
+    }
+    script """
+    tar -xzf "$CPS_SOURCES/secilc-3.12.1.tar.gz"
+    cd secilc-3.12.1
+    # The Makefile runs xmlto, which is not packaged; xsltproc with the same
+    # stylesheet writes the same pages, and make then finds them up to date.
+    export XML_CATALOG_FILES="$(echo /usr/share/xml/catalog.d/*.xml) /etc/xml/catalog"
+    for page in *.8.xml; do
+        xsltproc --nonet http://docbook.sourceforge.net/release/xsl/current/manpages/docbook.xsl "$page"
+    done
+    make
+    make test
+    make DESTDIR="$DESTDIR" PREFIX=/usr install
+    install -Dm644 LICENSE -t "$DESTDIR/usr/share/licenses/secilc"
+    """
+}

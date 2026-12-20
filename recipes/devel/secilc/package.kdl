@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "devel/secilc" publisher="canopa" summary="SELinux CIL policy compiler and tools" license="BSD-2-Clause" homepage="https://github.com/SELinuxProject/selinux" {
+    require "system/glibc"
+    collect "usr/bin/secil*"
+    collect "usr/share/man/man8/**"
+    collect "usr/share/licenses/secilc/**"
+}
