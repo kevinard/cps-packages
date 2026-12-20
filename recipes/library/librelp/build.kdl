@@ -1,0 +1,33 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: librelp, the Reliable Event Logging Protocol
+// library behind rsyslog's omrelp and imrelp.
+build architecture="x86_64" epoch=1796757784 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/openssl"
+        // The tests pick free ports with Python.
+        package "devel/python"
+    }
+    version "2.0.0-1" upstream-version="2.0.0"
+    // The tests send and receive RELP on loopback.
+    sandbox {
+        allow "socket:inet" "socket:inet6"
+    }
+    manifest "package.kdl" sha256="078f253120a27db346ccc08a0c91c4746ba01cef71de3ab65223e6148ab7d823"
+    source "librelp-2.0.0.tar.gz" size=595259 sha256="08441ec55fcaf98786cc7c74d8de3d537f8fc6e53ad4f1ad492b5f869bee2e1b" {
+        url "https://download.rsyslog.com/librelp/librelp-2.0.0.tar.gz"
+        url "https://github.com/rsyslog/librelp/releases/download/v2.0.0/librelp-2.0.0.tar.gz"
+    }
+    script """
+    tar -xf "$CPS_SOURCES/librelp-2.0.0.tar.gz"
+    cd librelp-2.0.0
+    # TLS through OpenSSL only; valgrind is not packaged.
+    ./configure --prefix=/usr --disable-static --disable-tls --enable-tls-openssl --disable-valgrind
+    make
+    make check || { cat tests/test-suite.log; exit 1; }
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    install -Dm644 COPYING COPYING.ASL20 -t "$DESTDIR/usr/share/licenses/librelp"
+    """
+}
