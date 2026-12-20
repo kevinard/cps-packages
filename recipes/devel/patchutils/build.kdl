@@ -1,0 +1,25 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: patchutils (filterdiff, recountdiff, ...), which
+// the kernel's scripts/livepatch/klp-build runs.
+build architecture="x86_64" epoch=1772114168 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/pcre2"
+        package "devel/perl"
+    }
+    version "0.4.5-1" upstream-version="0.4.5"
+    manifest "package.kdl" sha256="3a6419b12eb1accdc2436ea3f474b4e97531c3b595476468cf53904ce6711ade"
+    source "patchutils-0.4.5.tar.xz" size=427628 sha256="8386a35a4d2d3cbc28fdcc93c5be007c382c78e3ee079070139f0d822e013325" {
+        url "https://github.com/twaugh/patchutils/releases/download/0.4.5/patchutils-0.4.5.tar.xz"
+    }
+    script """
+    tar -xf "$CPS_SOURCES/patchutils-0.4.5.tar.xz"
+    cd patchutils-0.4.5
+    ./configure --prefix=/usr --with-pcre2
+    make
+    make check
+    make DESTDIR="$DESTDIR" install
+    install -Dm644 COPYING -t "$DESTDIR/usr/share/licenses/patchutils"
+    """
+}

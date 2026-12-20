@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "devel/patchutils" publisher="canopa" summary="Utilities to work with patches (filterdiff, recountdiff, interdiff)" license="GPL-2.0-or-later" homepage="https://github.com/twaugh/patchutils" {
+    require "system/glibc"
+    require "devel/perl"
+    require "system/bash"
+    require "devel/python"
+    collect "usr/**"
+}
