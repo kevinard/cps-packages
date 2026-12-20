@@ -24,7 +24,7 @@ and publishes the bootable `system/kernel` package.
 The configuration is `distro.config` plus `canopa.config`, merged with
 `merge_config.sh` and `make olddefconfig`. `distro.config` is Arch Linux's
 `linux` configuration for the same release, copied unchanged from
-https://gitlab.archlinux.org/archlinux/packaging/packages/linux/-/raw/7.3.8.arch1-1/config.x86_64
+https://gitlab.archlinux.org/archlinux/packaging/packages/linux/-/raw/7.3.10.arch1-1/config.x86_64
 (its b2sum matches that tag's PKGBUILD). It builds every driver as a
 module, so the kernel runs on real laptops and desktops (the reference
 machine is a Dell XPS 9315: i915/xe, iwlwifi, SOF SoundWire audio, IPU6
@@ -58,7 +58,7 @@ keep their hidden defaults; livepatching and `klp-build`; early lockdown;
 and a panic QR code that holds the panic text itself on a black screen,
 not a link to Arch's decoder on Arch's blue. The DWARF is zstd-compressed.
 Even so, every driver's objects, combined objects and `.ko` files hold a
-copy, and 7.3.8 peaks at 23.7 GB of `/build`, which the
+copy, and 7.3.8 peaked at 23.7 GB of `/build`, which the
 cache's disk holds (`cps_build` in `tools/lib.sh`). Do not shrink the DWARF
 instead: with `-fno-var-tracking`, pahole leaves out functions whose
 parameter locations it cannot see, and 123 kfuncs (cpumask, arena,
@@ -70,7 +70,7 @@ enable zram swap via `zram-generator` should pass `zswap.enabled=0` (or
 disable `CONFIG_ZSWAP_DEFAULT_ON` in `canopa.config` if Canopa later
 enables zram swap by default) to avoid double compression.
 
-- `LOCALVERSION=-canopa` names the release `7.3.8-canopa`, and the
+- `LOCALVERSION=-canopa` names the release `7.3.10-canopa`, and the
   script checks it. `make kernelrelease` ignores `CONFIG_LOCALVERSION`
   until `auto.conf` exists, so the suffix goes through the environment.
 - `KBUILD_BUILD_USER`, `_HOST`, `_VERSION` and `_TIMESTAMP` (from
@@ -134,12 +134,83 @@ enables zram swap by default) to avoid double compression.
   `system/kernel`.
 - `CONFIG_LIVEPATCH` and `CONFIG_KLP_BUILD` give `/sys/kernel/livepatch`
   and `scripts/livepatch/klp-build` for `cps kernel livepatch`.
+- Hardening beyond Arch's configuration (ANSSI BP-028, #52). Arch already
+  sets most of BP-028's kernel options (`STRICT_KERNEL_RWX`,
+  `HARDENED_USERCOPY`, `INIT_ON_ALLOC_DEFAULT_ON`, `INIT_STACK_ALL_ZERO`,
+  `SLAB_FREELIST_HARDENED`, `LIST_HARDENED`, `BPF_UNPRIV_DEFAULT_OFF`,
+  Yama, Landlock). `canopa.config` adds what costs nothing on current
+  userspace:
+  - `CONFIG_LEGACY_VSYSCALL_NONE`: no legacy vsyscall page. Glibc has used
+    the vDSO since 2.14; only pre-2012 static binaries call the fixed
+    address, and `vsyscall=xonly` on the command line brings it back.
+  - `CONFIG_IOMMU_DEFAULT_DMA_STRICT`: IOTLB entries are invalidated when a
+    DMA mapping is freed, not batched, wherever an IOMMU translates DMA
+    (AMD by default, Intel with firmware DMA protection or `intel_iommu=on`,
+    Thunderbolt). It costs throughput only on fast NICs and NVMe arrays;
+    `iommu.strict=0` restores lazy mode there. Intel's IOMMU stays off by
+    default as in Arch (`INTEL_IOMMU_DEFAULT_ON` unset), since some older
+    integrated graphics break with it.
+  - No `CONFIG_X86_X32_ABI`: nothing builds for x32, and its system calls
+    escape audit rules written for the 64- and 32-bit ABIs. i386 emulation
+    stays, for 32-bit games and Wine; `ia32_emulation=0` turns it off.
+
+  Evaluated and left alone on the default kernel:
+  - `CONFIG_MODULE_SIG_FORCE` and `CONFIG_KEXEC_SIG_FORCE`: the signed
+    UKI's `lockdown=integrity` already refuses unsigned modules and
+    unsigned kexec images, and an unsigned UKI is a development setup where
+    forcing would only get in the way. `module.sig_enforce=1` forces module
+    signatures without lockdown. A hardened kernel flavour would set both.
+  - `CONFIG_INIT_ON_FREE_DEFAULT_ON`: zeroing every freed page costs a few
+    percent on allocation-heavy workloads (kernel builds, networking);
+    `init_on_free=1` turns it on where that is wanted.
+  - `CONFIG_DEVMEM`: kept, with Arch's `STRICT_DEVMEM` and
+    `IO_STRICT_DEVMEM`, which already limit `/dev/mem` to non-RAM regions
+    not claimed by a driver. Lockdown refuses `/dev/mem` entirely. flashrom's
+    internal programmer and some vendor BIOS tools still need it without
+    lockdown.
+  - Unprivileged user namespaces (`CONFIG_USER_NS`): kept, and Arch's patch
+    adding a sysctl to disable them is not applied. CPS builds, Bubblewrap,
+    Flatpak and browser sandboxes need them. BP-028 Reinforced restricts
+    them; on such a host, cap `user.max_user_namespaces` for accounts that
+    run no sandboxes, or confine them with an LSM policy, rather than
+    turning them off for everything.
+  - `slab_nomerge`, `page_alloc.shuffle=1` and BP-028 R8's other boot
+    parameters: command-line settings, left to the image's UKI command
+    line (`CONFIG_SHUFFLE_PAGE_ALLOCATOR` is built in, so
+    `page_alloc.shuffle=1` works).
+- SELinux is built in (Arch's `CONFIG_SECURITY_SELINUX=y`) but not in
+  `CONFIG_LSM`, so it stays inactive and costs nothing unless the command
+  line adds it: an image with a policy boots with
+  `lsm=landlock,lockdown,yama,integrity,selinux,bpf`.
 - `devel/vmlinux-h` ships `/usr/src/linux-RELEASE/vmlinux.h`, every
   kernel type as C, dumped from vmlinux's BTF by bpftool's bootstrap
   build (`make -C tools/bpf/bpftool vmlinux.h`, as Arch does).
   `system/systemd` compiles its BPF programs against it, since the build
   sandbox has no `/sys/kernel/btf/vmlinux`. With CO-RE the header does
   not need to match the running kernel exactly.
+
+## Livepatches
+
+`cps kernel livepatch build` needs the configured build tree of the exact
+kernel it patches, with a `vmlinux` of the same GNU build ID. The tree is
+not archived: the build is reproducible (no throwaway signing key, a fixed
+`KBUILD_BUILD_TIMESTAMP`, user and host), so `tools/kernel-livepatch.sh DIR`
+recreates it. It runs this recipe's published script up to
+`make bzImage modules` under `cps develop`, with the pinned toolchain and
+sources, copies the published `vmlinux` (from the debug files above) to
+`DIR/vmlinux`, and fails if the rebuilt one has another build ID. With
+`-- COMMAND`, it then runs `cps kernel livepatch build` (or anything else)
+in that tree with the recipe's kbuild variables. The toolchain requests
+`system/cps` and `devel/patchutils` (klp-build's `recountdiff`) for this
+alone; the kernel build uses neither. Livepatches apply to the rolling
+kernel too, but they matter most on a release track's kernel, which
+stays on one stable series between reboots.
+
+The module signing key must be readable inside the `cps develop` sandbox,
+so it has to be a file under `DIR` (or a signer program there): a
+`pkcs11:` URI cannot reach an HSM from the offline sandbox. Signing the
+livepatch module outside the sandbox, the way `tools/kernel-sign.sh` signs
+the kernel, needs `cps kernel livepatch build` to emit an unsigned module.
 
 ## Tests
 

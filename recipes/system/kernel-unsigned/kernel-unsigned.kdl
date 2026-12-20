@@ -1,13 +1,13 @@
 schema-version 1 kind="package-manifest"
 package "system/kernel-unsigned" publisher="canopa" summary="Unsigned Linux kernel, uncompressed modules, and debug symbols for detached release signing" license="GPL-2.0-only" homepage="https://www.kernel.org/" {
-    file "usr/lib/kernel-unsigned/7.3.8-canopa/vmlinuz" mode="0644" architecture="x86_64"
-    file "usr/lib/kernel-unsigned/7.3.8-canopa/config" mode="0644" architecture="x86_64"
-    file "usr/lib/kernel-unsigned/7.3.8-canopa/System.map" mode="0644" architecture="x86_64"
-    file "usr/lib/kernel-unsigned/7.3.8-canopa/trusted-keys.pem" mode="0644" architecture="x86_64"
-    collect "usr/lib/kernel-unsigned/7.3.8-canopa/modules.*" architecture="x86_64"
-    collect "usr/lib/kernel-unsigned/7.3.8-canopa/kernel/**" architecture="x86_64"
+    file "usr/lib/kernel-unsigned/7.3.10-canopa/vmlinuz" mode="0644" architecture="x86_64"
+    file "usr/lib/kernel-unsigned/7.3.10-canopa/config" mode="0644" architecture="x86_64"
+    file "usr/lib/kernel-unsigned/7.3.10-canopa/System.map" mode="0644" architecture="x86_64"
+    file "usr/lib/kernel-unsigned/7.3.10-canopa/trusted-keys.pem" mode="0644" architecture="x86_64"
+    collect "usr/lib/kernel-unsigned/7.3.10-canopa/modules.*" architecture="x86_64"
+    collect "usr/lib/kernel-unsigned/7.3.10-canopa/kernel/**" architecture="x86_64"
     // Passed through to system/kernel's debug.symbols facet without colliding
     // with /usr/lib/debug/lib/modules/ and without CPS re-stripping DWARF.
-    collect "usr/lib/debug/kernel-unsigned/7.3.8-canopa/**" architecture="x86_64" facet=#null
+    collect "usr/lib/debug/kernel-unsigned/7.3.10-canopa/**" architecture="x86_64" facet=#null
     collect "usr/share/licenses/kernel-unsigned/**"
 }
