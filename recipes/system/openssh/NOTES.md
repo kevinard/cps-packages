@@ -20,6 +20,11 @@
   Built-in FIDO2 support (libfido2) makes `ed25519-sk` and `ecdsa-sk`
   keys work without a `SecurityKeyProvider` library. libedit gives `sftp`
   line editing and history.
+- `--with-selinux` (#51), as Fedora builds: `sshd` gives a login the
+  SELinux context its user maps to, and labels the files and sockets it
+  creates. Without a loaded policy libselinux reports SELinux disabled,
+  and `sshd` behaves as before. The script checks that `config.h`
+  defines `WITH_SELINUX`.
 - No Kerberos or GSSAPI (#30): `library/mitkrb` is packaged, but only
   enterprise and Active Directory setups need it. Add `--with-kerberos5`
   when one does.
