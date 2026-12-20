@@ -1,0 +1,3 @@
+schema-version 1 kind="recipe-updates"
+// Written for this tree; no upstream releases.
+updates ignore=#true

@@ -1,0 +1,11 @@
+# Canopa hardened server sudo policy (ANSSI BP-028 R39), read by sudo-rs.
+# sudo-rs always resets the environment and ignores ".", so env_reset and
+# ignore_dot need no line, and it has no requiretty or logfile: it logs
+# every command to the journal (auth facility).
+Defaults use_pty
+Defaults umask=0077
+Defaults timestamp_timeout=5
+Defaults passwd_tries=3
+# Not set: Defaults noexec. Commands then cannot start other programs,
+# which breaks sudo -i, sudo -s and most administration scripts. Mark
+# single commands NOEXEC: in the rules that grant them instead (R41).
