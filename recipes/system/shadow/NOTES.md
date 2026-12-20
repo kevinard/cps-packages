@@ -20,6 +20,16 @@ canopa-linux's `pam-system-transition` batch rebuilt it
   `login.defs` to yescrypt, move the mail spool to `/var/mail`, and drop
   `/bin` and `/sbin` from its `PATH` values.
 - `--disable-logind` is set; the reason is not recorded.
+- `--with-selinux` (#51): `useradd`, `usermod` and `userdel` keep the
+  SELinux labels of the files they write and take `-Z` to map a user to
+  an SELinux user through libsemanage. Configure needs both
+  `library/libselinux` and `library/libsemanage`, and the script checks
+  that `config.h` defines `WITH_SELINUX`. Without a loaded policy
+  libselinux reports SELinux disabled, and the tools behave as before.
+- `--with-audit`: the account tools log their changes to the audit
+  subsystem, as on Arch and Fedora. libsemanage links libaudit, so the
+  toolchain had it either way; the request and the flag make it
+  explicit rather than detected.
 - `login`, `su` and `nologin` come from util-linux, as on Arch, Fedora
   and Ubuntu (#16): `--without-su` leaves `su` out, and the script deletes
   `login`, `nologin` and their manual pages. `system/util-linux-login`
