@@ -1,0 +1,73 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: rsyslog, a syslog daemon that reads the journal
+// and forwards over TLS or RELP.
+build architecture="x86_64" epoch=1796743301 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/libestr"
+        package "library/libfastjson"
+        package "library/librelp"
+        package "library/libcap-ng"
+        package "library/libyaml"
+        package "library/openssl"
+        package "library/systemd"
+        package "library/zlib"
+        // libuuid
+        package "system/util-linux"
+        // The testbench waits for ports and parses output with Python,
+        // checks that rsyslogd runs with ps, and makes certificates with
+        // the openssl command.
+        package "devel/python"
+        package "system/procps-ng"
+        package "system/openssl"
+    }
+    version "8.2612.1-1" upstream-version="8.2612.1"
+    // The testbench sends syslog over loopback TCP and UDP.
+    sandbox {
+        allow "socket:inet" "socket:inet6"
+    }
+    manifest "package.kdl" sha256="ea1677d77d079fcdb3606560dcdbe7e2b04c9aa47dc1fe8c9d65429d883561f8"
+    source "rsyslog-8.2612.1.tar.gz" size=12685628 sha256="b9e5b35504236d9ae810727918f158018a11c305caa7b390b402fd7aff64a25e" {
+        url "https://www.rsyslog.com/files/download/rsyslog/rsyslog-8.2612.1.tar.gz"
+        url "https://github.com/rsyslog/rsyslog/releases/download/v8.2612.1/rsyslog-8.2612.1.tar.gz"
+    }
+    source "rsyslog.service" size=959 sha256="1a63be76ab9a0e7a778103cbd27bc6167f34e8877c4d273dbb02d76eeeb9093c"
+    source "rsyslog.conf" size=601 sha256="f02a5b3ad8b04df803d2947df0a29d2bfd2b892bd4cf9cd869a4dc4106b95e82"
+    script """
+    tar -xf "$CPS_SOURCES/rsyslog-8.2612.1.tar.gz"
+    cd rsyslog-8.2612.1
+    ./configure --prefix=/usr --sbindir=/usr/bin --sysconfdir=/etc --runstatedir=/run \\
+        --disable-static --disable-libgcrypt --disable-fmhttp \\
+        --enable-imjournal --enable-imfile --enable-openssl --enable-relp --enable-libcap-ng \\
+        --enable-testbench --disable-impstats-push
+    make
+    # Skip two tests (exit 77): imrelp-manyconn opens 2000 RELP sessions,
+    # but librelp 2.0 accepts at most 500; the queue benchmark runs under
+    # set -e, and the testbench's "ulimit -c unlimited" fails in the
+    # sandbox, whose hard core size limit is 0.
+    for test in imrelp-manyconn queue-benchmark-throughput-local; do
+        sed -i '2i exit 77' "tests/$test.sh"
+    done
+    make check || { cat tests/test-suite.log; exit 1; }
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    # --enable-testbench also builds imdiag, the testbench's control
+    # channel, and omstdout; neither is for real use.
+    rm "$DESTDIR/usr/lib/rsyslog/imdiag.so" "$DESTDIR/usr/lib/rsyslog/omstdout.so"
+    install -Dm644 "$CPS_SOURCES/rsyslog.conf" "$DESTDIR/etc/rsyslog.conf"
+    install -dm755 "$DESTDIR/etc/rsyslog.d"
+    # The default configuration, with a TLS forwarding output added as an
+    # administrator would (rsyslogd refuses to run without an output), must
+    # load with the modules just installed. -N1 also fails when the work
+    # directory is missing.
+    mkdir /build/check
+    sed 's#/var/lib/rsyslog#/build/check#' "$DESTDIR/etc/rsyslog.conf" > /build/check/rsyslog.conf
+    echo 'action(type="omfwd" target="127.0.0.1" port="6514" protocol="tcp" StreamDriver="ossl" StreamDriverMode="1" StreamDriverAuthMode="x509/name" StreamDriverPermittedPeers="localhost")' >> /build/check/rsyslog.conf
+    "$DESTDIR/usr/bin/rsyslogd" -N1 -f /build/check/rsyslog.conf -M "$DESTDIR/usr/lib/rsyslog"
+    install -Dm644 "$CPS_SOURCES/rsyslog.service" "$DESTDIR/usr/lib/systemd/system/rsyslog.service"
+    install -d "$DESTDIR/usr/lib/tmpfiles.d"
+    printf 'd /var/lib/rsyslog 0700 root root -\\n' > "$DESTDIR/usr/lib/tmpfiles.d/rsyslog.conf"
+    install -Dm644 COPYING COPYING.ASL20 COPYING.LESSER COPYING.BSD-3-Clause -t "$DESTDIR/usr/share/licenses/rsyslog"
+    """
+}
