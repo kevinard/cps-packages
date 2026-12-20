@@ -1,0 +1,7 @@
+schema-version 1 kind="recipe-updates"
+updates {
+    source "github"
+    github "svaarala/duktape"
+    use_latest_release #true
+    prefix "v"
+}

@@ -1,0 +1,8 @@
+schema-version 1 kind="recipe-updates"
+updates {
+    source "gitlab"
+    gitlab "cmocka/cmocka"
+    use_max_tag #true
+    prefix "cmocka-"
+    include_regex "cmocka-\\d+\\.\\d+\\.\\d+"
+}

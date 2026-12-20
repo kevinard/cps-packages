@@ -1,0 +1,6 @@
+schema-version 1 kind="recipe-updates"
+updates {
+    source "regex"
+    url "https://thrysoee.dk/editline/"
+    regex "libedit-(\\d{8}-\\d+\\.\\d+)\\.tar\\.gz"
+}

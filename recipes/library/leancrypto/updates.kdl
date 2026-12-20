@@ -1,0 +1,7 @@
+schema-version 1 kind="recipe-updates"
+updates {
+    source "github"
+    github "smuellerDD/leancrypto"
+    use_latest_release #true
+    prefix "v"
+}

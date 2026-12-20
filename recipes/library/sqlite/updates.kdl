@@ -1,0 +1,8 @@
+schema-version 1 kind="recipe-updates"
+updates {
+    source "github"
+    github "sqlite/sqlite"
+    use_max_tag #true
+    prefix "version-"
+    include_regex "version-\\d+\\.\\d+\\.\\d+"
+}

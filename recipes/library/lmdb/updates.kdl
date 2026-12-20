@@ -1,0 +1,8 @@
+schema-version 1 kind="recipe-updates"
+updates {
+    source "github"
+    github "LMDB/lmdb"
+    use_max_tag #true
+    prefix "LMDB_"
+    include_regex "LMDB_\\d+\\.\\d+\\.\\d+"
+}

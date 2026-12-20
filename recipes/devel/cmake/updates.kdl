@@ -1,0 +1,9 @@
+schema-version 1 kind="recipe-updates"
+updates {
+    source "gitlab"
+    host "gitlab.kitware.com"
+    gitlab "cmake/cmake"
+    use_max_tag #true
+    prefix "v"
+    include_regex "v\\d+\\.\\d+\\.\\d+"
+}

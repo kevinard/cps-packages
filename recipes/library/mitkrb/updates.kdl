@@ -1,0 +1,10 @@
+schema-version 1 kind="recipe-updates"
+updates {
+    source "github"
+    github "krb5/krb5"
+    use_max_tag #true
+    prefix "krb5-"
+    from_pattern "-final"
+    to_pattern ""
+    include_regex "krb5-\\d+\\.\\d+(?:\\.\\d+)?-final"
+}

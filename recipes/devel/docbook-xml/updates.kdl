@@ -1,0 +1,3 @@
+schema-version 1 kind="recipe-updates"
+// Frozen OASIS DocBook 4.5 DTD standard.
+updates ignore=#true

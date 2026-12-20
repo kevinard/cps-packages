@@ -1,0 +1,6 @@
+schema-version 1 kind="recipe-updates"
+updates {
+    source "regex"
+    url "https://sourceforge.net/projects/libtirpc/rss"
+    regex "libtirpc-(\\d+\\.\\d+\\.\\d+)\\.tar\\.bz2"
+}

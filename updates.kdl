@@ -1,0 +1,15 @@
+schema-version 1 kind="tree-updates"
+updates {
+    // High-priority security and base-system recipes (--watchlist-only)
+    watchlist "system/kernel-unsigned" "system/glibc" "system/systemd" "system/openssh" "system/shadow" "system/dbus"
+    watchlist "library/openssl" "library/curl" "library/expat" "library/libgcrypt" "library/linux-pam" "library/gnutls" "library/mitkrb"
+    watchlist "library/sqlite" "library/zlib" "library/xz" "library/zstd" "apps/gnupg2"
+
+    // Flat HTML directory servers whose parent directory lists release tarballs
+    directory-host "archive.mesa3d.org" "astron.com" "busybox.net" "cdn.kernel.org" "cdn.openbsd.org" "curl.se" "data.iana.org"
+    directory-host "dbus.freedesktop.org" "developers.yubico.com" "download-mirror.savannah.gnu.org"
+    directory-host "download.osgeo.org" "download.qemu.org" "download.samba.org" "download.savannah.gnu.org"
+    directory-host "freedesktop.org" "ftp.gnu.org" "ftpmirror.gnu.org" "invisible-mirror.net" "kernel.org" "sourceware.org"
+    directory-host "www.cairographics.org" "www.freedesktop.org" "www.gnupg.org" "www.kernel.org"
+    directory-host "www.libssh2.org" "www.openldap.org" "www.samba.org" "www.sourceware.org" "xorg.freedesktop.org"
+}

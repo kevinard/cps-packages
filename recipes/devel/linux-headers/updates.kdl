@@ -1,0 +1,3 @@
+schema-version 1 kind="recipe-updates"
+// Follows system/kernel-unsigned.
+updates ignore=#true
