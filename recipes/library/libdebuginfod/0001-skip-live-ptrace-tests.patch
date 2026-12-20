@@ -1,0 +1,62 @@
+Subject: [PATCH] tests: skip live ptrace cases in the CPS worker
+
+Origin: Canopa CPS packaging (not submitted upstream; sandbox policy).
+CPS denies ptrace. Keep offline ELF/DWARF and core-file tests enabled;
+FULL_TESTS=1 retains the four live-process cases for an unrestricted worker.
+
+--- a/tests/run-backtrace-native.sh
++++ b/tests/run-backtrace-native.sh
+@@ -15,6 +15,11 @@
+ # You should have received a copy of the GNU General Public License
+ # along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ 
++if [ "${CPS_BUILD_FULL_TESTS:-0}" != 1 ]; then
++  echo "CPS worker denies ptrace; live-process test skipped"
++  exit 77
++fi
++
+ . $srcdir/backtrace-subr.sh
+ 
+ check_native backtrace-child
+--- a/tests/run-backtrace-data.sh
++++ b/tests/run-backtrace-data.sh
+@@ -15,6 +15,11 @@
+ # You should have received a copy of the GNU General Public License
+ # along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ 
++if [ "${CPS_BUILD_FULL_TESTS:-0}" != 1 ]; then
++  echo "CPS worker denies ptrace; live-process test skipped"
++  exit 77
++fi
++
+ . $srcdir/backtrace-subr.sh
+ 
+ # This test really cannot be run under valgrind, it tries to introspect
+--- a/tests/run-backtrace-dwarf.sh
++++ b/tests/run-backtrace-dwarf.sh
+@@ -15,6 +15,11 @@
+ # You should have received a copy of the GNU General Public License
+ # along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ 
++if [ "${CPS_BUILD_FULL_TESTS:-0}" != 1 ]; then
++  echo "CPS worker denies ptrace; live-process test skipped"
++  exit 77
++fi
++
+ . $srcdir/backtrace-subr.sh
+ 
+ # This test really cannot be run under valgrind, it tries to introspect
+--- a/tests/run-deleted.sh
++++ b/tests/run-deleted.sh
+@@ -14,6 +14,11 @@
+ #
+ # You should have received a copy of the GNU General Public License
+ # along with this program.  If not, see <http://www.gnu.org/licenses/>.
++
++if [ "${CPS_BUILD_FULL_TESTS:-0}" != 1 ]; then
++  echo "CPS worker denies ptrace; live-process test skipped"
++  exit 77
++fi
+ 
+ . $srcdir/backtrace-subr.sh
+ 

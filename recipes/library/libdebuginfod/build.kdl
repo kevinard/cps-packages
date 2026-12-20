@@ -1,0 +1,50 @@
+schema-version 1 kind="build-recipe"
+// The elfutils debuginfod client: libdebuginfod and debuginfod-find. A second
+// elfutils build, so libcurl stays out of the staged library/libelf; libdw
+// dlopens libdebuginfod.so.1 when it is installed.
+build architecture="x86_64" epoch=1792454241 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/zlib"
+        package "library/bzip2"
+        package "library/xz"
+        package "library/zstd"
+        package "library/curl"
+        package "library/json-c"
+        package "devel/m4"
+    }
+    version "0.197-1" upstream-version="0.197"
+    option FULL_TESTS "0"
+    manifest "package.kdl" sha256="bf68be2101a10dbb895f83a7345b5dc34745a45ad80d35ec1b8bb9aed98b7366"
+    source "elfutils-0.197.tar.bz2" size=12225442 sha256="1fdf525f22dcf796d99a99ba3ea00a1f7b1ae5421bc62e8443a708920b99b904" {
+        url "https://sourceware.org/ftp/elfutils/0.197/elfutils-0.197.tar.bz2"
+    }
+    source "0001-skip-live-ptrace-tests.patch" size=2013 sha256="ca39ed63e45c870ff1d617e578b171b03e65a2bbef043c4867c870f44b477067"
+    script """
+    export CFLAGS="-O2 -g -fstack-protector-strong -ffile-prefix-map=/build=/usr/src"
+    export CXXFLAGS="$CFLAGS"
+    export LDFLAGS="-Wl,--build-id -Wl,-z,relro,-z,now"
+    tar -xf "$CPS_SOURCES/elfutils-0.197.tar.bz2"
+    cd elfutils-0.197
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0001-skip-live-ptrace-tests.patch"
+    ./configure --prefix=/usr --sysconfdir=/etc --program-prefix=eu- --disable-nls \\
+        --enable-deterministic-archives --disable-debuginfod --enable-libdebuginfod
+    make
+    # The debuginfod tests need the server and skip; the rest run with the real client.
+    make check VERBOSE=yes
+    make DESTDIR="$PWD/stage" install
+    cd stage
+    install -Dm755 usr/bin/debuginfod-find -t "$DESTDIR/usr/bin"
+    install -dm755 "$DESTDIR/usr/lib"
+    cp -a usr/lib/libdebuginfod* "$DESTDIR/usr/lib/"
+    install -Dm644 usr/include/elfutils/debuginfod.h -t "$DESTDIR/usr/include/elfutils"
+    install -Dm644 usr/lib/pkgconfig/libdebuginfod.pc -t "$DESTDIR/usr/lib/pkgconfig"
+    # Sets DEBUGINFOD_URLS from /etc/debuginfod/*.urls; none ships yet.
+    install -Dm644 etc/profile.d/debuginfod.sh -t "$DESTDIR/etc/profile.d"
+    install -Dm644 usr/share/man/man1/debuginfod-find.1 -t "$DESTDIR/usr/share/man/man1"
+    install -Dm644 usr/share/man/man3/debuginfod_*.3 -t "$DESTDIR/usr/share/man/man3"
+    install -Dm644 usr/share/man/man7/debuginfod-client-config.7 -t "$DESTDIR/usr/share/man/man7"
+    install -Dm644 ../COPYING-GPLV2 ../COPYING-LGPLV3 -t "$DESTDIR/usr/share/licenses/libdebuginfod"
+    """
+}
