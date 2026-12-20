@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/libfastjson" publisher="canopa" summary="Fast JSON library for C, a fork of json-c used by rsyslog" license="MIT" homepage="https://github.com/rsyslog/libfastjson" {
+    collect "usr/**"
+}

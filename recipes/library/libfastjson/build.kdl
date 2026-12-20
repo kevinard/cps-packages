@@ -1,0 +1,24 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: libfastjson, the JSON library rsyslog uses.
+build architecture="x86_64" epoch=1788279304 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+    }
+    version "1.2609.0-1" upstream-version="1.2609.0"
+    manifest "package.kdl" sha256="ca31640f317b5474591d1b1d1a00e02c18e073305d9de30b79baaaddc9ab574b"
+    source "libfastjson-1.2609.0.tar.gz" size=447809 sha256="7cd6f78c1c07f4140f6976a9a0e0048bcaa7292329c6ac2c0e070383d83d8edd" {
+        url "https://download.rsyslog.com/libfastjson/libfastjson-1.2609.0.tar.gz"
+        url "https://github.com/rsyslog/libfastjson/releases/download/v1.2609.0/libfastjson-1.2609.0.tar.gz"
+    }
+    script """
+    tar -xf "$CPS_SOURCES/libfastjson-1.2609.0.tar.gz"
+    cd libfastjson-1.2609.0
+    ./configure --prefix=/usr --disable-static
+    make
+    make check
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    install -Dm644 COPYING -t "$DESTDIR/usr/share/licenses/libfastjson"
+    """
+}
