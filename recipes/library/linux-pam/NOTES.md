@@ -14,6 +14,15 @@
   with Linux-PAM, so the toolchain requests `library/systemd` with
   `bootstrap=#true`. Stage 1 has no systemd yet and builds without logind
   support; see docs/bootstrap.md.
+- `-D selinux=enabled` (#51): builds `pam_selinux` (sets the SELinux
+  context of a session) and `pam_sepermit` (allows or locks out users by
+  SELinux user), and makes `pam_unix` and `unix_chkpwd` SELinux-aware.
+  No shipped policy uses the two modules; an image with an SELinux policy
+  adds them to its service files. `pam_sepermit` reads `sepermit.conf`
+  from `/etc/security`, falling back to the vendor copy in
+  `/usr/share/pam/security`, and keeps locks in `/var/run/sepermit`,
+  which `linux-pam.conf` creates as `/run/sepermit`. Both builds, the
+  installed one and the test one, enable it.
 - `-Ddocs=disabled`: as the book does, the manual pages and HTML
   documentation come from BLFS's docs tarball, unpacked into `$DESTDIR`.
 - The script writes the book's `/etc/pam.d/system-account`,
