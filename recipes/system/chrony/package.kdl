@@ -1,0 +1,19 @@
+schema-version 1 kind="package-manifest"
+package "system/chrony" publisher="canopa" summary="NTP client and server with Network Time Security (chronyd, chronyc)" license="GPL-2.0-only" homepage="https://chrony-project.org/" {
+    require "system/glibc"
+    file "usr/lib/sysusers.d/chrony.conf" mode="0644"
+    sysusers "chrony.conf"
+    file "usr/lib/tmpfiles.d/chrony.conf" mode="0644"
+    tmpfiles "chrony.conf"
+    // Enabled or not by the distribution's preset policy. Each conflicts
+    // with systemd-timesyncd.service.
+    file "usr/lib/systemd/system/chronyd.service" mode="0644"
+    preset "chronyd.service"
+    file "usr/lib/systemd/system/chronyd-restricted.service" mode="0644"
+    preset "chronyd-restricted.service"
+    file "usr/lib/systemd/system/chrony-wait.service" mode="0644"
+    preset "chrony-wait.service"
+    // chronyd reads its configuration only from /etc/chrony.conf.
+    file "etc/chrony.conf" mode="0644" preserve=#true
+    collect "usr/**"
+}
