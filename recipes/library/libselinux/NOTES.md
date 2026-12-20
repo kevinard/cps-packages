@@ -12,7 +12,13 @@ Plain `make`, with `SHLIBDIR=/usr/lib` and `SBINDIR=/usr/bin` for the
 merged `/usr`. PCRE2 is the regex backend (upstream's default). No Python
 or Ruby bindings: they need SWIG, which the tree does not package (see
 `system/policycoreutils/NOTES.md`). The static archive is dropped:
-nothing links it, and it would need PCRE2's static libraries.
+nothing links it, and it would need PCRE2's static libraries. With it
+goes libsepol from `libselinux.pc`'s `Requires.private`: only the static
+archive and the Python module link libsepol; the shared library loads it
+with `dlopen()` when it converts a policy, and the headers include none of
+libsepol's. Revision 3.12.1-1 kept the entry, and `pkg-config` then
+failed in any toolchain without libsepol, such as Linux-PAM's and
+systemd's.
 
 Two packages, as Fedora splits them (Arch ships one):
 
