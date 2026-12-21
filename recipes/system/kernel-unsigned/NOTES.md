@@ -194,17 +194,22 @@ enables zram swap by default) to avoid double compression.
 `cps kernel livepatch build` needs the configured build tree of the exact
 kernel it patches, with a `vmlinux` of the same GNU build ID. The tree is
 not archived: the build is reproducible (no throwaway signing key, a fixed
-`KBUILD_BUILD_TIMESTAMP`, user and host), so `tools/kernel-livepatch.sh DIR`
-recreates it. It runs this recipe's published script up to
-`make bzImage modules` under `cps develop`, with the pinned toolchain and
-sources, copies the published `vmlinux` (from the debug files above) to
-`DIR/vmlinux`, and fails if the rebuilt one has another build ID. With
-`-- COMMAND`, it then runs `cps kernel livepatch build` (or anything else)
-in that tree with the recipe's kbuild variables. The toolchain requests
-`system/cps` and `devel/patchutils` (klp-build's `recountdiff`) for this
-alone; the kernel build uses neither. Livepatches apply to the rolling
-kernel too, but they matter most on a release track's kernel, which
-stays on one stable series between reboots.
+`KBUILD_BUILD_TIMESTAMP`, user and host), so `tools/kernel-livepatch.sh DIR
+-- COMMAND` recreates it. Under `cps develop`, with the pinned toolchain
+and sources, it runs this recipe's published script up to
+`make bzImage modules`, fails if the rebuilt `vmlinux` lacks the published
+build ID, and then runs COMMAND (`cps kernel livepatch build`) in the tree
+with the recipe's kbuild variables. GCC and rustc record the build
+directory in DWARF, which the build ID covers, so the tree must be at
+`/build/linux-VERSION` like the recipe's; `cps develop` keeps only
+`/build/workspace` (DIR) after the session, so every run rebuilds the
+kernel (about five hours on a loaded 12-core host). DIR also receives the
+published `vmlinux` (from the debug files above) and holds the patch, keys
+and output. The toolchain requests `system/cps` and `devel/patchutils`
+(klp-build's `recountdiff`) for this alone; the kernel build uses
+neither. Livepatches apply to the rolling kernel too, but they matter most
+on a release track's kernel, which stays on one stable series between
+reboots.
 
 The module signing key must be readable inside the `cps develop` sandbox,
 so it has to be a file under `DIR` (or a signer program there): a
