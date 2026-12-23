@@ -40,9 +40,11 @@ build architecture="x86_64" epoch=1793836646 {
     # The sshd account and /var/lib/sshd come from the sysusers.d and
     # tmpfiles.d files below. The tests run sshd unprivileged, which needs
     # neither.
+    # --disable-strip: make install would strip the binaries, leaving CPS
+    # no symbols or DWARF to split into debug.symbols.
     ./configure --prefix=/usr --sysconfdir=/etc/ssh --with-privsep-path=/var/lib/sshd \\
         --with-default-path=/usr/bin --with-superuser-path=/usr/sbin:/usr/bin --with-pid-dir=/run \\
-        --with-pam --with-security-key-builtin --with-libedit --with-selinux
+        --with-pam --with-security-key-builtin --with-libedit --with-selinux --disable-strip
     grep -qx '#define WITH_SELINUX 1' config.h
     make
     # The regression targets share key files, so they cannot run in parallel.
