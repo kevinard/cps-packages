@@ -14,7 +14,7 @@ build architecture="x86_64" epoch=1786090800 {
         package "devel/m4" bootstrap=#true
         package "devel/perl" bootstrap=#true
     }
-    version "16.2.0-4" upstream-version="16.2.0"
+    version "16.2.0-5" upstream-version="16.2.0"
     option FULL_TESTS "0"
     manifest "package.kdl" sha256="247b8378b53cdb09f2c318d92ffd78e09381e1962ba46b0756c241ab24dbde71"
     manifest "system-gcc-libs.kdl" sha256="f3ab50c4eccfeda57c5a05da7610bccbc5d085400e99d875c1685de6375d7cac"
@@ -53,9 +53,16 @@ build architecture="x86_64" epoch=1786090800 {
                  --disable-fixincludes    \\
                  --with-system-zlib
     
-    # Three stages: the toolchain's compiler builds stage 1, which builds
-    # stages 2 and 3; the bootstrap fails unless 2 and 3 compare.
-    make BOOT_CFLAGS="$CFLAGS" BOOT_LDFLAGS="$LDFLAGS" bootstrap
+    # A profiled bootstrap: the toolchain's compiler builds stage 1, stage 1
+    # builds an instrumented compiler (stageprofile), which trains the
+    # profile by building the next one (stagetrain), and stagetrain builds
+    # the shipped compiler (stagefeedback) with that profile. No two stages
+    # are compared. GCC hashes pointers, so the build runs without address
+    # space randomization (personality ADDR_NO_RANDOMIZE, 0x0040000, through
+    # Perl, as the toolchain has no setarch), which its children inherit:
+    # the profile, and so the compiler, is then reproducible.
+    perl -e 'syscall(135, 0x0040000) >= 0 or die "personality: $!"; exec @ARGV or die "exec: $!"' \\
+        make BOOT_CFLAGS="$CFLAGS" BOOT_LDFLAGS="$LDFLAGS" profiledbootstrap
     
     
     if [ "$CPS_BUILD_FULL_TESTS" = 1 ]; then make check; fi

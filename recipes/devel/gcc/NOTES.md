@@ -17,15 +17,33 @@ uses the system zlib. After the install it adds LFS's links (`cc`,
 `cc.1`, `/usr/lib/cpp`, the LTO plugin in `/usr/lib/bfd-plugins`) and
 moves the gdb auto-load scripts to `/usr/share/gdb/auto-load`.
 
-Unlike LFS, GCC builds with a full three-stage bootstrap, as Arch,
-Fedora, Ubuntu and CachyOS do (issue #28). The toolchain's compiler
-builds stage 1 only; stage 1 builds stage 2, stage 2 builds stage 3, and
-the build fails unless the objects of stages 2 and 3 compare equal, so a
-miscompiling compiler cannot ship and the shipped compiler never depends
-on which GCC the toolchain had. `BOOT_CFLAGS` and `BOOT_LDFLAGS` carry
-the recipe's flags into stages 2 and 3.
+Unlike LFS, GCC builds with a profiled bootstrap (`make
+profiledbootstrap`), as Fedora, Ubuntu and CachyOS do (issue #28). The
+toolchain's compiler builds stage 1 only, so the shipped compiler never
+depends on which GCC the toolchain had. Stage 1 builds an instrumented
+compiler (stageprofile); it trains the profile by building the next
+compiler (stagetrain), which builds the shipped one (stagefeedback) with
+the profile. `BOOT_CFLAGS` and `BOOT_LDFLAGS` carry the recipe's flags
+into the later stages.
 
-The bootstrap is plain, without LTO. `--with-build-config=bootstrap-lto`
+- The profiled compiler is faster: against 16.2.0-4's plain bootstrap
+  (CPU time, best of 3), SQLite's amalgamation compiled in 24.98 s
+  instead of 27.38 s at `-O2` (-9%) and in 3.23 s instead of 4.04 s at
+  `-O0` (-20%), and a template-heavy C++23 file in 6.62 s instead of
+  7.17 s (-8%). Two runs on a loaded machine gave 2 to 13%. The build
+  takes about 5.4 hours instead of 2 on the worker.
+- Unlike `make bootstrap`, the profiled bootstrap compares no stages, so
+  it does not catch a compiler that miscompiles itself (16.2.0-4's plain
+  bootstrap compared stages 2 and 3 equal). The installed compiler's
+  `-flto` test and the DejaGnu suite (`FULL_TESTS=1`) remain; the
+  experiment's `execute.exp` run had 24,642 expected passes and no
+  failures.
+- GCC hashes pointers, so the training's counts depend on addresses. The
+  build runs without address space randomization (`ADDR_NO_RANDOMIZE`,
+  set by `personality` through Perl, as the toolchain has no `setarch`),
+  and two builds then installed identical files (901 of 901).
+
+The bootstrap is without LTO. `--with-build-config=bootstrap-lto`
 (Arch's choice) failed the stage 2/3 comparison twice on 16.2.0 with
 "Bootstrap comparison failure! gcc/i386-expand.o differs", the second
 time with stage 2 also built with `-fchecking=1` (Gentoo bug 954406 saw
