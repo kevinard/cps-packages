@@ -1,0 +1,10 @@
+schema-version 1 kind="package-manifest"
+package "library/cunit" publisher="canopa" summary="CUnit, a unit testing framework for C" license="LGPL-2.0-or-later" homepage="https://cunit.sourceforge.net/" {
+    require "system/glibc"
+    collect "usr/include/CUnit/**"
+    collect "usr/lib/libcunit.so*"
+    collect "usr/lib/pkgconfig/cunit.pc"
+    collect "usr/share/CUnit/**"
+    collect "usr/share/man/man3/CUnit.3"
+    collect "usr/share/licenses/cunit/**"
+}

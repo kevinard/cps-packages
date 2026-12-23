@@ -3,7 +3,7 @@ schema-version 1 kind="build-recipe"
 // signatures produced outside the sandbox by tools/kernel-sign.sh, attaches
 // every module signature and the vmlinuz PE signature, verifies them against
 // the certificates embedded in the kernel, and compresses the modules.
-build architecture="x86_64" epoch=1795419111 {
+build architecture="x86_64" epoch=1797684724 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/minimal"
@@ -13,14 +13,14 @@ build architecture="x86_64" epoch=1795419111 {
         package "system/kmod"
         package "system/openssl"
     }
-    version "7.3.8-3" upstream-version="7.3.8"
-    manifest "kernel.kdl" sha256="66f7cf9bb9e63c70d1f658ff8c2b5e6080838391414f5ca91ff8b26ca7315df0"
+    version "7.3.10-1" upstream-version="7.3.10"
+    manifest "kernel.kdl" sha256="a7009b1642eb7b99195b4c019a27df3e01bdab78c6eade3ea51d22e5409147c0"
     // Detached module (.ko.p7s) and PE (vmlinuz.p7s) signatures produced
     // outside the sandbox by tools/kernel-sign.sh.
-    source "kernel-7.3.8-3-signatures.tar.zst" size=3510011 sha256="6ec071e5f75e29e72e676454a9af356ed9362934dabe18d64874a8fb9c890f6d"
+    source "kernel-7.3.10-1-signatures.tar.zst" size=3510492 sha256="80945c38422b977076a49ef8de31107050ad29cadef12f49e0d4a3a8bff1027a"
     script """
-    release=7.3.8-canopa
-    test "$release" = 7.3.8-canopa
+    release=7.3.10-canopa
+    test "$release" = 7.3.10-canopa
     unsigned="/usr/lib/kernel-unsigned/$release"
     sign_file="/usr/lib/modules/$release/build/scripts/sign-file"
     certs="$unsigned/trusted-keys.pem"
@@ -32,7 +32,7 @@ build architecture="x86_64" epoch=1795419111 {
     test -x "$sign_file"
 
     mkdir -p /build/sigs "$modules"
-    tar -xf "$CPS_SOURCES/kernel-7.3.8-3-signatures.tar.zst" -C /build/sigs
+    tar -xf "$CPS_SOURCES/kernel-7.3.10-1-signatures.tar.zst" -C /build/sigs
     test -s /build/sigs/vmlinuz.p7s
 
     # Every module in system/kernel-unsigned must have a matching signature,

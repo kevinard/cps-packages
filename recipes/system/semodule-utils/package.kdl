@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "system/semodule-utils" publisher="canopa" summary="SELinux policy module packaging tools" license="GPL-2.0-only" homepage="https://github.com/SELinuxProject/selinux" {
+    require "system/glibc"
+    collect "usr/bin/semodule_*"
+    collect "usr/share/man/man8/**"
+    collect "usr/share/licenses/semodule-utils/**"
+}

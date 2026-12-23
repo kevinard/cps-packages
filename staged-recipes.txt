@@ -1,7 +1,8 @@
 # The recipes that stages 1 and 2 and the check build, with everything
 # they need (the recipes they follow and the producers of their bootstrap
 # requests); see docs/bootstrap.md. These are the LFS final system, the
-# build/ metapackages, and CPS. Every other recipe is built only by
+# build/ metapackages, CPS, and the SELinux libraries that Coreutils,
+# Shadow, Linux-PAM and systemd link. Every other recipe is built only by
 # `tools/build.sh --stage self`. One CATEGORY/NAME per line.
 apps/less
 apps/vim
@@ -51,6 +52,9 @@ library/libffi
 library/libmagic
 library/libpipeline
 library/libseccomp
+library/libselinux
+library/libsemanage
+library/libsepol
 library/libxcrypt
 library/lz4
 library/mpc

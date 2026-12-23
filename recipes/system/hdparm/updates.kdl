@@ -1,0 +1,6 @@
+schema-version 1 kind="recipe-updates"
+updates {
+    source "regex"
+    url "https://sourceforge.net/projects/hdparm/rss"
+    regex "hdparm-(\\d+\\.\\d+)\\.tar\\.gz"
+}

@@ -1,0 +1,10 @@
+schema-version 1 kind="package-manifest"
+package "library/libselinux" publisher="canopa" summary="SELinux runtime library" license="LicenseRef-libselinux-public-domain" homepage="https://github.com/SELinuxProject/selinux" {
+    require "system/glibc"
+    collect "usr/include/selinux/**"
+    collect "usr/lib/libselinux.so*"
+    collect "usr/lib/pkgconfig/libselinux.pc"
+    collect "usr/share/man/man3/**"
+    collect "usr/share/man/man5/**"
+    collect "usr/share/licenses/libselinux/**"
+}

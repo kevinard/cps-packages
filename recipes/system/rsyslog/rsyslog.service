@@ -1,0 +1,33 @@
+[Unit]
+Description=System Logging Service
+Documentation=man:rsyslogd(8) man:rsyslog.conf(5) https://www.rsyslog.com/doc/
+Wants=network-online.target
+After=network-online.target
+# rsyslogd refuses to run without an output, and the outputs are drop-ins.
+ConditionPathExistsGlob=/etc/rsyslog.d/*.conf
+
+[Service]
+Type=notify
+ExecStart=/usr/bin/rsyslogd -n -iNONE
+ExecReload=kill -HUP $MAINPID
+UMask=0066
+StandardOutput=null
+Restart=on-failure
+NoNewPrivileges=yes
+ProtectSystem=full
+ProtectHome=read-only
+ProtectControlGroups=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=~@clock @debug @module @raw-io @reboot @swap @cpu-emulation @obsolete
+# imfile and many forwarding connections need more than the default.
+LimitNOFILE=16384
+
+[Install]
+WantedBy=multi-user.target

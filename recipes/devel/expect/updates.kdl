@@ -1,0 +1,6 @@
+schema-version 1 kind="recipe-updates"
+updates {
+    source "regex"
+    url "https://sourceforge.net/projects/expect/rss?path=/Expect"
+    regex "expect(\\d+\\.\\d+(?:\\.\\d+)?)\\.tar\\.gz"
+}

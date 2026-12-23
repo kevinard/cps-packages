@@ -1,0 +1,9 @@
+#%PAM-1.0
+# system/canopa-server-hardened: system/util-linux-login's
+# /usr/lib/pam.d/su with su limited to wheel (R38). su-l includes it.
+auth      sufficient  pam_rootok.so
+auth      required    pam_wheel.so use_uid
+auth      include     system-auth
+account   include     system-account
+password  include     system-password
+session   include     system-session

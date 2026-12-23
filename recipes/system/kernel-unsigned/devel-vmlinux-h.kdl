@@ -1,5 +1,5 @@
 schema-version 1 kind="package-manifest"
 package "devel/vmlinux-h" publisher="canopa" summary="vmlinux.h for building BPF CO-RE programs against the Canopa kernel" license="GPL-2.0-only" homepage="https://www.kernel.org/" {
-    file "usr/src/linux-7.3.8-canopa/vmlinux.h" mode="0644" architecture="x86_64"
+    file "usr/src/linux-7.3.10-canopa/vmlinux.h" mode="0644" architecture="x86_64"
     collect "usr/share/licenses/vmlinux-h/**"
 }

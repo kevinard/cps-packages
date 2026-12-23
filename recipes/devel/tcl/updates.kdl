@@ -1,0 +1,10 @@
+schema-version 1 kind="recipe-updates"
+updates {
+    source "github"
+    github "tcltk/tcl"
+    use_max_tag #true
+    prefix "core-"
+    from_pattern "-"
+    to_pattern "."
+    include_regex "core-8-6-\\d+"
+}

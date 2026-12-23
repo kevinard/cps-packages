@@ -1,0 +1,10 @@
+schema-version 1 kind="package-manifest"
+package "library/libsemanage" publisher="canopa" summary="SELinux policy management library" license="LGPL-2.1-or-later" homepage="https://github.com/SELinuxProject/selinux" {
+    require "system/glibc"
+    collect "usr/include/semanage/**"
+    collect "usr/lib/libsemanage.so*"
+    collect "usr/lib/pkgconfig/libsemanage.pc"
+    collect "usr/share/man/man3/**"
+    collect "usr/share/man/man5/**"
+    collect "usr/share/licenses/libsemanage/**"
+}

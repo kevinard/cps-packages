@@ -28,6 +28,11 @@ in `docs/bootstrap.md`.
   are on the build sandbox's `PATH`, which `system/cps` needs.
 - LLVM is the shared system LLVM (`library/llvm`, `devel/llvm`), with
   `download-ci-llvm = false`.
+- `lld = false`: no `rust-lld`, so `rustc` links through `cc` and GNU ld,
+  as on Arch. `rust-lld` would be built from Rust's own copy of the LLVM
+  sources, a second LLVM build. The system's lld (`devel/lld`, #44) does
+  the same job for a crate that wants it: request `devel/lld` and pass
+  `-C link-arg=-fuse-ld=lld`.
 - No docs; the extended tools are `cargo`, `clippy`, `rustdoc` and
   `rustfmt`. Dependencies are locked and vendored, so the build is
   offline.

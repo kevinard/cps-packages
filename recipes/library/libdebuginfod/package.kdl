@@ -1,0 +1,13 @@
+schema-version 1 kind="package-manifest"
+package "library/libdebuginfod" publisher="canopa" summary="elfutils debuginfod client: fetches debug info by build ID over HTTPS" license="LGPL-3.0-or-later OR GPL-2.0-or-later" homepage="https://sourceware.org/elfutils/Debuginfod.html" {
+    require "system/glibc"
+    require "library/curl"
+    require "library/json-c"
+    require "library/openssl"
+    require "library/libelf"
+    require "library/libdw"
+    // Holds *.urls files naming servers for /etc/profile.d/debuginfod.sh.
+    dir "etc/debuginfod" mode="0755"
+    collect "etc/**"
+    collect "usr/**"
+}

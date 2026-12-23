@@ -1,0 +1,35 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: semodule_package, semodule_unpackage,
+// semodule_link and semodule_expand, the SELinux policy module packaging
+// tools.
+build architecture="x86_64" epoch=1797245736 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/libsepol"
+        // The tests: checkmodule and sefcontext_compile.
+        package "devel/checkpolicy"
+        package "system/libselinux-utils"
+    }
+    version "3.12.1-1" upstream-version="3.12.1"
+    manifest "package.kdl" sha256="0f7c7d36481bd47f34df0e0b2f985e3327ef8bd5dbda496575057f5c94ddc369"
+    source "semodule-utils-3.12.1.tar.gz" size=18508 sha256="d704d21f3308347b7a831efa6cbf3e50fe573bc21bf36ffba9df6286a516a803" {
+        url "https://github.com/SELinuxProject/selinux/releases/download/v3.12.1/semodule-utils-3.12.1.tar.gz"
+    }
+    script """
+    tar -xzf "$CPS_SOURCES/semodule-utils-3.12.1.tar.gz"
+    cd semodule-utils-3.12.1
+    make
+    # Three cases validate contexts against a binary policy and otherwise
+    # skip: compile one from the tests' own base policy.
+    checkpolicy -o "$PWD/test-policy.bin" tests/bad-data/fixtures/base/minimal_base.conf
+    POLICY_FILE="$PWD/test-policy.bin" \
+    SEMODULE_PACKAGE="$PWD/semodule_package/semodule_package" \\
+    SEMODULE_UNPACKAGE="$PWD/semodule_package/semodule_unpackage" \\
+    SEMODULE_LINK="$PWD/semodule_link/semodule_link" \\
+    SEMODULE_EXPAND="$PWD/semodule_expand/semodule_expand" \\
+        make test
+    make DESTDIR="$DESTDIR" PREFIX=/usr install
+    install -Dm644 LICENSE -t "$DESTDIR/usr/share/licenses/semodule-utils"
+    """
+}

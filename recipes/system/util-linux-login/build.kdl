@@ -8,8 +8,8 @@ build architecture="x86_64" epoch=1789987631 {
         package "build/base"
         package "library/linux-pam"
     }
-    version "2.42.4-1" upstream-version="2.42.4"
-    manifest "package.kdl" sha256="c210261d152f87f52f27fd8feba923488cdde67292f706bff2514bde504cd73e"
+    version "2.42.4-2" upstream-version="2.42.4"
+    manifest "package.kdl" sha256="5c220f4f8bb81f1df373bbc20b79499341a239a821e9a9614e3a64decf3b49cb"
     source "util-linux-2.42.4.tar.xz" size=10729748 sha256="fbd62a100ab7bb8746ba0661255c3c48185b1e9021507c624da01fbc696330ec" {
         url "https://cdn.kernel.org/pub/linux/utils/util-linux/v2.42/util-linux-2.42.4.tar.xz"
     }
@@ -45,7 +45,11 @@ build architecture="x86_64" epoch=1789987631 {
     password  include     system-password
     session   include     system-session
     EOF
-    cat > "$DESTDIR/etc/pam.d/su" <<'EOF'
+    # su and su-l are vendor policies, which libpam reads when /etc/pam.d has
+    # no file of the same name, so a role package or an administrator can
+    # replace them there (system/canopa-server-hardened restricts su to wheel).
+    install -dm755 "$DESTDIR/usr/lib/pam.d"
+    cat > "$DESTDIR/usr/lib/pam.d/su" <<'EOF'
     #%PAM-1.0
     # root may su without a password; everyone else authenticates as the target user.
     auth      sufficient  pam_rootok.so
@@ -54,7 +58,7 @@ build architecture="x86_64" epoch=1789987631 {
     password  include     system-password
     session   include     system-session
     EOF
-    cat > "$DESTDIR/etc/pam.d/su-l" <<'EOF'
+    cat > "$DESTDIR/usr/lib/pam.d/su-l" <<'EOF'
     #%PAM-1.0
     auth      include     su
     account   include     su

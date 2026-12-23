@@ -34,19 +34,29 @@ Optional features (#29), as Arch enables them:
 - GMP: `factor` and `expr` handle numbers of any size quickly.
 - OpenSSL: `md5sum`, `sha*sum` and `cksum -a` use libcrypto's hashes, and
   `sort -R` loads it at run time.
+- SELinux (`library/libselinux`, #51): `chcon` and `runcon`, `ls -Z`,
+  `id -Z`, the `-Z`/`--context` options of `cp`, `mv`, `install`, `mkdir`,
+  `mkfifo` and `mknod`, and `cp --preserve=context`. Without a loaded
+  policy libselinux reports SELinux disabled, and the programs behave as
+  before. The script passes `--with-selinux` when libselinux's header is
+  in the toolchain, and then checks that `config.h` defines
+  `USE_SELINUX_SELINUX_H`.
 
 acl, attr and gmp are loop recipes, so their requests are ordered.
-libcap and OpenSSL are built after `build/base`, so they are bootstrap
-requests, and they become part of `build/base`'s runtime closure. Stage 1
-takes them from the seed, which has both. A build without them
-(`--with-openssl=auto`, libcap detection) still works, but would come out
+libcap, OpenSSL and libselinux are built after `build/base`, so they are
+bootstrap requests, and they become part of `build/base`'s runtime
+closure (libselinux brings only PCRE2, already a loop recipe). Stage 1
+takes libcap and OpenSSL from the seed, which has both. The seed has no
+libselinux, so stage 1's Coreutils is built `--without-selinux`; stage 2
+gets stage 1's libselinux. A build without them (`--with-openssl=auto`,
+libcap detection, the libselinux probe) still works, but would come out
 without the feature.
 
 Left out:
 
 - Translations (`--disable-nls`): build logs and scripts in the loop stay
   in English, and no `devel/gettext` request joins the loop.
-- SELinux and SMACK: Canopa ships neither.
+- SMACK: Canopa does not ship it.
 - systemd (`--without-systemd`): `who`, `users`, `pinky` and `uptime`
   would read logind sessions instead of utmp, but `library/systemd` would
   pull systemd's build closure into the compiler loop.
@@ -56,7 +66,8 @@ Left out:
 
 `make check` runs, including the ACL and xattr tests (`system/acl-tools`
 and `system/attr-tools` provide `setfacl` and `setfattr`). Tests that
-need root, a terminal or an SELinux system skip themselves, and so do
+need root, a terminal or an SELinux-enabled system (the `chcon`, `runcon`
+and `-Z` tests) skip themselves, and so do
 `tests/cp/acl.sh` and `tests/mv/acl.sh`, which need a `bin` user that
 build/sandbox's `/etc/passwd` lacks; the script's own `cp -a` check
 covers that ground (`tests/ls/acl.sh` and `tests/misc/xattr.sh` run and

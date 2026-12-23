@@ -1,0 +1,6 @@
+schema-version 1 kind="recipe-updates"
+updates {
+    source "regex"
+    url "https://www.kernel.org/releases.json"
+    regex "\"latest_stable\"\\s*:\\s*\\{\\s*\"version\"\\s*:\\s*\"([^\"]+)\""
+}

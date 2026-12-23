@@ -1,0 +1,21 @@
+schema-version 1 kind="package-manifest"
+package "system/policycoreutils" publisher="canopa" summary="SELinux administration tools: restorecon, setfiles, semodule, setsebool, load_policy and others" license="GPL-2.0-only" homepage="https://github.com/SELinuxProject/selinux" {
+    require "system/glibc"
+    // fixfiles.
+    require "system/bash"
+    // /etc/pam.d/newrole and run_init include system-auth (libcap-pam),
+    // system-password (libpwquality-tools) and Linux-PAM's system-account
+    // and system-session.
+    require "library/linux-pam"
+    require "system/libcap-pam"
+    require "system/libpwquality-tools"
+    // sestatus reads its list of files and processes only from /etc.
+    file "etc/sestatus.conf" mode="0644" preserve=#true
+    collect "etc/pam.d/*" mode="0644" preserve=#true
+    collect "usr/bin/*"
+    collect "usr/libexec/selinux/**"
+    collect "usr/share/bash-completion/**"
+    collect "usr/share/locale/**"
+    collect "usr/share/man/**"
+    collect "usr/share/licenses/policycoreutils/**"
+}

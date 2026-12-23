@@ -1,0 +1,67 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: the hardened server role (ANSSI BP-028, #53).
+build architecture="x86_64" epoch=1797724800 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/minimal"
+        // The script checks the files with the programs that read them.
+        package "system/audit"
+        package "system/openssh"
+        package "system/sudo-rs"
+        package "system/util-linux-login"
+    }
+    version "1.0.0-1" upstream-version="1.0.0"
+    manifest "package.kdl" sha256="1774f391df8deeb150073ddf0573a10a3295476f9f5a0147fb81194141697a37"
+    source "50-canopa-server-hardened.preset" size=426 sha256="6b06c512e9705c383615181a99c3b7bbf29ba0904ec8eed4e524d9ec05c2ffb7"
+    source "sysctl.conf" size=3561 sha256="b02cce5908bd9f68903262cd8afe89dbee434f44c2479dc02d4b9a59cd24ab78"
+    source "modprobe.conf" size=686 sha256="fb306b6f650b82d14b618e388a570bfcd316655473481f238862faaa3a1d99fe"
+    source "nftables.conf" size=1956 sha256="572573a72bbae0f3fac17478a9c43178aec497f83a0ae8c5a808505d5daefdc0"
+    source "sshd.conf" size=739 sha256="8cf6987b1899505e73c377893006c91c0df646f62dc1d9c0c655b266b89463a1"
+    source "sudoers" size=569 sha256="028f70c93e52dc2e087aac1a53cf49674fab0bbbabf1ff9eeed6e2030f8a76f6"
+    source "faillock.conf" size=493 sha256="b1ba3b52a4b0df4ec83f37215c008f359ccef92675486514d3d37da61ec9a93f"
+    source "pwquality.conf" size=376 sha256="0c934f7f25ab49fe4f81e3be1a346cd7392c5673dad4d2ce8406f25671caa091"
+    source "limits.conf" size=209 sha256="d2ed7803ccc4d86c1da457a8b5fe86c5310c437e988f68cdd2d58442474821ba"
+    source "su.pam" size=364 sha256="b57b2fac4fc042e5c5514e2299fd2410a083ac881541bcb307e4bc7a4cac7995"
+    source "default-login" size=159 sha256="afb972a4388cb74f56c997b2a68cbe7e3522fb88e8c77536b55c21df69fa745e"
+    source "audit.rules" size=3948 sha256="6a94cfd676ee16dc6ad644c18a00d371b4c0b34ecb26867e4799c5e764d60643"
+    script """
+    set -euo pipefail
+    src=$CPS_SOURCES
+    install -Dm644 "$src/50-canopa-server-hardened.preset" "$DESTDIR/usr/lib/systemd/system-preset/50-canopa-server-hardened.preset"
+    install -Dm644 "$src/sysctl.conf" "$DESTDIR/usr/lib/sysctl.d/60-canopa-hardened.conf"
+    install -Dm644 "$src/modprobe.conf" "$DESTDIR/usr/lib/modprobe.d/60-canopa-hardened.conf"
+    install -Dm644 "$src/limits.conf" "$DESTDIR/usr/share/pam/security/limits.d/60-canopa-hardened.conf"
+    install -Dm644 "$src/nftables.conf" "$DESTDIR/etc/nftables.conf"
+    install -Dm644 "$src/sshd.conf" "$DESTDIR/etc/ssh/sshd_config.d/40-canopa-hardened.conf"
+    install -Dm440 "$src/sudoers" "$DESTDIR/etc/sudoers.d/60-canopa-hardened"
+    install -Dm644 "$src/faillock.conf" "$DESTDIR/etc/security/faillock.conf"
+    install -Dm644 "$src/pwquality.conf" "$DESTDIR/etc/security/pwquality.conf.d/60-canopa-hardened.conf"
+    install -Dm640 "$src/audit.rules" "$DESTDIR/etc/audit/rules.d/50-canopa-hardened.rules"
+    install -Dm644 "$src/su.pam" "$DESTDIR/etc/pam.d/su"
+    install -Dm644 "$src/default-login" "$DESTDIR/etc/default/login"
+
+    # su keeps util-linux-login's stack and adds only pam_wheel.
+    diff <(grep -v '^#' /usr/lib/pam.d/su) <(grep -v -e '^#' -e pam_wheel "$DESTDIR/etc/pam.d/su")
+
+    # sshd: the drop-in parses and wins over 50-canopa.conf, as sshd reads it.
+    mkdir -p /build/ssh/sshd_config.d
+    cp "$DESTDIR/etc/ssh/sshd_config.d/40-canopa-hardened.conf" /etc/ssh/sshd_config.d/50-canopa.conf /build/ssh/sshd_config.d/
+    { echo 'Include /build/ssh/sshd_config.d/*.conf'; cat /etc/ssh/sshd_config; } > /build/ssh/sshd_config
+    /usr/bin/sshd -G -f /build/ssh/sshd_config > /build/ssh/effective
+    for setting in 'allowgroups wheel' 'maxauthtries 3' 'permitrootlogin no' 'passwordauthentication no' \\
+        'clientaliveinterval 300' 'clientalivecountmax 2' 'allowtcpforwarding no' 'allowagentforwarding no' \\
+        'x11forwarding no' 'loglevel VERBOSE'; do
+        grep -qix "$setting" /build/ssh/effective
+    done
+
+    # sudo-rs accepts the sudoers drop-in.
+    visudo -c -f "$DESTDIR/etc/sudoers.d/60-canopa-hardened"
+
+    # Every syscall the audit rules name exists on x86_64; auditctl stops at
+    # the first unknown one and leaves the rest unloaded.
+    grep -o -- '-S [a-z0-9_,]*' "$DESTDIR/etc/audit/rules.d/50-canopa-hardened.rules" | cut -c4- | tr , '\\n' |
+        grep -vx all | sort -u | while read -r syscall; do
+            ausyscall x86_64 "$syscall" --exact > /dev/null
+        done
+    """
+}

@@ -8,12 +8,13 @@ build architecture="x86_64" epoch=1793836646 {
         package "library/libedit"
         package "library/libfido2"
         package "library/libxcrypt"
+        package "library/libselinux"
         package "library/linux-pam"
         package "library/openssl"
         package "system/openssl"
         package "library/zlib"
     }
-    version "10.6p2-6" upstream-version="10.6p2"
+    version "10.6p2-7" upstream-version="10.6p2"
     // Its tests serve and connect on loopback.
     sandbox {
         allow "socket:inet" "socket:inet6"
@@ -41,7 +42,8 @@ build architecture="x86_64" epoch=1793836646 {
     # neither.
     ./configure --prefix=/usr --sysconfdir=/etc/ssh --with-privsep-path=/var/lib/sshd \\
         --with-default-path=/usr/bin --with-superuser-path=/usr/sbin:/usr/bin --with-pid-dir=/run \\
-        --with-pam --with-security-key-builtin --with-libedit
+        --with-pam --with-security-key-builtin --with-libedit --with-selinux
+    grep -qx '#define WITH_SELINUX 1' config.h
     make
     # The regression targets share key files, so they cannot run in parallel.
     make -j1 tests

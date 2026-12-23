@@ -1,0 +1,12 @@
+schema-version 1 kind="package-manifest"
+package "system/rsyslog" publisher="canopa" summary="Syslog daemon that reads the journal and forwards logs over TLS or RELP" license="GPL-3.0-or-later AND Apache-2.0 AND LGPL-3.0-or-later AND BSD-3-Clause" homepage="https://www.rsyslog.com/" {
+    require "system/glibc"
+    file "usr/lib/tmpfiles.d/rsyslog.conf" mode="0644"
+    tmpfiles "rsyslog.conf"
+    file "usr/lib/systemd/system/rsyslog.service" mode="0644"
+    preset "rsyslog.service"
+    // rsyslogd reads its configuration only from /etc/rsyslog.conf.
+    file "etc/rsyslog.conf" mode="0644" preserve=#true
+    dir "etc/rsyslog.d" mode="0755"
+    collect "usr/**"
+}

@@ -1,0 +1,8 @@
+schema-version 1 kind="recipe-updates"
+updates {
+    source "github"
+    github "golang/go"
+    use_max_tag #true
+    prefix "go"
+    include_regex "go\\d+\\.\\d+(?:\\.\\d+)?"
+}

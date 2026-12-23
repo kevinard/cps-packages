@@ -46,6 +46,7 @@ name.
 | Changing system network connections without a password (local sessions) | `library/networkmanager`: `-Dpolkit_noauth_group=wheel` |
 | Authorizing Thunderbolt devices without a password (active local sessions) | `system/bolt`: upstream's default privileged group |
 | Reading the system journal | `system/systemd`: upstream's tmpfiles.d ACLs |
+| SSH login, on hardened servers only members of `wheel` | `system/canopa-server-hardened`: `AllowGroups wheel` in `/etc/ssh/sshd_config.d/40-canopa-hardened.conf` |
 
 No package adds anyone to `wheel`. The first user must be added to it
 when the image is set up, for example with `usermod -aG wheel NAME`, or

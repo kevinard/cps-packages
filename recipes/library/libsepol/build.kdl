@@ -1,0 +1,42 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: libsepol, the SELinux binary policy library, with
+// its CIL compiler and the sepol_* query tools.
+build architecture="x86_64" epoch=1797245736 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "devel/flex"
+        // The tests: checkpolicy's parser, m4 for the test policies, CUnit.
+        package "devel/bison"
+        package "devel/m4"
+        package "library/cunit"
+    }
+    version "3.12.1-1" upstream-version="3.12.1"
+    manifest "package.kdl" sha256="1d30cde7bd36d9bfa61921931ed3f40f9b2b7bd018e9639cf115e9ea1a4fe76f"
+    source "libsepol-3.12.1.tar.gz" size=549284 sha256="cbbbf484ae5f1f8c7ece2b044bf0122e9502684eb4a061f52a8ca2b49e402e63" {
+        url "https://github.com/SELinuxProject/selinux/releases/download/v3.12.1/libsepol-3.12.1.tar.gz"
+    }
+    source "checkpolicy-3.12.1.tar.gz" size=87784 sha256="5f5767f431e7f97b0c1b5d66151e132254ce8c62906c13bdc284b22b915ac55d" {
+        url "https://github.com/SELinuxProject/selinux/releases/download/v3.12.1/checkpolicy-3.12.1.tar.gz"
+    }
+    script """
+    tar -xzf "$CPS_SOURCES/libsepol-3.12.1.tar.gz"
+    # The tests link checkpolicy's parser and run checkpolicy from
+    # ../checkpolicy, as in upstream's repository.
+    tar -xzf "$CPS_SOURCES/checkpolicy-3.12.1.tar.gz"
+    mv checkpolicy-3.12.1 checkpolicy
+    cd libsepol-3.12.1
+    # libsepol.a ships: fat objects keep regular code next to the LTO data,
+    # so a consumer links it with any compiler version.
+    export CFLAGS="$CFLAGS -ffat-lto-objects"
+    make PREFIX=/usr SHLIBDIR=/usr/lib
+    make -C ../checkpolicy CPPFLAGS="-I$PWD/include" LIBSEPOLA="$PWD/src/libsepol.a" checkpolicy
+    # The tests add -O0 and -Werror, and _FORTIFY_SOURCE warns without
+    # optimization.
+    CFLAGS="$CFLAGS -Wp,-U_FORTIFY_SOURCE" make test
+    make DESTDIR="$DESTDIR" PREFIX=/usr SHLIBDIR=/usr/lib install
+    # Pages for genpolbools and genpolusers, which upstream no longer builds.
+    rm "$DESTDIR"/usr/share/man/man8/genpol{bools,users}.8
+    install -Dm644 LICENSE -t "$DESTDIR/usr/share/licenses/libsepol"
+    """
+}

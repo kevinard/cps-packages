@@ -1,0 +1,8 @@
+schema-version 1 kind="recipe-updates"
+updates {
+    source "git"
+    git "https://sourceware.org/git/elfutils.git"
+    use_max_tag #true
+    prefix "elfutils-"
+    include_regex "elfutils-\\d+\\.\\d+"
+}

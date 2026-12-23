@@ -10,8 +10,11 @@ build architecture="x86_64" epoch=1790187560 {
         package "build/base"
         package "library/libxcrypt"
         package "library/linux-pam"
+        package "library/audit"
+        package "library/libselinux"
+        package "library/libsemanage"
     }
-    version "4.20.3-5" upstream-version="4.20.3"
+    version "4.20.3-6" upstream-version="4.20.3"
     manifest "package.kdl" sha256="1faebfe6791e5ff6806c373c8c963d699174b516cea253b2eeb1ebaf47166c71"
     source "shadow-4.20.3.tar.xz" size=2331188 sha256="623be9429f64fa2165bfc5957c6a642ec309c5cf23c0d53855c99f7591922297" {
         url "https://github.com/shadow-maint/shadow/releases/download/4.20.3/shadow-4.20.3.tar.xz"
@@ -34,11 +37,14 @@ build architecture="x86_64" epoch=1790187560 {
                 --disable-static    \\
                 --with-{b,yes}crypt \\
                 --without-libbsd    \\
+                --with-audit        \\
+                --with-selinux      \\
                 --disable-logind    \\
                 --with-group-name-max-length=32
     
     make
     grep -qx "#define USE_PAM 1" config.h
+    grep -qx "#define WITH_SELINUX 1" config.h
     
     make DESTDIR="$DESTDIR" exec_prefix=/usr pamddir= install
     make DESTDIR="$DESTDIR" -C man install-man
@@ -46,15 +52,18 @@ build architecture="x86_64" epoch=1790187560 {
     rm "$DESTDIR/usr/bin/login" "$DESTDIR/usr/sbin/nologin"
     find "$DESTDIR/usr/share/man" '(' -name login.1 -o -name nologin.8 ')' -delete
     
-    # PAM now controls these login.defs settings.
+    # PAM now controls these login.defs settings. pam_umask (system-session)
+    # reads UMASK here before /etc/default/login, so without it a role can set
+    # the login umask in /etc/default/login; useradd still defaults to 022.
     for FUNCTION in FAIL_DELAY FAILLOG_ENAB LASTLOG_ENAB MAIL_CHECK_ENAB \\
                     OBSCURE_CHECKS_ENAB PORTTIME_CHECKS_ENAB QUOTAS_ENAB \\
                     CONSOLE MOTD_FILE FTMP_FILE NOLOGINS_FILE ENV_HZ PASS_MIN_LEN \\
                     SU_WHEEL_ONLY PASS_CHANGE_TRIES PASS_ALWAYS_WARN \\
-                    CHFN_AUTH ENCRYPT_METHOD ENVIRON_FILE
+                    CHFN_AUTH ENCRYPT_METHOD ENVIRON_FILE UMASK
     do
         sed -i "s/^${FUNCTION}/# &/" "$DESTDIR/etc/login.defs"
     done
+    grep -q '^# UMASK' "$DESTDIR/etc/login.defs"
     install -d "$DESTDIR/etc/pam.d"
     cat > "$DESTDIR/etc/pam.d/passwd" <<'EOF'
     # Begin /etc/pam.d/passwd

@@ -64,7 +64,10 @@ Inside the sandbox, this recipe:
   will set `CONFIG_MODULE_SIG_FORCE=y`.
 - `vmlinuz` carries a PE signature verified by `.builtin_trusted_keys`, so
   staged kernel handover (`kexec_file_load`) works under `lockdown=integrity`
-  without weakening lockdown.
+  without weakening lockdown. Checked in QEMU (#12): under
+  `lockdown=integrity` the signed `vmlinuz` loads and the matching unsigned
+  `system/kernel-unsigned` image fails with `EPERM`; without lockdown both
+  load, since `CONFIG_KEXEC_SIG_FORCE` is unset.
 
 ## Key rotation
 

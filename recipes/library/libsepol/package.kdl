@@ -1,0 +1,14 @@
+schema-version 1 kind="package-manifest"
+package "library/libsepol" publisher="canopa" summary="SELinux binary policy manipulation library and CIL compiler" license="LGPL-2.1-or-later" homepage="https://github.com/SELinuxProject/selinux" {
+    require "system/glibc"
+    collect "usr/bin/chkcon"
+    collect "usr/bin/sepol_*"
+    collect "usr/include/sepol/**"
+    collect "usr/lib/libsepol.so*"
+    // checkpolicy, secilc and the libsepol tests link the static archive.
+    collect "usr/lib/libsepol.a" facet="devel"
+    collect "usr/lib/pkgconfig/libsepol.pc"
+    collect "usr/share/man/man3/**"
+    collect "usr/share/man/man8/**"
+    collect "usr/share/licenses/libsepol/**"
+}

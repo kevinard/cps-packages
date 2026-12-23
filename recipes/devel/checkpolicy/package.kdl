@@ -1,0 +1,10 @@
+schema-version 1 kind="package-manifest"
+package "devel/checkpolicy" publisher="canopa" summary="SELinux policy compilers checkpolicy and checkmodule" license="GPL-2.0-only" homepage="https://github.com/SELinuxProject/selinux" {
+    require "system/glibc"
+    collect "usr/bin/checkmodule"
+    collect "usr/bin/checkpolicy"
+    collect "usr/bin/sedismod"
+    collect "usr/bin/sedispol"
+    collect "usr/share/man/man8/**"
+    collect "usr/share/licenses/checkpolicy/**"
+}

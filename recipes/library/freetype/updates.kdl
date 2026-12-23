@@ -1,0 +1,11 @@
+schema-version 1 kind="recipe-updates"
+updates {
+    source "gitlab"
+    host "gitlab.freedesktop.org"
+    gitlab "freetype/freetype"
+    use_max_tag #true
+    prefix "VER-"
+    from_pattern "-"
+    to_pattern "."
+    include_regex "VER-\\d+-\\d+-\\d+"
+}

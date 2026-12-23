@@ -1,0 +1,8 @@
+schema-version 1 kind="recipe-updates"
+updates {
+    source "git"
+    git "https://pagure.io/libaio.git"
+    use_max_tag #true
+    prefix "libaio-"
+    include_regex "libaio-\\d+\\.\\d+\\.\\d+"
+}

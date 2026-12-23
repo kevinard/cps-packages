@@ -1,0 +1,7 @@
+schema-version 1 kind="recipe-updates"
+updates {
+    source "regex"
+    url "https://download.gnome.org/sources/pygobject/cache.json"
+    regex "pygobject-(\\d+\\.\\d+\\.\\d+)\\.tar\\.gz"
+    exclude_regex "^\\d+\\.\\d*[13579](?:\\..*)?$"
+}

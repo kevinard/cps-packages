@@ -11,8 +11,8 @@ build architecture="x86_64" epoch=1788280583 {
         package "library/readline"
         package "library/ncurses"
     }
-    version "1.1.7-1" upstream-version="1.1.7"
-    manifest "package.kdl" sha256="28c7601449073d9c16b849b5a0768cda4073d6221479989813dd1bb082a045e6"
+    version "1.1.7-2" upstream-version="1.1.7"
+    manifest "package.kdl" sha256="1a80b35f24804ee3a1c967eaac42c59e4a9ea5fbc3a01842816abac34594d0c2"
     source "nftables-1.1.7.tar.xz" size=1062488 sha256="a6fbf060d8d4fff001517a2b94f356bb4366bfbf0ba366366f9d27cc38caa58f" {
         url "https://www.netfilter.org/projects/nftables/files/nftables-1.1.7.tar.xz"
     }

@@ -11,10 +11,11 @@ build architecture="x86_64" epoch=1790268556 {
         package "library/libnsl"
         package "library/libtirpc"
         package "library/libxcrypt"
+        package "library/libselinux"
         package "library/systemd" bootstrap=#true
         package "devel/gettext"
     }
-    version "1.7.3-4" upstream-version="1.7.3"
+    version "1.7.3-5" upstream-version="1.7.3"
     manifest "package.kdl" sha256="69b8f76a1c5cfac2d8a0b688fac351dfa1d19f6afa07a92711a08c2e5b7da51c"
     manifest "system-linux-pam.kdl" sha256="371c92b67875c912fbddf0e2db926bff6b4805843d3bfe95991b6c57986613b8"
     source "Linux-PAM-1.7.3.tar.xz" size=515580 sha256="2ce4765fd49df6693771ef2941f81e33d8ee14b94a81a5c7b369aa3b137b85a5" {
@@ -33,12 +34,12 @@ build architecture="x86_64" epoch=1790268556 {
     cd "$build"
     mkdir build
     cd build
-    meson setup .. --prefix=/usr --buildtype=plain -D docs=disabled -D docdir=/usr/share/doc/Linux-PAM-1.7.3
+    meson setup .. --prefix=/usr --buildtype=plain -D docs=disabled -D docdir=/usr/share/doc/Linux-PAM-1.7.3 -D selinux=enabled
     ninja
     # The tests read the system policy, and the build root has none. Run them
     # in a second build whose vendor directory, which libpam reads after
     # /etc/pam.d, holds the book's deny-all policy under /build.
-    meson setup ../test-build .. --prefix=/usr --buildtype=plain -D docs=disabled -D vendordir=/build/test-vendor
+    meson setup ../test-build .. --prefix=/usr --buildtype=plain -D docs=disabled -D selinux=enabled -D vendordir=/build/test-vendor
     install -dm755 /build/test-vendor/pam.d
     printf '%s\\n' 'auth required pam_deny.so' 'account required pam_deny.so' 'password required pam_deny.so' 'session required pam_deny.so' > /build/test-vendor/pam.d/other
     ninja -C ../test-build test
@@ -51,12 +52,14 @@ build architecture="x86_64" epoch=1790268556 {
     # End /etc/pam.d/system-account
     EOF
     # The session policy every service shares (#31): a fresh session keyring,
-    # limits.conf, pam_env.conf and /etc/environment, then the systemd additions.
+    # limits.conf, pam_env.conf and /etc/environment, the UMASK of
+    # /etc/default/login if a role sets one, then the systemd additions.
     cat > "$DESTDIR/etc/pam.d/system-session" <<'EOF'
     # Begin /etc/pam.d/system-session
     session optional pam_keyinit.so force revoke
     session required pam_limits.so
     session required pam_env.so
+    session optional pam_umask.so
     session required pam_unix.so
     # Begin Systemd addition
     session required pam_loginuid.so
@@ -79,10 +82,12 @@ build architecture="x86_64" epoch=1790268556 {
     EOF
     # system-auth and system-password are supplied by the same transition's
     # libcap-pam and libpwquality packages, which own their complete final policies.
-    # pam_faillock's tally directory, /var/run/faillock by default.
+    # pam_faillock's tally directory, /var/run/faillock by default, and
+    # pam_sepermit's lock directory, /var/run/sepermit.
     install -dm755 "$DESTDIR/usr/lib/tmpfiles.d"
     cat > "$DESTDIR/usr/lib/tmpfiles.d/linux-pam.conf" <<'EOF'
     d /run/faillock 0755 root root -
+    d /run/sepermit 0755 root root -
     EOF
     cd ..
 

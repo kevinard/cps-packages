@@ -155,6 +155,7 @@ Each cycle in the tree is one kind of bootstrap request:
 | Recipes | Bootstrap request | What stage 1 gets |
 | --- | --- | --- |
 | The compiler loop: the 36 recipes of `build/base`'s runtime closure, such as GCC, Binutils, Glibc, Make, Bash, Coreutils, Perl, and the libraries they link | `build/base`, and each tool they use outside the loop, such as `devel/python`, `devel/meson`, or `devel/bison` | the seed's `build/base` and tools, with whatever stage 1 has already built in their place |
+| `system/coreutils` | `library/libcap`, `library/openssl` and `library/libselinux`, libraries built after `build/base` whose runtime closure they join through Coreutils | the seed's libcap and OpenSSL; no libselinux, so no SELinux support (`chcon`, `runcon`, `-Z`) |
 | `build/sandbox`, the build environment of every recipe | `build/base` | the seed's `build/base` |
 | `library/linux-pam` | `library/systemd` | nothing: logind support is off |
 | `library/libva` | `library/mesa`, `apps/mesa` | nothing: no GLX support |

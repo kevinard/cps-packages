@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/libestr" publisher="canopa" summary="Essentials for string handling, used by rsyslog" license="LGPL-2.1-or-later" homepage="https://libestr.adiscon.com/" {
+    collect "usr/**"
+}

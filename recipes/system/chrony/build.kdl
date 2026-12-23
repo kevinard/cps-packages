@@ -1,0 +1,78 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: chrony, an NTP client and server with NTS.
+build architecture="x86_64" epoch=1787842555 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/gnutls"
+        package "library/nettle"
+        package "library/libcap"
+        package "library/libseccomp"
+        package "library/libedit"
+        // clknetsim's test driver looks the daemon up with which; the NTS
+        // simulation makes its certificates with certtool.
+        package "apps/which"
+        package "apps/gnutls"
+    }
+    version "4.9-1" upstream-version="4.9"
+    // The socket unit test sends over loopback UDP and TCP.
+    sandbox {
+        allow "socket:inet" "socket:inet6"
+    }
+    manifest "package.kdl" sha256="8e7cb28a04fc0eb7d84912d602c21aff0012b908f91b4699aeffe0aa444fdcb2"
+    source "chrony-4.9.tar.gz" size=663809 sha256="4924c6f530105bcd5b9e9e33c48a2ae1bfd889222c8480bc41601110efc864d0" {
+        url "https://chrony-project.org/releases/chrony-4.9.tar.gz"
+    }
+    // The simulator the simulation tests run chronyd in, at the commit
+    // Fedora's chrony 4.9 tests with.
+    source "clknetsim-93750cc17ebefb2be6d75325a8dd721e819fc613.tar.gz" size=57246 sha256="e9a5e272d180487ea2259bea8824026a569ccdaf48742f62928376b4589fd921" {
+        url "https://gitlab.com/chrony/clknetsim/-/archive/93750cc17ebefb2be6d75325a8dd721e819fc613/clknetsim-93750cc17ebefb2be6d75325a8dd721e819fc613.tar.gz"
+        url "https://github.com/mlichvar/clknetsim/archive/93750cc17ebefb2be6d75325a8dd721e819fc613.tar.gz"
+    }
+    source "chrony.conf" size=1043 sha256="0d5319a1e2b8f2d6c8162239455339a20d57db24448d2f78b442049cdcb3e20f"
+    script """
+    tar -xf "$CPS_SOURCES/chrony-4.9.tar.gz"
+    cd chrony-4.9
+    # An NTP era of 0 covers 1970 to 2106 and does not depend on the build
+    # date, as on Arch and Fedora.
+    ./configure --prefix=/usr --sbindir=/usr/bin --sysconfdir=/etc \\
+        --chronyrundir=/run/chrony --chronyvardir=/var/lib/chrony \\
+        --with-pidfile=/run/chrony/chronyd.pid --with-hwclockfile=/etc/adjtime \\
+        --with-user=chrony --with-chronyc-user=chrony --with-ntp-era=0 \\
+        --enable-scfilter
+    # configure falls back silently; NTS, seccomp and privilege dropping
+    # must all be in, and chronyc must have line editing.
+    for feature in NTS SCFILTER PRIVDROP SECHASH READLINE CMDMON REFCLOCK RTC; do
+        grep -q "#define FEAT_$feature 1" config.h
+    done
+    make
+    mkdir test/simulation/clknetsim
+    tar -xf "$CPS_SOURCES/clknetsim-93750cc17ebefb2be6d75325a8dd721e819fc613.tar.gz" \\
+        -C test/simulation/clknetsim --strip-components=1
+    make -C test/simulation/clknetsim
+    # One run of each simulation, as Fedora does; check repeats each 20
+    # times. A fixed seed makes the simulated networks, and so the results,
+    # repeatable.
+    CLKNETSIM_RANDOM_SEED=24508 make quickcheck
+    make DESTDIR="$DESTDIR" install
+    rm -r "$DESTDIR/var"
+    install -Dm644 "$CPS_SOURCES/chrony.conf" "$DESTDIR/etc/chrony.conf"
+    units="$DESTDIR/usr/lib/systemd/system"
+    install -Dm644 -t "$units" examples/chronyd.service examples/chronyd-restricted.service examples/chrony-wait.service
+    # The tree has no /etc/sysconfig; options go in a drop-in setting
+    # OPTIONS. -F 2 turns on the seccomp filter, as Fedora does.
+    sed -i -e 's#/usr/sbin/#/usr/bin/#g' -e 's#chronyd -n #chronyd -n -F 2 #' -e '/^EnvironmentFile=/d' \\
+        "$units/chronyd.service" "$units/chronyd-restricted.service"
+    if grep -q 'sbin\\|sysconfig' "$units"/*.service; then exit 1; fi
+    # timedated (timedatectl set-ntp) starts and stops the units listed here.
+    install -d "$DESTDIR/usr/lib/systemd/ntp-units.d"
+    echo chronyd.service > "$DESTDIR/usr/lib/systemd/ntp-units.d/50-chronyd.list"
+    install -d "$DESTDIR/usr/lib/sysusers.d" "$DESTDIR/usr/lib/tmpfiles.d"
+    echo 'u chrony - "chrony system user" /var/lib/chrony' > "$DESTDIR/usr/lib/sysusers.d/chrony.conf"
+    cat > "$DESTDIR/usr/lib/tmpfiles.d/chrony.conf" <<'EOF'
+    d /var/lib/chrony 0750 chrony chrony -
+    d /run/chrony 0750 chrony chrony -
+    EOF
+    install -Dm644 COPYING -t "$DESTDIR/usr/share/licenses/chrony"
+    """
+}

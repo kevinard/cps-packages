@@ -12,12 +12,14 @@ build architecture="x86_64" epoch=1789400270 {
         package "library/attr"
         package "library/gmp"
         package "library/libcap" bootstrap=#true
+        // libselinux builds after build/base; stage 1 may lack it.
+        package "library/libselinux" bootstrap=#true
         package "library/openssl" bootstrap=#true
         // setfacl, getfacl, setfattr, and getfattr for the tests.
         package "system/acl-tools"
         package "system/attr-tools"
     }
-    version "9.12.0-5" upstream-version="9.12"
+    version "9.12.0-6" upstream-version="9.12"
     manifest "gnu-coreutils.kdl" sha256="dc5b19f8515a839ae6c97745d1df6ac142855f4c09281c00281ae18198ddce4c"
     manifest "coreutils.kdl" sha256="ab0832e531cc756e446896a7daac1f6f6f3504464a16bc10ee3ba06f3ca610ee"
     source "coreutils-9.12.tar.xz" size=6704996 sha256="a480198559733e9b3da999e90543ac6f888a2caa544d8d664c5a1f17e528e210" {
@@ -26,10 +28,15 @@ build architecture="x86_64" epoch=1789400270 {
     script """
     tar -xJf "$CPS_SOURCES/coreutils-9.12.tar.xz"
     cd coreutils-9.12
+    # SELinux (chcon, runcon and the -Z options) when the toolchain has
+    # libselinux, which stage 1 may not.
+    selinux=--without-selinux
+    test -e /usr/include/selinux/selinux.h && selinux=--with-selinux
     ./configure --prefix=/usr --libexecdir=/usr/libexec \\
         --enable-install-program=arch,hostname,kill,uptime \\
-        --disable-nls --with-openssl=auto --without-libsmack --without-selinux \\
+        --disable-nls --with-openssl=auto --without-libsmack $selinux \\
         --without-systemd --without-wtmpdb
+    test "$selinux" = --without-selinux || grep -qx '#define USE_SELINUX_SELINUX_H 1' lib/config.h
     # ACL and xattr support are required, not optional.
     grep -qx '#define USE_ACL 1' lib/config.h
     grep -qx '#define USE_XATTR 1' lib/config.h

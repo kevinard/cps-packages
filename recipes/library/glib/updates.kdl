@@ -1,0 +1,7 @@
+schema-version 1 kind="recipe-updates"
+updates {
+    source "regex"
+    url "https://download.gnome.org/sources/glib/cache.json"
+    regex "glib-(\\d+\\.\\d+\\.\\d+)\\.tar\\.xz"
+    exclude_regex "^\\d+\\.\\d*[13579](?:\\..*)?$"
+}

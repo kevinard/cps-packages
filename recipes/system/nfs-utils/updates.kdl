@@ -1,0 +1,6 @@
+schema-version 1 kind="recipe-updates"
+updates {
+    source "regex"
+    url "https://www.kernel.org/pub/linux/utils/nfs-utils/"
+    regex "href=\"(\\d+\\.\\d+\\.\\d+)/\""
+}

@@ -1,0 +1,44 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: libsemanage, the SELinux policy management
+// library behind semodule and setsebool.
+build architecture="x86_64" epoch=1797245736 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "devel/bison"
+        package "devel/flex"
+        package "library/audit"
+        package "library/bzip2"
+        package "library/libselinux"
+        package "library/libsepol"
+        // The tests: CUnit, and secilc for the test policies.
+        package "library/cunit"
+        package "devel/secilc"
+    }
+    version "3.12.1-1" upstream-version="3.12.1"
+    manifest "package.kdl" sha256="06b6edc894ff978de8db97d4f2a8182b2a42a26bd81c53161655765985b76db3"
+    source "libsemanage-3.12.1.tar.gz" size=209306 sha256="fa4ea501fa56490c67717997dfe06ae5184a5f9841a85cf46b0dea1d19ad9a89" {
+        url "https://github.com/SELinuxProject/selinux/releases/download/v3.12.1/libsemanage-3.12.1.tar.gz"
+    }
+    script """
+    tar -xzf "$CPS_SOURCES/libsemanage-3.12.1.tar.gz"
+    cd libsemanage-3.12.1
+    # The tests replace functions with -Wl,--wrap, which LTO bypasses, so
+    # they link the fat objects' regular code without it.
+    export CFLAGS="$CFLAGS -ffat-lto-objects"
+    make PREFIX=/usr
+    # The tests build their policies with ../../secilc/secilc, as in
+    # upstream's repository.
+    install -d ../secilc
+    ln -s /usr/bin/secilc ../secilc/secilc
+    CFLAGS="$CFLAGS -fno-lto" LDFLAGS="$LDFLAGS -fno-lto" make test
+    make DESTDIR="$DESTDIR" PREFIX=/usr install
+    rm "$DESTDIR/usr/lib/libsemanage.a"
+    # semanage.conf only restates the built-in default (module-store =
+    # direct), and the file is optional.
+    rm -r "$DESTDIR/etc"
+    # semanage_migrate_store needs the Python bindings, which are not built.
+    rm -r "$DESTDIR/usr/libexec"
+    install -Dm644 LICENSE -t "$DESTDIR/usr/share/licenses/libsemanage"
+    """
+}

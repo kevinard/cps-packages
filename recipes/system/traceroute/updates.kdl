@@ -1,0 +1,6 @@
+schema-version 1 kind="recipe-updates"
+updates {
+    source "regex"
+    url "https://sourceforge.net/projects/traceroute/rss"
+    regex "traceroute-(\\d+\\.\\d+\\.\\d+)\\.tar\\.gz"
+}
