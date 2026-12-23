@@ -22,8 +22,9 @@ build sandbox.
    # or publish it via cps tree build system/kernel-unsigned
    ```
 2. Sign the unsigned modules and `vmlinuz` outside the sandbox and pin the
-   resulting detached-signature archive (`kernel-VERSION-signatures.tar.zst`
-   in `.cache/distfiles`):
+   resulting detached-signature archive, `kernel-VERSION-signatures.tar.zst`.
+   No URL serves it, so it is checked in next to this recipe, and the
+   previous release's archive is removed. Commit it with the recipe:
    ```sh
    tools/kernel-sign.sh sign --repin
    # or against an unpublished try bundle:

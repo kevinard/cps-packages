@@ -188,8 +188,13 @@ cmd_sign() {
     [[ -n $version && -n $release && -n $epoch ]] \
         || die "could not read version, release, and epoch from kernel recipes"
 
+    # The archive is checked in next to the recipe: it is the one source no
+    # URL serves, and the tree must build from a fresh clone.
+    local -a stale=()
     if [[ -z $output ]]; then
-        output=$cache/distfiles/kernel-$version-signatures.tar.zst
+        output=$top/recipes/system/kernel/kernel-$version-signatures.tar.zst
+        mapfile -t stale < <(find "$top/recipes/system/kernel" -maxdepth 1 \
+            -name 'kernel-*-signatures.tar.zst' ! -name "${output##*/}")
     fi
 
     mkdir -p -- "$cache/tmp"
@@ -327,6 +332,10 @@ EOF
     zstd -q -19 --no-progress -f -o "$work/signatures.tar.zst" "$work/signatures.tar"
     mv -- "$work/signatures.tar.zst" "$output"
     note "wrote $output ($(stat -c %s "$output") bytes, sha256=$(sha "$output"))"
+    if ((${#stale[@]} > 0)); then
+        note "removing the previous release's archive: ${stale[*]}"
+        rm -f -- "${stale[@]}"
+    fi
 
     if [[ $repin -eq 1 ]]; then
         note "updating pins for recipes/system/kernel"
