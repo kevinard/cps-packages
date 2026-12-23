@@ -7,7 +7,7 @@ build architecture="x86_64" epoch=1677437212 {
         package "build/base" bootstrap=#true
         package "devel/perl" bootstrap=#true
     }
-    version "4.4.1-4" upstream-version="4.4.1"
+    version "4.4.1-5" upstream-version="4.4.1"
     manifest "package.kdl" sha256="a05d6483ee118f9762ceb542cf2b9ab49693c2308ee46552de5a2e420af1e8af"
     source "make-4.4.1.tar.gz" size=2348200 sha256="dd16fb1d67bfab79a72f5e8390735c49e3e8e70b4945a15ab1f81ddb78658fb3" {
         url "https://ftp.gnu.org/gnu/make/make-4.4.1.tar.gz"

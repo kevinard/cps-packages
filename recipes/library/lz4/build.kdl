@@ -7,7 +7,7 @@ build architecture="x86_64" epoch=1794288102 {
         package "build/base" bootstrap=#true
         package "devel/python" bootstrap=#true
     }
-    version "1.11.1-5" upstream-version="1.11.1"
+    version "1.11.1-6" upstream-version="1.11.1"
     manifest "package.kdl" sha256="9dbba1b8b067d1f74ded3cc467b1e8ac4dd8170bad02acbdc9a373170cae6b55"
     manifest "system-lz4.kdl" sha256="4af89ed66df9f155a1a6ec6a3f89fdd526ae7457e6253e3384bdccf5382c1bee"
     source "lz4-1.11.1.tar.gz" size=553363 sha256="683fed08a844ad012196381e40badf80c0bbe4962959761416d41c9e67d77ec7" {
