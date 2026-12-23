@@ -11,6 +11,8 @@
 #   - no manifest ships or collects anything under /var
 #   - every owner and group a manifest names is in docs/accounts.md
 #   - a concrete recipe or manifest has no @PLACEHOLDER@ left
+#   - a source without a URL is checked in next to its recipe, unless the
+#     recipe's sources.sh generates it
 #   - system/kernel-initrd follows the system/kernel version
 #   - on main no revision carries a track suffix; on a release branch every
 #     recipe changed since its track/NAME tag carries .NAME.N
@@ -51,6 +53,14 @@ while IFS= read -r -d '' file; do
             if grep -nE '^        package "cps://' "$file"; then
                 fail "$file: a toolchain request names a publisher; use an ordinary or a bootstrap=#true request"
             fi
+            # A source line that opens no block lists no URL. A template
+            # waits for its source as it waits for its pins.
+            if [[ $file != *.in && ! -x recipes/$dir/sources.sh ]]; then
+                while IFS= read -r name; do
+                    [[ -f recipes/$dir/$name ]] \
+                        || fail "$file: source $name has no URL and is not checked in next to the recipe"
+                done < <(sed -n 's/^    source "\([^"]*\)"[^{]*$/\1/p' "$file")
+            fi
             ;;
         package-manifest)
             grep -q '^package "[^"]*" publisher="canopa"' "$file" || fail "$file: publisher must be canopa"
@@ -83,10 +93,19 @@ if [[ $kept != "$dropped" ]]; then
     diff <(echo "$kept") <(echo "$dropped") >&2 || true
 fi
 
-# system/kernel-initrd holds the modules of one system/kernel build, so it
-# requires that build's version and names its release.
+# system/kernel, system/kernel-unsigned, and system/kernel-initrd move
+# together: kernel attaches signatures to kernel-unsigned's exact build, and
+# kernel-initrd holds that build's modules.
 kernel_version=$(sed -n 's/^    version "\([^"]*\)".*/\1/p' recipes/system/kernel/build.kdl)
 kernel_release=$(sed -n 's/^    test "\$release" = \(.*\)$/\1/p' recipes/system/kernel/build.kdl)
+unsigned_version=$(sed -n 's/^    version "\([^"]*\)".*/\1/p' recipes/system/kernel-unsigned/build.kdl)
+unsigned_release=$(sed -n 's/^    test "\$release" = \(.*\)$/\1/p' recipes/system/kernel-unsigned/build.kdl)
+[[ $unsigned_version == "$kernel_version" ]] \
+    || fail "recipes/system/kernel/build.kdl: version $kernel_version differs from system/kernel-unsigned ($unsigned_version)"
+[[ $unsigned_release == "$kernel_release" ]] \
+    || fail "recipes/system/kernel/build.kdl: release $kernel_release differs from system/kernel-unsigned ($unsigned_release)"
+grep -Fq "source \"kernel-$kernel_version-signatures.tar.zst\"" recipes/system/kernel/build.kdl \
+    || fail "recipes/system/kernel/build.kdl: source must be kernel-$kernel_version-signatures.tar.zst"
 grep -Fxq "    require \"system/kernel\" version=\"=$kernel_version\"" recipes/system/kernel-initrd/package.kdl \
     || fail "recipes/system/kernel-initrd/package.kdl: require system/kernel version =$kernel_version, and bump the recipe"
 grep -Fxq "    release=$kernel_release" recipes/system/kernel-initrd/build.kdl \
