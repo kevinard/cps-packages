@@ -24,6 +24,10 @@ build architecture="x86_64" epoch=1783760774 {
     
     make
     
+    # Skip mount-vs-xdev (exit 77): it takes each mount point df lists for
+    # another file system, but the sandbox's /tmp and /run are bind mounts
+    # from the same file system as its root, so find -mount rightly keeps them.
+    sed -i '2i exit 77' tests/find/mount-vs-xdev.sh
     make check VERBOSE=yes -k
     
     make DESTDIR="$DESTDIR" install
