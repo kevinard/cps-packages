@@ -23,4 +23,9 @@ the manifest declares, so the directory is created at boot.
 
 ## Tests
 
-`make check VERBOSE=yes -k` runs the upstream suite.
+`make check VERBOSE=yes -k` runs the upstream suite, without
+`tests/find/mount-vs-xdev.sh`. That test treats every mount point `df`
+lists as another file system and expects `find -mount` to leave it out.
+The sandbox's `/tmp` and `/run` are bind mounts from the same file system
+as its root, so they share its device number and `find` keeps them. It
+passed while build scratch directories were on a tmpfs.
