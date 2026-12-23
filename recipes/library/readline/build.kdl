@@ -7,7 +7,7 @@ build architecture="x86_64" epoch=1751291999 {
         package "build/base" bootstrap=#true
         package "library/ncurses"
     }
-    version "8.3-4" upstream-version="8.3"
+    version "8.3-5" upstream-version="8.3"
     manifest "package.kdl" sha256="bc098f15b4b7fd5f669974a90a82ad1a0a85160643817e534977330979694fcb"
     source "readline-8.3.tar.gz" size=3419642 sha256="fe5383204467828cd495ee8d1d3c037a7eba1389c22bc6a041f627976f9061cc" {
         url "https://ftp.gnu.org/gnu/readline/readline-8.3.tar.gz"

@@ -6,7 +6,7 @@ build architecture="x86_64" epoch=1789890048 {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/base" bootstrap=#true
     }
-    version "1.15-3" upstream-version="1.15"
+    version "1.15-4" upstream-version="1.15"
     manifest "package.kdl" sha256="b56aecf5030f4d8b79e9d9f2520501c035aa47edbb158df2bd3d656e8b560295"
     source "gzip-1.15.tar.xz" size=808900 sha256="9aa0cc780dec156b8282844833b342ab7cb08c25d2cd9a1869cdd0df31deff48" {
         url "https://ftp.gnu.org/gnu/gzip/gzip-1.15.tar.xz"

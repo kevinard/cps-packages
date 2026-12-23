@@ -9,7 +9,7 @@ build architecture="x86_64" epoch=1783615763 {
         package "library/mpfr"
         package "library/gmp"
     }
-    version "5.4.1-6" upstream-version="5.4.1"
+    version "5.4.1-7" upstream-version="5.4.1"
     manifest "package.kdl" sha256="0742433aa4d5472af8b842589ca49c05cbf0f97d9a66bfbb647a86f9f08eb3fd"
     source "gawk-5.4.1.tar.xz" size=3838416 sha256="07f6f7342b7febe4313fc2c2542ad93d64fe20ad8717200109f105a826f5fd37" {
         url "https://ftp.gnu.org/gnu/gawk/gawk-5.4.1.tar.xz"

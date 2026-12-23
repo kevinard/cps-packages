@@ -6,7 +6,7 @@ build architecture="x86_64" epoch=1744301157 {
         package "build/base" bootstrap=#true
         package "library/pcre2"
     }
-    version "3.12.0-2" upstream-version="3.12"
+    version "3.12.0-3" upstream-version="3.12"
     manifest "grep.kdl" sha256="92d4382827c97ba3f3b8716361a8af04e997c76bc3af5d3993d1cac649a50777"
     discard "usr/bin/egrep"
     discard "usr/bin/fgrep"
