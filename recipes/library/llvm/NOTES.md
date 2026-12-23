@@ -60,6 +60,11 @@ docs/blfs-migration.md); canopa-linux built 22.1.8.
   profile in the build, 8 of LLVM's heaviest C++ files compiled 22%
   faster. The same Clang ThinLTO build without the profile was within 2%
   of GCC's, so the gain is the profile's.
+- The shipped stage builds with `-gline-tables-only` instead of the build
+  environment's `-g` (#36): backtraces and debuginfod get file and line
+  numbers, without full DWARF for all of LLVM, which would add several GB
+  of debug data and make the ThinLTO links much heavier. Stage 1 is not
+  shipped and builds without debug information.
 - `ENABLE_LINKER_BUILD_ID=ON` is not in the book: Clang then passes
   `--build-id` to the linker, so the compiler-rt runtimes it links have
   build IDs, which CPS needs to split their debug data.

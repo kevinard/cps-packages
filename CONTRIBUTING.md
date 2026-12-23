@@ -93,11 +93,12 @@ next to one.
 ## Compiler flags
 
 Every build gets one hardened flag set as defaults from build/sandbox's
-`usr/lib/cps/build-environment`: Arch's `makepkg.conf` flags with LTO on.
+`usr/lib/cps/build-environment`: Arch's `makepkg.conf` flags with LTO and
+its debug option (`-g`) on.
 
 | Variable | Value |
 | --- | --- |
-| `CFLAGS` | `-march=x86-64 -mtune=generic -O2 -pipe -fno-plt -fexceptions -Wp,-D_FORTIFY_SOURCE=3 -Wformat -Werror=format-security -fstack-clash-protection -fcf-protection -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -flto=auto` |
+| `CFLAGS` | `-march=x86-64 -mtune=generic -O2 -g -pipe -fno-plt -fexceptions -Wp,-D_FORTIFY_SOURCE=3 -Wformat -Werror=format-security -fstack-clash-protection -fcf-protection -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -flto=auto` |
 | `CXXFLAGS` | `CFLAGS` plus `-Wp,-D_GLIBCXX_ASSERTIONS` |
 | `LDFLAGS` | `-Wl,-O1 -Wl,--sort-common -Wl,--as-needed -Wl,-z,relro -Wl,-z,now -Wl,-z,pack-relative-relocs -flto=auto` |
 
@@ -110,6 +111,13 @@ Every build gets one hardened flag set as defaults from build/sandbox's
   of its own on top, as Arch's `arch-meson` and Fedora's `%meson` do.
 - Frame pointers are on, as on Arch, Fedora and Ubuntu, so `perf` and
   eBPF can walk stacks, at a cost of about 1 to 2%.
+- `-g` is on, as on Arch, Fedora and Debian. CPS moves the DWARF into
+  each package's `debug.symbols` facet, so the installed binaries stay the
+  same size, and `cps repo debuginfod` serves it by build ID. It costs
+  about 3 to 14% of build time and makes the debug files about 8 times
+  larger (issue #36). A recipe whose install step strips binaries, as
+  OpenSSH's does without `--disable-strip`, turns that off, or its debug
+  files are empty.
 
 A recipe gets the flags when it is next built: build/sandbox is the
 build environment, not a toolchain request, and `tools/build.sh --stage

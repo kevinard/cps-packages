@@ -47,8 +47,10 @@ build architecture="x86_64" epoch=1797337055 {
     done
     # Without GCC's LTO flag from the build environment: stage 1 builds
     # without LTO, and the Clang stages use ThinLTO through LLVM_ENABLE_LTO.
-    CFLAGS=$(printf '%s' "$CFLAGS" | sed 's/ -flto=auto//')
-    CXXFLAGS=$(printf '%s' "$CXXFLAGS" | sed 's/ -flto=auto//')
+    # Without its -g as well: stage 1 is not shipped, and the shipped stage
+    # adds line tables only.
+    CFLAGS=$(printf '%s' "$CFLAGS" | sed 's/ -flto=auto//; s/ -g\\( \\|$\\)/\\1/')
+    CXXFLAGS=$(printf '%s' "$CXXFLAGS" | sed 's/ -flto=auto//; s/ -g\\( \\|$\\)/\\1/')
     LDFLAGS=$(printf '%s' "$LDFLAGS" | sed 's/ -flto=auto//')
     export CFLAGS CXXFLAGS LDFLAGS
 
@@ -84,12 +86,13 @@ build architecture="x86_64" epoch=1797337055 {
     # profile is pinned: tools/llvm-profile.sh trains it on this recipe's
     # sources, and a profile that no longer matches them fails the build
     # (-Werror=profile-instr-out-of-date). Fat LTO objects keep the
-    # installed static archives usable by GCC and GNU ld.
+    # installed static archives usable by GCC and GNU ld. Line tables
+    # rather than full DWARF keep the debug data and the ThinLTO links small.
     xz -dc "$CPS_SOURCES/llvm.profdata.xz" > /build/llvm.profdata
     mkdir -p llvm/build
     cd llvm/build
-    stale=-Werror=profile-instr-out-of-date
-    CFLAGS="$CFLAGS $stale" CXXFLAGS="$CXXFLAGS $stale" cmake .. -G Ninja $(clang_args) $(shipped) -D LLVM_ENABLE_RUNTIMES=compiler-rt \\
+    shipped_flags="-Werror=profile-instr-out-of-date -gline-tables-only"
+    CFLAGS="$CFLAGS $shipped_flags" CXXFLAGS="$CXXFLAGS $shipped_flags" cmake .. -G Ninja $(clang_args) $(shipped) -D LLVM_ENABLE_RUNTIMES=compiler-rt \\
         -D LLVM_PROFDATA_FILE=/build/llvm.profdata -D LLVM_ENABLE_LTO=Thin -D LLVM_ENABLE_FATLTO=ON \\
         -D LLVM_PARALLEL_LINK_JOBS=2 -W no-author
     ninja -j "$CPS_BUILD_JOBS"

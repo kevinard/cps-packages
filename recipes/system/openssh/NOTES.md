@@ -25,6 +25,8 @@
   creates. Without a loaded policy libselinux reports SELinux disabled,
   and `sshd` behaves as before. The script checks that `config.h`
   defines `WITH_SELINUX`.
+- `--disable-strip` (#36): otherwise `make install` strips the binaries,
+  so CPS finds no symbols or DWARF to split into `debug.symbols`.
 - No Kerberos or GSSAPI (#30): `library/mitkrb` is packaged, but only
   enterprise and Active Directory setups need it. Add `--with-kerberos5`
   when one does.
