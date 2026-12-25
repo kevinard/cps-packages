@@ -27,46 +27,94 @@ log directory: chronyd logs to the journal unless `log` and `logdir` are
 configured.
 
 Units, from upstream's `examples/`, all declared with `preset` and off by
-default:
+default here; `system/canopa-base` enables the restricted one (#73):
 
 - `chronyd.service`: starts as root and drops to `chrony`, keeping only
   CAP_SYS_TIME and, when the configuration needs them, CAP_NET_BIND_SERVICE
   and CAP_NET_RAW.
 - `chronyd-restricted.service`: for clients only (no NTP server, no
   reference clocks or RTC tracking); starts as `chrony` with only
-  CAP_SYS_TIME. Shipped as Fedora does.
+  CAP_SYS_TIME. Shipped as Fedora does. The time client of every role.
 - `chrony-wait.service`: holds `time-sync.target` until the clock is
-  synchronized (`chronyc waitsync`, at most 3 minutes).
+  synchronized (`chronyc waitsync`, at most 3 minutes). It works only with
+  `chronyd.service`, which it requires and which conflicts with the
+  restricted unit.
 
-The script makes two changes to upstream's units: `/usr/sbin` becomes
+The script makes three changes to upstream's units: `/usr/sbin` becomes
 `/usr/bin`, and the `EnvironmentFile=-/etc/sysconfig/chronyd` line goes
 (the tree has no `/etc/sysconfig`; extra options go in a drop-in that sets
-`OPTIONS`). Both chronyd units start with `-F 2`, the seccomp filter that
+`OPTIONS`), and both daemons get `-s`: when the clock is behind the drift
+file's timestamp, chronyd first sets it to that. With a dead RTC battery
+the clock could otherwise start before the servers' certificates became
+valid, and NTS would fail. Both chronyd units start with `-F 2`, the seccomp filter that
 blocks only a few dangerous calls (fork, exec and the like), as Fedora's
 default options do; it rules out `mailonchange`, which needs sendmail
 anyway.
 
-chronyd and systemd-timesyncd must not both run. As on Arch and Fedora,
-upstream's units say `Conflicts=systemd-timesyncd.service` (and
-`ntpd.service`), so starting chronyd stops timesyncd. But upstream's
-`90-systemd.preset` enables timesyncd in every role, so a role that
-enables `chronyd.service` must also `disable systemd-timesyncd.service`
-in its preset, or both are enabled and boot drops one of the conflicting
-jobs. `usr/lib/systemd/ntp-units.d/50-chronyd.list` lets timedated
-(`timedatectl set-ntp`) manage chronyd, as Fedora ships it.
+systemd is built without timesyncd (#73), so chrony is the only time client.
+`usr/lib/systemd/ntp-units.d/50-chronyd.list` lets timedated
+(`timedatectl set-ntp`) manage it. The restricted unit is listed first:
+timedated enables the first one it finds.
 
-Configuration: chronyd reads one file, `/etc/chrony.conf` (compiled in,
-or `-f`), and fails without it. `confdir` and `sourcedir` can only add
-directives and sources, not remove the defaults, so a vendor file in
-`/usr` with `/etc` overrides would leave its servers in place. The file
-ships in `/etc`, preserved, as on Arch and Fedora. It uses
-`pool.ntp.org`, which works everywhere but is unauthenticated, and lists
-public NTS servers (Cloudflare, Netnod, PTB, TimeNL) with
-`authselectmode require` commented out, for a role or administrator to
-switch to. `makestep 1.0 3`, `rtcsync`, the drift file, `ntsdumpdir` and
-`leapsectz right/UTC` (system/tzdata builds the `right/` zones) are set.
-NTS verifies server certificates against GnuTLS's default trust store
-(p11-kit), so the image needs `system/ca-certificates`.
+`20-chrony-onoffline`, upstream's NetworkManager dispatcher script, tells
+chronyd when the network comes and goes, so it polls as soon as a
+connection returns, including after resume. There is none for
+systemd-networkd: upstream's needs networkd-dispatcher, which is not
+packaged. There chronyd usually starts before DHCP finishes, fails to resolve
+its servers, and tries again 28 seconds later, so a server's first sync comes
+about half a minute after boot. The script that takes NTP servers from DHCP is left out: they are
+unauthenticated, and any Wi-Fi network could set the clock.
+
+## Configuration
+
+`/etc/chrony.conf` (preserved) holds the settings, and
+`/usr/lib/chrony/sources.d/canopa.sources` the servers: Cloudflare, Netnod
+and TimeNL, all with NTS, and all documented by their operators as open to
+anyone. PTB (`ptbtime1.ptb.de`) is left out: it publishes no policy on
+distributions shipping its servers.
+
+- To use other servers, write `/etc/chrony/sources.d/canopa.sources`.
+  chrony reads only the first file of a given name, and `/etc` comes first,
+  so it replaces Canopa's list; an empty file removes it. A file with
+  another name adds servers.
+- `authselectmode prefer`: while any NTS server is configured, reachable or
+  not, servers without authentication are ignored, so blocking NTS does not
+  downgrade a machine. A list with only plain servers still works.
+- `makestep 1 -1` steps the clock whenever it is more than a second off, for
+  resume and restored virtual machines. With upstream's example, `1.0 3`, a
+  10-minute error took nearly 2 hours to slew away in simulation.
+- A network that blocks NTS key exchange (TCP 4460) gives no time at all
+  until an administrator replaces the list.
+- NTS checks certificates against GnuTLS's default trust store (p11-kit),
+  so the image needs `system/ca-certificates`.
+- `leapsectz right/UTC` uses the `right/` zones of `system/tzdata`.
+
+To serve time, the restricted unit is not enough. Add `allow` with the
+client network to `/etc/chrony.conf`, then:
+
+```sh
+systemctl disable --now chronyd-restricted.service
+systemctl enable --now chronyd.service
+```
+
+`chronyc` needs root with the restricted unit (`sudo chronyc sources`):
+chronyd starts without the right to open its command port, 323, and logs a
+warning about it. Only the socket in `/run/chrony` is left.
+
+CPS applies presets only to units that are new to a machine. One that ran
+timesyncd gets the restricted unit when this package is installed. One that
+had `system/canopa-server-hardened` before 4.9-2 keeps `chronyd.service`,
+which works but starts as root, until it is switched by hand:
+
+```sh
+systemctl disable --now chronyd.service
+systemctl enable --now chronyd-restricted.service
+```
+
+An edited `/etc/chrony.conf` is preserved and keeps its old servers.
+
+The script has `chronyd -p` parse both files, and expects the three
+servers.
 
 ## Tests
 

@@ -3,6 +3,7 @@ package "system/canopa-base" publisher="canopa" summary="Canopa base system: boo
     require "library/libbpf"
     require "system/btrfs-progs"
     require "system/ca-certificates"
+    require "system/chrony"
     require "system/cps"
     require "system/cryptsetup"
     require "system/dbus"
@@ -26,5 +27,7 @@ package "system/canopa-base" publisher="canopa" summary="Canopa base system: boo
     require "system/tzdata"
     // login, su and runuser (#16); see system/util-linux-login/NOTES.md.
     require "system/util-linux-login"
+    // last and the login history; see library/wtmpdb/NOTES.md.
+    require "system/wtmpdb"
     file "usr/lib/systemd/system-preset/50-canopa-base.preset" mode="0644"
 }

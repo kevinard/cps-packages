@@ -5,14 +5,14 @@ package "system/chrony" publisher="canopa" summary="NTP client and server with N
     sysusers "chrony.conf"
     file "usr/lib/tmpfiles.d/chrony.conf" mode="0644"
     tmpfiles "chrony.conf"
-    // Enabled or not by the distribution's preset policy. Each conflicts
-    // with systemd-timesyncd.service.
+    // Enabled or not by the distribution's preset policy.
     file "usr/lib/systemd/system/chronyd.service" mode="0644"
     preset "chronyd.service"
     file "usr/lib/systemd/system/chronyd-restricted.service" mode="0644"
     preset "chronyd-restricted.service"
     file "usr/lib/systemd/system/chrony-wait.service" mode="0644"
     preset "chrony-wait.service"
+    file "usr/lib/NetworkManager/dispatcher.d/20-chrony-onoffline" mode="0755"
     // chronyd reads its configuration only from /etc/chrony.conf.
     file "etc/chrony.conf" mode="0644" preserve=#true
     collect "usr/**"

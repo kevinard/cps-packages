@@ -11,8 +11,9 @@ The `system/canopa-*` packages compose an installation in three layers:
 `system/canopa-laptop` is one concrete machine, the Dell XPS 9315.
 
 The server role: systemd-networkd, which `system/systemd` disables by
-default (`85-canopa.preset`), and OpenSSH. `systemd-resolved` and
-`systemd-timesyncd` are on in every role (upstream's presets).
+default (`85-canopa.preset`), and OpenSSH. `systemd-resolved`
+(upstream's preset) and `chronyd-restricted.service` (`system/canopa-base`)
+are on in every role.
 
 Service policy is systemd presets. `system/systemd` makes it default-off
 (`99-default.preset`: `disable *`) and adjusts upstream's own list
