@@ -1,9 +1,9 @@
 schema-version 1 kind="build-recipe"
 // Upstream's default program set, minus what Canopa takes from elsewhere
 // (kill from coreutils; chfn, chsh and newgrp from Shadow), the PAM programs
-// login, su and runuser, which system/util-linux-login builds, and what is
-// not enabled yet: the programs that need libcap-ng (no recipe yet) or
-// libsystemd (systemd builds against util-linux).
+// login, su and runuser, which system/util-linux-login builds, last, which
+// system/wtmpdb replaces, and the programs that need libcap-ng, which are
+// not enabled yet.
 // mount and umount are setuid root and wall and write setgid tty through
 // the manifest, not through make install. The package creates the tty group
 // itself, so it installs without systemd; see docs/accounts.md.
@@ -13,8 +13,11 @@ build architecture="x86_64" epoch=1789987631 {
         package "build/base"
         package "library/ncurses"
         package "library/libxcrypt"
+        // wall and write find logged-in users through libsystemd, which
+        // builds against util-linux; stage 1 may lack it.
+        package "library/systemd" bootstrap=#true
     }
-    version "2.42.4-9" upstream-version="2.42.4"
+    version "2.42.4-10" upstream-version="2.42.4"
     manifest "util-linux.kdl" sha256="5d7e2ac1e6addb1de558fa04aa93e3e471e3dbd1a90fe62d692dd3684303ed5b"
     discard "usr/lib/*.la"
     source "util-linux-2.42.4.tar.xz" size=10729748 sha256="fbd62a100ab7bb8746ba0661255c3c48185b1e9021507c624da01fbc696330ec" {
@@ -24,16 +27,19 @@ build architecture="x86_64" epoch=1789987631 {
     script """
     tar -xJf "$CPS_SOURCES/util-linux-2.42.4.tar.xz"
     cd util-linux-2.42.4
+    systemd=--without-systemd
+    test -e /usr/include/systemd/sd-login.h && systemd=--with-systemd
     ./configure --prefix=/usr --bindir=/usr/bin --sbindir=/usr/bin --libdir=/usr/lib \\
         --libexecdir=/usr/libexec --runstatedir=/run --localstatedir=/var \\
         --disable-static --disable-nls --disable-asciidoc --disable-poman --disable-bash-completion \\
         --disable-makeinstall-chown --disable-makeinstall-setuid \\
         --disable-kill --disable-login --disable-su --disable-runuser \\
         --disable-chfn-chsh --disable-newgrp --disable-uuidd --disable-liblastlog2 --disable-pam-lastlog2 \\
-        --enable-write \\
-        --without-systemd --without-udev --without-python --with-ncursesw \\
+        --disable-last --enable-write \\
+        $systemd --without-systemdsystemunitdir --without-tmpfilesdir --without-sysusersdir --without-udev --without-python --with-ncursesw \\
         --without-readline --without-cap-ng --without-libz --without-libmagic \\
         --without-econf --without-selinux --without-audit --without-smack --without-cryptsetup
+    test "$systemd" = --without-systemd || grep -qx '#define HAVE_LIBSYSTEMD 1' config.h
     make
     make DESTDIR="$DESTDIR" install
     # A few programs use usrsbin_execdir, which --sbindir does not move.

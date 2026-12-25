@@ -25,6 +25,11 @@
   creates. Without a loaded policy libselinux reports SELinux disabled,
   and `sshd` behaves as before. The script checks that `config.h`
   defines `WITH_SELINUX`.
+- `--disable-lastlog`, `--disable-utmp`, `--disable-wtmp` and their
+  variants (#72): `sshd` writes no login records of its own. logind keeps
+  the sessions, and `pam_lastlog2` and `pam_wtmpdb` in `/etc/pam.d/sshd` the
+  last login and the history (`library/wtmpdb/NOTES.md`). `PrintLastLog`
+  therefore has no effect.
 - `--disable-strip` (#36): otherwise `make install` strips the binaries,
   so CPS finds no symbols or DWARF to split into `debug.symbols`.
 - No Kerberos or GSSAPI (#30): `library/mitkrb` is packaged, but only

@@ -1,25 +1,29 @@
 schema-version 1 kind="build-recipe"
 // Written for this tree: util-linux's PAM programs login, su and runuser,
-// which Canopa takes from util-linux instead of Shadow (#16). The rest of
+// which Canopa takes from util-linux instead of Shadow (#16), and lastlog2
+// with its PAM module, which replaces /var/log/lastlog (#72). The rest of
 // util-linux is system/util-linux, from the same tarball.
 build architecture="x86_64" epoch=1789987631 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/base"
         package "library/linux-pam"
+        package "library/sqlite"
     }
-    version "2.42.4-2" upstream-version="2.42.4"
-    manifest "package.kdl" sha256="5c220f4f8bb81f1df373bbc20b79499341a239a821e9a9614e3a64decf3b49cb"
+    version "2.42.4-3" upstream-version="2.42.4"
+    manifest "package.kdl" sha256="b1efdf222ecfda815e97b5184b17302b5e5f8f2298db47b50c83a21c61cf36e9"
     source "util-linux-2.42.4.tar.xz" size=10729748 sha256="fbd62a100ab7bb8746ba0661255c3c48185b1e9021507c624da01fbc696330ec" {
         url "https://cdn.kernel.org/pub/linux/utils/util-linux/v2.42/util-linux-2.42.4.tar.xz"
     }
     script """
     tar -xJf "$CPS_SOURCES/util-linux-2.42.4.tar.xz"
     cd util-linux-2.42.4
-    # Only login, su and runuser; --enable fails the build if PAM is missing.
+    # Only these programs; --enable fails the build if PAM or SQLite is missing.
     ./configure --prefix=/usr --bindir=/usr/bin --sbindir=/usr/bin --libdir=/usr/lib \\
         --runstatedir=/run --localstatedir=/var \\
         --disable-all-programs --enable-login --enable-su --enable-runuser \\
+        --enable-liblastlog2 --enable-pam-lastlog2 \\
+        --with-tmpfilesdir=/usr/lib/tmpfiles.d --with-systemdsystemunitdir=/usr/lib/systemd/system \\
         --disable-static --disable-nls --disable-asciidoc --disable-poman --disable-bash-completion \\
         --disable-makeinstall-chown --disable-makeinstall-setuid \\
         --without-systemd --without-udev --without-python --without-econf --without-selinux --without-audit
@@ -27,6 +31,7 @@ build architecture="x86_64" epoch=1789987631 {
     make DESTDIR="$DESTDIR" install
     # Installed with every build; system/util-linux ships it.
     rm "$DESTDIR/usr/share/man/man5/terminal-colors.d.5"
+    find "$DESTDIR" -name '*.la' -delete
     for license in GPL-2.0-or-later LGPL-2.1-or-later; do
         install -Dm644 "Documentation/licenses/COPYING.$license" "$DESTDIR/usr/share/licenses/util-linux-login/$license.txt"
     done
@@ -44,6 +49,9 @@ build architecture="x86_64" epoch=1789987631 {
     account   include     system-account
     password  include     system-password
     session   include     system-session
+    # Last login (lastlog2) and login history (last, from system/wtmpdb).
+    session   optional    pam_lastlog2.so
+    -session  optional    pam_wtmpdb.so
     EOF
     # su and su-l are vendor policies, which libpam reads when /etc/pam.d has
     # no file of the same name, so a role package or an administrator can

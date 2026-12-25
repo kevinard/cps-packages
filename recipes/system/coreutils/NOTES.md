@@ -42,10 +42,17 @@ Optional features (#29), as Arch enables them:
   in the toolchain, and then checks that `config.h` defines
   `USE_SELINUX_SELINUX_H`.
 
+- systemd (`--with-systemd`, #72): `who`, `users`, `pinky` and `uptime`
+  read logind's sessions through libsystemd, since nothing maintains
+  `/run/utmp` any more. The script passes the option when libsystemd's
+  header is in the toolchain, and then checks that `lib/config.h` defines
+  `READUTMP_USE_SYSTEMD`.
+
 acl, attr and gmp are loop recipes, so their requests are ordered.
-libcap, OpenSSL and libselinux are built after `build/base`, so they are
+libcap, OpenSSL, libselinux and libsystemd are built after `build/base`, so they are
 bootstrap requests, and they become part of `build/base`'s runtime
-closure (libselinux brings only PCRE2, already a loop recipe). Stage 1
+closure (libselinux brings only PCRE2, already a loop recipe, and
+libsystemd only libraries that are there already). Stage 1
 takes libcap and OpenSSL from the seed, which has both. The seed has no
 libselinux, so stage 1's Coreutils is built `--without-selinux`; stage 2
 gets stage 1's libselinux. A build without them (`--with-openssl=auto`,
@@ -57,10 +64,9 @@ Left out:
 - Translations (`--disable-nls`): build logs and scripts in the loop stay
   in English, and no `devel/gettext` request joins the loop.
 - SMACK: Canopa does not ship it.
-- systemd (`--without-systemd`): `who`, `users`, `pinky` and `uptime`
-  would read logind sessions instead of utmp, but `library/systemd` would
-  pull systemd's build closure into the compiler loop.
-- wtmpdb: not packaged.
+- wtmpdb (`--without-wtmpdb`): only `who` would use it, for
+  `/var/log/wtmp`, and it would pull SQLite into the compiler loop. `last`
+  from `system/wtmpdb` reads the login history.
 
 ## Tests
 

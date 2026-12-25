@@ -1,12 +1,21 @@
 schema-version 1 kind="package-manifest"
-package "system/util-linux-login" publisher="canopa" summary="login, su and runuser from util-linux, with their PAM policies" license="GPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-4.3TAHOE" homepage="https://github.com/util-linux/util-linux" {
+package "system/util-linux-login" publisher="canopa" summary="login, su, runuser and lastlog2 from util-linux, with their PAM policies" license="GPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-4.3TAHOE" homepage="https://github.com/util-linux/util-linux" {
     require "system/glibc"
     // The PAM policies include system-auth (libcap-pam, which requires
     // Linux-PAM's system-account and system-session) and system-password.
     require "system/libcap-pam"
     require "system/libpwquality-tools"
     file "usr/bin/su" mode="4755"
+    file "usr/lib/tmpfiles.d/lastlog2-tmpfiles.conf" mode="0644"
+    tmpfiles "lastlog2-tmpfiles.conf"
+    // Enabled or not by the distribution's preset policy.
+    file "usr/lib/systemd/system/lastlog2-import.service" mode="0644"
+    preset "lastlog2-import.service"
     collect "usr/bin/*"
+    collect "usr/include/**"
+    collect "usr/lib/liblastlog2.so*"
+    collect "usr/lib/pkgconfig/**"
+    collect "usr/lib/security/**"
     collect "usr/share/man/**"
     collect "usr/share/licenses/**"
     collect "usr/lib/pam.d/*"
