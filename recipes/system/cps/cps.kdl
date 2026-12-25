@@ -7,11 +7,14 @@ package "system/cps" publisher="canopa" summary="Canopa Package System" license=
     file "usr/bin/cps" mode="0755"
     file "usr/lib/sysusers.d/cps.conf" mode="0644"
     sysusers "cps.conf"
-    file "usr/lib/systemd/system/cps-boot-health.service" mode="0644"
-    file "usr/lib/systemd/system/cps-finalize-trial.path" mode="0644"
-    file "usr/lib/systemd/system/cps-finalize-trial.service" mode="0644"
-    file "usr/lib/systemd/system/cps-uefi-bless.service" mode="0644"
-    symlink "usr/lib/systemd/system/boot-complete.target.requires/cps-boot-health.service" target="../cps-boot-health.service"
-    symlink "usr/lib/systemd/system/multi-user.target.wants/cps-finalize-trial.path" target="../cps-finalize-trial.path"
+    // Off unless a preset enables them.
+    file "usr/lib/systemd/system/cps-mirror-rank.timer" mode="0644"
+    preset "cps-mirror-rank.timer"
+    file "usr/lib/systemd/system/cps-upgrade.timer" mode="0644"
+    preset "cps-upgrade.timer"
+    // The other units, and the links that enable three of them. The script
+    // takes the list from CPS's packaging/cps.kdl.
+    collect "usr/lib/systemd/system/**"
+    collect "usr/share/man/**"
     file "usr/share/licenses/cps/LICENSE" mode="0644"
 }
