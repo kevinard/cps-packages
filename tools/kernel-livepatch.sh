@@ -1,22 +1,21 @@
 #!/usr/bin/env bash
-# Rebuild the published system/kernel-unsigned tree and run a command in it,
-# for building livepatches.
+# Run a command in a kernel tree configured as the published
+# system/kernel-unsigned, for building livepatches.
 #
 # usage: tools/kernel-livepatch.sh DIR [-- COMMAND...]
 #
-# `cps kernel livepatch build` needs a configured kernel build tree whose
-# vmlinux has the deployed kernel's GNU build ID. system/kernel-unsigned is
-# reproducible, so this script recreates that tree instead of archiving it:
-# under `cps develop`, with the published recipe's pinned toolchain and
-# sources, it runs the recipe's own script up to `make bzImage modules`.
-# The DWARF in vmlinux records the build directory, so the tree must be at
-# the recipe's path (/build/linux-VERSION), which does not outlive the
-# session: every run rebuilds the kernel (about as long as the recipe's
-# build), checks that the rebuilt vmlinux has the published build ID, and
-# then runs COMMAND in the tree with the recipe's kbuild variables exported.
+# `cps kernel livepatch build` compares a kernel built with and without the
+# patch. klp-build makes both builds itself, starting with `make clean`, so
+# all it needs from the published kernel is what went into it. Under
+# `cps develop`, with the published recipe's pinned toolchain and sources,
+# this script runs the recipe's own script up to the configuration, checks
+# that .config and the release are the published ones, and adds the published
+# vmlinux, whose GNU build ID names the kernel to patch. It then runs COMMAND
+# in the tree, at the recipe's path, with the recipe's kbuild variables
+# exported.
 #
-# DIR is mounted at /build/workspace; the published vmlinux is copied to
-# DIR/vmlinux. Files COMMAND reads or writes, such as the patches, the
+# DIR is mounted at /build/workspace; the published vmlinux and config are
+# copied there. Files COMMAND reads or writes, such as the patches, the
 # signing key and the output, belong under DIR. The toolchain has cps and
 # patchutils:
 #
@@ -27,7 +26,7 @@
 #       --package livepatch/kernel-lp-1 --version 1.0-1 \
 #       --output /build/workspace/out /build/workspace/fix.patch
 #
-# Without COMMAND, the script only checks that the published kernel rebuilds.
+# Without COMMAND, the script only checks the configuration.
 set -euo pipefail
 # shellcheck source=lib.sh
 source "$(dirname -- "$0")/lib.sh"
@@ -55,8 +54,9 @@ release=$(sed -n 's/^    test "\$release" = \(.*\)$/\1/p' "$bundle/build.kdl")
 published_vmlinux=$bundle/proto/usr/lib/debug/kernel-unsigned/$release/vmlinux
 [[ -f $published_vmlinux ]] || die "missing $published_vmlinux"
 cp -- "$published_vmlinux" "$dir/vmlinux"
-want=$(readelf -n -- "$dir/vmlinux" | sed -n 's/^ *Build ID: //p')
-[[ -n $want ]] || die "$published_vmlinux has no build ID"
+published_config=$bundle/proto/usr/lib/kernel-unsigned/$release/config
+[[ -f $published_config ]] || die "missing $published_config"
+cp -- "$published_config" "$dir/config"
 
 cps=$(cps_binary)
 mkdir -p -- "$cache/tmp"
@@ -79,23 +79,22 @@ publisher "canopa" {
 }
 EOF
 
-note "rebuilding $release (build ID $want)"
-# cps develop stages /build under TMPDIR: on the cache's disk, since a
-# kernel tree with DWARF does not fit in RAM.
+note "configuring $release"
+# cps develop stages /build under TMPDIR: on the cache's disk, since the
+# object files of a kernel do not fit in RAM.
 TMPDIR=$work/scratch "$cps" develop --toolchain-config "$work/toolchain.kdl" \
     --sources "$work/sources" --workspace "$dir" "$work/recipe/build.kdl" -- \
     sh -euc '
-        want=$1 release=$2
-        shift 2
+        release=$1
+        shift
         cd /build
-        sed "/^make bzImage modules\$/q" /recipe/build.sh > /build/prepare.sh
-        grep -qx "make bzImage modules" /build/prepare.sh
+        grep -qx "make bzImage modules" /recipe/build.sh
+        sed "/^make bzImage modules\$/,\$d" /recipe/build.sh > /build/prepare.sh
         . /build/prepare.sh
-        got=$(readelf -n vmlinux | sed -n "s/^ *Build ID: //p")
-        [ "$got" = "$want" ] || {
-            echo "rebuilt vmlinux has build ID ${got:-none}, the published one $want" >&2
-            exit 1
-        }
-        echo "==> $PWD matches the published $release" >&2
+        cmp .config /build/workspace/config
+        make include/config/kernel.release
+        [ "$(cat include/config/kernel.release)" = "$release" ]
+        cp /build/workspace/vmlinux vmlinux
+        echo "==> $PWD is configured as the published $release" >&2
         [ $# -eq 0 ] || "$@"
-    ' sh "$want" "$release" "$@"
+    ' sh "$release" "$@"
