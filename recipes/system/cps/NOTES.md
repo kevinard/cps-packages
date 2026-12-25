@@ -29,10 +29,13 @@ into the Rust code anyway.
 
 Besides the binary, the package installs CPS's `cps.sysusers` as
 `/usr/lib/sysusers.d/cps.conf` (the `cps-build` account that builds
-packages when CPS runs as root) and its systemd units for boot
-health, UEFI blessing and trial finalization. The manifest enables
-`cps-boot-health.service` under `boot-complete.target` and
-`cps-finalize-trial.path` under `multi-user.target` with symlinks.
+packages when CPS runs as root), its systemd units and its manual pages.
+CPS's `packaging/cps.kdl` lists them all; the script installs that list,
+makes its links, and fails if the installed files differ from it, so a
+unit that CPS adds cannot be missed (#81: `cps-handover-bless.service` was,
+and without it the next normal reboot undid a handover). The links enable
+the units that CPS's own list enables. The upgrade and mirror ranking
+timers are declared with `preset` and are off by default.
 
 ## Tests
 

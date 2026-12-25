@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/wtmpdb" publisher="canopa" summary="Login history in an SQLite database (library)" license="BSD-2-Clause" homepage="https://github.com/thkukuk/wtmpdb" {
+    collect "usr/include/**"
+    collect "usr/lib/libwtmpdb.so*"
+    collect "usr/lib/pkgconfig/**"
+    collect "usr/share/licenses/libwtmpdb/**"
+}

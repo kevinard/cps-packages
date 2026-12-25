@@ -19,6 +19,10 @@ The system and user buses run dbus-broker, as on Arch
 no generated dependency brings it, and without it unit settings such as
 `RestrictFileSystems=` and `SocketBindDeny=` do nothing.
 
+`system/chrony` is the time client of every role, with authenticated
+servers (`system/chrony/NOTES.md`), and `system/wtmpdb` keeps the login
+history (`library/wtmpdb/NOTES.md`).
+
 Service policy is systemd presets. `system/systemd` makes it default-off
 (`99-default.preset`: `disable *`) and adjusts upstream's own list
 (`85-canopa.preset`); a package that turns units on ships a

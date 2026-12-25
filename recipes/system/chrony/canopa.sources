@@ -1,0 +1,6 @@
+# Canopa's default time servers, all public and authenticated with NTS.
+# Replace them with /etc/chrony/sources.d/canopa.sources; an empty file
+# removes them. Three let chronyd outvote one that gives a wrong time.
+server time.cloudflare.com iburst nts
+server nts.netnod.se iburst nts
+server ntppool1.time.nl iburst nts

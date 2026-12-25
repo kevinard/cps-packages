@@ -3,3 +3,11 @@
 enable lvm2-monitor.service
 enable lvm2-lvmpolld.socket
 enable dm-event.socket
+# The time client, chrony without root (#73).
+enable chronyd-restricted.service
+# Login, reboot and shutdown history, read by last (#72), and the import of
+# an old /var/log/lastlog into lastlog2.
+enable wtmpdb-update-boot.service
+enable wtmpdbd.socket
+enable wtmpdb-rotate.timer
+enable lastlog2-import.service

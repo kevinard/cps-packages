@@ -1,0 +1,23 @@
+schema-version 1 kind="package-manifest"
+package "system/wtmpdb" publisher="canopa" summary="Login, reboot and shutdown history: wtmpdb, last and pam_wtmpdb" license="BSD-2-Clause" homepage="https://github.com/thkukuk/wtmpdb" {
+    require "system/glibc"
+    require "system/systemd"
+    require "library/wtmpdb" version="={version}"
+    // util-linux shipped usr/bin/last before 2.42.4-10.
+    require "system/util-linux" version=">=2.42.4-10"
+    file "usr/lib/tmpfiles.d/wtmpdb.conf" mode="0644"
+    tmpfiles "wtmpdb.conf"
+    // Enabled or not by the distribution's preset policy.
+    file "usr/lib/systemd/system/wtmpdb-rotate.timer" mode="0644"
+    preset "wtmpdb-rotate.timer"
+    file "usr/lib/systemd/system/wtmpdb-update-boot.service" mode="0644"
+    preset "wtmpdb-update-boot.service"
+    file "usr/lib/systemd/system/wtmpdbd.socket" mode="0644"
+    preset "wtmpdbd.socket"
+    collect "usr/bin/*"
+    collect "usr/lib/security/**"
+    collect "usr/lib/systemd/**"
+    collect "usr/libexec/**"
+    collect "usr/share/licenses/wtmpdb/**"
+    collect "usr/share/man/**"
+}

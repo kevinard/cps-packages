@@ -6,3 +6,7 @@ account   required    pam_nologin.so
 account   include     system-account
 password  include     system-password
 session   include     system-session
+# Last login (lastlog2) and login history (last), when the packages with the
+# modules are installed.
+-session  optional    pam_lastlog2.so
+-session  optional    pam_wtmpdb.so

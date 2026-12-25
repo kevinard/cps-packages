@@ -1,0 +1,19 @@
+microhttpd.h: say 1.0.11
+
+The 1.0.11 release raised the version in configure.ac but left
+MHD_VERSION in the header at 1.0.10, so programs see the wrong version
+and upstream's own test_mhd_version fails.
+
+Not upstream; drop it with the next release.
+
+--- a/src/include/microhttpd.h
++++ b/src/include/microhttpd.h
+@@ -101,7 +101,7 @@
+  * they are parsed as decimal numbers.
+  * Example: 0x01093001 = 1.9.30-1.
+  */
+-#define MHD_VERSION 0x01001000
++#define MHD_VERSION 0x01001100
+ 
+ /* If generic headers don't work on your platform, include headers
+    which define 'va_list', 'size_t', 'ssize_t', 'intptr_t', 'off_t',

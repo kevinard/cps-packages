@@ -31,8 +31,11 @@ Features are lean. The GNUmakefile builds the multi-call binary with
 - No `openssl`: the checksum tools keep their Rust hashes, and the
   binary links only glibc and `libgcc_s`. With one binary, libcrypto would
   load for every `true`.
-- No `feat_systemd_logind`, `feat_selinux` or `feat_smack`, matching
-  GNU's `--without-systemd` and `--without-selinux`.
+- No `feat_systemd_logind`, `feat_selinux` or `feat_smack`: with one
+  binary, every command would load the libraries. So `who`, `users`,
+  `pinky` and the user count of `uptime` read `/run/utmp`, which nothing
+  maintains since #72, and show nobody. Use `loginctl` or `w`
+  (`system/procps-ng`), or GNU's coreutils.
 - ACLs and extended attributes need no feature: `cp`, `mv` and
   `install` copy them through the `xattr` crate.
 

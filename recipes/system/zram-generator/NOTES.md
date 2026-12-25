@@ -23,11 +23,14 @@ the example configuration in `/usr/share/doc/zram-generator`.
 ## Runtime
 
 The package ships no active `zram-generator.conf`, so zram swap is off by
-default. `system/kernel` inherits `CONFIG_ZSWAP_DEFAULT_ON=y` from
-`distro.config`: any system that enables zram swap through
-`/etc/systemd/zram-generator.conf` should pass `zswap.enabled=0` on the
-kernel command line so zswap does not sit in front of zram and compress
-swapped pages twice.
+default. `system/kernel` turns zswap on by default
+(`CONFIG_ZSWAP_DEFAULT_ON=y`), and in front of zram swap it would compress
+pages twice. So the package adds a drop-in to `systemd-zram-setup@.service`,
+`10-disable-zswap.conf`, that turns zswap off through `/sys` before the zram
+swap starts (#70). The unit runs only for devices that a
+`zram-generator.conf` defines: without one, zswap stays on, and removing the
+file brings it back at the next boot. This needs no kernel argument, which a
+signed UKI would ignore.
 
 ## Tests
 

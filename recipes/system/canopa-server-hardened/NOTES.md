@@ -16,10 +16,11 @@ file, the package uses a drop-in, or the setting is listed under Gaps.
 
 | File | Settings | BP-028 |
 | --- | --- | --- |
-| `usr/lib/systemd/system-preset/50-canopa-server-hardened.preset` | enables `nftables.service`, `auditd.service`, `audit-rules.service`, `chronyd.service`; disables `systemd-timesyncd.service` | R62, R71, R73, R80 |
+| `usr/lib/systemd/system-preset/50-canopa-server-hardened.preset` | enables `nftables.service`, `auditd.service`, `audit-rules.service` | R62, R73, R80 |
+| `usr/lib/systemd/system/nftables.service.d/50-canopa.conf` | stopping the firewall removes only the `inet canopa` table | |
 | `usr/lib/sysctl.d/60-canopa-hardened.conf` | kernel, Yama, IPv4, IPv6 and file system sysctls | R8, R9, R11, R12, R13, R14 |
 | `usr/lib/modprobe.d/60-canopa-hardened.conf` | cramfs, hfs, hfsplus, udf, sctp, rds, tipc refused | R58, R80 (attack surface; R10 would block all loading) |
-| `etc/nftables.conf` | default-deny inbound, SSH open | R79, R80 |
+| `etc/nftables.conf`, `etc/nftables.d/` | default-deny inbound, SSH open; drop-ins | R79, R80 |
 | `etc/ssh/sshd_config.d/40-canopa-hardened.conf` | `AllowGroups wheel`, `MaxAuthTries 3`, client alive 300 s x 2, no forwarding, `LogLevel VERBOSE` | R33, R63, R79 |
 | `etc/sudoers.d/60-canopa-hardened` | `use_pty`, `umask=0077`, `timestamp_timeout=5`, `passwd_tries=3` | R39 |
 | `etc/security/faillock.conf` | `deny=3`, 900 s interval and lock, `even_deny_root` | R31 |
@@ -39,8 +40,8 @@ libpwquality, augenrules and pam_umask read nothing from `/usr`, and
 `/etc/pam.d/su` overrides the vendor stack. Those files are preserved
 configuration.
 
-Requires `system/canopa-server`, `system/nftables`, `system/audit`,
-`system/chrony` and `system/sudo-rs`, and the `system/util-linux-login`,
+Requires `system/canopa-server`, `system/nftables`, `system/audit`
+and `system/sudo-rs`, and the `system/util-linux-login`,
 `library/linux-pam` and `system/shadow` revisions that make the su and
 umask files take effect. sudo-rs excludes `system/sudo`, so an
 image with this role uses sudo-rs.
@@ -96,14 +97,76 @@ image with this role uses sudo-rs.
   it, rule changes need a reboot.
 - Firewall: `/etc/nftables.conf` replaces only its own `inet canopa` table
   (`destroy table` first, in one transaction), so tables that
-  systemd-networkd or container tools create survive a reload. It accepts
+  systemd-networkd or container tools create survive a reload, and with
+  the drop-in for `nftables.service` a restart or a stop too (#78; the
+  unit's own `ExecStop=` flushes every table). It accepts
   loopback, established and related traffic, ICMP and ICMPv6 errors,
   rate-limited ping, neighbour discovery and router advertisements with hop
   limit 255, MLD from link-local addresses, DHCPv6 replies from link-local
   port 547 (the request goes to a multicast address, so conntrack does not
   pair the reply), DHCPv4 replies, and TCP 22. Forwarding is dropped.
-- Time: `system/chrony` (#49) replaces systemd-timesyncd. Audit records
-  need trustworthy time to be correlated (R71).
+- Time: `system/canopa-base` enables chrony with authenticated servers
+  (#73). Audit records need trustworthy time to be correlated (R71).
+
+## Firewall drop-ins
+
+`/etc/nftables.conf` ends by including `/etc/nftables.d/*.nft` (#79). Add
+rules there instead of editing the file, which is preserved configuration:
+an edited copy no longer gets this package's changes. A drop-in reopens the
+table and adds to a chain:
+
+```text
+# /etc/nftables.d/https.nft
+table inet canopa {
+	chain input {
+		tcp dport 443 accept
+	}
+}
+```
+
+Added rules are reached because the chains end in a drop policy, not a drop
+rule. An error in any drop-in fails the whole load: a reload keeps the old
+rules, but at boot the host comes up with no firewall. Check first:
+
+```sh
+nft -c -f /etc/nftables.conf && systemctl reload nftables.service
+```
+
+### Containers
+
+Bridged containers have no network on this role: the forward chain drops
+everything, whatever Docker's own table accepts, and
+`net.ipv4.ip_forward` is 0 (BP-028 R12). To allow them (#80), add:
+
+```text
+# /etc/nftables.d/docker.nft
+table inet canopa {
+	chain forward {
+		ct state established,related accept
+		ct status dnat accept
+		iifname "docker0" accept
+	}
+}
+```
+
+```text
+# /etc/sysctl.d/90-docker.conf
+net.ipv4.ip_forward = 1
+```
+
+Then run `sysctl --system` and reload `nftables.service`.
+
+- `ct status dnat accept` lets in every published port, whatever the input
+  chain says. A stricter host lists the ports instead.
+- User-defined networks are `br-*` bridges and need their own rule:
+  `iifname "br-*" accept`.
+- This is for IPv4 only.
+
+Checked in a VM with Docker 29.10 on its default iptables backend: without
+the drop-in a container reaches nothing and its published port does not
+answer; with it both work, also after `systemctl restart nftables.service`.
+Docker turns `ip_forward` on by itself; the sysctl file keeps
+`sysctl --system` from turning it off again.
 
 ## Boot arguments
 

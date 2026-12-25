@@ -12,8 +12,8 @@ Not upstream. Canopa-specific packaging fix.
 
 --- a/src/core/meson.build
 +++ b/src/core/meson.build
-@@ -197,6 +197,7 @@
-         link_depends : libshared_sym_path,
+@@ -196,6 +196,7 @@
+         link_depends : libshared_sym,
          link_whole: libcore_static,
          link_with : libshared,
 +        install_rpath : pkglibdir,

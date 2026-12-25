@@ -1,0 +1,38 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: wtmpdb, the login history that replaces
+// /var/log/wtmp.
+build architecture="x86_64" epoch=1796834867 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "library/audit"
+        package "library/linux-pam"
+        package "library/sqlite"
+        package "library/systemd"
+        // Manual pages.
+        package "devel/libxslt-tools"
+        package "devel/docbook-xsl"
+    }
+    version "0.81.0-1" upstream-version="0.81.0"
+    manifest "package.kdl" sha256="aaaa3bd285b2ee3a6c9a86478c0d37a5df290f838fe06c16cd9ce3b23b2f2298"
+    manifest "system-wtmpdb.kdl" sha256="970bb53c45172b6f45b253a1c63c2cb7e4c41012ae7b2c5744f36392f645b043"
+    source "wtmpdb-0.81.0.tar.gz" size=44632 sha256="17db6e9fc65abfe85fb23c8dab3198af7241c0a49ae4de25a527a3ff8885584c" {
+        url "https://github.com/thkukuk/wtmpdb/archive/refs/tags/v0.81.0.tar.gz"
+    }
+    script """
+    tar -xzf "$CPS_SOURCES/wtmpdb-0.81.0.tar.gz"
+    cd wtmpdb-0.81.0
+    # The tree has the DocBook stylesheets without namespaces, which also
+    # process DocBook 5.
+    sed -i 's#release/xsl-ns/current#release/xsl/current#' man/custom-man.xsl
+    export XML_CATALOG_FILES="$(echo /usr/share/xml/catalog.d/*.xml) /etc/xml/catalog"
+    meson setup out --prefix=/usr --libdir=lib --libexecdir=libexec --buildtype=plain -Dsplit-usr=false \\
+        -Dwtmpdbd=enabled -Dsystemd=enabled -Daudit=enabled -Dman=enabled -Dcompat-symlink=true
+    ninja -C out -j "$CPS_BUILD_JOBS"
+    ninja -C out test
+    DESTDIR="$DESTDIR" meson install -C out --no-rebuild
+    for package in libwtmpdb wtmpdb; do
+        install -Dm644 LICENSE -t "$DESTDIR/usr/share/licenses/$package"
+    done
+    """
+}

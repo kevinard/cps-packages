@@ -25,15 +25,17 @@ builds after it. `system/canopa-base` requires this package, as it
 requires `system/shadow`.
 
 `./configure --disable-all-programs --enable-login --enable-su
---enable-runuser` builds only the three programs; the explicit `--enable`
+--enable-runuser` builds only the three programs and lastlog2; the explicit `--enable`
 fails the build if the PAM headers are missing. `su` is setuid root
 through the manifest (`--disable-makeinstall-setuid`).
 
-`liblastlog2` and `pam_lastlog2` (Y2038-safe lastlog in SQLite) stay off:
-they need `library/sqlite`, a `/var/lib/lastlog` from tmpfiles.d and an
-import unit for the old `/var/log/lastlog`, and nothing in the tree reads
-`lastlog2` yet. `login` still updates `/var/log/lastlog` when that file
-exists.
+`liblastlog2`, `lastlog2` and `pam_lastlog2` (#72) keep each user's last
+login in an SQLite database, `/var/lib/lastlog/lastlog2.db`, with 64-bit
+timestamps. They are here and not in `system/util-linux` so that SQLite
+stays out of the Python and Meson toolchains. `lastlog2-import.service`,
+which `system/canopa-base` enables, imports an old `/var/log/lastlog` once
+and renames it. `library/wtmpdb/NOTES.md` describes the transition from
+utmp, wtmp and lastlog.
 
 ## PAM policies
 
@@ -52,7 +54,10 @@ stacks (#31). `system-auth` (from `system/libcap-pam`) carries
   system-password`, `session include system-session`. Shadow's version
   also had `pam_faildelay` (3 s) and `pam_access`; `login` itself sleeps
   `FAIL_DELAY` seconds (5 by default) after a failure, faillock locks the
-  account after three, and `access.conf` was empty.
+  account after three, and `access.conf` was empty. `pam_lastlog2` shows
+  and records the last login, and `pam_wtmpdb` adds the login to the
+  history; a leading `-` keeps logins working where `system/wtmpdb` is not
+  installed.
 - `su`, as Arch's and Fedora's: `pam_rootok` lets root through, everyone
   else authenticates as the target user; then the account, password and
   session stacks. `su-l` includes `su` for each phase, as Fedora's does.

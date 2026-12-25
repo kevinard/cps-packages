@@ -14,12 +14,12 @@ build architecture="x86_64" epoch=1787842555 {
         package "apps/which"
         package "apps/gnutls"
     }
-    version "4.9-1" upstream-version="4.9"
+    version "4.9-2" upstream-version="4.9"
     // The socket unit test sends over loopback UDP and TCP.
     sandbox {
         allow "socket:inet" "socket:inet6"
     }
-    manifest "package.kdl" sha256="8e7cb28a04fc0eb7d84912d602c21aff0012b908f91b4699aeffe0aa444fdcb2"
+    manifest "package.kdl" sha256="7424f62dac1b0014e1b5421d930c9dfeed86d55ab10835dd566bdc593b2710d9"
     source "chrony-4.9.tar.gz" size=663809 sha256="4924c6f530105bcd5b9e9e33c48a2ae1bfd889222c8480bc41601110efc864d0" {
         url "https://chrony-project.org/releases/chrony-4.9.tar.gz"
     }
@@ -29,7 +29,8 @@ build architecture="x86_64" epoch=1787842555 {
         url "https://gitlab.com/chrony/clknetsim/-/archive/93750cc17ebefb2be6d75325a8dd721e819fc613/clknetsim-93750cc17ebefb2be6d75325a8dd721e819fc613.tar.gz"
         url "https://github.com/mlichvar/clknetsim/archive/93750cc17ebefb2be6d75325a8dd721e819fc613.tar.gz"
     }
-    source "chrony.conf" size=1043 sha256="0d5319a1e2b8f2d6c8162239455339a20d57db24448d2f78b442049cdcb3e20f"
+    source "canopa.sources" size=320 sha256="7faa847edd34d27b04c5ba065222cedb9d56b63570ee5f492f9349311f0050fd"
+    source "chrony.conf" size=1131 sha256="d0adc40c0746863002756440b469af1edc3b91117d93ab9730ae1be8d8f4f685"
     script """
     tar -xf "$CPS_SOURCES/chrony-4.9.tar.gz"
     cd chrony-4.9
@@ -57,16 +58,29 @@ build architecture="x86_64" epoch=1787842555 {
     make DESTDIR="$DESTDIR" install
     rm -r "$DESTDIR/var"
     install -Dm644 "$CPS_SOURCES/chrony.conf" "$DESTDIR/etc/chrony.conf"
+    install -Dm644 "$CPS_SOURCES/canopa.sources" "$DESTDIR/usr/lib/chrony/sources.d/canopa.sources"
+    # chronyd parses both files. -p does not follow sourcedir, so the servers
+    # are parsed as a configuration of their own.
+    "$DESTDIR/usr/bin/chronyd" -p -f "$DESTDIR/etc/chrony.conf"
+    "$DESTDIR/usr/bin/chronyd" -p -f "$DESTDIR/usr/lib/chrony/sources.d/canopa.sources" | tee /build/servers
+    test "$(grep -c '^server .* nts$' /build/servers)" = 3
     units="$DESTDIR/usr/lib/systemd/system"
     install -Dm644 -t "$units" examples/chronyd.service examples/chronyd-restricted.service examples/chrony-wait.service
     # The tree has no /etc/sysconfig; options go in a drop-in setting
-    # OPTIONS. -F 2 turns on the seccomp filter, as Fedora does.
-    sed -i -e 's#/usr/sbin/#/usr/bin/#g' -e 's#chronyd -n #chronyd -n -F 2 #' -e '/^EnvironmentFile=/d' \\
+    # OPTIONS. -F 2 turns on the seccomp filter, as Fedora does. -s restores
+    # the time from the drift file when the clock is behind it: with a dead
+    # RTC battery, NTS certificates would not be valid yet.
+    sed -i -e 's#/usr/sbin/#/usr/bin/#g' -e 's#chronyd -n #chronyd -n -s -F 2 #' -e '/^EnvironmentFile=/d' \\
         "$units/chronyd.service" "$units/chronyd-restricted.service"
     if grep -q 'sbin\\|sysconfig' "$units"/*.service; then exit 1; fi
-    # timedated (timedatectl set-ntp) starts and stops the units listed here.
+    test "$(grep -l 'chronyd -n -s -F 2 ' "$units"/*.service | wc -l)" = 2
+    # NetworkManager tells chronyd when the network goes away and comes back,
+    # so it resyncs at once after a resume.
+    install -Dm755 examples/chrony.nm-dispatcher.onoffline "$DESTDIR/usr/lib/NetworkManager/dispatcher.d/20-chrony-onoffline"
+    # timedated (timedatectl set-ntp) starts and stops the units listed here,
+    # and turns on the first.
     install -d "$DESTDIR/usr/lib/systemd/ntp-units.d"
-    echo chronyd.service > "$DESTDIR/usr/lib/systemd/ntp-units.d/50-chronyd.list"
+    printf '%s\\n' chronyd-restricted.service chronyd.service > "$DESTDIR/usr/lib/systemd/ntp-units.d/50-chronyd.list"
     install -d "$DESTDIR/usr/lib/sysusers.d" "$DESTDIR/usr/lib/tmpfiles.d"
     echo 'u chrony - "chrony system user" /var/lib/chrony' > "$DESTDIR/usr/lib/sysusers.d/chrony.conf"
     cat > "$DESTDIR/usr/lib/tmpfiles.d/chrony.conf" <<'EOF'
