@@ -4,7 +4,7 @@
 - Releases: https://github.com/twaugh/patchutils/releases
 - Source: the project's GitHub release asset.
 
-The kernel's `scripts/livepatch/klp-build`, which `cps kernel livepatch build`
+The kernel's `scripts/livepatch/klp-build`, which `tools/kernel-livepatch.sh`
 runs, needs `recountdiff`; `system/kernel-unsigned`'s toolchain requests this
 package so `cps develop system/kernel-unsigned` can build livepatches.
 

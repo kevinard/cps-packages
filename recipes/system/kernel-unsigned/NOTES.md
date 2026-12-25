@@ -133,7 +133,7 @@ enables zram swap by default) to avoid double compression.
 - `devel/kernel-devel` ships `/usr/lib/modules/RELEASE/build`, the Kbuild
   tree for out-of-tree modules (`make -C /usr/lib/modules/RELEASE/build
   M=DIR`) and `scripts/sign-file` (used by `system/kernel` and
-  `cps kernel livepatch build`), with the files Arch's `linux-headers`
+  livepatch builds), with the files Arch's `linux-headers`
   ships: `.config`, `Makefile`, `Module.symvers`, `System.map`,
   `include/`, `scripts/`, `arch/x86`'s headers and Makefile, objtool,
   resolve_btfids, a few internal driver headers, and `rust/`'s `.rmeta`
@@ -230,8 +230,8 @@ enables zram swap by default) to avoid double compression.
 
 ## Livepatches
 
-`tools/kernel-livepatch.sh DIR -- COMMAND` runs COMMAND (`cps kernel
-livepatch build`) in a tree configured as the published kernel. klp-build
+`tools/kernel-livepatch.sh DIR -- COMMAND` runs COMMAND (canopa-tools'
+`livepatch-build.sh`) in a tree configured as the published kernel. klp-build
 compares a kernel built with and without the patch, and makes both builds
 itself: it starts with `make clean` and compiles with other flags than this
 recipe, so a tree that is already built would save nothing. The script
@@ -244,8 +244,9 @@ to patch by its GNU build ID.
 DIR is `/build/workspace` in the session. It receives the published
 `vmlinux` and `config` and holds the patch, keys and output. COMMAND gets
 the recipe's kbuild variables, `CC=clang` in `MAKEFLAGS` among them. The
-toolchain requests `system/cps` and `devel/patchutils` (klp-build's
-`recountdiff`) for this alone; the kernel build uses neither. Livepatches
+toolchain requests `devel/patchutils` (klp-build's `recountdiff`) for this
+alone. It also requests `system/cps`, which livepatches no longer need: drop
+it and its comment at the next bump. Livepatches
 apply to the rolling kernel too, but they matter most on a release track's
 kernel, which stays on one stable series between reboots.
 
@@ -253,7 +254,7 @@ The module signing key must be readable inside the `cps develop` sandbox,
 so it has to be a file under `DIR` (or a signer program there): a
 `pkcs11:` URI cannot reach an HSM from the offline sandbox. Signing the
 livepatch module outside the sandbox, the way `tools/kernel-sign.sh` signs
-the kernel, needs `cps kernel livepatch build` to emit an unsigned module
+the kernel, needs `livepatch-build.sh` to emit an unsigned module
 (kevinard/cps#143).
 
 ## Tests

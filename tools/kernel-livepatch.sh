@@ -4,8 +4,8 @@
 #
 # usage: tools/kernel-livepatch.sh DIR [-- COMMAND...]
 #
-# `cps kernel livepatch build` compares a kernel built with and without the
-# patch. klp-build makes both builds itself, starting with `make clean`, so
+# canopa-tools' scripts/livepatch-build.sh compares a kernel built with and
+# without the patch. klp-build makes both builds itself, starting with `make clean`, so
 # all it needs from the published kernel is what went into it. Under
 # `cps develop`, with the published recipe's pinned toolchain and sources,
 # this script runs the recipe's own script up to the configuration, checks
@@ -14,12 +14,11 @@
 # in the tree, at the recipe's path, with the recipe's kbuild variables
 # exported.
 #
-# DIR is mounted at /build/workspace; the published vmlinux and config are
-# copied there. Files COMMAND reads or writes, such as the patches, the
-# signing key and the output, belong under DIR. The toolchain has cps and
-# patchutils:
+# DIR is mounted at /build/workspace; livepatch-build.sh and the published
+# vmlinux and config are copied there. Files COMMAND reads or writes, such as
+# the patches, the signing key and the output, belong under DIR:
 #
-#   tools/kernel-livepatch.sh /srv/klp -- cps kernel livepatch build \
+#   tools/kernel-livepatch.sh /srv/klp -- bash /build/workspace/livepatch-build.sh \
 #       --kernel-tree . --vmlinux /build/workspace/vmlinux \
 #       --module canopa_lp_1 --signing-key /build/workspace/key.pem \
 #       --signing-cert /build/workspace/cert.pem --publisher canopa \
@@ -57,6 +56,8 @@ cp -- "$published_vmlinux" "$dir/vmlinux"
 published_config=$bundle/proto/usr/lib/kernel-unsigned/$release/config
 [[ -f $published_config ]] || die "missing $published_config"
 cp -- "$published_config" "$dir/config"
+tools=$("$top/tools/canopa-tools.sh" --dir)
+cp -- "$tools/scripts/livepatch-build.sh" "$dir/"
 
 cps=$(cps_binary)
 mkdir -p -- "$cache/tmp"

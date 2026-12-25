@@ -19,7 +19,7 @@ build sandbox.
    and `devel/vmlinux-h`):
    ```sh
    tools/try.sh system/kernel-unsigned
-   # or publish it via cps tree build system/kernel-unsigned
+   # or publish it via tools/canopa-tools.sh build system/kernel-unsigned
    ```
 2. Sign the unsigned modules and `vmlinuz` outside the sandbox and pin the
    resulting detached-signature archive, `kernel-VERSION-signatures.tar.zst`.
@@ -33,7 +33,7 @@ build sandbox.
    `tools/kernel-sign.sh` accepts a PEM key file (`--key`, defaulting to the
    local staging key in `.cache/keys/kernel-staging.key`), a `pkcs11:` URI
    for HSM-backed keys, or an external signer program (`--signer`) using the
-   same `CPS_SIGNER_PROTOCOL=1` interface as `cps kernel livepatch build`.
+   same `CPS_SIGNER_PROTOCOL=1` interface as canopa-tools' `livepatch-build.sh`.
 3. Build `system/kernel` (and `system/kernel-initrd`, which follows every
    `system/kernel` version):
    ```sh

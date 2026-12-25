@@ -49,6 +49,7 @@ units ([system/canopa-base/NOTES.md](recipes/system/canopa-base/NOTES.md)).
 | `tools/` | The build, pin, and check scripts. |
 | `docs/` | [Bootstrap stages](docs/bootstrap.md), [release tracks](docs/tracks.md), [LFS recipe migration](docs/lfs-migration.md), [BLFS import](docs/blfs-migration.md), [accounts that own packaged files](docs/accounts.md), [laptop package map](docs/laptop-packages.tsv), and [CPS on other distributions](docs/foreign-distros.md). |
 | `cps.pin` | The exact CPS commit this tree is written for. |
+| `canopa-tools.pin` | The commit of canopa-tools that runs this tree. |
 | `staged-recipes.txt` | The recipes the [bootstrap stages](docs/bootstrap.md) build. |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Recipe conventions and policy. |
 | `.cache/` | Everything a build produces. Git-ignored. |
@@ -71,10 +72,9 @@ On an x86_64 Arch Linux host, as an ordinary user, with Rust, `git`,
 `openssl`, `curl`, and Bubblewrap with unprivileged user namespaces:
 
 ```sh
-tools/build.sh --keep-going              # cps, seed, stage 1, stage 2, then the check
-cps=$(tools/cps.sh)
-"$cps" tree image                        # install rolling into a scratch image and verify it
-"$cps" tree check                        # pins, build order, and manifest rules (tools/check.sh also checks docs/accounts.md)
+tools/build.sh --keep-going  # cps, seed, stage 1, stage 2, then the check
+tools/canopa-tools.sh image  # install rolling into a scratch image and verify it
+tools/canopa-tools.sh check  # pins, build order, and manifest rules (tools/check.sh also checks docs/accounts.md)
 ```
 
 `tools/build.sh` does the whole flow:
@@ -124,18 +124,17 @@ real, and `tools/check.sh` fails when a pin is stale.
 ## Day-to-day
 
 ```sh
-cps=$(tools/cps.sh)
-"$cps" tree bump recipes/library/sqlite        # bump revision before editing a published version
-$EDITOR recipes/library/sqlite/build.kdl       # new version, URL, source name
-"$cps" tree update-pins recipes/library/sqlite # download, then repin like updpkgsums
-"$cps" tree try library/sqlite                 # build and sign without publishing
-"$cps" tree build library/sqlite               # build and publish into rolling canopa
-"$cps" tree check
+tools/canopa-tools.sh bump recipes/library/sqlite  # bump revision before editing a published version
+$EDITOR recipes/library/sqlite/build.kdl           # new version, URL, source name
+tools/canopa-tools.sh update-pins recipes/library/sqlite  # download, then repin like updpkgsums
+tools/canopa-tools.sh try library/sqlite           # build and sign without publishing
+tools/canopa-tools.sh build library/sqlite         # build and publish into rolling canopa
+tools/canopa-tools.sh check
 ```
 
 For the initial host-seed bootstrap (`stage0` → `stage1` → `stage2` → check),
 use `tools/build.sh`. Once independent, day-to-day builds and track management
-use `cps tree` (configured by [repo.kdl](repo.kdl)). `main` is rolling;
+use `canopa-tools` (configured by [repo.kdl](repo.kdl)). `main` is rolling;
 supported releases are [release tracks](docs/tracks.md), each on its own branch.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the rules every recipe follows.

@@ -288,6 +288,10 @@ Pin only commits that are on CPS's `main` branch, so the pin stays
 fetchable; a branch commit is acceptable only while that branch is being
 landed, and must be re-bumped to the merged commit.
 
+`canopa-tools.pin` names the [canopa-tools](https://github.com/kevinard/canopa-tools)
+commit that `tools/canopa-tools.sh` runs. Edit it to move to another one, and
+check that its own `cps.pin` is not newer than this one.
+
 ## Reviews
 
 A recipe change is reviewed as a whole: script, templates, patches, pins.

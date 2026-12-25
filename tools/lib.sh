@@ -3,7 +3,7 @@
 
 # The repository root, whatever the caller's working directory.
 top=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
-cache=${CANOPA_CACHE:-$top/.cache}
+cache=${CANOPA_CACHE:-${CPS_TREE_CACHE:-$top/.cache}}
 arch=$(uname -m)
 
 # The all-zero digest stands for "not pinned yet" in committed recipes: it

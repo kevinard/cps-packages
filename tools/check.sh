@@ -5,7 +5,6 @@
 set -euo pipefail
 # shellcheck source=lib.sh
 source "$(dirname -- "$0")/lib.sh"
-cps=$(cps_binary)
 cd -- "$top"
-CPS_TREE_CACHE=$cache "$cps" tree check "$@"
+"$top/tools/canopa-tools.sh" check "$@"
 "$top/tools/lint.sh"
