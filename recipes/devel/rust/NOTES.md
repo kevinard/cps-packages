@@ -33,6 +33,10 @@ in `docs/bootstrap.md`.
   sources, a second LLVM build. The system's lld (`devel/lld`, #44) does
   the same job for a crate that wants it: request `devel/lld` and pass
   `-C link-arg=-fuse-ld=lld`.
+- `rustc` is built with ThinLTO (`lto = "thin"`) and one codegen unit per
+  crate, as upstream's releases are. The tree's `-flto=auto` is turned off
+  for the C and C++ objects in it: `rustc` links them without GCC's LTO
+  plugin.
 - No docs; the extended tools are `cargo`, `clippy`, `rustdoc` and
   `rustfmt`. Dependencies are locked and vendored, so the build is
   offline.

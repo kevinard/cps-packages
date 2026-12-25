@@ -2,7 +2,6 @@ schema-version 1 kind="build-recipe"
 // Rust 1.99.1, the version CPS needs, built against the shared system LLVM
 // and bootstrapped offline from the pinned 1.98.0 release that src/stage0
 // names, as BLFS does. Curated from canopa-linux system/rust 1.97.1-1.
-// Not built in this tree yet.
 // Book: https://www.linuxfromscratch.org/blfs/view/svn/general/rust.html
 //
 // FULL_TESTS=1 runs upstream's whole test suite, which takes hours; by
@@ -21,9 +20,9 @@ build architecture="x86_64" epoch=1791856129 {
         package "library/zlib"
     }
     option FULL_TESTS "0"
-    version "1.99.1-3" upstream-version="1.99.1"
+    version "1.99.1-4" upstream-version="1.99.1"
     manifest "package.kdl" sha256="58e8ffed67c8e33944b78f99d7bde843229e8ddfc25c19f187944aa6c722fad3"
-    source "bootstrap.toml" size=779 sha256="3026f7d7f3fe06e511078ac4f0c9dd2ffba8d64d3682c98885e8fb01aa42b79a"
+    source "bootstrap.toml" size=926 sha256="0fd260fbfcd5146bd2818d5b8d3e19b199dae2c9bc1c6c407d30531152ee955a"
     source "rustc-1.99.1-src.tar.xz" size=265270392 sha256="6451598a99e77f07571960f6b21d577399d3a30f33e80cbd2e3a4aae6535d265" {
         url "https://static.rust-lang.org/dist/rustc-1.99.1-src.tar.xz"
     }
@@ -48,6 +47,9 @@ build architecture="x86_64" epoch=1791856129 {
     done
     # Cargo links the system libssh2 and SQLite instead of bundled copies.
     export LIBSSH2_SYS_USE_PKG_CONFIG=1 LIBSQLITE3_SYS_USE_PKG_CONFIG=1
+    # Rust links these C and C++ objects itself, without GCC's LTO plugin;
+    # rustc gets ThinLTO from bootstrap.toml instead.
+    export CFLAGS="$CFLAGS -fno-lto" CXXFLAGS="$CXXFLAGS -fno-lto" LDFLAGS="$LDFLAGS -fno-lto"
     if [ "$CPS_BUILD_FULL_TESTS" = 1 ]; then
         ./x.py test --jobs "$CPS_BUILD_JOBS" --no-fail-fast
     fi
