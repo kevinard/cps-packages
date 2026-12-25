@@ -17,7 +17,11 @@ bindings use it.
 and the unit does nothing until the file exists
 (`ConditionPathExists`). `/usr/share/nftables/*.nft` and
 `/usr/share/doc/nftables/examples` hold starting points. The unit also
-flushes the ruleset on stop and reloads it on `systemctl reload`. The
+flushes the ruleset on stop, and so on restart, and reloads it on
+`systemctl reload`. The flush removes every program's tables, Docker's
+included: the unit cannot know which ones `/etc/nftables.conf` made. A role
+that knows overrides `ExecStop=`, as `system/canopa-server-hardened` does
+(#78). The
 manifest declares `preset "nftables.service"`, so a role that enables it
 (`system/canopa-server-hardened`) takes effect when the package is
 installed, not only at first boot.
