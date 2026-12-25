@@ -10,10 +10,10 @@ build architecture="x86_64" epoch=1797724800 {
         package "system/sudo-rs"
         package "system/util-linux-login"
     }
-    version "1.0.0-1" upstream-version="1.0.0"
+    version "1.0.0-2" upstream-version="1.0.0"
     manifest "package.kdl" sha256="1774f391df8deeb150073ddf0573a10a3295476f9f5a0147fb81194141697a37"
     source "50-canopa-server-hardened.preset" size=426 sha256="6b06c512e9705c383615181a99c3b7bbf29ba0904ec8eed4e524d9ec05c2ffb7"
-    source "sysctl.conf" size=3561 sha256="b02cce5908bd9f68903262cd8afe89dbee434f44c2479dc02d4b9a59cd24ab78"
+    source "sysctl.conf" size=3865 sha256="3bcc15e6638f34d2fac3aad0bef6958e7003fe6a183ff626e37b82187c11c659"
     source "modprobe.conf" size=686 sha256="fb306b6f650b82d14b618e388a570bfcd316655473481f238862faaa3a1d99fe"
     source "nftables.conf" size=1956 sha256="572573a72bbae0f3fac17478a9c43178aec497f83a0ae8c5a808505d5daefdc0"
     source "sshd.conf" size=739 sha256="8cf6987b1899505e73c377893006c91c0df646f62dc1d9c0c655b266b89463a1"
