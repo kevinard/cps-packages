@@ -28,8 +28,8 @@ every aws-lc symbol was undefined (0.1.0-19). GCC's LTO could not cross
 into the Rust code anyway.
 
 Besides the binary, the package installs CPS's `cps.sysusers` as
-`/usr/lib/sysusers.d/cps.conf` (the `cps-build` account that fetches and
-builds Git packages when CPS runs as root) and its systemd units for boot
+`/usr/lib/sysusers.d/cps.conf` (the `cps-build` account that builds
+packages when CPS runs as root) and its systemd units for boot
 health, UEFI blessing and trial finalization. The manifest enables
 `cps-boot-health.service` under `boot-complete.target` and
 `cps-finalize-trial.path` under `multi-user.target` with symlinks.

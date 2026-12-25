@@ -7,8 +7,8 @@ file covers how to work here without breaking a build or a published
 package.
 
 This repository is configured by [repo.kdl](repo.kdl). Day-to-day commands
-use `cps tree` via the pinned CPS binary returned by `tools/cps.sh`, while
-`tools/build.sh` handles the initial `stage0` → `stage1` → `stage2` → check
+use [canopa-tools](https://github.com/kevinard/canopa-tools), run with
+`tools/canopa-tools.sh`, while `tools/build.sh` handles the initial `stage0` → `stage1` → `stage2` → check
 bootstrap.
 
 ## Before changing a recipe
@@ -33,14 +33,14 @@ change. Before you change the `build.kdl`, a manifest or a patch of a
 published version, bump its revision once:
 
 ```sh
-"$(tools/cps.sh)" tree bump recipes/CATEGORY/NAME
+tools/canopa-tools.sh bump recipes/CATEGORY/NAME
 ```
 
 Without the bump the next build rebuilds it and fails with "already has a
 different build attestation". An unpublished version needs no bump.
 
 A checkout with a `TRACK` file is a release branch (docs/tracks.md):
-`cps tree bump` adds the track suffix there, builds use `.cache/tracks/NAME/`
+`canopa-tools bump` adds the track suffix there, builds use `.cache/tracks/NAME/`
 instead of `.cache/rolling`, and a worktree shares the main checkout's cache
 through `CPS_TREE_CACHE` (or `--cache`). A fix lands on main first.
 
@@ -52,7 +52,7 @@ then needs another bump.
 ## Pins and sources
 
 - Never edit digests by hand. After changing a manifest, a patch or a
-  source URL, run `"$(tools/cps.sh)" tree update-pins recipes/CATEGORY/NAME`.
+  source URL, run `tools/canopa-tools.sh update-pins recipes/CATEGORY/NAME`.
 - Download from upstream's own release location or a mirror upstream
   endorses; a trusted third party only when upstream has no HTTPS tarball,
   with the reason in `NOTES.md` (CONTRIBUTING.md, "Pins"). When moving a
@@ -63,28 +63,26 @@ then needs another bump.
 
 ## Commands
 
-Run with `cps=$(tools/cps.sh)`:
-
 | Command | What it does |
 | --- | --- |
-| `"$cps" tree check [--distfiles]` | Pins, build order, and manifest rules (`tools/check.sh` also runs `tools/lint.sh` for `docs/accounts.md`). Run before handing work back. |
-| `"$cps" tree lint` | Manifest publisher, forbidden prefixes, placeholders, and track suffixes. |
-| `"$cps" tree bump RECIPE...` | Bumps recipe revision for `main` or active `TRACK`. |
-| `"$cps" tree update-pins [PATH...]` | Downloads missing sources and repins manifests and sources. |
-| `"$cps" tree try CATEGORY/NAME` | Builds and signs one recipe against the published catalog without publishing. The log is `.cache/try/CATEGORY-NAME/build.log`. Safe beside a running build. `cps tree build` / `tools/build.sh --stage self` adopts the bundle while the recipe, catalog, cps, and worker configuration are unchanged. |
-| `"$cps" tree build [--keep-going] [CATEGORY/NAME...]` | Builds and publishes new or changed recipes into `canopa` after bootstrap. |
+| `tools/canopa-tools.sh check [--distfiles]` | Pins, build order, and manifest rules (`tools/check.sh` also runs `tools/lint.sh` for `docs/accounts.md`). Run before handing work back. |
+| `tools/canopa-tools.sh lint` | Manifest publisher, forbidden prefixes, placeholders, and track suffixes. |
+| `tools/canopa-tools.sh bump RECIPE...` | Bumps recipe revision for `main` or active `TRACK`. |
+| `tools/canopa-tools.sh update-pins [PATH...]` | Downloads missing sources and repins manifests and sources. |
+| `tools/canopa-tools.sh try CATEGORY/NAME` | Builds and signs one recipe against the published catalog without publishing. The log is `.cache/try/CATEGORY-NAME/build.log`. Safe beside a running build. `canopa-tools build` / `tools/build.sh --stage self` adopts the bundle while the recipe, catalog, cps, and worker configuration are unchanged. |
+| `tools/canopa-tools.sh build [--keep-going] [CATEGORY/NAME...]` | Builds and publishes new or changed recipes into `canopa` after bootstrap. |
 | `tools/build.sh [--stage self] --keep-going` | Runs the `stage0` → `stage1` → `stage2` → check bootstrap (or `--stage self` after bootstrap). Takes hours. |
-| `"$cps" tree image [--root DIR] [PACKAGE...]` | Smoke-tests published packages in a scratch image. |
-| `"$cps" tree mint-track NAME` | Starts release track NAME from rolling canopa: its repository, the `track/NAME` tag and the `release/NAME` branch. Only when asked. |
+| `tools/canopa-tools.sh image [--root DIR] [PACKAGE...]` | Smoke-tests published packages in a scratch image. |
+| `tools/canopa-tools.sh mint-track NAME` | Starts release track NAME from rolling canopa: its repository, the `track/NAME` tag and the `release/NAME` branch. Only when asked. |
 | `tools/bump-cps.sh COMMIT` | Moves the tree to another CPS commit (CONTRIBUTING.md, "The CPS pin"). |
 
-Test a recipe change with `cps tree try` and `cps tree check` before handing
+Test a recipe change with `canopa-tools try` and `canopa-tools check` before handing
 work back. Run the full build only when asked. Start it detached, with its
 output in a numbered log, and never under `nohup` (the ignored SIGHUP reaches
 the sandbox and breaks Bash's trap tests):
 
 ```sh
-setsid -f "$(tools/cps.sh)" tree build --keep-going > .cache/run-N.log 2>&1 < /dev/null
+setsid -f tools/canopa-tools.sh build --keep-going > .cache/run-N.log 2>&1 < /dev/null
 ```
 
 Hosts missing seed tools pass `STAGE0_EXTRA_ROOTS` to `tools/build.sh`, and
