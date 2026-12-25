@@ -30,6 +30,10 @@ codegen-tests = false
 deny-warnings = false
 remap-debuginfo = true
 lld = false
+# As upstream's release builds: rustc itself with ThinLTO, and one codegen
+# unit per crate, for a faster compiler.
+lto = "thin"
+codegen-units = 1
 
 [target.x86_64-unknown-linux-gnu]
 llvm-config = "/usr/bin/llvm-config"

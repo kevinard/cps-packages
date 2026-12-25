@@ -21,14 +21,14 @@ build architecture="x86_64" epoch=1797277817 {
         package "system/intel-ucode"
         package "system/amd-ucode"
     }
-    version "7.3.10-1" upstream-version="7.3.10"
-    manifest "package.kdl" sha256="21d83807c180937c73c24dc710e0056f7be80c6ee2b4c13ac6570616a2ee0da2"
+    version "7.3.11-1" upstream-version="7.3.11"
+    manifest "package.kdl" sha256="fee007e087dff8f3d46e9ddb91900580def494973f2a675fa7d5a950d546ecb2"
     // dracut runs as root in a user namespace, as it does in the trigger.
     sandbox {
         allow "user-namespaces"
     }
     script """
-    release=7.3.10-canopa
+    release=7.3.11-canopa
     test -f "/usr/lib/modules/$release/vmlinuz"
     # Build toolchains run no triggers, so the kernel has no depmod
     # indexes: index a copy of its modules, which dracut then sees in their

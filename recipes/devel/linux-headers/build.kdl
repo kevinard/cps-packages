@@ -1,19 +1,19 @@
 schema-version 1 kind="build-recipe"
 // The UAPI headers match the distribution's maintained kernel series.
-build architecture="x86_64" epoch=1797684724 {
+build architecture="x86_64" epoch=1798019148 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/base" bootstrap=#true
         package "devel/perl" bootstrap=#true
     }
-    version "7.3.10-1" upstream-version="7.3.10"
+    version "7.3.11-1" upstream-version="7.3.11"
     manifest "linux-headers.kdl" sha256="c8caf922930d3dff4915adc92de1279d34561d91b1777981c49cf6d2aa9d0d16"
-    source "linux-7.3.10.tar.xz" size=162733828 sha256="42d0e97a7573f377b98f372b69a71c4e7551c9694937917134f076d4961030a1" {
-        url "https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.3.10.tar.xz"
+    source "linux-7.3.11.tar.xz" size=162726684 sha256="8113b22d40f3b971283e134e5c666b3ad7f3874d9c1e9bbc0356ca3ff6cfc65e" {
+        url "https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.3.11.tar.xz"
     }
     script """
-    tar -xf "$CPS_SOURCES/linux-7.3.10.tar.xz"
-    cd linux-7.3.10
+    tar -xf "$CPS_SOURCES/linux-7.3.11.tar.xz"
+    cd linux-7.3.11
     make ARCH=x86_64 headers
     find usr/include -type f ! -name '*.h' -delete
     install -d "$DESTDIR/usr"

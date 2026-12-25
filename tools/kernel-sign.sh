@@ -3,12 +3,13 @@
 # signatures for system/kernel-unsigned.
 #
 # Usage:
-#   tools/kernel-sign.sh gen-staging [--key PATH] [--cert PATH] [--append] [--force]
+#   tools/kernel-sign.sh gen-staging [--type rsa|ml-dsa-65] [--key PATH] [--cert PATH] [--append] [--force]
 #   tools/kernel-sign.sh sign [--bundle DIR] [--key PATH|pkcs11:URI | --signer PROG]
 #                             [--cert PATH] [--output FILE] [--repin] [--jobs N]
 #
 # The private key never enters git or a build sandbox. Staging keys default to
-# .cache/keys/kernel-staging.key (gitignored); production deployments can pass
+# .cache/keys/kernel-staging.key (gitignored), or kernel-staging-ml-dsa-65.key
+# for --type ml-dsa-65; production deployments can pass
 # a PKCS#11 URI (--key 'pkcs11:...') or an external signer (--signer PROG)
 # implementing the CPS external signer protocol (CPS_SIGNER_PROTOCOL=1).
 set -euo pipefail
@@ -18,7 +19,7 @@ source "$(dirname -- "$0")/lib.sh"
 usage() {
     cat >&2 <<'EOF'
 usage:
-  tools/kernel-sign.sh gen-staging [--key PATH] [--cert PATH] [--append] [--force]
+  tools/kernel-sign.sh gen-staging [--type rsa|ml-dsa-65] [--key PATH] [--cert PATH] [--append] [--force]
   tools/kernel-sign.sh sign [--bundle DIR] [--key PATH|pkcs11:URI | --signer PROG]
                             [--cert PATH] [--output FILE] [--repin] [--jobs N]
 EOF
@@ -79,10 +80,11 @@ select_matching_cert() {
 }
 
 cmd_gen_staging() {
-    local key=$default_staging_key cert=$default_cert append=0 force=0
+    local type=rsa key= cert=$default_cert append=0 force=0
     local cn='Canopa Kernel Signing (STAGING - DO NOT SHIP)'
     while (($# > 0)); do
         case $1 in
+            --type) shift; (($# > 0)) || usage; type=$1 ;;
             --key) shift; (($# > 0)) || usage; key=$1 ;;
             --cert) shift; (($# > 0)) || usage; cert=$1 ;;
             --cn) shift; (($# > 0)) || usage; cn=$1 ;;
@@ -93,6 +95,14 @@ cmd_gen_staging() {
         esac
         shift
     done
+
+    # ML-DSA hashes the message itself, so it takes no digest option.
+    local -a newkey=()
+    case $type in
+        rsa) newkey=(-newkey rsa:4096 -sha256); key=${key:-$default_staging_key} ;;
+        ml-dsa-65) newkey=(-newkey ml-dsa-65); key=${key:-${default_staging_key%.key}-ml-dsa-65.key} ;;
+        *) die "unknown key type: $type" ;;
+    esac
 
     if [[ -e $key && $force -eq 0 ]]; then
         die "refusing to overwrite existing key $key (pass --force to replace)"
@@ -108,7 +118,6 @@ cmd_gen_staging() {
 
     cat > "$work/x509.conf" <<EOF
 [ req ]
-default_bits = 4096
 distinguished_name = req_distinguished_name
 prompt = no
 string_mask = utf8only
@@ -126,12 +135,14 @@ authorityKeyIdentifier = keyid
 EOF
 
     umask 077
-    openssl req -new -x509 -nodes -newkey rsa:4096 -sha256 -days 3650 \
+    openssl req -new -x509 -noenc "${newkey[@]}" -days 3650 \
         -config "$work/x509.conf" \
         -keyout "$work/staging.key" \
         -out "$work/staging.crt" 2>/dev/null
     chmod 600 -- "$work/staging.key"
     chmod 644 -- "$work/staging.crt"
+
+    openssl x509 -in "$work/staging.crt" -noout -subject -fingerprint -sha256 >&2
 
     mv -- "$work/staging.key" "$key"
     if [[ $append -eq 1 && -f $cert ]]; then
@@ -141,7 +152,6 @@ EOF
         mv -- "$work/staging.crt" "$cert"
         note "wrote certificate to $cert (private key in $key)"
     fi
-    openssl x509 -in "$cert" -noout -subject -fingerprint -sha256 >&2
 }
 
 cmd_sign() {
@@ -282,7 +292,7 @@ set -euo pipefail
 mod=$1
 CPS_SIGNER_PROTOCOL=1 \
 CPS_SIGNER_CONTEXT=kernel-module \
-CPS_SIGNER_ALGORITHM=sha256 \
+CPS_SIGNER_ALGORITHM=sha512 \
 CPS_SIGNER_CERT=$LEAF_CERT \
     "$SIGNER_PROG" < "$UNSIGNED_ROOT/$mod" > "$SIGS_DIR/$mod.p7s"
 EOF
@@ -293,7 +303,7 @@ set -euo pipefail
 mod=$1
 openssl cms -sign -binary -noattr -nocerts -nosmimecap \
     -provider pkcs11 -provider default \
-    -md sha256 -signer "$LEAF_CERT" -inkey "$SIGN_KEY" \
+    -md sha512 -signer "$LEAF_CERT" -inkey "$SIGN_KEY" \
     -in "$UNSIGNED_ROOT/$mod" -outform DER -out "$SIGS_DIR/$mod.p7s"
 EOF
     else
@@ -302,7 +312,7 @@ EOF
 set -euo pipefail
 mod=$1
 openssl cms -sign -binary -noattr -nocerts -nosmimecap \
-    -md sha256 -signer "$LEAF_CERT" -inkey "$SIGN_KEY" \
+    -md sha512 -signer "$LEAF_CERT" -inkey "$SIGN_KEY" \
     -in "$UNSIGNED_ROOT/$mod" -outform DER -out "$SIGS_DIR/$mod.p7s"
 EOF
     fi

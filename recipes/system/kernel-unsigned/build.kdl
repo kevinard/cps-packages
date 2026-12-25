@@ -5,10 +5,11 @@ schema-version 1 kind="build-recipe"
 // the detached signatures and publishes the bootable kernel.
 // devel/kernel-devel ships the Kbuild tree for out-of-tree modules and
 // scripts/sign-file; devel/vmlinux-h ships the kernel's types as C.
-build architecture="x86_64" epoch=1797684724 {
+build architecture="x86_64" epoch=1798019148 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/rust"
+        package "devel/llvm"
         package "devel/rust-bindgen"
         package "system/cpio"
         package "system/kmod"
@@ -21,6 +22,8 @@ build architecture="x86_64" epoch=1797684724 {
         package "devel/flex"
         package "devel/pahole"
         package "devel/python"
+        // objtool leaves out its klp commands, which klp-build runs, without it.
+        package "library/xxhash"
         package "library/zlib"
         // Not used by the build: they let `cps develop system/kernel-unsigned`
         // rebuild this exact tree and run `cps kernel livepatch build`
@@ -28,29 +31,32 @@ build architecture="x86_64" epoch=1797684724 {
         package "devel/patchutils"
         package "system/cps"
     }
-    version "7.3.10-1" upstream-version="7.3.10"
-    manifest "kernel-unsigned.kdl" sha256="e4aea9a78f1b2b40cd2d10518d1a0b9728a331d9de16f6643526993ee339163e"
-    manifest "devel-vmlinux-h.kdl" sha256="405dcc7c14d29d8fdc20e1745ff69226208ad786857c31d11369af488586dd11"
-    manifest "devel-kernel-devel.kdl" sha256="a4a5df9bd1824ec3a06a78b2d85a5b04804df3f59fa2c91fea0cb9dfaa95356a"
-    source "linux-7.3.10.tar.xz" size=162733828 sha256="42d0e97a7573f377b98f372b69a71c4e7551c9694937917134f076d4961030a1" {
-        url "https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.3.10.tar.xz"
+    version "7.3.11-1" upstream-version="7.3.11"
+    manifest "kernel-unsigned.kdl" sha256="bfad7842b03ba5aca673a6053e7bce0399b91e36a9dedd994da619ccb391e0eb"
+    manifest "devel-vmlinux-h.kdl" sha256="669ec1a874fb583545c6af778505e6849a9af61f5e0a8173576fe5b06334c683"
+    manifest "devel-kernel-devel.kdl" sha256="6e49f25614cc900ba1045e37338872f9690283afc078d251d32b4756ef1c4938"
+    source "linux-7.3.11.tar.xz" size=162726684 sha256="8113b22d40f3b971283e134e5c666b3ad7f3874d9c1e9bbc0356ca3ff6cfc65e" {
+        url "https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.3.11.tar.xz"
     }
     // The Rust standard library's source, which the kernel compiles its own
     // core and alloc from. It must match devel/rust's version.
     source "rust-src-1.99.1.tar.xz" size=5863216 sha256="e485a88c45db546b73571df7bebfcb4454ba4fb552c492e25fc5b00eeb5bf22d" {
         url "https://static.rust-lang.org/dist/rust-src-1.99.1.tar.xz"
     }
-    source "distro.config" size=295982 sha256="2c2c01664b1ad474413a9c1ba1df1c27d59d099905defa31c2db4eaf215b3433"
-    source "canopa.config" size=4402 sha256="a33cb97994c64ba72f3d3a986c0776b4201a98ec37ac2198b7afed60dbb0254d"
-    source "canopa-trusted-keys.pem" size=1952 sha256="98f4f9037ad048a490fcf1f7797688e2b340235b4fb2e0951b106faff0dd27f6"
+    source "distro.config" size=295982 sha256="8e739a0709bb257d9b6fc5311d314417c80ffb54b493ea9986f27865cfe15a23"
+    source "canopa.config" size=5223 sha256="b49d00115db21293288453a4cf05d3b91276d417ea668d93c9893798b3ec4121"
+    source "canopa-trusted-keys.pem" size=9652 sha256="770af970f10a709439964e06a51174a9cca3eea472be14edd718ddecb865019c"
     script """
     rustc --version | grep -q '^rustc 1\\.99\\.1 ' || { echo "rust-src is 1.99.1 but $(rustc --version)" >&2; exit 1; }
     tar -xf "$CPS_SOURCES/rust-src-1.99.1.tar.xz"
     export RUST_LIB_SRC="$PWD/rust-src-1.99.1/rust-src/lib/rustlib/src/rust/library"
-    tar -xf "$CPS_SOURCES/linux-7.3.10.tar.xz"
-    cd linux-7.3.10
+    tar -xf "$CPS_SOURCES/linux-7.3.11.tar.xz"
+    cd linux-7.3.11
     export ARCH=x86_64 LOCALVERSION=-canopa KBUILD_BUILD_USER=canopa KBUILD_BUILD_HOST=build KBUILD_BUILD_VERSION=1
     export KBUILD_BUILD_TIMESTAMP="$(date -u -d "@$SOURCE_DATE_EPOCH" '+%a %b %d %T UTC %Y')"
+    # Clang compiles the kernel, for kCFI. It goes through MAKEFLAGS so that
+    # every make gets it, klp-build's included; host tools still use GCC.
+    export MAKEFLAGS="${MAKEFLAGS:-} CC=clang"
     make rustavailable
     install -m644 "$CPS_SOURCES/canopa-trusted-keys.pem" certs/canopa-trusted-keys.pem
     # A distribution configuration: every driver as a module (distro.config,
@@ -65,7 +71,13 @@ build architecture="x86_64" epoch=1797684724 {
     # So must every value distro.config sets that canopa.config leaves alone,
     # or a symbol renamed upstream or missing from the toolchain is lost
     # silently. A module may become built in, and version strings differ.
-    awk '
+    # Arch builds with GCC: what Clang changes is listed by name. All but the
+    # last two are facts about the compiler; those are lost (see NOTES.md).
+    clang_changes='CC_IS_GCC AS_IS_GNU CC_OPT_INLINE_MEMSET CC_IMPLICIT_FALLTHROUGH CC_MS_EXTENSIONS
+        CC_NO_ARRAY_BOUNDS CC_NO_STRINGOP_OVERFLOW CC_HAS_NAMED_AS CC_HAS_MIN_FUNCTION_ALIGNMENT
+        FUNCTION_PADDING_BYTES FTRACE_MCOUNT_USE_CC USE_X86_SEG_SUPPORT REGULATOR_DA903X'
+    awk -v clang_changes="$(echo $clang_changes)" '
+        BEGIN { split(clang_changes, names, " "); for (i in names) mine["CONFIG_" names[i]] = 1 }
         FILENAME == ARGV[1] { if (match($0, /CONFIG_[A-Za-z0-9_]+/)) mine[substr($0, RSTART, RLENGTH)] = 1; next }
         FILENAME == ARGV[2] { if (/^CONFIG_/) { i = index($0, "="); now[substr($0, 1, i - 1)] = substr($0, i + 1) } next }
         /^CONFIG_/ {
@@ -78,8 +90,12 @@ build architecture="x86_64" epoch=1797684724 {
         END { exit changed }
     ' "$CPS_SOURCES/canopa.config" .config "$CPS_SOURCES/distro.config"
     release=$(make -s kernelrelease)
-    test "$release" = 7.3.10-canopa
+    test "$release" = 7.3.11-canopa
     make bzImage modules
+    case "$(tools/objtool/objtool klp 2>&1 || true)" in
+        *checksum*) ;;
+        *) echo "objtool was built without its klp commands" >&2; exit 1 ;;
+    esac
     # Verify no throwaway key was generated and the trusted certificate bundle
     # was compiled into .builtin_trusted_keys.
     test ! -e certs/signing_key.pem

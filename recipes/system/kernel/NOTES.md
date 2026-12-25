@@ -43,7 +43,7 @@ build sandbox.
 Inside the sandbox, this recipe:
 
 - Checks that the signature archive matches `modules.order` 1-to-1.
-- Appends every detached PKCS#7 module signature with `scripts/sign-file -s`
+- Appends every detached PKCS#7 module signature (SHA-512) with `scripts/sign-file -s`
   from `devel/kernel-devel`, verifies `xfs.ko` with both `modinfo` and
   `openssl cms -verify` against the embedded `trusted-keys.pem`, and
   zstd-compresses the signed modules at level 19.

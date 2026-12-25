@@ -105,6 +105,39 @@ image with this role uses sudo-rs.
 - Time: `system/chrony` (#49) replaces systemd-timesyncd. Audit records
   need trustworthy time to be correlated (R71).
 
+## Boot arguments
+
+CPS takes the kernel command line from `options` in the host's `boot-btrfs`
+configuration, so this package cannot set it. For this role, add (#77):
+
+```text
+init_on_free=1 page_alloc.shuffle=1 module.sig_enforce=1 proc_mem.force_override=ptrace intel_iommu=on iommu.strict=1
+```
+
+| Argument | Effect |
+| --- | --- |
+| `init_on_free=1` | zeroes memory when it is freed; a few percent on allocation-heavy work |
+| `page_alloc.shuffle=1` | randomizes the page allocator's free lists |
+| `module.sig_enforce=1` | refuses unsigned modules |
+| `proc_mem.force_override=ptrace` | only an active ptracer may write read-only memory through `/proc/PID/mem` |
+| `intel_iommu=on` | turns on Intel's IOMMU; use `intel_iommu=igfx_off` if older integrated graphics break |
+| `iommu.strict=1` | flushes the IOTLB on every DMA unmap; costs throughput on fast NICs and NVMe arrays |
+
+A split boot (kernel and initramfs as separate files) also needs
+`lockdown=integrity`, which CPS adds only to signed UKIs and direct UEFI
+command lines. BP-028 R8's `slab_nomerge` is the kernel's default
+(`recipes/system/kernel-unsigned/NOTES.md`).
+
+## io_uring
+
+io_uring is a large attack surface, but databases and storage servers use
+it, so it stays on. A server that does not need it adds one line to
+`/etc/sysctl.d/90-local.conf`, which can be changed back at runtime:
+
+- `kernel.io_uring_disabled = 2`: off for every process.
+- `kernel.io_uring_disabled = 1`: only for privileged processes and the
+  group whose ID is in `kernel.io_uring_group`, such as a database's.
+
 ## Remote logs
 
 Off-host log shipping over mTLS (#50, `system/rsyslog` with
@@ -142,8 +175,8 @@ Settings this package does not make:
 
 - Password history (`pam_pwhistory`, R31) belongs in
   `system/libpwquality-tools`'s `system-password`.
-- Kernel command line (R8: `slab_nomerge`, `page_alloc.shuffle=1`,
-  `mce=0`...) and `CONFIG_IA32_EMULATION`: #52 left them to the image.
+- Kernel command line: see Boot arguments. `CONFIG_IA32_EMULATION` stays
+  on (`ia32_emulation=0` turns it off).
 - umask 027 on a host upgraded from a `system/shadow` older than 4.20.3-6:
   its preserved `/etc/login.defs` still sets `UMASK 022`, which pam_umask
   reads before `/etc/default/login`. Delete that line by hand.
