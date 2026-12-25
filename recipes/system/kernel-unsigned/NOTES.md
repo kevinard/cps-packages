@@ -77,10 +77,9 @@ parameter locations it cannot see, and 123 kfuncs (cpumask, arena,
 sched_ext's `scx_bpf_error_bstr`…) lost their BTF; `resolve_btfids`
 warns about each one, and this build should print none. `CONFIG_ZRAM=m` is
 enabled for optional zram swap, while `distro.config` leaves
-`CONFIG_ZSWAP_DEFAULT_ON=y` active for disk-backed swap; systems that
-enable zram swap via `zram-generator` should pass `zswap.enabled=0` (or
-disable `CONFIG_ZSWAP_DEFAULT_ON` in `canopa.config` if Canopa later
-enables zram swap by default) to avoid double compression.
+`CONFIG_ZSWAP_DEFAULT_ON=y` active for disk-backed swap;
+`system/zram-generator` turns zswap off at boot when zram swap is
+configured, to avoid double compression.
 
 - `LOCALVERSION=-canopa` names the release `7.3.11-canopa`, and the
   script checks it. `make kernelrelease` ignores `CONFIG_LOCALVERSION`
