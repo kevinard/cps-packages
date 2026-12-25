@@ -3,7 +3,7 @@ schema-version 1 kind="build-recipe"
 // signatures produced outside the sandbox by tools/kernel-sign.sh, attaches
 // every module signature and the vmlinuz PE signature, verifies them against
 // the certificates embedded in the kernel, and compresses the modules.
-build architecture="x86_64" epoch=1797684724 {
+build architecture="x86_64" epoch=1798019148 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/minimal"
@@ -13,14 +13,14 @@ build architecture="x86_64" epoch=1797684724 {
         package "system/kmod"
         package "system/openssl"
     }
-    version "7.3.10-1" upstream-version="7.3.10"
-    manifest "kernel.kdl" sha256="a7009b1642eb7b99195b4c019a27df3e01bdab78c6eade3ea51d22e5409147c0"
+    version "7.3.11-1" upstream-version="7.3.11"
+    manifest "kernel.kdl" sha256="b57d53fa086f3c0deb81a1bba94218a3b94305e5b9bb0b1696ad07a6c4494bcf"
     // Detached module (.ko.p7s) and PE (vmlinuz.p7s) signatures produced
     // outside the sandbox by tools/kernel-sign.sh.
-    source "kernel-7.3.10-1-signatures.tar.zst" size=3510492 sha256="80945c38422b977076a49ef8de31107050ad29cadef12f49e0d4a3a8bff1027a"
+    source "kernel-7.3.11-1-signatures.tar.zst" size=3509370 sha256="f19221c57561855c79adda949b3afce0615e1d8fc97d519461ba336f5609a2a1"
     script """
-    release=7.3.10-canopa
-    test "$release" = 7.3.10-canopa
+    release=7.3.11-canopa
+    test "$release" = 7.3.11-canopa
     unsigned="/usr/lib/kernel-unsigned/$release"
     sign_file="/usr/lib/modules/$release/build/scripts/sign-file"
     certs="$unsigned/trusted-keys.pem"
@@ -32,7 +32,7 @@ build architecture="x86_64" epoch=1797684724 {
     test -x "$sign_file"
 
     mkdir -p /build/sigs "$modules"
-    tar -xf "$CPS_SOURCES/kernel-7.3.10-1-signatures.tar.zst" -C /build/sigs
+    tar -xf "$CPS_SOURCES/kernel-7.3.11-1-signatures.tar.zst" -C /build/sigs
     test -s /build/sigs/vmlinuz.p7s
 
     # Every module in system/kernel-unsigned must have a matching signature,
@@ -51,7 +51,7 @@ build architecture="x86_64" epoch=1797684724 {
     #!/usr/bin/env bash
     set -euo pipefail
     for mod in "$@"; do
-        "$SIGN_FILE" -s "/build/sigs/$mod.p7s" sha256 "$CERTS" "$UNSIGNED/$mod" "$MODULES/$mod"
+        "$SIGN_FILE" -s "/build/sigs/$mod.p7s" sha512 "$CERTS" "$UNSIGNED/$mod" "$MODULES/$mod"
         chmod 0644 "$MODULES/$mod"
     done
     EOF
@@ -62,7 +62,7 @@ build architecture="x86_64" epoch=1797684724 {
     # Cryptographically verify a sample module signature against the embedded
     # trusted certificate bundle before compressing.
     sample=kernel/fs/xfs/xfs.ko
-    test "$(modinfo -F sig_hashalgo "$modules/$sample")" = sha256
+    test "$(modinfo -F sig_hashalgo "$modules/$sample")" = sha512
     modinfo -F signer "$modules/$sample" | grep -q .
     openssl cms -verify -binary -inform DER \\
         -in "/build/sigs/$sample.p7s" -content "$unsigned/$sample" \\
