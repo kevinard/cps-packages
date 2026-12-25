@@ -1,0 +1,33 @@
+Link the remote journal daemons with systemd's shared code statically, as
+upstream's link-*-shared=false options do for networkd and others. They are
+in a package of their own, and libsystemd-shared is a private library in
+/usr/lib/systemd: CPS generates no capability for it, so no other package can
+depend on it. Not upstream; Canopa-specific packaging change.
+
+--- a/src/journal-remote/meson.build
++++ b/src/journal-remote/meson.build
+@@ -34,6 +34,7 @@
+                         'ENABLE_REMOTE',
+                         'HAVE_MICROHTTPD',
+                 ],
++                'install' : 'static',
+                 'sources' : systemd_journal_gatewayd_sources,
+                 'dependencies' : common_deps + [libmicrohttpd_cflags],
+         },
+@@ -42,7 +43,7 @@
+                 # We always build systemd-journal-remote regardless of ENABLE_REMOTE because we have to build
+                 # fuzz-journal-remote even when --auto-features=disabled (see tools/oss-fuzz.sh for why).
+                 # Instead, we make sure we don't install it when the remote feature is disabled.
+-                'install' : conf.get('ENABLE_REMOTE') == 1 ? 'yes' : 'no',
++                'install' : conf.get('ENABLE_REMOTE') == 1 ? 'static' : 'no',
+                 'sources' : systemd_journal_remote_sources,
+                 'export' : systemd_journal_remote_export_sources,
+                 'dependencies' : common_deps + [libmicrohttpd_cflags],
+@@ -53,6 +54,7 @@
+                         'ENABLE_REMOTE',
+                         'HAVE_LIBCURL',
+                 ],
++                'install' : 'static',
+                 'sources' : systemd_journal_upload_sources,
+                 'export' : systemd_journal_upload_export_sources,
+                 'import' : ['systemd-journal-remote'],

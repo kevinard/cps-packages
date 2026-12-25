@@ -6,5 +6,7 @@ package "system/systemd-ukify" publisher="canopa" summary="Combine kernel, initr
     // Explicit files take these paths from system/systemd's collect rules.
     file "usr/bin/ukify" mode="0755"
     file "usr/lib/kernel/install.d/60-ukify.install" mode="0755"
+    file "usr/share/bash-completion/completions/ukify" mode="0644"
+    file "usr/share/zsh/site-functions/_ukify" mode="0644"
     file "usr/share/man/man1/ukify.1" mode="0644" facet="doc.man"
 }

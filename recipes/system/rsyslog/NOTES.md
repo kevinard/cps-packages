@@ -126,29 +126,13 @@ nor authentication.
 
 ## systemd-journal-upload instead
 
-`system/systemd` (262.2) leaves the remote journal off. Enabling
-`systemd-journal-upload` alone is not possible with its meson options:
-
-- `-Dremote=enabled` fails unless both libcurl and libmicrohttpd are found
-  (`meson.build`, the `remote` feature check), even though upload itself
-  only uses libcurl;
-- `-Dremote=auto` is turned into `disabled` by the recipe's
-  `-Dauto_features=disabled`.
-
-So it takes a `library/libmicrohttpd` recipe in systemd's toolchain and
-`-Dremote=enabled -Dmicrohttpd=enabled` (`-Dlibcurl=enabled` is already
-on; `-Dgnutls=enabled` is needed only for HTTPS in `systemd-journal-remote`
-and `systemd-journal-gatewayd`). systemd 262 `dlopen()`s libcurl,
-libmicrohttpd and GnuTLS (it compiles against their headers only), so none
-of them becomes a `require` of `system/systemd`. The build would add
-`systemd-journal-upload`, `systemd-journal-remote` and
-`systemd-journal-gatewayd` with their units, sockets, man pages and the
-`systemd-journal-remote` sysusers account. To the staged closure it adds
-only `library/libmicrohttpd`: curl and GnuTLS are already in it. An image
-that uploads must also install `library/curl` (and its nghttp2, libpsl
-and libidn2), since nothing requires it. Upload speaks HTTPS with
-`--key`, `--cert` and `--trust` for mutual TLS, but only to a
-`systemd-journal-remote` collector, not to a syslog SIEM.
+`system/systemd-journal-remote` (#68) ships the journal itself instead of
+syslog messages. `systemd-journal-upload` pushes it over HTTPS, with
+`ServerKeyFile=`, `ServerCertificateFile=` and `TrustedCertificateFile=` in
+`/etc/systemd/journal-upload.conf` for mutual TLS, and
+`systemd-journal-remote` on the collector receives it with every field
+intact. It talks only to such a collector, not to a syslog SIEM; use rsyslog
+for that.
 
 ## Tests
 

@@ -12,7 +12,7 @@ schema-version 1 kind="build-recipe"
 // Only the BLFS /etc/pam.d/systemd-user policy is installed in /etc, and
 // nothing in /var: -Dinstall-sysconfdir=false and -Dcreate-log-dirs=false;
 // tmpfiles.d creates /var state at boot.
-build architecture="x86_64" epoch=1793828114 {
+build architecture="x86_64" epoch=1797518557 {
     toolchain solver="sat-v2" {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/meson"
@@ -37,6 +37,9 @@ build architecture="x86_64" epoch=1793828114 {
         package "library/audit"
         package "library/libdw"
         package "library/curl"
+        // The remote journal (system/systemd-journal-remote).
+        package "library/libmicrohttpd"
+        package "library/gnutls"
         package "library/libarchive"
         package "library/libpwquality"
         package "library/p11-kit"
@@ -47,6 +50,8 @@ build architecture="x86_64" epoch=1793828114 {
         package "devel/libxslt-tools"
         package "devel/docbook-xsl"
         package "library/python-lxml"
+        // ukify writes its own shell completions.
+        package "library/python-pefile"
         // Translations: msgfmt.
         package "devel/gettext"
         // libfido2 links libudev from this recipe; without it, FIDO2 is off.
@@ -60,38 +65,43 @@ build architecture="x86_64" epoch=1793828114 {
         package "devel/llvm" bootstrap=#true
         package "devel/bpftool" bootstrap=#true
     }
-    version "262.2.0-9" upstream-version="262.2"
+    version "263.0.0-3" upstream-version="263"
     manifest "library-systemd.kdl" sha256="1be60329604ff2e90ce84ba5c28717e3e5601fb41f0708796006678394bb904e"
-    manifest "system-systemd-ukify.kdl" sha256="7325492394263481bdb6b38002bd81e7c74b33a2a29f4b863ffe8588c94ee8dc"
+    manifest "system-systemd-journal-remote.kdl" sha256="f955a6c544acf09490db113f043b37c18cc8ee94e41a69e20c90e3d1e1417c87"
+    manifest "system-systemd-ukify.kdl" sha256="9110a618ae798d1e2661aed913e50bb2e817d57c705ef2618d1d754b84e689af"
     manifest "systemd.kdl" sha256="feab7f16f9a0cab53b6c3949a069a98c56358585326a53bf2aa988e540396702"
-    source "systemd-262.2.tar.gz" size=19150313 sha256="116432ee9dce9bfef4c7da7963c6de41899ab44197f2876ee99545707a5c7c1f" {
-        url "https://codeload.github.com/systemd/systemd/tar.gz/refs/tags/v262.2"
+    source "systemd-263.tar.gz" size=21140902 sha256="0749f85aab882f95d0125077682276e4b3553af9e818ac10a8e16844f46c6851" {
+        url "https://codeload.github.com/systemd/systemd/tar.gz/refs/tags/v263"
     }
     source "85-canopa.preset" size=435 sha256="9c186c0f43bcee912805d84c5afb4f34ddc29cdd3426b5f313ba2a6cdea7af4c"
     source "99-default.preset" size=86 sha256="552262fecbc9ed58f78edbc749b2349daffa3cee17dd218b5b964e42879d9001"
-    source "0001-core-set-RUNPATH-on-libsystemd-core.patch" size=871 sha256="49899fb634f6c6659eacdd5db363a897d4e27c2638816602450d84ddffec7926"
+    source "0001-core-set-RUNPATH-on-libsystemd-core.patch" size=866 sha256="bc5532399fb5be30be340431b9e32369e736ee8cef582f56ded1ba4ab379965b"
+    source "0002-journal-remote-link-statically.patch" size=1781 sha256="e3ad4ea2003505b20b5c95d8e147ee9833173f4dc69857ed1a072c15ae20d4f5"
     script """
-    tar -xzf "$CPS_SOURCES/systemd-262.2.tar.gz"
-    cd systemd-262.2
+    tar -xzf "$CPS_SOURCES/systemd-263.tar.gz"
+    cd systemd-263
     patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0001-core-set-RUNPATH-on-libsystemd-core.patch"
+    patch --batch --forward --fuzz=0 -p1 -i "$CPS_SOURCES/0002-journal-remote-link-statically.patch"
     export PYTHONHASHSEED=0 PYTHONDONTWRITEBYTECODE=1
     fido2=disabled
     pkg-config --exists libfido2 && fido2=enabled
     bpf=disabled vmlinux_h=$(echo /usr/src/linux-*-canopa/vmlinux.h)
     command -v bpftool >/dev/null && test -f "$vmlinux_h" && clang -target bpf --print-supported-cpus >/dev/null 2>&1 && bpf=enabled
     export XML_CATALOG_FILES="$(echo /usr/share/xml/catalog.d/*.xml) /etc/xml/catalog"
-    # Arch's fallback resolvers, ordered by privacy policy.
     # -Dsbat-distro-version must match the recipe's version node.
-    dns='9.9.9.9#dns.quad9.net 2620:fe::9#dns.quad9.net 1.1.1.1#cloudflare-dns.com 2606:4700:4700::1111#cloudflare-dns.com 8.8.8.8#dns.google 2001:4860:4860::8888#dns.google'
     meson setup out --prefix=/usr --libdir=lib --wrap-mode=nodownload --buildtype=plain \\
-        -Dmode=release -Dsplit-bin=false -Dvcs-tag=false -Dversion-tag=v262.2 -Dtests=false -Dinstall-tests=false \\
+        -Dmode=release -Dsplit-bin=false -Dvcs-tag=false -Dversion-tag=263 -Dtests=false -Dinstall-tests=false \\
         -Dauto_features=disabled -Dblkid=enabled -Dlibmount=enabled -Dfdisk=enabled -Dseccomp=enabled \\
         -Dacl=enabled -Dkmod=enabled -Dzlib=enabled -Dxz=enabled -Dlz4=enabled -Dzstd=enabled \\
         -Dopenssl=enabled -Dlibidn2=enabled -Dpcre2=enabled -Dpolkit=enabled -Dselinux=enabled \\
         -Dlibcryptsetup=enabled -Dlibcryptsetup-plugins=enabled -Dlibfido2=$fido2 \\
         -Dtpm2=enabled -Daudit=enabled -Delfutils=enabled -Dlibcurl=enabled -Dlibarchive=enabled \\
         -Dpwquality=enabled -Dp11kit=enabled -Dqrencode=enabled -Dlibcrypt=enabled \\
-        -Dukify=enabled -Drepart=enabled -Dnspawn=enabled -Dhomed=enabled -Dnss-resolve=enabled -Dnss-mymachines=enabled \\
+        -Dukify=enabled -Drepart=enabled -Dnspawn=enabled -Dvmspawn=enabled -Dhomed=enabled -Dnss-resolve=enabled -Dnss-mymachines=enabled \\
+        -Dremote=enabled -Dmicrohttpd=enabled -Dgnutls=enabled \\
+        -Dsleep=enabled -Dgrowfs=enabled -Dveritysetup=enabled -Dintegritysetup=enabled -Dclonesetup=enabled \\
+        -Dvalidatefs=enabled -Dbattery-check=enabled -Dmeasure=enabled -Dstorage=enabled -Dreport=enabled -Dmime=enabled \\
+        -Dtimesyncd=false -Dutmp=false \\
         -Dman=enabled -Dpam=enabled -Dpamconfdir=no \\
         -Dbpf-framework=$bpf -Dvmlinux-h=provided -Dvmlinux-h-path="$vmlinux_h" \\
         -Defi=true -Dbootloader=enabled -Dkernel-install=true -Dldconfig=false \\
@@ -99,9 +109,9 @@ build architecture="x86_64" epoch=1793828114 {
         -Dsystem-uid-max=999 -Dsystem-gid-max=999 -Dtty-gid=5 -Dusers-gid=100 \\
         -Dnobody-user=nobody -Dnobody-group=nobody \\
         -Dfallback-hostname=canopa -Ddefault-dnssec=no -Ddefault-kill-user-processes=false \\
-        -Ddns-over-tls=openssl -Ddns-servers="$dns" \\
+        -Ddns-over-tls=openssl -Ddefault-llmnr=no -Ddefault-mdns=no \\
         -Dsbat-distro=canopa -Dsbat-distro-summary="Canopa OS" -Dsbat-distro-pkgname=systemd \\
-        -Dsbat-distro-version=262.2.0-9 -Dsbat-distro-url=https://github.com/kevinard/cps-packages
+        -Dsbat-distro-version=263.0.0-3 -Dsbat-distro-url=https://github.com/kevinard/cps-packages
     ninja -C out -j "$CPS_BUILD_JOBS"
     DESTDIR="$DESTDIR" meson install -C out --no-rebuild --quiet
     install -Dm644 LICENSE.LGPL2.1 "$DESTDIR/usr/share/licenses/systemd/LICENSE.LGPL2.1"
