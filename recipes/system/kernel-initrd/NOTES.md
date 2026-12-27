@@ -16,8 +16,8 @@ package's signed manifest before `kernel-install` and `ukify` use it
 The toolchain holds the kernel, dracut and everything dracut picks up
 when present on a `system/canopa-base` machine: cryptsetup, LVM with the
 thin-provisioning tools, Btrfs, `fsck.fat`, dbus-broker, systemd (through
-dracut), the libraries systemd loads with `dlopen()` (libbpf, p11-kit)
-and both vendors' microcode. dracut reads `50-canopa.conf` from the
+dracut), the libraries systemd loads with `dlopen()` (libbpf, p11-kit),
+kbd and both vendors' microcode. dracut reads `50-canopa.conf` from the
 dracut package, so the image is the one its trigger builds on such a
 machine, plus the microcode: generic (`hostonly="no"`), zstd, early
 microcode, reproducible. Compared with the trigger's image on a
@@ -47,6 +47,22 @@ with `systemd-cryptsetup`, `lvm`, `btrfs`, `fsck.fat`, the dm pre-udev
 hook, and the `dm-crypt` and
 `usb-storage` modules (NVMe, SATA and virtio are built in), and no
 network boot tools, and prints the dracut modules it used.
+
+## Keyboard layout
+
+The image has every keymap (`system/kbd`, through dracut's `i18n` module;
+1.4 MB), because a disk passphrase is typed before the root and its
+`/etc/vconsole.conf` can be read. It has no `vconsole.conf` of its own, so
+the layout comes from the kernel command line and is US without it:
+
+```text
+rd.vconsole.keymap=fr
+```
+
+The `rd.` prefix limits it to the initramfs. Without the prefix it would
+also override `/etc/vconsole.conf` on the running system. Whoever sets up
+the machine adds it to `options` in the `boot-btrfs` block of
+`/etc/cps/image.kdl`, next to `rd.luks.name=`.
 
 ## Kernel versions
 
