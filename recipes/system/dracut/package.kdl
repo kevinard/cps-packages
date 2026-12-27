@@ -32,7 +32,7 @@ package "system/dracut" publisher="canopa" summary="Event-driven initramfs gener
         watch "usr/lib/libdevmapper.so*"
         watch "usr/bin/cryptsetup"
         watch "usr/share/plymouth/**"
-        watch "usr/share/kbd/keymaps/**"
+        watch "usr/share/keymaps/**"
         watch "etc/crypttab"
         watch "etc/vconsole.conf"
         watch "etc/dracut.conf"
