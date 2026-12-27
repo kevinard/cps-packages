@@ -23,6 +23,14 @@ no generated dependency brings it, and without it unit settings such as
 servers (`system/chrony/NOTES.md`), and `system/wtmpdb` keeps the login
 history (`library/wtmpdb/NOTES.md`).
 
+People administer the machine through `sudo`, since `root` has no password
+on a new image: `system/sudo-rs`, or the classic `system/sudo` of
+canopa-extra where an image asks for it. `system/kbd` has the `loadkeys`
+that `systemd-vconsole-setup` runs for `KEYMAP=` in `/etc/vconsole.conf`;
+without it the console stays on the US layout. `system/man-db` brings the
+manual and a pager. There is no editor: the server role adds one, and on a
+desktop the user picks it.
+
 Service policy is systemd presets. `system/systemd` makes it default-off
 (`99-default.preset`: `disable *`) and adjusts upstream's own list
 (`85-canopa.preset`); a package that turns units on ships a
