@@ -16,10 +16,9 @@ A drop-in replacement for `system/sudo` (#17), as CachyOS packages it:
 `/usr/bin/sudo` (setuid root through the manifest), `visudo`, `sudoedit`
 (a link to `sudo`, which checks its name) and the manual pages under the
 classic names, with `exclude "system/sudo"`. Arch instead installs
-`sudo-rs`, `visudo-rs` and `su-rs` beside `sudo`. `system/sudo` stays the
-default in the role packages, `docs/laptop-packages.tsv` and the build
-toolchains; nothing requires `system/sudo` by name, so an image opts in by
-listing `system/sudo-rs` instead.
+`sudo-rs`, `visudo-rs` and `su-rs` beside `sudo`. It is the default of
+`system/canopa-base`; `system/sudo`, now in canopa-extra, is the
+alternative there, for an image that lists it.
 
 Cargo, offline and `--locked`, with the default features. `pam-login`
 stays off: it makes `sudo -i` use a `sudo-i` PAM service, which this tree

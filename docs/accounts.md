@@ -39,7 +39,7 @@ name.
 
 | What | Where it is set |
 | --- | --- |
-| `sudo` for any command, with the user's password | `system/sudo`: `%wheel ALL=(ALL) ALL` in `/etc/sudoers.d/00-sudo` |
+| `sudo` for any command, with the user's password | `system/sudo-rs`: `%wheel ALL=(ALL) ALL` in `/etc/sudoers.d/00-sudo` |
 | polkit admin authentication (`unix-group:wheel`) | `library/polkit`: polkit's privileged group defaults to `wheel` for `-Dos_type=lfs` |
 | Managing other users | `library/accountsservice`: `-Dadmin_group=wheel` |
 | CUPS administration | `library/cups`: `SystemGroup root wheel` |

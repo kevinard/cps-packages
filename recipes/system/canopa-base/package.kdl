@@ -16,12 +16,21 @@ package "system/canopa-base" publisher="canopa" summary="Canopa base system: boo
         package "system/dracut"
     }
     require "system/efibootmgr"
+    // loadkeys: without it the console ignores KEYMAP= in vconsole.conf.
+    require "system/kbd"
     require "system/kernel"
     require "system/lvm2"
     // lvm2 runs these for thin and cache volumes; see system/lvm2/NOTES.md.
     require "system/thin-provisioning-tools"
+    require "system/man-db"
     require "system/mtools"
     require "system/shadow"
+    // How the users in wheel administer a machine whose root is locked.
+    // canopa-extra has the classic system/sudo; each excludes the other.
+    require-any {
+        package "system/sudo-rs"
+        package "system/sudo"
+    }
     require "system/systemd"
     require "system/systemd-ukify"
     require "system/tzdata"

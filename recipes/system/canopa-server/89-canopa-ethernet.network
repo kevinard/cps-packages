@@ -1,0 +1,9 @@
+# DHCP on every physical Ethernet link that no other file matches. Files are
+# tried in the order of their names, so a lower number in
+# /etc/systemd/network wins.
+[Match]
+Kind=!*
+Type=ether
+
+[Network]
+DHCP=yes
