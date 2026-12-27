@@ -19,9 +19,10 @@ thin-provisioning tools, Btrfs, `fsck.fat`, dbus-broker, systemd (through
 dracut), the libraries systemd loads with `dlopen()` (libbpf, p11-kit),
 kbd and both vendors' microcode. dracut reads `50-canopa.conf` from the
 dracut package, so the image is the one its trigger builds on such a
-machine, plus the microcode: generic (`hostonly="no"`), zstd, early
-microcode, reproducible. Compared with the trigger's image on a
-canopa-base root, the file lists differ only by the microcode.
+machine, plus the microcode and the files for [CD boot](#booting-from-a-cd):
+generic (`hostonly="no"`), zstd, early microcode, reproducible. Compared
+with the trigger's image on a canopa-base root, the file lists differ only
+by those.
 
 Build toolchains run no triggers, so the kernel in the toolchain has no
 depmod indexes. The script copies its modules to `/build/kmod`, indexes
@@ -44,7 +45,7 @@ load it from the root after the switch.
 
 The script checks that the image holds both microcode files, systemd
 with `systemd-cryptsetup`, `lvm`, `btrfs`, `fsck.fat`, the dm pre-udev
-hook, and the `dm-crypt` and
+hook, what a CD boot needs, and the `dm-crypt` and
 `usb-storage` modules (NVMe, SATA and virtio are built in), and no
 network boot tools, and prints the dracut modules it used.
 
@@ -63,6 +64,18 @@ The `rd.` prefix limits it to the initramfs. Without the prefix it would
 also override `/etc/vconsole.conf` on the running system. Whoever sets up
 the machine adds it to `options` in the `boot-btrfs` block of
 `/etc/cps/image.kdl`, next to `rd.luks.name=`.
+
+## Booting from a CD
+
+A GPT disk image with an El Torito header (`systemd-repart
+--el-torito=yes`) boots from a USB stick and from a CD. A CD has
+2048-byte sectors and the image's GPT is written for 512, so the kernel
+finds no partitions on it. systemd's udev rules then start
+`systemd-loop@.service`, which attaches the CD to a loop device with
+512-byte sectors. dracut has no module for that, so the script adds the
+unit and `systemd-dissect`, which it runs. The rules only match when the
+machine booted from an optical drive, or from a GPT nested in a
+partition, so the unit does not run on an installed system.
 
 ## Kernel versions
 

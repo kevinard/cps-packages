@@ -23,7 +23,7 @@ build architecture="x86_64" epoch=1797277817 {
         package "system/intel-ucode"
         package "system/amd-ucode"
     }
-    version "7.3.11-2" upstream-version="7.3.11"
+    version "7.3.11-3" upstream-version="7.3.11"
     manifest "package.kdl" sha256="fee007e087dff8f3d46e9ddb91900580def494973f2a675fa7d5a950d546ecb2"
     // dracut runs as root in a user namespace, as it does in the trigger.
     sandbox {
@@ -48,6 +48,7 @@ build architecture="x86_64" epoch=1797277817 {
     mount --bind "$1" "/usr/lib/modules/$2"
     DRACUT_NO_MKNOD=1 DRACUT_NO_XATTR=1 dracut --force --kver "$2" --tmpdir /build/dracut \\
         --omit "network network-legacy network-manager systemd-networkd net-lib url-lib livenet nfs cifs iscsi nbd nvmf fcoe fcoe-uefi multipath ssh-client" \\
+        --install "/usr/bin/systemd-dissect /usr/lib/systemd/system/systemd-loop@.service" \\
         "$3"
     DRACUT
     # dracut writes it 0600; the trigger's image is 0644.
@@ -55,11 +56,15 @@ build architecture="x86_64" epoch=1797277817 {
     lsinitrd "$initrd" > /build/contents
     sed -n '/^dracut modules:/,/^====/p' /build/contents
     # Early microcode for both vendors, then the systemd initrd with
-    # LUKS2, LVM, Btrfs and keymaps.
+    # LUKS2, LVM, Btrfs, keymaps and what booting a hybrid ISO from a CD
+    # needs.
     grep -q ' kernel/x86/microcode/GenuineIntel.bin$' /build/contents
     grep -q ' kernel/x86/microcode/AuthenticAMD.bin$' /build/contents
     for file in usr/lib/systemd/systemd usr/bin/systemd-cryptsetup usr/bin/lvm usr/bin/btrfs usr/bin/fsck.fat \\
         usr/bin/loadkeys usr/lib/systemd/systemd-vconsole-setup usr/share/keymaps/i386/azerty/fr.map.gz \\
+        usr/bin/systemd-dissect usr/lib/systemd/system/systemd-loop@.service \\
+        "usr/lib/modules/$release/kernel/drivers/block/loop.ko.zst" \\
+        "usr/lib/modules/$release/kernel/drivers/scsi/sr_mod.ko.zst" \\
         var/lib/dracut/hooks/pre-udev/30-dm-pre-udev.sh \\
         "usr/lib/modules/$release/kernel/drivers/md/dm-crypt.ko.zst" \\
         "usr/lib/modules/$release/kernel/drivers/usb/storage/usb-storage.ko.zst"; do
