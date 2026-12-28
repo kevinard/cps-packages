@@ -1,0 +1,6 @@
+schema-version 1 kind="recipe-updates"
+updates {
+    source "regex"
+    url "https://ftp.gnu.org/gnu/ddrescue/"
+    regex "ddrescue-(\\d+\\.\\d+(?:\\.\\d+)?)\\.tar\\.lz"
+}
