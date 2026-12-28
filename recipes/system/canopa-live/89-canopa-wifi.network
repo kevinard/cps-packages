@@ -1,0 +1,7 @@
+# DHCP on every Wi-Fi link that iwd connects.
+[Match]
+Type=wlan
+WLANInterfaceType=station
+
+[Network]
+DHCP=yes

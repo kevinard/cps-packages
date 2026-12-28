@@ -1,0 +1,32 @@
+schema-version 1 kind="package-manifest"
+package "system/canopa-live" publisher="canopa" summary="What a live medium adds to the system it installs: the installer, rescue tools and Wi-Fi" license="CC0-1.0" homepage="https://github.com/kevinard/cps-packages" {
+    require "system/canopa-install"
+    // Copy data off a machine, and recover it from a failing or damaged disk.
+    require "apps/rsync"
+    require "system/ddrescue"
+    require "system/testdisk"
+    // Disks and partitions.
+    require "system/gptfdisk"
+    require "system/hdparm"
+    require "system/mdadm"
+    require "system/nvme-cli"
+    require "system/parted"
+    require "system/smartmontools"
+    // Check and repair the file systems that system/canopa-base has no tools for.
+    require "system/e2fsprogs"
+    require "system/exfatprogs"
+    require "system/f2fs-tools"
+    require "system/ntfs-3g"
+    require "system/xfsprogs"
+    // Hardware and network.
+    require "system/ethtool"
+    require "system/iw"
+    require "system/iwd"
+    require "system/pciutils"
+    require "system/traceroute"
+    require "system/usbutils"
+    require "system/wireless-regdb"
+    file "usr/lib/systemd/network/89-canopa-wifi.network" mode="0644"
+    file "usr/lib/systemd/system-preset/50-canopa-live.preset" mode="0644"
+    file "usr/share/misc/motd" mode="0644"
+}
