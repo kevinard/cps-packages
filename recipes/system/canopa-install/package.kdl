@@ -1,0 +1,16 @@
+schema-version 1 kind="package-manifest"
+package "system/canopa-install" publisher="canopa" summary="Installs Canopa on a disk from its live medium" license="MIT AND Apache-2.0 AND Unicode-3.0" homepage="https://github.com/kevinard/canopa-install" {
+    // The programs it runs.
+    require "system/btrfs-progs"
+    require "system/cps"
+    require "system/cryptsetup"
+    require "system/dosfstools"
+    require "system/kbd"
+    require "system/shadow"
+    require "system/systemd"
+    require "system/util-linux"
+    require "system/glibc"
+    // It reads the time zones from zone1970.tab.
+    require "system/tzdata"
+    collect "usr/**"
+}
