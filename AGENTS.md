@@ -73,7 +73,7 @@ then needs another bump.
 | `tools/canopa-tools.sh build [--keep-going] [CATEGORY/NAME...]` | Builds and publishes new or changed recipes into `canopa` after bootstrap. |
 | `tools/build.sh [--stage self] --keep-going` | Runs the `stage0` → `stage1` → `stage2` → check bootstrap (or `--stage self` after bootstrap). Takes hours. |
 | `tools/canopa-tools.sh image [--root DIR] [PACKAGE...]` | Smoke-tests published packages in a scratch image. |
-| `tools/canopa-tools.sh iso --output FILE PACKAGE...` | Writes a live image of published packages that boots from a USB stick or CD. Takes about 15 minutes. |
+| `tools/canopa-tools.sh iso --output FILE [--live PACKAGE]... PACKAGE...` | Writes a live image of published packages that boots from a USB stick or CD. `--live` packages, such as the installer, stay off the systems it installs. Needs `erofs-utils`. Takes about 15 minutes. |
 | `tools/canopa-tools.sh mint-track NAME` | Starts release track NAME from rolling canopa: its repository, the `track/NAME` tag and the `release/NAME` branch. Only when asked. |
 | `tools/bump-cps.sh COMMIT` | Moves the tree to another CPS commit (CONTRIBUTING.md, "The CPS pin"). |
 
