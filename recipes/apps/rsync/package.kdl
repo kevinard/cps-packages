@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/rsync" publisher="canopa" summary="Copies files between local and remote systems, sending only what changed" license="GPL-3.0-or-later" homepage="https://rsync.samba.org/" {
+    require "system/glibc"
+    // rsync-ssl is a Bash script.
+    require "system/bash"
+    collect "usr/**"
+}
