@@ -1,0 +1,26 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: GNU ddrescue, which copies failing disks.
+build architecture="x86_64" epoch=1767307882 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+    }
+    version "1.30-1" upstream-version="1.30"
+    manifest "package.kdl" sha256="7b6f5ad759e4c9d52d769fd1171d0353226bda914a872ada90008b8637441dc0"
+    source "ddrescue-1.30.tar.lz" size=101615 sha256="2264622d309d6c87a1cfc19148292b8859a688e9bc02d4702f5cd4f288745542" {
+        url "https://ftp.gnu.org/gnu/ddrescue/ddrescue-1.30.tar.lz"
+        url "https://ftpmirror.gnu.org/ddrescue/ddrescue-1.30.tar.lz"
+    }
+    script """
+    # tar would run lzip, which the tree does not have; xz reads the format.
+    xz -dc --format=lzip "$CPS_SOURCES/ddrescue-1.30.tar.lz" | tar -x
+    cd ddrescue-1.30
+    # This configure is not Autoconf's: it ignores the environment.
+    ./configure --prefix=/usr CPPFLAGS="${CPPFLAGS:-}" CXXFLAGS="$CXXFLAGS" LDFLAGS="$LDFLAGS"
+    make
+    make check
+    make DESTDIR="$DESTDIR" install
+    rm -f "$DESTDIR/usr/share/info/dir"
+    install -Dm644 COPYING -t "$DESTDIR/usr/share/licenses/ddrescue"
+    """
+}

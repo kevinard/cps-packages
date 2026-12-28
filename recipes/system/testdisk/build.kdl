@@ -1,0 +1,30 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: TestDisk and PhotoRec, which recover partitions and files.
+build architecture="x86_64" epoch=1706890932 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/e2fsprogs"
+        package "library/ncurses"
+        package "library/ntfs-3g"
+        package "library/zlib"
+        package "system/util-linux"
+    }
+    version "7.2-1" upstream-version="7.2"
+    manifest "package.kdl" sha256="ebd1fcf6f226cda0362fe09adf077a139c1c39aabfd10d78d13ea89ef73e9bb6"
+    source "testdisk-7.2.tar.bz2" size=855781 sha256="f8343be20cb4001c5d91a2e3bcd918398f00ae6d8310894a5a9f2feb813c283f" {
+        url "https://www.cgsecurity.org/testdisk-7.2.tar.bz2"
+    }
+    script """
+    tar -xf "$CPS_SOURCES/testdisk-7.2.tar.bz2"
+    cd testdisk-7.2
+    ./configure --prefix=/usr --disable-qt --without-ewf --without-jpeg --without-reiserfs
+    # configure only warns when it misses a library.
+    for library in HAVE_NCURSES HAVE_LIBEXT2FS HAVE_LIBNTFS3G HAVE_LIBZ; do
+        grep -q "^#define $library 1" config.h
+    done
+    make
+    make DESTDIR="$DESTDIR" install
+    install -Dm644 COPYING -t "$DESTDIR/usr/share/licenses/testdisk"
+    """
+}

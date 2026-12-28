@@ -1,0 +1,2 @@
+# Canopa live media: Wi-Fi, set up with iwctl.
+enable iwd.service

@@ -1,0 +1,6 @@
+
+Install Canopa:   canopa-install
+Connect to Wi-Fi: iwctl station wlan0 connect NETWORK
+
+This system runs from the medium. Changes to it are lost at shutdown.
+

@@ -1,0 +1,43 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: rsync, the file copying tool.
+build architecture="x86_64" epoch=1798484521 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        // The test suite is in Python, and runs git, getfacl and getfattr.
+        package "devel/git"
+        package "devel/python"
+        package "system/acl-tools"
+        package "system/attr-tools"
+        package "library/acl"
+        package "library/attr"
+        package "library/libidn2"
+        package "library/lz4"
+        package "library/openssl"
+        package "library/popt"
+        package "library/xxhash"
+        package "library/zlib"
+        package "library/zstd"
+    }
+    sandbox {
+        // The daemon tests connect to rsync over loopback.
+        allow "socket:inet" "socket:inet6"
+    }
+    version "3.5.3-1" upstream-version="3.5.3"
+    manifest "package.kdl" sha256="9ab67b6c5cdb2c165d54bf63bf0b9fe17c1fc407959dfe76146797b48707cfae"
+    source "rsync-3.5.3.tar.gz" size=1886267 sha256="5e7bf581746e89bceb8f07ee0737e8e507ce8502a939354a24da1411c4dc8446" {
+        url "https://download.samba.org/pub/rsync/src/rsync-3.5.3.tar.gz"
+    }
+    script """
+    tar -xf "$CPS_SOURCES/rsync-3.5.3.tar.gz"
+    cd rsync-3.5.3
+    ./configure --prefix=/usr --with-included-popt=no --with-included-zlib=no \\
+        --with-nobody-user=nobody --with-nobody-group=nobody
+    make
+    # The sandbox maps one user and one group, so chown and ACLs refuse others.
+    export RSYNC_EXCLUDE=acls-default,backup-deleted-directory-attributes,chgrp,daemon-groupmap-wild,directory-setgid,ownership-depth,protected-regular
+    make check
+    make DESTDIR="$DESTDIR" install
+    install -Dm644 COPYING -t "$DESTDIR/usr/share/licenses/rsync"
+    """
+}

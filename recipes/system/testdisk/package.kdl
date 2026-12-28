@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "system/testdisk" publisher="canopa" summary="Recovers lost partitions, and deleted files with PhotoRec" license="GPL-2.0-or-later" homepage="https://www.cgsecurity.org/wiki/TestDisk" {
+    require "system/glibc"
+    collect "usr/**"
+}
