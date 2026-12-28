@@ -1,0 +1,3 @@
+schema-version 1 kind="recipe-updates"
+// Pinned to a commit: canopa-install has no releases yet.
+updates ignore=#true
