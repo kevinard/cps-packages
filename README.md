@@ -74,7 +74,7 @@ On an x86_64 Arch Linux host, as an ordinary user, with Rust, `git`,
 ```sh
 tools/build.sh --keep-going  # cps, seed, stage 1, stage 2, then the check
 tools/canopa-tools.sh image  # install rolling into a scratch image and verify it
-tools/canopa-tools.sh iso --output canopa.iso PACKAGE...  # write a live image that boots from USB or CD
+tools/canopa-tools.sh iso --output canopa.iso --live system/canopa-install PACKAGE...  # write a live image that boots from USB or CD
 tools/canopa-tools.sh check  # pins, build order, and manifest rules (tools/check.sh also checks docs/accounts.md)
 ```
 
