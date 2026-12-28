@@ -14,8 +14,8 @@ build architecture="x86_64" epoch=1668766967 {
         package "library/zlib"
         package "devel/gettext"
     }
-    version "1.4.5-5" upstream-version="1.4.5"
-    manifest "package.kdl" sha256="4d4ff65793b94f2183185f69c83d14f1b3ac6e724a6c954acc53c38f9218bff4"
+    version "1.4.5-6" upstream-version="1.4.5"
+    manifest "package.kdl" sha256="624e2e995778f81b7b7b3c65a99c4d9f832d720011c7299443b226ecc950e364"
     manifest "system-libpwquality-tools.kdl" sha256="88c0e57cdbe7119e8ca61b72731c71b29e31a87e4edb3ebb93774c44dc69a779"
     source "libpwquality-1.4.5.tar.bz2" size=433961 sha256="6fcf18b75d305d99d04d2e42982ed5b787a081af2842220ed63287a2d6a10988" {
         url "https://github.com/libpwquality/libpwquality/releases/download/libpwquality-1.4.5/libpwquality-1.4.5.tar.bz2"
