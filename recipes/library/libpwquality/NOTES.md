@@ -28,6 +28,11 @@ Python module, translations, sections 3 and 5 of the manual) and
 `system/libpwquality-tools` (`pwmake`, `pwscore`, sections 1 and 8, and
 the files under `/etc`, preserved on upgrade).
 
+`library/libpwquality` requires `system/cracklib`, whose trigger builds the
+dictionary on the installed system. The library links only to
+`library/cracklib`, but it refuses every password while the dictionary is
+missing, so users could not change theirs.
+
 ## Tests
 
 None run: the book says libpwquality has no test suite.
