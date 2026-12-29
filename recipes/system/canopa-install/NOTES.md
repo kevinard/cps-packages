@@ -10,15 +10,16 @@ packages to install from the medium's `/install`.
 
 ## Build
 
-The crates come from `canopa-install-07ad7e93ba-vendor.tar.gz`, which
+The crates come from `canopa-install-c09b9aef2c-vendor.tar.gz`, which
 `sources.sh` writes with `tools/cargo-vendor.sh`. To move to another commit,
 change it in `build.kdl` and `sources.sh`, raise the revision, set `epoch` to
 its commit time, and run `tools/canopa-tools.sh update-pins`.
 
 ## Tests
 
-`cargo test` runs the unit tests. `tests/vm.py` installs in a virtual machine
-and boots the result; it needs KVM and an ISO, so run it by hand.
+`cargo test` runs the unit tests. `tests/vm.py` installs in a virtual machine,
+repairs the result with `canopa-install enter` and boots it; it needs KVM and an
+ISO, so run it by hand.
 
 ## License
 

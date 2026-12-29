@@ -34,4 +34,4 @@ Left out on purpose:
 forgotten at shutdown.
 
 `usr/share/misc/motd` is the first message of the day `login` looks for. It
-names the two commands that a new user cannot guess.
+names the three commands that a new user cannot guess.

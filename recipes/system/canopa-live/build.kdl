@@ -4,11 +4,11 @@ build architecture="x86_64" epoch=1798416000 {
         publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
         package "build/minimal"
     }
-    version "1.0.0-1" upstream-version="1.0.0"
+    version "1.0.0-2" upstream-version="1.0.0"
     manifest "package.kdl" sha256="101cc64867454c00297d5dd446a5753b471211966616597a17c2fb85d13a76be"
     source "50-canopa-live.preset" size=66 sha256="67bf59669435c7b18f925fed235365caf81b027dc8ff976d5220e74a1afeb4fe"
     source "89-canopa-wifi.network" size=110 sha256="8fcce250280ef132b1558ffd5538521fa69b8f86cd3118a233cc30fe59880ccb"
-    source "motd" size=160 sha256="75d1683e3f1103be0f5fcd338173782fecf7818c0a0ed3c67e2aa32cafc83885"
+    source "motd" size=209 sha256="71041ca073326734dc9f045f6f10cbc729573da8dffde648718ad0fff479e8d7"
     script """
     install -Dm644 "$CPS_SOURCES/50-canopa-live.preset" "$DESTDIR/usr/lib/systemd/system-preset/50-canopa-live.preset"
     install -Dm644 "$CPS_SOURCES/89-canopa-wifi.network" "$DESTDIR/usr/lib/systemd/network/89-canopa-wifi.network"
