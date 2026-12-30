@@ -1,0 +1,29 @@
+# These programs already ran during early boot, before the credentials were there.
+# They leave existing files and accounts alone.
+[Unit]
+Description=Apply the settings in the cloud provider's metadata
+Documentation=man:systemd.system-credentials(7)
+ConditionDirectoryNotEmpty=/run/credstore
+Wants=canopa-cloud-import.service
+After=canopa-cloud-import.service
+Before=sshd.service systemd-user-sessions.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=systemd-firstboot
+ExecStart=systemd-sysusers
+ExecStart=systemd-tmpfiles --create --exclude-prefix=/dev
+# As for systemd-tmpfiles-setup.service: one bad line must not stop the others.
+SuccessExitStatus=DATAERR CANTCREAT
+ImportCredential=firstboot.*
+ImportCredential=passwd.*
+ImportCredential=sysusers.*
+ImportCredential=tmpfiles.*
+ImportCredential=login.motd
+ImportCredential=login.issue
+ImportCredential=network.hosts
+ImportCredential=ssh.authorized_keys.root
+
+[Install]
+WantedBy=multi-user.target

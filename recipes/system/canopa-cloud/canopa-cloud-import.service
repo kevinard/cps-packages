@@ -1,0 +1,19 @@
+# systemd's own systemd-imds-import.service does this during early boot, and so
+# needs the network there. A firewall that starts after early boot and before the
+# network, such as nftables.service, then makes an ordering cycle, and systemd
+# drops one of the units.
+[Unit]
+Description=Import the settings in the cloud provider's metadata
+Documentation=man:systemd-imds(1)
+# systemd-imds-generator starts this socket only where there is a provider.
+ConditionPathExists=/run/systemd/io.systemd.InstanceMetadata
+Wants=network-online.target
+After=network-online.target systemd-imdsd.socket
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/lib/systemd/systemd-imds --import
+SuccessExitStatus=NOTCONFIGURED
+# A provider that doesn't answer must not keep people out: sshd waits for this.
+TimeoutStartSec=2min

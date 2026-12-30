@@ -1,0 +1,28 @@
+schema-version 1 kind="build-recipe"
+build architecture="x86_64" epoch=1798502400 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/minimal"
+        // visudo checks the sudoers rule.
+        package "system/sudo-rs"
+    }
+    version "1.0.0-1" upstream-version="1.0.0"
+    manifest "package.kdl" sha256="ed896fff06036fae0481d5612f734347a3fd9bce1ce131f3a8b9db09308dec5d"
+    source "50-canopa-cloud.preset" size=83 sha256="0acdd3bc3cb5608f8bfb71e0ff7014ef3b98eb4291e52ce7afcdd0d1b624dc5e"
+    source "canopa-cloud-import.service" size=813 sha256="d345443eee1d9f64543f8413b625218815337ea4b9df6bcfb4dd9bdd0e27c2cb"
+    source "canopa-cloud.service" size=962 sha256="53f0660442087ac075d4de162c29243f6ac00327cfb5b141673bf6725c269201"
+    source "sudoers" size=107 sha256="dd611da7e1f11b3a5ad8a2771bcfc414ba003a1dc3d028369343f4dd2510b817"
+    source "sysctl.conf" size=287 sha256="6e65412984bc40e3b74cd74383351884f7a3ea859e4f1c27971c064c477e2589"
+    source "sysusers.conf" size=123 sha256="6df61fabce75b03d8fea3648f526b6bee1da798492ec09d9b2c00f0ee56670fd"
+    source "tmpfiles.conf" size=279 sha256="bc5ca3d3efdeb48aa71298c3fc99e915f46d8e34356caf7efd34b248e1f0267d"
+    script """
+    install -Dm644 "$CPS_SOURCES/50-canopa-cloud.preset" "$DESTDIR/usr/lib/systemd/system-preset/50-canopa-cloud.preset"
+    install -Dm644 "$CPS_SOURCES/canopa-cloud-import.service" "$DESTDIR/usr/lib/systemd/system/canopa-cloud-import.service"
+    install -Dm644 "$CPS_SOURCES/canopa-cloud.service" "$DESTDIR/usr/lib/systemd/system/canopa-cloud.service"
+    install -Dm440 "$CPS_SOURCES/sudoers" "$DESTDIR/etc/sudoers.d/50-canopa-cloud"
+    install -Dm644 "$CPS_SOURCES/sysctl.conf" "$DESTDIR/usr/lib/sysctl.d/70-canopa-cloud.conf"
+    install -Dm644 "$CPS_SOURCES/sysusers.conf" "$DESTDIR/usr/lib/sysusers.d/canopa-cloud.conf"
+    install -Dm644 "$CPS_SOURCES/tmpfiles.conf" "$DESTDIR/usr/lib/tmpfiles.d/canopa-cloud.conf"
+    visudo -c -f "$DESTDIR/etc/sudoers.d/50-canopa-cloud"
+    """
+}

@@ -1,0 +1,2 @@
+# The default user logs in with an SSH key and has no password to type.
+canopa ALL=(ALL:ALL) NOPASSWD: ALL

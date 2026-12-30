@@ -1,0 +1,14 @@
+schema-version 1 kind="package-manifest"
+package "system/canopa-cloud" publisher="canopa" summary="Set up a cloud server at first boot from its provider's metadata" license="CC0-1.0" homepage="https://github.com/kevinard/cps-packages" {
+    require "system/canopa-server"
+    // The first systemd built with systemd-imds.
+    require "system/systemd" version=">=263.0.0-4"
+    file "etc/sudoers.d/50-canopa-cloud" mode="0440" preserve=#true
+    file "usr/lib/sysctl.d/70-canopa-cloud.conf" mode="0644"
+    file "usr/lib/systemd/system-preset/50-canopa-cloud.preset" mode="0644"
+    file "usr/lib/systemd/system/canopa-cloud-import.service" mode="0644"
+    file "usr/lib/systemd/system/canopa-cloud.service" mode="0644"
+    file "usr/lib/sysusers.d/canopa-cloud.conf" mode="0644"
+    file "usr/lib/tmpfiles.d/canopa-cloud.conf" mode="0644"
+    sysusers "canopa-cloud.conf"
+}
