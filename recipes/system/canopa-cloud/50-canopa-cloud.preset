@@ -1,0 +1,2 @@
+# Import and apply the metadata of the cloud provider.
+enable canopa-cloud.service
