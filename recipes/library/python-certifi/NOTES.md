@@ -24,3 +24,8 @@ backend.
 pytest runs `certifi/tests/test_certify.py`, which the wheel leaves out,
 against the built wheel in a venv, from a copy outside the source tree so
 that it imports the installed bundle.
+
+## Revisions
+
+Core published 2026.10.19-1 to -3 before extra split from it, then
+withdrew them, so its first revision after moving back is -4.
