@@ -9,7 +9,7 @@ build architecture="x86_64" epoch=1792462300 {
         package "library/python-pytest"
         package "library/python-setuptools"
     }
-    version "2026.10.19-3" upstream-version="2026.10.19"
+    version "2026.10.19-4" upstream-version="2026.10.19"
     manifest "package.kdl" sha256="837b4d6d77e4fa81ad3468f84f2bc0e436663df53132c09432326390bba2fd4a"
     source "certifi-2026.10.19.tar.gz" size=137598 sha256="035c1e85572b141bf1c3a3eff0e33a8eb74917522f2559075ff8d2fea780a1ae" {
         url "https://files.pythonhosted.org/packages/a6/bd/1436c50cc46699de0230fbaacc1d1de7bfec413176099949e9d5112e88f2/certifi-2026.10.19.tar.gz"
