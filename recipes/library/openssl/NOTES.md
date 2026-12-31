@@ -13,6 +13,15 @@ LFS advisory audit (docs/lfs-migration.md).
 - `0001-system-default-tls-policy.patch`: Canopa's system-wide TLS
   policy in `apps/openssl.cnf`, which installs as `/etc/ssl/openssl.cnf`
   (#23). Not upstream; see "TLS policy" below.
+- `0002-x509-quiet-ignored-trust-rejection.patch`: every `openssl x509`
+  call checks whether the certificate might verify. A certificate whose
+  trust settings leave out some uses (`-addtrust serverAuth`) fails that
+  check with a trust rejection, which is ignored, but the two notes about
+  it went to the command's output: `-hash` printed three lines, and `-out`
+  files started with them. make-ca named local anchors after that output,
+  so p11-kit rejected them. The patch drops the notes for the ignored
+  rejection and sends other failures' note to stderr. Not upstream yet;
+  master still has it (2026-12-31).
 
 ## Build
 
@@ -94,3 +103,6 @@ SecP384r1MLKEM1024, which the built-in list leaves out, the handshake
 succeeds only if the client applied the policy's `Groups`; a client that
 lowers itself to `@SECLEVEL=0` with TLS 1.1 as its ceiling must fail with
 "no protocols available", which only `TLS.MinProtocol` causes.
+A copy of the ML-DSA certificate trusted only for TLS servers checks the
+x509 patch: its `-out` file starts with the PEM header, and `-hash`
+prints one line.
