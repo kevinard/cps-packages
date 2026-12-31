@@ -2,9 +2,30 @@ schema-version 1 kind="package-manifest"
 package "system/p11-kit" publisher="canopa" summary="PKCS#11 module coordination and trust store tools (tools)" license="BSD-3-Clause" homepage="https://p11-glue.github.io/p11-glue/p11-kit.html" {
     require "system/glibc"
     require "system/bash"
+    // trust-extract-compat, also the trust trigger, runs cp, mktemp and rm.
+    require "system/coreutils"
     require "library/p11-kit" version="={version}"
     collect "usr/bin/**"
     collect "usr/lib/systemd/**"
+    file "usr/libexec/p11-kit/trust-extract-compat" mode="0755"
     collect "usr/libexec/**"
     collect "usr/share/zsh/**"
+    // Local anchors; `trust anchor --store` writes the first trust path.
+    dir "etc/pki" mode="0755"
+    dir "etc/pki/anchors" mode="0755"
+    dir "etc/pki/tls" mode="0755"
+    dir "etc/ssl" mode="0755"
+    // The trigger generates these directories' contents. Shipping them
+    // keeps them package directories: an upgrade from a revision of
+    // ca-certificates that shipped them does not prune what it generates.
+    dir "etc/pki/tls/certs" mode="0755"
+    dir "etc/pki/tls/java" mode="0755"
+    dir "etc/ssl/certs" mode="0755"
+    trigger "trust" {
+        run "usr/libexec/p11-kit/trust-extract-compat"
+        watch "usr/share/pki/anchors/**"
+        output "etc/pki/tls/certs/*"
+        output "etc/pki/tls/java/*"
+        output "etc/ssl/certs/*"
+    }
 }

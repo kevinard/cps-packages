@@ -1,0 +1,56 @@
+#!/bin/bash
+# Canopa's trust-extract-compat: rebuilds the trust stores that programs
+# read from files, from p11-kit's anchors (Mozilla's in
+# /usr/share/pki/anchors, local ones in /etc/pki/anchors).
+#
+# system/p11-kit's "trust" trigger runs it when packaged anchors change,
+# and `trust anchor` runs it after a local change, as does
+# update-ca-certificates, which links here.
+
+if [ $# -ne 0 ]; then
+	echo "usage: trust extract-compat" >&2
+	exit 2
+fi
+
+if [ "$(id -u)" != 0 ]; then
+	echo "trust: running as non-root user: skip extracting compat bundles" >&2
+	exit 0
+fi
+
+set -eu
+shopt -s nullglob dotglob
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+mkdir "$tmp/bundles" "$tmp/java"
+
+trust extract --filter=ca-anchors --format=openssl-directory --comment "$tmp/certs"
+trust extract --filter=ca-anchors --format=pem-bundle --purpose server-auth \
+	--comment "$tmp/bundles/ca-bundle.crt"
+trust extract --filter=ca-anchors --format=pem-bundle --purpose email \
+	--comment "$tmp/bundles/email-ca-bundle.crt"
+trust extract --filter=ca-anchors --format=pem-bundle --purpose code-signing \
+	--comment "$tmp/bundles/objsign-ca-bundle.crt"
+trust extract --filter=ca-anchors --format=java-cacerts --purpose server-auth \
+	"$tmp/java/cacerts"
+# trust leaves the directory read-only; OpenSSL's is normally 0755.
+chmod 0755 "$tmp/certs"
+
+# Copies SOURCE's entries into TARGET and removes TARGET's others. Each
+# file is written in full and TARGET itself is left alone: a trigger may
+# not rename over a file, or change only metadata.
+sync_dir() {
+	local file files
+	mkdir -p "$2"
+	for file in "$2"/*; do
+		[[ -e $1/${file##*/} || -L $1/${file##*/} ]] || rm -rf -- "$file"
+	done
+	files=("$1"/*)
+	if ((${#files[@]})); then
+		cp -a -t "$2" -- "${files[@]}"
+	fi
+}
+
+sync_dir "$tmp/certs" /etc/ssl/certs
+sync_dir "$tmp/bundles" /etc/pki/tls/certs
+sync_dir "$tmp/java" /etc/pki/tls/java

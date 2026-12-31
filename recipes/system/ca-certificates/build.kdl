@@ -10,8 +10,8 @@ build architecture="x86_64" epoch=1785542400 {
         package "system/p11-kit"
         package "system/openssl"
     }
-    version "20261116-3" upstream-version="20261116"
-    manifest "package.kdl" sha256="d9d469692a523fd8f66895fc8b9687852dbb7d7bc8a5201866b70fe31ed8f5e3"
+    version "20261116-4" upstream-version="20261116"
+    manifest "package.kdl" sha256="9c8e435ed4f66f62da6d98aea2236e78a70748e56b6ecac95870680d298ae181"
     source "certdata-20261116.txt" size=1338990 sha256="6d177e33ab54b338edfee24dc3868585833636716a320a725137ab4a15927292" {
         url "https://raw.githubusercontent.com/mozilla/nss/8c60e757c30b1b239bae46532b4f6d4ebb1e1cad/lib/ckfw/builtins/certdata.txt"
     }
@@ -22,33 +22,21 @@ build architecture="x86_64" epoch=1785542400 {
     cd /sources
     # Give this immutable input a reproducible revision label.
     { printf '# Revision:20261116\\n'; cat certdata-20261116.txt; } > /build/certdata.txt
-    # make-ca writes the anchors to $DESTDIR, and p11-kit's trust extracts the
-    # bundles from them. A user module config points the trust module there,
-    # in place of the system's /etc/pki/anchors.
+    # make-ca writes Mozilla's anchors and the bundles under /build/out, and
+    # p11-kit's trust extracts the bundles from them. A user module config
+    # points the trust module there, in place of the system's trust paths.
+    # The package keeps only the anchors; system/p11-kit's "trust" trigger
+    # builds the bundles on the system.
+    out=/build/out
     mkdir -p "$HOME/.config/pkcs11/modules"
-    printf '%s\\n' 'module: p11-kit-trust.so' 'trust-policy: yes' "x-init-reserved: paths=$DESTDIR/etc/pki/anchors" \\
+    printf '%s\\n' 'module: p11-kit-trust.so' 'trust-policy: yes' "x-init-reserved: paths=$out/etc/pki/anchors" \\
         > "$HOME/.config/pkcs11/modules/p11-kit-trust.module"
-    make-ca -f -C /build/certdata.txt -D "$DESTDIR"
-    test -s "$DESTDIR/etc/pki/tls/certs/ca-bundle.crt"
-    test "$(grep -c 'BEGIN CERTIFICATE' "$DESTDIR/etc/pki/tls/certs/ca-bundle.crt")" -gt 100
-    ! grep -Eq 'emSign Root CA - (G3|C1)|emSign ECC Root CA - C3' "$DESTDIR/etc/ssl/certdata.txt"
-    sed -i "s|$DESTDIR||g" "$DESTDIR/etc/pki/anchors.md5sums"
-    # p11-kit makes this directory read-only; match OpenSSL's shared directory.
-    chmod 0755 "$DESTDIR/etc/ssl/certs"
+    make-ca -f -C /build/certdata.txt -D "$out"
+    test -s "$out/etc/pki/tls/certs/ca-bundle.crt"
+    test "$(grep -c 'BEGIN CERTIFICATE' "$out/etc/pki/tls/certs/ca-bundle.crt")" -gt 100
+    ! grep -Eq 'emSign Root CA - (G3|C1)|emSign ECC Root CA - C3' "$out/etc/ssl/certdata.txt"
+    install -d "$DESTDIR/usr/share/pki" "$DESTDIR/etc/ssl"
+    cp -a "$out/etc/pki/anchors" "$DESTDIR/usr/share/pki/anchors"
     ln -s ../pki/tls/certs/ca-bundle.crt "$DESTDIR/etc/ssl/cert.pem"
-
-    # Canopa has a merged /usr: sbin directories merge into usr/bin.
-    for directory in bin sbin usr/sbin; do
-        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
-            install -d "$DESTDIR/usr/bin"
-            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
-            rm -rf "$DESTDIR/$directory"
-        fi
-    done
-    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
-        install -d "$DESTDIR/usr/lib"
-        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
-        rm -rf "$DESTDIR/usr/lib64"
-    fi
     """
 }
