@@ -48,8 +48,9 @@ name.
 | Reading the system journal | `system/systemd`: upstream's tmpfiles.d ACLs |
 | SSH login, on hardened servers only members of `wheel` | `system/canopa-server-hardened`: `AllowGroups wheel` in `/etc/ssh/sshd_config.d/40-canopa-hardened.conf` |
 
-Only `system/canopa-cloud` adds someone to `wheel`: `canopa`, the default user
-of cloud servers, who uses `sudo` without a password. Elsewhere no package adds
+Only the cloud first-boot setups add someone to `wheel`: `system/canopa-cloud`
+and `system/cloud-init` both create `canopa`, the default user of cloud
+servers, who uses `sudo` without a password. Elsewhere no package adds
 anyone. The first user must be added to it
 when the image is set up, for example with `usermod -aG wheel NAME`, or
 the system has no administrator besides `root`.
