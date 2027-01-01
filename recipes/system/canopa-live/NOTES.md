@@ -9,6 +9,9 @@ tools/canopa-tools.sh iso --output canopa.iso --live system/canopa-live \
     system/canopa-server system/canopa-hw-generic
 ```
 
+Add `apps/sbctl` to the packages to install, and the installer also offers
+[Secure Boot](https://github.com/kevinard/canopa-install#secure-boot).
+
 It is for media with `system/canopa-server`, whose systemd-networkd gives the
 links their addresses. A desktop medium has NetworkManager, which would compete
 with `iwd` for the Wi-Fi card, and needs its own answer.
@@ -23,7 +26,6 @@ Left out on purpose:
 
 - `system/nfs-utils` and `system/cifs-utils`: they bring Python and rpcbind, and
   `rsync` over SSH reaches most machines.
-- `apps/sbctl`: it brings binutils.
 - tmux and other tools of canopa-extra, which builds on this tree.
 
 ## Wi-Fi

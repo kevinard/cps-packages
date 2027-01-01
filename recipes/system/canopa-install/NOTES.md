@@ -8,9 +8,12 @@
 It runs on the live medium that `canopa-tools iso` writes, and reads the
 packages to install from the medium's `/install`.
 
+It creates the keys for Secure Boot with `apps/sbctl`, but offers that only if
+the medium also installs `apps/sbctl`, which signs later kernels.
+
 ## Build
 
-The crates come from `canopa-install-c09b9aef2c-vendor.tar.gz`, which
+The crates come from `canopa-install-64eec61e13-vendor.tar.gz`, which
 `sources.sh` writes with `tools/cargo-vendor.sh`. To move to another commit,
 change it in `build.kdl` and `sources.sh`, raise the revision, set `epoch` to
 its commit time, and run `tools/canopa-tools.sh update-pins`.
