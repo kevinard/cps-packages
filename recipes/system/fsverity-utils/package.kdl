@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "system/fsverity-utils" publisher="canopa" summary="Enable, measure and sign fs-verity files" license="MIT" homepage="https://git.kernel.org/pub/scm/fs/fsverity/fsverity-utils.git" {
+    require "system/glibc"
+    require "library/libfsverity" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/licenses/fsverity-utils/**"
+    collect "usr/share/man/**"
+}

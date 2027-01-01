@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "system/composefs" publisher="canopa" summary="Create, inspect and mount composefs images" license="(GPL-2.0-only OR Apache-2.0) AND LGPL-2.1-or-later AND BSD-2-Clause" homepage="https://github.com/composefs/composefs" {
+    require "system/glibc"
+    require "library/composefs" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/licenses/composefs/**"
+}

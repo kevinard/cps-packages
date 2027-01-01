@@ -1,0 +1,33 @@
+schema-version 1 kind="build-recipe"
+// composefs: libcomposefs and the tools that build and mount composefs images.
+build architecture="x86_64" epoch=1735840384 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "library/openssl"
+        // For the tests.
+        package "apps/which"
+        package "devel/python"
+        package "system/erofs-utils"
+    }
+    version "1.0.8-1" upstream-version="1.0.8"
+    manifest "package.kdl" sha256="6b8ad0d96f3ea7f5abaedd91831fea662e996083acab4f529edd7ad84f69e64c"
+    manifest "system-composefs.kdl" sha256="d0812ee56bf84d3c3bfa318ef9c5eb64311ca0550fedd8671337afb81ec6e6a8"
+    source "composefs-1.0.8.tar.xz" size=8957032 sha256="207384deb196198ac4764c5b42bb558f7c661494302b380afc09447678538386" {
+        url "https://github.com/composefs/composefs/releases/download/v1.0.8/composefs-1.0.8.tar.xz"
+    }
+    script """
+    set -euo pipefail
+    tar -xf "$CPS_SOURCES/composefs-1.0.8.tar.xz"
+    cd composefs-1.0.8
+    # FUSE builds only a test helper; the man pages need go-md2man.
+    meson setup build --prefix=/usr --sbindir=bin --buildtype=plain --wrap-mode=nodownload \\
+        --default-library=shared -Dfuse=disabled -Dman=disabled
+    meson compile -C build -j "$CPS_BUILD_JOBS"
+    TMPDIR=/build meson test -C build --print-errorlogs
+    meson install -C build --destdir "$DESTDIR"
+    for package in library-composefs composefs; do
+        install -Dm644 COPYING COPYING.* LICENSE.Apache-2.0 BSD-2-Clause.txt -t "$DESTDIR/usr/share/licenses/$package"
+    done
+    """
+}
