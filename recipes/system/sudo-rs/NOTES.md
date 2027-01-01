@@ -53,9 +53,9 @@ that both ship over to the new owner (manifests.md, "preserved
 configuration ... across upgrades and ownership transfers";
 `src/plan.rs`): a file the administrator never edited takes the new
 package's version, and an edited one keeps its local contents, with the
-new vendor version staged under `/usr/lib/sysimage/cps/config-updates/`
-when it differs. So local rules in `/etc/sudoers` and `/etc/sudoers.d`
-survive the swap in either direction. Files that only classic sudo ships
+new vendor version staged under `/.cps/config-updates/` when it differs.
+So local rules in `/etc/sudoers` and `/etc/sudoers.d` survive the swap in
+either direction. Files that only classic sudo ships
 (`sudo.conf`, `sudo_logsrvd.conf`, `sudoers.dist`) are removed with it,
 or kept as retained configuration if they were edited.
 
