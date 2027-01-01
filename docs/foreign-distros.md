@@ -23,9 +23,11 @@ again after a bump.
 | Everything | Linux 5.6 or newer for `openat2(2)`, mounted `/proc`; `libsqlite3.so.0`, `libseccomp.so.2`, glibc |
 | `cps build`, `cps develop` | Linux 5.11 or newer, seccomp, unprivileged user namespaces, and a current Bubblewrap at exactly `/usr/bin/bwrap`. Builds refuse to run as root. |
 | Triggers (`cps apply` of packages that declare them) | `/usr/bin/bwrap` with unprivileged user namespaces and overlay support (`--overlay-src`). Hosts that restrict unprivileged namespaces (Ubuntu's `kernel.apparmor_restrict_unprivileged_userns`) need that lifted or a `bwrap` AppArmor profile. |
+| `--trigger-sandbox=landlock` | Linux 6.12 or newer with Landlock, and `CAP_SYS_CHROOT`; no Bubblewrap |
 | `sysusers`, `tmpfiles`, and `preset` actions | The host's `systemd-sysusers`, `systemd-tmpfiles`, and `systemctl` |
 | Kernel packages and boot entries | `kernel-install` and systemd-boot 262 or newer; a Btrfs root (`btrfs` filesystem), a VFAT ESP written with mtools (`mcopy`, `mmd`), and `blkid` |
 | Signed UKIs | `ukify` (systemd-ukify) and a configured `sbctl` whose db certificate the firmware trusts |
+| `verified-usr` | Signed UKIs, `mkfs.erofs` (erofs-utils), fs-verity on the root filesystem, and an initramfs with systemd, `mount.composefs` and the `erofs` and `overlay` modules |
 | Git installs | `git`; `gpg` or `ssh-keygen` to verify signed commits and tags |
 | Publishing a TUF mirror | [`tuftool`](https://github.com/awslabs/tough/tree/develop/tuftool) on the machine that signs mirror metadata |
 
