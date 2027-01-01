@@ -1,6 +1,7 @@
 schema-version 1 kind="package-manifest"
 package "system/canopa-install" publisher="canopa" summary="Installs Canopa on a disk from its live medium, and opens an installed system to repair it" license="MIT AND Apache-2.0 AND Unicode-3.0" homepage="https://github.com/kevinard/canopa-install" {
     // The programs it runs.
+    require "apps/sbctl"
     require "system/btrfs-progs"
     require "system/cps"
     require "system/cryptsetup"
