@@ -17,9 +17,10 @@ The toolchain holds the kernel, dracut and everything dracut picks up
 when present on a `system/canopa-base` machine: cryptsetup, LVM with the
 thin-provisioning tools, Btrfs, `fsck.fat`, dbus-broker, systemd (through
 dracut), the libraries systemd loads with `dlopen()` (libbpf, p11-kit),
-kbd and both vendors' microcode. dracut reads `50-canopa.conf` from the
-dracut package, so the image is the one its trigger builds on such a
-machine, plus the microcode and the files for [CD boot](#booting-from-a-cd):
+kbd, both vendors' microcode and composefs. dracut reads
+`50-canopa.conf` from the dracut package, so the image is the one its
+trigger builds on such a machine, plus the microcode, `mount.composefs`
+and the files for [CD boot](#booting-from-a-cd):
 generic (`hostonly="no"`), zstd, early microcode, reproducible. Compared
 with the trigger's image on a canopa-base root, the file lists differ only
 by those.
@@ -64,6 +65,15 @@ The `rd.` prefix limits it to the initramfs. Without the prefix it would
 also override `/etc/vconsole.conf` on the running system. Whoever sets up
 the machine adds it to `options` in the `boot-btrfs` block of
 `/etc/cps/image.kdl`, next to `rd.luks.name=`.
+
+## Verified /usr
+
+CPS can seal the `/usr` of a boot environment and put the digest of its
+index on the signed command line (`verified-usr=#true` in `boot-btrfs`,
+[cps#163](https://github.com/kevinard/cps/issues/163)). systemd then mounts
+it with `mount.composefs`, which needs the `erofs` and `overlay` modules.
+dracut's `50-canopa.conf` adds all three, about 260 KB. Sealing happens on
+the machine, which needs `system/erofs-utils`, but not `system/composefs`.
 
 ## Booting from a CD
 
@@ -131,6 +141,11 @@ and a UKI, to `multi-user.target`, both plain and with the root on LUKS2
 (`.cache/laptop-vm`'s boot and LUKS smoke scripts, with the release set
 to 7.3.8).
 
+The 7.3.11-4 image was booted in QEMU with its kernel under Secure Boot by
+CPS's `tests/verified-usr-vm.sh`, from a root with host tools rather than
+Canopa's: it mounts a verified `/usr`, and stops when the index does not
+match the signed digest.
+
 ## License
 
 The image holds files from packages of the toolchain, so the package
@@ -138,5 +153,6 @@ installs all their license files under `usr/share/licenses/kernel-initrd/`
 (p11-kit, libtasn1 and dosfstools install none), and its expression is
 theirs combined, taking a choice already in it where a package offers
 one: BSD-3-Clause for libcap and zstd, BSD-2-Clause for less and libbpf,
-LGPL-3.0-or-later for libelf, GPL-2.0-or-later for D-Bus. Recheck it
+LGPL-3.0-or-later for libelf, GPL-2.0-or-later for D-Bus, Apache-2.0
+for composefs. Recheck it
 when the toolchain changes.

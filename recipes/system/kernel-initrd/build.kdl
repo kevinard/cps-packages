@@ -10,7 +10,7 @@ build architecture="x86_64" epoch=1797277817 {
         // What dracut puts in the image when it finds it, as on a
         // system/canopa-base machine: unlocking, volumes, file systems,
         // the libraries systemd loads with dlopen(), keymaps for the
-        // passphrase prompt, and early microcode.
+        // passphrase prompt, early microcode, and mounting a verified /usr.
         package "system/cryptsetup"
         package "system/lvm2"
         package "system/thin-provisioning-tools"
@@ -22,8 +22,9 @@ build architecture="x86_64" epoch=1797277817 {
         package "system/kbd"
         package "system/intel-ucode"
         package "system/amd-ucode"
+        package "system/composefs"
     }
-    version "7.3.11-3" upstream-version="7.3.11"
+    version "7.3.11-4" upstream-version="7.3.11"
     manifest "package.kdl" sha256="fee007e087dff8f3d46e9ddb91900580def494973f2a675fa7d5a950d546ecb2"
     // dracut runs as root in a user namespace, as it does in the trigger.
     sandbox {
@@ -56,8 +57,8 @@ build architecture="x86_64" epoch=1797277817 {
     lsinitrd "$initrd" > /build/contents
     sed -n '/^dracut modules:/,/^====/p' /build/contents
     # Early microcode for both vendors, then the systemd initrd with
-    # LUKS2, LVM, Btrfs, keymaps and what booting a hybrid ISO from a CD
-    # needs.
+    # LUKS2, LVM, Btrfs, keymaps, and what a verified /usr and booting a
+    # hybrid ISO from a CD need.
     grep -q ' kernel/x86/microcode/GenuineIntel.bin$' /build/contents
     grep -q ' kernel/x86/microcode/AuthenticAMD.bin$' /build/contents
     for file in usr/lib/systemd/systemd usr/bin/systemd-cryptsetup usr/bin/lvm usr/bin/btrfs usr/bin/fsck.fat \\
@@ -66,6 +67,9 @@ build architecture="x86_64" epoch=1797277817 {
         "usr/lib/modules/$release/kernel/drivers/block/loop.ko.zst" \\
         "usr/lib/modules/$release/kernel/drivers/scsi/sr_mod.ko.zst" \\
         var/lib/dracut/hooks/pre-udev/30-dm-pre-udev.sh \\
+        usr/bin/mount.composefs \\
+        "usr/lib/modules/$release/kernel/fs/erofs/erofs.ko.zst" \\
+        "usr/lib/modules/$release/kernel/fs/overlayfs/overlay.ko.zst" \\
         "usr/lib/modules/$release/kernel/drivers/md/dm-crypt.ko.zst" \\
         "usr/lib/modules/$release/kernel/drivers/usb/storage/usb-storage.ko.zst"; do
         grep -q " $file$" /build/contents || { echo "initrd lacks $file" >&2; exit 1; }

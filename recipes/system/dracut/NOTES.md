@@ -40,8 +40,8 @@ It watches the kernel, the modules other packages add (`updates/`,
 `extra/`) and `modules.dep`, which `system/kmod`'s depmod trigger
 generates, so that trigger runs first. It also watches firmware, dracut,
 systemd and udev, the cryptsetup libraries, Plymouth themes, keymaps
-(`usr/share/keymaps`, where `system/kbd` puts them) and the dracut,
-crypttab and vconsole configuration.
+(`usr/share/keymaps`, where `system/kbd` puts them), `mount.composefs`
+with its library, and the dracut, crypttab and vconsole configuration.
 
 `50-canopa.conf` (in `/usr/lib/dracut/dracut.conf.d`) makes the image
 generic (`hostonly="no"`): CPS prepares images offline and in staged boot
@@ -50,7 +50,11 @@ and its LUKS volume come from the kernel command line (`root=`,
 `rd.luks.name=`). zstd compression, early microcode from
 `system/intel-ucode` and `system/amd-ucode` (in a generic image dracut
 concatenates every file of `amd-ucode/` into `AuthenticAMD.bin`, so those
-files stay uncompressed), and `reproducible="yes"`. `/etc/dracut.conf` and
+files stay uncompressed), and `reproducible="yes"`. It also adds what
+mounts a [verified `/usr`](https://github.com/kevinard/cps/issues/163):
+the `erofs` and `overlay` modules, and `mount.composefs` when
+`system/composefs` is installed. They do nothing unless the kernel command
+line asks for that mount. `/etc/dracut.conf` and
 `/etc/dracut.conf.d` are for local settings.
 
 ## Tests
