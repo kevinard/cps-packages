@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/composefs" publisher="canopa" summary="Library that writes and mounts composefs images" license="(GPL-2.0-only OR Apache-2.0) AND LGPL-2.1-or-later AND BSD-2-Clause" homepage="https://github.com/composefs/composefs" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/library-composefs/**"
+}

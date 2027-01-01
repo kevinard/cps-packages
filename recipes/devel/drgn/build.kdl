@@ -1,0 +1,44 @@
+schema-version 1 kind="build-recipe"
+// drgn, a debugger scripted in Python, for the running kernel and core dumps.
+build architecture="x86_64" epoch=1791589086 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/python"
+        package "library/check"
+        package "library/json-c"
+        package "library/libdebuginfod"
+        package "library/libdw"
+        package "library/libelf"
+        package "library/pcre2"
+        package "library/python-setuptools"
+        package "library/python-wheel"
+        package "library/xz"
+    }
+    version "0.3.0-1" upstream-version="0.3.0"
+    // The debuginfod tests download from a server on loopback.
+    sandbox {
+        allow "socket:inet"
+    }
+    manifest "package.kdl" sha256="020a166168d45d78eb0cdee832b9766efd2313f921cca145ec3352207c5ac91b"
+    source "drgn-0.3.0.tar.gz" size=1887830 sha256="9794cb2a8ac8a3dc25c4756ad5a6272e078ca06731ff3f6ac32308b9f770a015" {
+        url "https://files.pythonhosted.org/packages/source/d/drgn/drgn-0.3.0.tar.gz"
+    }
+    script """
+    set -euo pipefail
+    export PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    # All optional features but libkdumpfile, which reads makedumpfile dumps.
+    export CONFIGURE_FLAGS="--enable-openmp --with-debuginfod --with-lzma --with-pcre2 --with-json-c --without-libkdumpfile"
+    tar -xf "$CPS_SOURCES/drgn-0.3.0.tar.gz"
+    cd drgn-0.3.0
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir .
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" drgn==0.3.0
+    # libdrgn's C tests and the Python tests. The Linux kernel tests skip
+    # themselves outside upstream's VM runner.
+    python3 setup.py test
+    site=$(python3 -c 'import sysconfig; print(sysconfig.get_path("platlib"))')
+    cd /build
+    PYTHONPATH="$DESTDIR$site" "$DESTDIR/usr/bin/drgn" --version | grep -F 'drgn 0.3.0'
+    cd drgn-0.3.0
+    install -Dm644 COPYING LICENSES/* -t "$DESTDIR/usr/share/licenses/drgn"
+    """
+}

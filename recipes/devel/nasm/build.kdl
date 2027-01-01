@@ -1,0 +1,29 @@
+schema-version 1 kind="build-recipe"
+// NASM, the x86 assembler EDK2 builds its firmware with.
+build architecture="x86_64" epoch=1782704677 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/zlib"
+        package "devel/python"
+    }
+    version "3.02-4" upstream-version="3.02"
+    manifest "package.kdl" sha256="f1a9387504d3cf8b0fde61b2a086ac8f9aebda1cfc0fab681880f45f98bdc767"
+    source "nasm-3.02.tar.xz" size=1531636 sha256="87336eba53b4acfe917424ab5d500d2b0054d9f5148d35c2273ccf2cfb712f0d" {
+        url "https://www.nasm.us/pub/nasm/releasebuilds/3.02/nasm-3.02.tar.xz"
+    }
+    script """
+    set -euo pipefail
+    tar -xf "$CPS_SOURCES/nasm-3.02.tar.xz"
+    cd nasm-3.02
+    ./configure --prefix=/usr
+    make -j "$CPS_BUILD_JOBS"
+    # Upstream's CI suite; `make test` checks nothing in a fresh tree. The
+    # target ignores the runner's status and fails on FAIL lines, so also
+    # check that tests ran (grep fails without a match).
+    make travis
+    grep -q ' PASS ===$' travis.log
+    make DESTDIR="$DESTDIR" install
+    install -Dm644 LICENSE -t "$DESTDIR/usr/share/licenses/nasm"
+    """
+}

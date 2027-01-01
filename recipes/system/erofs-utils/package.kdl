@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "system/erofs-utils" publisher="canopa" summary="Create, check, inspect and mount EROFS filesystem images" license="(GPL-2.0-or-later OR MIT) AND GPL-2.0-only AND MIT AND Unlicense" homepage="https://erofs.docs.kernel.org/" {
+    require "system/glibc"
+    collect "usr/bin/**"
+    collect "usr/share/**"
+}

@@ -1,0 +1,8 @@
+schema-version 1 kind="recipe-updates"
+updates {
+    source "github"
+    github "netwide-assembler/nasm"
+    use_max_tag #true
+    prefix "nasm-"
+    include_regex "nasm-\\d+\\.\\d+(?:\\.\\d+)?"
+}

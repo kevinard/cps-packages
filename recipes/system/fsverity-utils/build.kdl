@@ -1,0 +1,26 @@
+schema-version 1 kind="build-recipe"
+// The fsverity tool and libfsverity, which compute, sign and enable fs-verity digests.
+build architecture="x86_64" epoch=1762306097 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/openssl"
+    }
+    version "1.7-1" upstream-version="1.7"
+    manifest "package.kdl" sha256="766d230606b8497c9ab36e7e4fc31009de02dd7020ae57d1556cf240d8687398"
+    manifest "library-libfsverity.kdl" sha256="5be9867719f8172627fc25ab8f26d038961e0bee41e61a9108cb58832d9eff64"
+    source "fsverity-utils-1.7.tar.xz" size=38420 sha256="5778dac5b935bd15f4ec0d17c33b8651217b319d62e8e0432b84f02731b013b2" {
+        url "https://www.kernel.org/pub/linux/kernel/people/ebiggers/fsverity-utils/v1.7/fsverity-utils-1.7.tar.xz"
+    }
+    script """
+    set -euo pipefail
+    tar -xf "$CPS_SOURCES/fsverity-utils-1.7.tar.xz"
+    cd fsverity-utils-1.7
+    make -j "$CPS_BUILD_JOBS" USE_SHARED_LIB=1 PREFIX=/usr all test_programs
+    make USE_SHARED_LIB=1 PREFIX=/usr check
+    make USE_SHARED_LIB=1 PREFIX=/usr DESTDIR="$DESTDIR" install
+    rm "$DESTDIR/usr/lib/libfsverity.a"
+    install -Dm644 LICENSE -t "$DESTDIR/usr/share/licenses/fsverity-utils"
+    install -Dm644 LICENSE -t "$DESTDIR/usr/share/licenses/libfsverity"
+    """
+}

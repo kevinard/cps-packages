@@ -1,0 +1,48 @@
+schema-version 1 kind="build-recipe"
+// The EROFS tools: mkfs.erofs, fsck.erofs, dump.erofs and mount.erofs.
+build architecture="x86_64" epoch=1787139000 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/autotools"
+        package "library/lz4"
+        package "system/util-linux"
+        package "library/xxhash"
+        package "library/xz"
+        package "library/zlib"
+        package "library/zstd"
+    }
+    version "1.9.4-1" upstream-version="1.9.4"
+    manifest "package.kdl" sha256="037252605d54a01a22b8cc5c0618067241e0c8838d5e69e20dc7d5ef3b0ce8fb"
+    source "erofs-utils-1.9.4.tar.gz" size=273489 sha256="7d135aa2550326a5acf20f53c518aea5a8900015ce50700044e40f818c31dd80" {
+        url "https://git.kernel.org/pub/scm/linux/kernel/git/xiang/erofs-utils.git/snapshot/erofs-utils-1.9.4.tar.gz"
+    }
+    script """
+    set -euo pipefail
+    tar -xf "$CPS_SOURCES/erofs-utils-1.9.4.tar.gz"
+    cd erofs-utils-1.9.4
+    ./autogen.sh
+    # Every compressor the kernel reads. Off: the FUSE client, and the
+    # remote sources (S3, OCI, NBD) with their network libraries.
+    ./configure --prefix=/usr --sbindir=/usr/bin \\
+        --enable-multithreading --enable-lz4 --enable-lzma --disable-fuse \\
+        --with-zlib --with-libzstd --with-xxhash --with-uuid \\
+        --without-libcurl --without-openssl --without-libxml2 --without-json-c --without-libnl3
+    make -j "$CPS_BUILD_JOBS"
+
+    # The release has no test suite: pack the source tree with each
+    # compressor, twice, then check the image and compare what it holds.
+    for compressor in none lz4 lz4hc lzma deflate zstd; do
+        options=(-T "$SOURCE_DATE_EPOCH" -U 00000000-0000-0000-0000-000000000000)
+        [[ $compressor = none ]] || options+=("-z$compressor")
+        rm -rf /build/extracted
+        mkfs/mkfs.erofs "${options[@]}" /build/a.erofs lib
+        mkfs/mkfs.erofs "${options[@]}" /build/b.erofs lib
+        cmp /build/a.erofs /build/b.erofs
+        fsck/fsck.erofs --extract=/build/extracted /build/a.erofs
+        diff -r lib /build/extracted
+    done
+
+    make DESTDIR="$DESTDIR" install
+    install -Dm644 COPYING LICENSES/* -t "$DESTDIR/usr/share/licenses/erofs-utils"
+    """
+}

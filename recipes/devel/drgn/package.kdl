@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "devel/drgn" publisher="canopa" summary="Debugger scripted in Python, for the running kernel, processes and core dumps" license="LGPL-2.1-or-later" homepage="https://github.com/osandov/drgn" {
+    require "devel/python"
+    collect "usr/**"
+}

@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+// The binaries are static, so nothing is required.
+package "system/cloud-hypervisor" publisher="canopa" summary="Virtual machine monitor for cloud workloads on KVM" license="Apache-2.0 AND BSD-3-Clause" homepage="https://www.cloudhypervisor.org/" {
+    collect "usr/**"
+}

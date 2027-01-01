@@ -1,0 +1,52 @@
+schema-version 1 kind="build-recipe"
+// UEFI firmware for Cloud Hypervisor guests: EDK2's OvmfPkg/CloudHv platform.
+build architecture="x86_64" epoch=1794923653 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "devel/acpica"
+        package "devel/nasm"
+        package "devel/python"
+        package "system/util-linux"
+    }
+    version "202611-1" upstream-version="202611"
+    manifest "package.kdl" sha256="0d62a879eb8ab1d2b295da6753b8fb7133828ecca9c51bb157861a4c4a50ba54"
+    source "edk2-stable202611.tar.gz" size=20092784 sha256="3c1eb08dcd7e466cbd36776a40f588bcf9167ee99d77058a7125aebe03ed6d14" {
+        url "https://github.com/tianocore/edk2/archive/edk2-stable202611/edk2-stable202611.tar.gz"
+    }
+    // The two submodules this platform needs, at the commits the tag names.
+    source "brotli-db24a98aed38a16de78cc05ca15cdd8dc2a0d92d.tar.gz" size=646758 sha256="113b9685dfc14dd2f3360d077283266eec2fbdfb0fe3e5600f11be151da0d68e" {
+        url "https://github.com/google/brotli/archive/db24a98aed38a16de78cc05ca15cdd8dc2a0d92d/brotli-db24a98aed38a16de78cc05ca15cdd8dc2a0d92d.tar.gz"
+    }
+    source "public-mipi-sys-t-370b5944c046bab043dd8b133727b2135af7747a.tar.gz" size=378522 sha256="9fda3b9a78343ab2be6f06ce6396536e7e065abac29b47c8eb2e42cbb4c4f00b" {
+        url "https://github.com/MIPI-Alliance/public-mipi-sys-t/archive/370b5944c046bab043dd8b133727b2135af7747a/public-mipi-sys-t-370b5944c046bab043dd8b133727b2135af7747a.tar.gz"
+    }
+    script """
+    set -euo pipefail
+    mkdir edk2
+    tar -xf "$CPS_SOURCES/edk2-stable202611.tar.gz" -C edk2 --strip-components=1
+    cd edk2
+    submodule() { tar -xf "$CPS_SOURCES/$1" -C "$2" --strip-components=1; }
+    submodule brotli-db24a98aed38a16de78cc05ca15cdd8dc2a0d92d.tar.gz BaseTools/Source/C/BrotliCompress/brotli
+    submodule brotli-db24a98aed38a16de78cc05ca15cdd8dc2a0d92d.tar.gz MdeModulePkg/Library/BrotliCustomDecompressLib/brotli
+    submodule public-mipi-sys-t-370b5944c046bab043dd8b133727b2135af7747a.tar.gz MdePkg/Library/MipiSysTLib/mipisyst
+    # SecurityPkg.dec names libspdm's headers, which nothing here includes.
+    mkdir -p SecurityPkg/DeviceSecurity/SpdmLib/libspdm/include
+    # Firmware is freestanding code with its own flags, and BaseTools has
+    # its own too: neither takes the distribution's.
+    unset CFLAGS CXXFLAGS LDFLAGS
+    export PYTHON_COMMAND=python3
+    make -C BaseTools -j "$CPS_BUILD_JOBS"
+    set +u
+    set --
+    . ./edksetup.sh
+    set -u
+    # No UEFI shell, which upstream advises against in production, and no
+    # network boot, which would bring in OpenSSL for iSCSI.
+    build -p OvmfPkg/CloudHv/CloudHvX64.dsc -a X64 -t GCC -b RELEASE -n "$CPS_BUILD_JOBS" \\
+        -D BUILD_SHELL=FALSE -D NETWORK_ENABLE=FALSE
+    install -Dm644 Build/CloudHvX64/RELEASE_GCC/FV/CLOUDHV.fd -t "$DESTDIR/usr/share/edk2/x64"
+    install -Dm644 License.txt License-History.txt -t "$DESTDIR/usr/share/licenses/edk2-cloudhv"
+    install -Dm644 OvmfPkg/License.txt "$DESTDIR/usr/share/licenses/edk2-cloudhv/OvmfPkg-License.txt"
+    """
+}
