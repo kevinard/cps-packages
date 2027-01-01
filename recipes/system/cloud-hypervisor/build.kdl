@@ -1,0 +1,80 @@
+schema-version 1 kind="build-recipe"
+// Cloud Hypervisor, a KVM virtual machine monitor, as static binaries.
+build architecture="x86_64" epoch=1795125610 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/rust"
+    }
+    version "55.0-1" upstream-version="55.0"
+    // The unit tests use io_uring and TCP on loopback.
+    sandbox {
+        allow "syscall:io_uring_setup" "syscall:io_uring_enter" "syscall:io_uring_register"
+        allow "socket:inet"
+    }
+    manifest "package.kdl" sha256="d2b2f8f2e8d5301190bb267b10fae70f543951b816c139aea039b1d74924739e"
+    // Upstream's release archive, which includes the vendored crates.
+    source "cloud-hypervisor-v55.0.tar.xz" size=32738340 sha256="20cdf2d0cc5ff73d35ee978dab352563ccac78f83d14c686e204c07497771208" {
+        url "https://github.com/cloud-hypervisor/cloud-hypervisor/releases/download/v55.0/cloud-hypervisor-v55.0.tar.xz"
+    }
+    script """
+    set -euo pipefail
+    tar -xf "$CPS_SOURCES/cloud-hypervisor-v55.0.tar.xz"
+    cd cloud-hypervisor-v55.0
+    target=x86_64-unknown-linux-gnu
+    export CARGO_HOME=/build/cargo-home CARGO_BUILD_JOBS="$CPS_BUILD_JOBS" CARGO_NET_OFFLINE=true
+    # rustc links the bundled zstd without GCC's LTO plugin.
+    export CFLAGS="$CFLAGS -fno-lto"
+    # Skipped: tests that create a KVM virtual machine, one that reads the
+    # NUMA nodes in /sys, and the VHDX ones that make their images with
+    # qemu-img, which the tree does not package.
+    skips=(
+        cpu::tests::cpu_hotplug_controller_restore
+        cpu::tests::test_set
+        device_manager::tests::restore_preserves_pci_hotplug_flags
+        kvm::tests::test_restore_clock_rearms_tsc_deadline
+        kvm::tests::test_tsc_offset_round_trip
+        prefault::tests::test_numa_node_cpu_set
+        tests::test_vmm_lifecycle_errors_when_vm_is_not_created
+        tests::test_vmm_vm_c
+        vfio::tests::move_bar_restores_sparse_areas_after_failed_relocation
+        vfio::tests::move_registered_region_keeps_slot_after_failed_relocation
+        vm::tests::test_vm
+        formats::vhdx::dynamic::tests
+        formats::vhdx::engine_sync::tests
+    )
+    cargo test --locked --target "$target" --workspace --lib --bins -- "${skips[@]/#/--skip=}"
+    # A skip matches every name it is part of: run the tests that the list
+    # above leaves out and that pass.
+    cargo test --locked --target "$target" --workspace --lib -- \\
+        formats::vhdx::dynamic::tests::bat_index_skips_sector_bitmap_entries \\
+        prefault::tests::test_numa_node_cpu_set_missing_node \\
+        vm::tests::test_vm_
+    # Static, as upstream's musl release is, so a VMM image needs no C library.
+    # --target keeps the flag away from proc macros, which must be shared.
+    # CPS strips the binaries, not Cargo.
+    CARGO_PROFILE_RELEASE_STRIP=none RUSTFLAGS="-C target-feature=+crt-static" \\
+        cargo build --release --locked --target "$target" -p cloud-hypervisor --bins
+    for binary in cloud-hypervisor ch-remote; do
+        install -Dm755 "target/$target/release/$binary" -t "$DESTDIR/usr/bin"
+        if readelf -lW "$DESTDIR/usr/bin/$binary" | grep INTERP; then
+            echo "$binary is not static" >&2
+            exit 1
+        fi
+        "$DESTDIR/usr/bin/$binary" --version | grep -F v55.0
+    done
+    install -Dm644 LICENSES/* -t "$DESTDIR/usr/share/licenses/cloud-hypervisor"
+    # The binaries link the vendored crates: install their license files.
+    # cargo vendor adds the version to the name of a crate's older copies.
+    cargo tree --locked --target "$target" -p cloud-hypervisor -e normal --prefix none --format '{p}' |
+        awk '{ print $1, substr($2, 2) }' | sort -u |
+        while read -r name release; do
+            crate=$name-$release
+            [[ -d vendor/$crate ]] || crate=$name
+            [[ -d vendor/$crate ]] || continue
+            install -dm755 "$DESTDIR/usr/share/licenses/cloud-hypervisor/vendor/$crate"
+            find "vendor/$crate" -mindepth 1 -maxdepth 1 '(' -iname 'licen[cs]e*' -o -iname 'copying*' \\
+                -o -iname 'copyright*' -o -iname 'notice*' -o -iname 'unlicense*' ')' \\
+                -exec cp -R -t "$DESTDIR/usr/share/licenses/cloud-hypervisor/vendor/$crate" {} +
+        done
+    """
+}

@@ -1,0 +1,43 @@
+schema-version 1 kind="build-recipe"
+// ACPICA's user-space tools: iasl, the ACPI compiler EDK2 needs, acpidump and more.
+build architecture="x86_64" epoch=1797537161 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "devel/bison"
+        package "devel/flex"
+        package "devel/m4"
+    }
+    version "20261217-1" upstream-version="20261217"
+    manifest "package.kdl" sha256="445cb541f5f4bcdecbcf30184b6bba3da841e99143e60fda94b6038adbaa5df7"
+    source "acpica-20261217.tar.gz" size=7350130 sha256="6c448eb13612a3bceba017021f2da88fea0de1323a072f91295b4f339ed30e5a" {
+        url "https://github.com/open-acpica/acpica/archive/20261217/acpica-20261217.tar.gz"
+    }
+    script """
+    set -euo pipefail
+    tar -xf "$CPS_SOURCES/acpica-20261217.tar.gz"
+    cd acpica-20261217
+    # NOWERROR: newer compilers warn about code that upstream's -Werror forbids.
+    make -j "$CPS_BUILD_JOBS" NOWERROR=TRUE
+    bin="$PWD/generate/unix/bin"
+    # iasl must compile every table template it knows, and disassemble and
+    # recompile it to the same bytes. NOTES.md names the exceptions.
+    mkdir /build/templates
+    (
+        cd /build/templates
+        "$bin/iasl" -T ALL > /dev/null
+        test "$(ls *.asl | wc -l)" -gt 80
+        for source in *.asl; do
+            name=${source%.asl}
+            "$bin/iasl" "$source" > "$name.log" 2>&1 || { cat "$name.log"; exit 1; }
+            case $name in cdat | iort | nfit | rsdp | wpbt) continue ;; esac
+            "$bin/iasl" -d "$name.aml" > /dev/null 2>&1
+            "$bin/iasl" -p "${name}_recomp" "$name.dsl" > /dev/null 2>&1
+            cmp "$name.aml" "${name}_recomp.aml"
+        done
+    )
+    # The default INSTALLFLAGS strip the tools; CPS splits out their debug files.
+    make PREFIX=/usr INSTALLFLAGS="-m 755" DESTDIR="$DESTDIR" install
+    install -Dm644 LICENSE.BSD-3-Clause LICENSE.GPL-2.0-only -t "$DESTDIR/usr/share/licenses/acpica"
+    """
+}

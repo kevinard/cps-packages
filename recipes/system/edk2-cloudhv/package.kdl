@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "system/edk2-cloudhv" publisher="canopa" summary="UEFI firmware for Cloud Hypervisor guests" license="BSD-2-Clause-Patent" homepage="https://github.com/tianocore/edk2" {
+    collect "usr/**"
+}

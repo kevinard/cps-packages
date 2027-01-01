@@ -1,0 +1,7 @@
+schema-version 1 kind="recipe-updates"
+updates {
+    source "github"
+    github "cloud-hypervisor/cloud-hypervisor"
+    use_latest_release #true
+    prefix "v"
+}
