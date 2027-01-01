@@ -31,6 +31,8 @@ package "system/dracut" publisher="canopa" summary="Event-driven initramfs gener
         watch "usr/lib/libcryptsetup.so*"
         watch "usr/lib/libdevmapper.so*"
         watch "usr/bin/cryptsetup"
+        watch "usr/bin/mount.composefs"
+        watch "usr/lib/libcomposefs.so*"
         watch "usr/share/plymouth/**"
         watch "usr/share/keymaps/**"
         watch "etc/crypttab"
