@@ -1,5 +1,5 @@
 # The canopa-tools commit that runs this recipe tree, read by
 # tools/canopa-tools.sh. It uses the CPS commit from cps.pin.
-TOOLS_COMMIT=cd3c07fe9eebaea2bb8a642aa3fe32d7b0317e37
+TOOLS_COMMIT=e3714fbafd1aef11f42931df1014b4e4d592827b
 # Default source; override with CANOPA_TOOLS_SOURCE=PATH-or-URL.
 TOOLS_URL=https://github.com/kevinard/canopa-tools.git
